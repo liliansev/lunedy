@@ -15,7 +15,7 @@ En image : `deploy/demo/Dockerfile`.
 
 | Variable            | Rôle                                                                                                                                             |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `DEMO_URL`          | Adresse publique, `http://localhost:<PORT>` par défaut. Inscrite à la compilation : la changer demande `--construire`.                           |
+| `DEMO_URL`          | Adresse publique, `http://localhost:<PORT>` par défaut. Inscrite à la compilation : la changer demande `--construire`. Une autre adresse reliée au même conteneur y renvoie.                           |
 | `DEMO_CODE`         | Code demandé à l'entrée. Obligatoire dès que l'adresse est publique, 8 caractères au moins.                                                      |
 | `PORT`              | Port d'entrée, 3210 par défaut. Les quatre suivants à partir de `PORT + 11` servent en interne.                                                  |
 | `DEMO_DOSSIER`      | Dossier de travail, effacé à chaque remise à neuf.                                                                                               |

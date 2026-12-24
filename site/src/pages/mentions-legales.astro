@@ -1,0 +1,73 @@
+---
+import Legal from "@/composants/Legal.astro";
+import { CONTACT, EDITEUR, HEBERGEUR } from "@/donnees/editeur";
+import { LIEN_CODE } from "@/donnees/site";
+
+const VIDE = "À compléter avant l'ouverture";
+const editeur = [
+  ["Éditeur", EDITEUR?.nom],
+  ["Forme", EDITEUR?.forme],
+  ["Capital social", EDITEUR?.capital],
+  ["Siège social", EDITEUR?.siege],
+  ["Immatriculation", EDITEUR?.siren],
+  ["TVA intracommunautaire", EDITEUR?.tva],
+  ["Directeur de la publication", EDITEUR?.directeur],
+];
+---
+
+<Legal titre="Mentions légales" description="Qui édite et qui héberge le site lunedy.fr." chemin="/mentions-legales">
+  <h2>Éditeur du site</h2>
+  <dl>
+    {
+      editeur.map(([nom, valeur]) => (
+        <div>
+          <dt>{nom}</dt>
+          <dd>{valeur ?? VIDE}</dd>
+        </div>
+      ))
+    }
+    <div>
+      <dt>Contact</dt>
+      <dd>
+        {
+          CONTACT ? (
+            <a class="lien" href={`mailto:${CONTACT}`}>
+              {CONTACT}
+            </a>
+          ) : (
+            VIDE
+          )
+        }
+      </dd>
+    </div>
+  </dl>
+
+  <h2>Hébergeur</h2>
+  <dl>
+    <div>
+      <dt>Société</dt>
+      <dd>{HEBERGEUR.nom}</dd>
+    </div>
+    <div>
+      <dt>Adresse</dt>
+      <dd>{HEBERGEUR.adresse}</dd>
+    </div>
+    <div>
+      <dt>Site</dt>
+      <dd><a class="lien" href={HEBERGEUR.site}>{new URL(HEBERGEUR.site).hostname}</a></dd>
+    </div>
+  </dl>
+
+  <h2>Contenus et code</h2>
+  <p>
+    Les textes, les images et le logo de ce site appartiennent à son éditeur, sauf mention contraire. Le code de Lunedy est publié sur{" "}
+    <a class="lien" href={LIEN_CODE}>GitHub</a> : ses conditions d'utilisation sont celles écrites dans ce dépôt.
+  </p>
+  <p>
+    Les personnes et les organismes montrés sont imaginés, et les écrans portent des données fictives. Qualiopi est une marque du ministère du
+    Travail. Les autres marques citées appartiennent à leurs propriétaires, qui ne sont pas liés à Lunedy.
+  </p>
+
+  <h2>Données personnelles</h2>
+  <p>Elles sont décrites dans la <a class="lien" href="/confidentialite">politique de confidentialité</a>.</p>
+</Legal>

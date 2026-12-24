@@ -5,34 +5,41 @@ import "@fontsource-variable/jetbrains-mono/wght.css";
 import figtree from "@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url";
 import gabarito from "@fontsource-variable/gabarito/files/gabarito-latin-wght-normal.woff2?url";
 import "@/styles/base.css";
+import { OUVERT } from "@/donnees/ouverture";
 import { DESCRIPTION, NOM, TITRE } from "@/donnees/site";
 import { typo } from "@/lib/typo";
 
-// Une image de partage demande une adresse complète : elle le devient dès que « site » est réglé dans astro.config.mjs.
-const partage = Astro.site ? new URL("partage.png", Astro.site).href : "partage.png";
+interface Props {
+  titre?: string;
+  description?: string;
+  chemin?: string;
+}
+const { titre = TITRE, description = DESCRIPTION, chemin = "/" } = Astro.props;
+
+// Une image de partage demande une adresse complète
+const complete = (vers: string) => new URL(vers, Astro.site).href;
 ---
 
 <!doctype html>
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <title>{TITRE}</title>
+    <title>{titre}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={typo(DESCRIPTION)} />
-    <!-- Page privée : à retirer seulement quand la marque et la licence sont réglées (README) -->
-    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content={typo(description)} />
+    {!OUVERT && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content="#4a2b9c" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:site_name" content={NOM} />
-    <meta property="og:title" content={typo(TITRE)} />
-    <meta property="og:description" content={typo(DESCRIPTION)} />
-    <meta property="og:image" content={partage} />
+    <meta property="og:title" content={typo(titre)} />
+    <meta property="og:description" content={typo(description)} />
+    <meta property="og:image" content={complete("/partage.png")} />
     <meta property="og:image:alt" content={typo("Une feuille d'émargement signée par un groupe en formation.")} />
-    {Astro.site && <link rel="canonical" href={Astro.site.href} />}
+    <link rel="canonical" href={complete(chemin)} />
     <meta name="twitter:card" content="summary_large_image" />
     {[gabarito, figtree].map((police) => <link rel="preload" href={police} as="font" type="font/woff2" crossorigin />)}
-    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
     <a class="saut" href="#contenu">Aller au contenu</a>
