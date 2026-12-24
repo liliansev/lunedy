@@ -1,23 +1,26 @@
-// Ce qui existe et ce qui arrive. Une fonction ne passe en « disponible » qu'une fois dans l'application :
+import type { NomIcone } from "./icones";
+
+// Ce qui existe et ce qui arrive. Une fonction ne passe dans les disponibles qu'une fois dans l'application :
 // le reste de la page ne montre que des fonctions de la première liste.
 
-export type Fonction = { nom: string; detail: string; etat: "disponible" | "a-venir"; offre: "formation" | "qualiopi" };
+type Disponible = { nom: string; detail: string; icone: NomIcone; couleur: string };
+type AVenir = { nom: string; detail: string };
 
-export const FONCTIONS: readonly Fonction[] = [
-  { nom: "Cours en ligne", detail: "Vidéo, texte, quiz, check-list, livrable corrigé", etat: "disponible", offre: "formation" },
-  { nom: "Vente et accès", detail: "Pages de vente, Stripe ou Creem, plusieurs fois", etat: "disponible", offre: "formation" },
-  { nom: "Lives", detail: "Agenda, rappels par e-mail, rediffusions", etat: "disponible", offre: "formation" },
-  { nom: "Automatisations", detail: "Relances, e-mails, accès donnés ou retirés", etat: "disponible", offre: "formation" },
-  { nom: "Émargement", detail: "Signé dans le navigateur, créneau par créneau", etat: "disponible", offre: "qualiopi" },
-  { nom: "Documents PDF", detail: "Conventions, convocations, certificats, relevés", etat: "disponible", offre: "qualiopi" },
-  { nom: "Jurys", detail: "Convocations, grilles, notes et signatures", etat: "disponible", offre: "qualiopi" },
-  { nom: "Bilan pédagogique et financier", detail: "Les cadres calculables sont remplis", etat: "disponible", offre: "qualiopi" },
-  { nom: "Signature en ligne des conventions", detail: "Aujourd'hui, le PDF se signe à part", etat: "a-venir", offre: "qualiopi" },
-  { nom: "Émargement par QR code", detail: "Un code affiché en salle, à scanner", etat: "a-venir", offre: "qualiopi" },
-  { nom: "Un lien de visio par créneau", detail: "Aujourd'hui, un seul lien par session", etat: "a-venir", offre: "qualiopi" },
-  { nom: "Lien avec votre facturation", detail: "Qonto, Pennylane et d'autres. Lunedy ne fait ni devis ni facture", etat: "a-venir", offre: "formation" },
-  { nom: "Reprise depuis un tableur", detail: "Pour arriver avec tous vos stagiaires", etat: "a-venir", offre: "formation" },
+export const DISPONIBLES: readonly Disponible[] = [
+  { nom: "Cours en ligne", detail: "Vidéo, texte, quiz, check-list, livrable corrigé", icone: "cours", couleur: "rose" },
+  { nom: "Vente et accès", detail: "Pages de vente, Stripe ou Creem, plusieurs fois", icone: "vente", couleur: "lilas" },
+  { nom: "Lives", detail: "Agenda, rappels par e-mail, rediffusions", icone: "agenda", couleur: "bleu" },
+  { nom: "Automatisations", detail: "Relances, e-mails, accès donnés ou retirés", icone: "automatisation", couleur: "orange" },
+  { nom: "Émargement", detail: "Sur son compte, par lien ou par QR code", icone: "signature", couleur: "menthe" },
+  { nom: "Plusieurs formateurs", detail: "Chacun sa salle de visio, ses stagiaires, sa signature", icone: "formateurs", couleur: "vert" },
+  { nom: "Documents PDF", detail: "Conventions, convocations, certificats, relevés", icone: "document", couleur: "jaune" },
+  { nom: "Jurys", detail: "Convocations, grilles, notes et signatures", icone: "jury", couleur: "rose" },
+  { nom: "Suivi Qualiopi", detail: "Les 33 indicateurs et le dossier d'audit", icone: "qualiopi", couleur: "menthe" },
+  { nom: "Bilan pédagogique et financier", detail: "Les cadres calculables sont remplis", icone: "courbe", couleur: "bleu" },
 ];
 
-export const DISPONIBLES = FONCTIONS.filter((f) => f.etat === "disponible");
-export const A_VENIR = FONCTIONS.filter((f) => f.etat === "a-venir");
+export const A_VENIR: readonly AVenir[] = [
+  { nom: "Signature en ligne des conventions", detail: "Aujourd'hui, le PDF se signe à part" },
+  { nom: "Factures dans Pennylane et Qonto", detail: "Un brouillon par entreprise, créé depuis la session. En cours d'essai" },
+  { nom: "Reprise depuis un tableur", detail: "Pour arriver avec tous vos stagiaires" },
+];

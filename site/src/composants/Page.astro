@@ -1,6 +1,7 @@
 ---
-import "@fontsource-variable/familjen-grotesk/wght.css";
-import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+import "@fontsource-variable/figtree/wght.css";
+import "@fontsource-variable/gabarito/wght.css";
+import "@fontsource-variable/jetbrains-mono/wght.css";
 import "@/styles/base.css";
 import { DESCRIPTION, NOM, TITRE } from "@/donnees/site";
 import { typo } from "@/lib/typo";
@@ -18,7 +19,7 @@ const partage = Astro.site ? new URL("partage.png", Astro.site).href : "partage.
     <meta name="description" content={typo(DESCRIPTION)} />
     <!-- Page privée : à retirer seulement quand la marque et la licence sont réglées (README) -->
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="theme-color" content="#103c30" />
+    <meta name="theme-color" content="#4a2b9c" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:site_name" content={NOM} />

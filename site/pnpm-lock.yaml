@@ -8,10 +8,13 @@ importers:
 
   .:
     dependencies:
-      '@fontsource-variable/atkinson-hyperlegible-next':
+      '@fontsource-variable/figtree':
         specifier: ^5.3.1
         version: 5.3.1
-      '@fontsource-variable/familjen-grotesk':
+      '@fontsource-variable/gabarito':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/jetbrains-mono':
         specifier: ^5.3.1
         version: 5.3.1
       astro:
@@ -270,11 +273,14 @@ packages:
   '@emnapi/wasi-threads@2.2.0':
     resolution: {integrity: sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw==}
 
-  '@fontsource-variable/atkinson-hyperlegible-next@5.3.1':
-    resolution: {integrity: sha512-5WrRLGrLfPmNgLWayN2e5PF7VUk6UE9D1FhQ0QVWZJ4vvCyet5+4n0egqBYTtituEr6JGl/L3DUk2Rd11sl3uA==}
+  '@fontsource-variable/figtree@5.3.1':
+    resolution: {integrity: sha512-TIXA8zIYPrUg5Vk3dNvKxRcQdUxx8rXs4UWPg6/YCb1C5WhxQjsVc9KUMRAtyjiD1+Q7MZi13/34AbGTJWkiLw==}
 
-  '@fontsource-variable/familjen-grotesk@5.3.1':
-    resolution: {integrity: sha512-BePmNYuVVU2kAVccQLLwEFksm/yCPQr8AElWWJ8Jt/O7sU+tTLNFRBpru4wd5JzGTLvh3jULAQ6dCsY08+t+eA==}
+  '@fontsource-variable/gabarito@5.3.1':
+    resolution: {integrity: sha512-jQLTDOGzJ/45XxKIVjtjzznNn9Q2f5X8LAYkFTrjP0jPd9BYL6RAxTkbLUCQ6r5S0z0Ebmvjqw9654qzN96EHQ==}
+
+  '@fontsource-variable/jetbrains-mono@5.3.1':
+    resolution: {integrity: sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -1958,9 +1964,11 @@ snapshots:
     dependencies:
       tslib: 2.9.1
 
-  '@fontsource-variable/atkinson-hyperlegible-next@5.3.1': {}
+  '@fontsource-variable/figtree@5.3.1': {}
 
-  '@fontsource-variable/familjen-grotesk@5.3.1': {}
+  '@fontsource-variable/gabarito@5.3.1': {}
+
+  '@fontsource-variable/jetbrains-mono@5.3.1': {}
 
   '@img/colour@1.1.0': {}
 

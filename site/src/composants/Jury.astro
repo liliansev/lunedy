@@ -14,11 +14,11 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
     <header>
       <h2 id="titre-jury"><span>Le jury note,</span> <span>la décision se calcule</span></h2>
       <p class="chapo">
-        Il reste deux critères à {odile.prenom}. Notez-les à sa place : le total, puis la décision, suivent la même règle que dans l'application.
+        Il reste deux critères à {odile.prenom}. Notez-les à sa place : le total, puis la décision, suivent la règle de départ de l'application.
       </p>
       <ul>
         <li>Plusieurs jurés par épreuve, chacun avec sa grille</li>
-        <li>Le seuil se règle pour chaque compétence</li>
+        <li>Échelle de notes, seuils et règle de décision : chaque grille se règle</li>
         <li>La grille signée sort en PDF</li>
       </ul>
     </header>
@@ -88,25 +88,26 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
   }
 
   .chapo {
-    color: #3d3436;
+    color: var(--encre-2);
   }
 
   ul {
     margin-top: 28px;
-    border-top: 1px solid rgb(20 32 27 / 0.25);
+    border-top: 1px solid rgb(35 25 66 / 0.24);
   }
 
   li {
     padding-block: 12px;
-    border-bottom: 1px solid rgb(20 32 27 / 0.25);
+    border-bottom: 1px solid rgb(35 25 66 / 0.24);
   }
 
   .feuille {
+    overflow: hidden;
     background: var(--papier);
     border-radius: var(--coin);
     box-shadow:
-      0 1px 1px rgb(70 20 32 / 0.1),
-      0 16px 32px -20px rgb(70 20 32 / 0.45);
+      0 1px 1px rgb(35 25 66 / 0.1),
+      0 16px 32px -20px rgb(35 25 66 / 0.45);
   }
 
   .tete-grille {
@@ -114,18 +115,18 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
     align-items: center;
     gap: 14px;
     padding: 16px 20px;
-    border-bottom: 2px solid var(--encre);
+    border-bottom: 1px solid var(--filet-appui);
   }
 
   .tete-grille img {
     width: 52px;
     height: 52px;
-    border-radius: 2px;
+    border-radius: var(--coin-tuile);
   }
 
   .titre {
-    font: 600 1.375rem / 1.2 var(--titres);
-    letter-spacing: -0.015em;
+    font: 700 1.4375rem / 1.2 var(--titres);
+    letter-spacing: -0.01em;
   }
 
   .candidat {
@@ -143,7 +144,7 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
   }
 
   h3 {
-    font-size: 1.125rem;
+    font-size: 1.1875rem;
   }
 
   .competence header p {
@@ -168,7 +169,7 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
   }
 
   .a-noter {
-    background: #f6f8ff;
+    background: var(--lavande);
   }
 
   .a-noter legend {
@@ -186,18 +187,18 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
     width: 44px;
     height: 44px;
     margin-left: -1.5px;
-    border: 1.5px solid var(--filet-fort);
+    border: 1.5px solid var(--contour);
     background: var(--papier);
     font-weight: 600;
     cursor: pointer;
   }
 
   .notes label:first-child {
-    border-radius: 2px 0 0 2px;
+    border-radius: var(--coin-champ) 0 0 var(--coin-champ);
   }
 
   .notes label:last-child {
-    border-radius: 0 2px 2px 0;
+    border-radius: 0 var(--coin-champ) var(--coin-champ) 0;
   }
 
   .notes input {
@@ -209,30 +210,30 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
   }
 
   .a-noter .notes label {
-    border-color: var(--bleu);
+    border-color: var(--violet-trait);
   }
 
   .notes label:hover {
-    background: var(--fond);
+    background: var(--voile);
   }
 
-  /* La note est entourée au stylo bleu, comme sur une grille papier */
+  /* La note est entourée au stylo violet, comme sur une grille papier */
   .notes label:has(:checked)::after {
     content: "";
     position: absolute;
     inset: 5px;
-    border: 2.5px solid var(--bleu);
+    border: 2.5px solid var(--violet-trait);
     border-radius: 50%;
     transform: rotate(-12deg) scaleX(1.06);
   }
 
   .notes label:has(:checked) {
-    color: var(--bleu);
+    color: var(--violet-trait);
   }
 
   .notes label:has(:focus-visible) {
     z-index: 1;
-    outline: 3px solid var(--bleu);
+    outline: 3px solid var(--violet-trait);
     outline-offset: 2px;
   }
 
@@ -243,23 +244,21 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
     gap: 16px;
     min-height: 104px;
     padding: 16px 20px;
-    background: var(--fond);
+    background: var(--lavande-2);
     transition: background-color 200ms ease;
   }
 
   .decision > p {
-    font: 600 1.3125rem / 1.25 var(--titres);
-    letter-spacing: -0.012em;
+    font: 700 1.375rem / 1.25 var(--titres);
+    letter-spacing: -0.01em;
   }
 
   .decision[data-etat="validee"] {
-    background: var(--sapin);
-    color: var(--craie);
+    background: var(--vert);
   }
 
-  /* La ligne rouge de la marge, comme sur une copie rendue */
   .decision[data-etat="non-validee"] {
-    background: linear-gradient(var(--marge), var(--marge)) 10px 0 / 2px 100% no-repeat var(--papier);
+    background: var(--orange);
   }
 
   .signe {
@@ -267,7 +266,7 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
     justify-items: center;
     width: 148px;
     padding: 8px 10px;
-    border-radius: 2px;
+    border-radius: var(--coin-tuile);
     background: var(--papier);
     color: var(--encre-2);
     font-size: 0.875rem;

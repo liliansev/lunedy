@@ -21,6 +21,7 @@ pnpm build    # vérifie les types, puis écrit dist/
 | Grille du jury | `src/donnees/jury.ts` |
 | Les 33 indicateurs | `src/donnees/indicateurs.ts` |
 | Extraits de code cités | `src/donnees/code.ts` |
+| Icônes | `src/donnees/icones.ts` |
 
 Un montant ne s'écrit jamais dans un composant : la page, les questions et le tableau lisent tous `offres.ts`.
 
@@ -28,10 +29,7 @@ La typographie française (espaces insécables, apostrophes) se pose toute seule
 
 ## Règle de vérité
 
-Une fonction n'est « disponible » que si elle est dans l'application, sur la branche `main`. Sinon, elle reste dans la liste « à venir ». Deux pull requests ouvertes en livrent déjà. Le jour de leur fusion :
-
-- [#2](https://github.com/liliansev/lunedy/pull/2), plusieurs salles de réunion par créneau : passer « Un lien de visio par créneau » en `disponible` et réécrire son détail ;
-- [#3](https://github.com/liliansev/lunedy/pull/3), signature par QR code, barème et règle de décision du jury réglables : passer « Émargement par QR code » en `disponible`, puis reprendre les extraits de `code.ts` et la phrase des 15 et 30 minutes, qui deviennent un réglage par défaut.
+Une fonction n'est « disponible » que si elle est dans l'application, sur la branche `main`. Sinon, elle reste dans la liste « à venir ». Une fonction présente dans `main` mais jamais essayée pour de vrai y reste aussi, avec la mention « en cours d'essai » : c'est le cas du lien avec Pennylane et Qonto.
 
 La page ne promet jamais la certification Qualiopi, ne montre ni client, ni avis, ni note, et dit que ses personnages sont imaginés.
 

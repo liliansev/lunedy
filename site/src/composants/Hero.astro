@@ -5,7 +5,7 @@ import FeuilleCours from "./FeuilleCours.astro";
 import FeuilleEmargement from "./FeuilleEmargement.astro";
 ---
 
-<section class="hero sur-tableau" id="haut" aria-labelledby="promesse">
+<section class="hero sur-violet" id="haut" aria-labelledby="promesse">
   <div class="cadre dedans">
     <div class="propos">
       <h1 id="promesse">
@@ -42,38 +42,22 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
 <style>
   .hero {
     --h1: clamp(1.525rem, 7.55vw, 2.5rem);
-    --carreau: calc(var(--h1) * 1.16);
-    --trait: rgb(245 247 242 / 0.075);
-    --trait-fin: rgb(245 247 242 / 0.032);
+    --ligne: calc(var(--h1) * 1.16);
     position: relative;
     overflow: hidden;
-    /* Réglure Séyès, à la craie sur le tableau : une ligne forte par carreau, trois fines entre deux */
-    background-image:
-      linear-gradient(var(--trait) 1px, transparent 1px), linear-gradient(90deg, var(--trait) 1px, transparent 1px),
-      linear-gradient(var(--trait-fin) 1px, transparent 1px);
-    background-size:
-      100% var(--carreau),
-      var(--carreau) 100%,
-      100% calc(var(--carreau) / 4);
-    background-position:
-      0 0,
-      max(var(--bord), calc((100vw - 1200px) / 2)) 0,
-      0 0;
   }
 
   .dedans {
     display: grid;
     gap: 40px;
-    padding-block: var(--carreau) 40px;
+    padding-block: var(--ligne) 40px;
   }
 
   h1 {
     font-size: var(--h1);
-    line-height: var(--carreau);
-    letter-spacing: -0.03em;
+    line-height: var(--ligne);
+    letter-spacing: -0.015em;
     text-wrap: nowrap;
-    /* L'encre des lettres s'assoit sur la ligne */
-    transform: translateY(calc(var(--h1) * 0.18));
   }
 
   h1 span {
@@ -83,7 +67,7 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
   .hero .chapo {
     margin-top: 28px;
     max-width: 35rem;
-    color: var(--craie-2);
+    color: var(--sur-violet-2);
   }
 
   .gestes {
@@ -102,7 +86,7 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
 
   .frein {
     flex-basis: 100%;
-    color: var(--craie-2);
+    color: var(--sur-violet-2);
     font-size: var(--t-petit);
   }
 
@@ -128,16 +112,16 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
     min-height: 46px;
     padding: 0 18px;
     border: 0;
-    border-radius: var(--coin) var(--coin) 0 0;
-    background: #2a5447;
-    color: var(--craie);
+    border-radius: 14px 14px 0 0;
+    background: var(--bleu);
+    color: var(--encre);
     font-weight: 600;
     font-size: var(--t-petit);
     white-space: nowrap;
   }
 
   .onglets button:hover {
-    background: #356354;
+    background: #b9e1ff;
   }
 
   .onglets [aria-selected="true"],
@@ -175,18 +159,18 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
   @media (min-width: 1024px) {
     .hero {
       --h1: clamp(2.625rem, 4.15vw, 3.5rem);
-      --carreau: calc(var(--h1) * 8 / 7);
+      --ligne: calc(var(--h1) * 8 / 7);
     }
 
     .dedans {
       grid-template-columns: minmax(0, 1fr) minmax(0, min(520px, 47vw));
       gap: 48px;
       align-items: start;
-      padding-block: var(--carreau) 40px;
+      padding-block: var(--ligne) 40px;
     }
 
     .propos {
-      padding-top: calc(var(--carreau) * 1);
+      padding-top: calc(var(--ligne) * 1);
     }
 
     .hero .chapo {

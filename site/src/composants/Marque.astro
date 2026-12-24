@@ -1,11 +1,11 @@
 ---
-// Logo provisoire : les cinq jours de la semaine, lundi devant. À refaire si le nom change.
+// La même marque que dans l'application : l'initiale à l'encre sur un carré jaune. À refaire si le nom change.
 ---
 
 <span class="marque">
-  <svg width="25" height="22" viewBox="0 0 25 22" aria-hidden="true">
-    <rect width="4" height="22" fill="var(--jaune)"></rect>
-    {[6.5, 11.5, 16.5, 21.5].map((x) => <rect x={x} y="8" width="3" height="14" fill="currentColor" opacity="0.72" />)}
+  <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+    <rect width="32" height="32" rx="9.5" fill="var(--soleil)"></rect>
+    <path fill="var(--encre)" d="M20.440 22.800H12.160V9.200H15.080V21.080L14.340 19.990H20.440Z"></path>
   </svg>
   Lunedy
 </span>
@@ -13,9 +13,9 @@
 <style>
   .marque {
     display: inline-flex;
-    align-items: flex-end;
+    align-items: center;
     gap: 10px;
-    font: 600 1.625rem / 0.86 var(--titres);
-    letter-spacing: -0.03em;
+    font: 700 1.5rem / 1 var(--titres);
+    letter-spacing: -0.01em;
   }
 </style>

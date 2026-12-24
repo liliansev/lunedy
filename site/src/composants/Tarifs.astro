@@ -24,7 +24,7 @@ const dernier = PALIERS.at(-1)!;
               <th scope="col">Stagiaires actifs<span class="par-mois"> par mois</span></th>
               {
                 cles.map((c) => (
-                  <th scope="col">
+                  <th scope="col" class={c}>
                     <span class="offre">{OFFRES[c].nom}</span>
                     <span class="pour">{OFFRES[c].pour}</span>
                   </th>
@@ -136,7 +136,9 @@ const dernier = PALIERS.at(-1)!;
 
   table {
     width: 100%;
-    border-collapse: collapse;
+    overflow: hidden;
+    border-spacing: 0;
+    border-radius: var(--coin);
     background: var(--papier);
     font-variant-numeric: tabular-nums;
   }
@@ -148,7 +150,6 @@ const dernier = PALIERS.at(-1)!;
 
   thead th {
     padding: 16px 12px 14px;
-    border-bottom: 2px solid var(--encre);
     vertical-align: bottom;
     line-height: 1.3;
   }
@@ -162,20 +163,28 @@ const dernier = PALIERS.at(-1)!;
     text-align: right;
   }
 
+  /* Chaque offre a sa couleur, du haut de sa colonne jusqu'à sa feuille */
+  .formation {
+    background: var(--bleu);
+  }
+
+  .qualiopi {
+    background: var(--jaune);
+  }
+
   .offre {
     display: block;
-    font: 600 1.25rem / 1.2 var(--titres);
-    letter-spacing: -0.012em;
+    font: 700 1.3125rem / 1.2 var(--titres);
+    letter-spacing: -0.01em;
   }
 
   .pour {
     display: block;
-    color: var(--encre-2);
     font-size: 0.875rem;
   }
 
-  tbody tr {
-    border-bottom: 1px solid var(--filet);
+  tbody tr + tr > * {
+    border-top: 1px solid var(--filet);
   }
 
   tbody th {
@@ -212,7 +221,7 @@ const dernier = PALIERS.at(-1)!;
     flex: none;
     width: 18px;
     height: 18px;
-    border: 1.5px solid var(--encre-2);
+    border: 1.5px solid var(--contour);
     border-radius: 50%;
   }
 
@@ -222,25 +231,22 @@ const dernier = PALIERS.at(-1)!;
   }
 
   label:hover {
-    background: var(--fond);
+    background: var(--voile);
   }
 
   label:has(:checked) {
-    background: var(--tableau);
-    color: var(--craie);
+    background: var(--violet);
+    color: var(--sur-violet);
   }
 
   :checked + .rond {
-    border: 5.5px solid var(--jaune);
+    border: 5.5px solid var(--soleil);
+    background: var(--encre);
   }
 
   label:has(:focus-visible) {
-    outline: 3px solid var(--bleu);
-    outline-offset: 2px;
-  }
-
-  .devis {
-    border-bottom: 0;
+    outline: 3px solid var(--violet-trait);
+    outline-offset: -3px;
   }
 
   .devis th,
@@ -265,13 +271,12 @@ const dernier = PALIERS.at(-1)!;
     color: var(--encre);
   }
 
-  /* Le double jaune pour Qualiopi, la feuille blanche pour Formation */
   .devis-feuille {
     display: flex;
     flex-direction: column;
     padding: 24px 20px 24px;
-    border-radius: var(--coin);
-    background: var(--papier);
+    border-radius: var(--coin-panneau);
+    background: var(--bleu);
     transition: background-color 200ms ease;
   }
 
@@ -280,7 +285,7 @@ const dernier = PALIERS.at(-1)!;
   }
 
   .nom {
-    font: 600 1.25rem / 1.2 var(--titres);
+    font: 700 1.3125rem / 1.2 var(--titres);
   }
 
   .prix {
@@ -289,8 +294,8 @@ const dernier = PALIERS.at(-1)!;
     align-items: baseline;
     gap: 0 12px;
     margin-top: 10px;
-    font: 600 clamp(3.5rem, 2.6rem + 3.4vw, 5.25rem) / 1 var(--titres);
-    letter-spacing: -0.045em;
+    font: 700 clamp(3.5rem, 2.6rem + 3.4vw, 5.25rem) / 1 var(--titres);
+    letter-spacing: -0.03em;
   }
 
   .prix small,
@@ -309,7 +314,7 @@ const dernier = PALIERS.at(-1)!;
 
   .devis-feuille li {
     padding-block: 10px;
-    border-top: 1px solid rgb(20 32 27 / 0.22);
+    border-top: 1px solid rgb(35 25 66 / 0.2);
     line-height: 1.4;
   }
 
@@ -340,13 +345,13 @@ const dernier = PALIERS.at(-1)!;
 
   h4 {
     margin: 0;
-    font: 600 1.125rem / 1.3 var(--titres);
+    font: 700 1.1875rem / 1.3 var(--titres);
   }
 
   .montant {
     margin: 8px 0 12px;
-    font: 600 2rem / 1.2 var(--titres);
-    letter-spacing: -0.025em;
+    font: 700 2.125rem / 1.2 var(--titres);
+    letter-spacing: -0.015em;
   }
 
   .montant small {

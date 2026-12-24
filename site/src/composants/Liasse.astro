@@ -1,5 +1,5 @@
 ---
-// Une feuille et ses deux doubles. Tant que le geste n'est pas fait, les doubles dépassent à peine ; ils sortent
+// Une feuille et les deux cahiers rangés derrière. Tant que le geste n'est pas fait, ils dépassent à peine ; ils sortent
 // quand la liasse porte data-fait. La place est réservée : rien ne bouge autour.
 type Props = { jaune: string; rose: string; class?: string };
 const { jaune, rose, class: classe } = Astro.props;
@@ -51,7 +51,7 @@ const { jaune, rose, class: classe } = Astro.props;
     right: -6px;
     background: var(--jaune);
     transform: translateY(calc(8px - var(--bande)));
-    box-shadow: 0 1px 1px rgb(8 32 25 / 0.2);
+    box-shadow: 0 1px 1px rgb(35 25 66 / 0.2);
   }
 
   .rose {

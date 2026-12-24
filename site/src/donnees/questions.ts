@@ -17,12 +17,12 @@ export const QUESTIONS: readonly Question[] = [
   {
     question: "L'émargement en ligne sera-t-il accepté ?",
     reponse:
-      "C'est une signature électronique simple : le tracé, l'heure, l'adresse IP et une empreinte sont gardés pour chaque créneau. Montrez un exemple à votre certificateur ou à votre financeur avant votre première session. Vous pouvez aussi en signer un pendant la démo.",
+      "C'est une signature électronique simple : le tracé, l'heure, l'adresse IP et une empreinte sont gardés pour chaque créneau. Une signature faite sans compte, par lien ou QR code, est indiquée comme telle sur la feuille. Montrez un exemple à votre certificateur ou à votre financeur avant votre première session. Vous pouvez aussi en signer un pendant la démo.",
   },
   {
     question: "Faites-vous les devis, les factures et le CPF ?",
     reponse:
-      "Pas encore. Gardez votre outil de facturation : des liens avec Qonto, Pennylane et d'autres sont prévus. Lunedy n'est pas relié à Mon Compte Formation.",
+      "Non. Vos devis et vos factures restent dans votre outil de facturation. Un lien avec Pennylane et Qonto, qui y prépare un brouillon depuis la session, est en cours d'essai. Lunedy n'est pas relié à Mon Compte Formation.",
   },
   {
     question: "Où sont mes données ?",
@@ -39,6 +39,6 @@ export const QUESTIONS: readonly Question[] = [
   },
   {
     question: "Mes formateurs et mes stagiaires doivent-ils installer quelque chose ?",
-    reponse: "Non. Tout s'ouvre dans le navigateur, au téléphone comme à l'ordinateur. Chacun se connecte par un lien reçu par e-mail.",
+    reponse: "Non. Tout s'ouvre dans le navigateur, au téléphone comme à l'ordinateur. Chacun se connecte par un lien reçu par e-mail, et la feuille d'émargement peut se signer sans compte.",
   },
 ];

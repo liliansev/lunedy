@@ -2,7 +2,12 @@
 import { euros, PREMIER_PRIX } from "@/donnees/offres";
 import { ACTION, LIEN_DEMO } from "@/donnees/site";
 
-const jours = ["mardi", "mercredi", "jeudi", "vendredi"];
+const jours = [
+  { nom: "mardi", couleur: "bleu" },
+  { nom: "mercredi", couleur: "vert" },
+  { nom: "jeudi", couleur: "rose" },
+  { nom: "vendredi", couleur: "lilas" },
+];
 const journee = [
   ["9 h", "Émargement"],
   ["9 h 15", "Cadrer le besoin"],
@@ -13,7 +18,7 @@ const journee = [
 ];
 ---
 
-<section class="appel sur-tableau" id="demo" aria-labelledby="titre-appel">
+<section class="appel sur-violet" id="demo" aria-labelledby="titre-appel">
   <div class="cadre dedans">
     <div class="propos">
       <h2 id="titre-appel">Lundi, votre formation commence ici</h2>
@@ -39,7 +44,13 @@ const journee = [
           <p>Votre signature, tracée plus haut</p>
         </div>
       </div>
-      {jours.map((j) => <div class="autre"><span>{j}</span></div>)}
+      {
+        jours.map((j) => (
+          <div class="autre" style={`--couleur:var(--${j.couleur})`}>
+            <span>{j.nom}</span>
+          </div>
+        ))
+      }
     </div>
   </div>
 </section>
@@ -58,12 +69,12 @@ const journee = [
   h2 {
     font-size: clamp(2.125rem, 1.5rem + 2.9vw, 3.75rem);
     line-height: 1.04;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
   }
 
   .chapo {
     max-width: 32rem;
-    color: var(--craie-2);
+    color: var(--sur-violet-2);
   }
 
   .bouton {
@@ -72,44 +83,52 @@ const journee = [
 
   .frein {
     margin-top: 12px;
-    color: var(--craie-2);
+    color: var(--sur-violet-2);
     font-size: var(--t-petit);
   }
 
-  /* Le logo, en grand : la semaine, lundi devant */
+  /* Cinq cahiers, un par jour : celui de lundi est ouvert */
   .semaine {
     display: grid;
     grid-template-columns: minmax(0, 1fr) repeat(4, clamp(18px, 6%, 64px));
     align-items: end;
     gap: clamp(8px, 1.4vw, 18px);
-    height: 336px;
+    height: 368px;
   }
 
   .lundi {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     height: 100%;
-    padding: 20px 20px 24px;
+    padding: 20px 20px 16px;
+    border-radius: var(--coin) var(--coin) 0 0;
     background: var(--jaune);
     color: var(--encre);
   }
 
   .jour {
-    font: 600 1.375rem / 1.2 var(--titres);
-    letter-spacing: -0.015em;
     margin-bottom: 12px;
+    font: 700 1.4375rem / 1.2 var(--titres);
+    letter-spacing: -0.01em;
   }
 
   .jour:first-letter {
     text-transform: uppercase;
   }
 
+  /* Les lignes se partagent la hauteur du cahier */
+  .lundi ul {
+    display: grid;
+    flex: 1;
+    grid-auto-rows: 1fr;
+  }
+
   .lundi li {
     display: grid;
-    grid-template-columns: 4.75rem 1fr;
-    padding-block: 7px;
-    border-top: 1px solid rgb(20 32 27 / 0.24);
+    grid-template-columns: 3.75rem 1fr;
+    align-items: center;
+    padding-block: 4px;
+    border-top: 1px solid rgb(35 25 66 / 0.2);
     font-size: var(--t-petit);
     line-height: 1.4;
   }
@@ -133,7 +152,7 @@ const journee = [
 
   .paraphe :global(path) {
     fill: none;
-    stroke: var(--bleu);
+    stroke: var(--violet);
     stroke-width: 3;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -142,17 +161,18 @@ const journee = [
 
   .paraphe p {
     padding-top: 8px;
-    border-top: 2px solid var(--encre);
+    border-top: 1px solid var(--encre);
     font-size: var(--t-petit);
   }
 
   .autre {
     display: flex;
     align-items: center;
-    height: 64%;
-    padding-top: 14px;
-    background: #2f6151;
-    color: var(--craie-2);
+    height: 72%;
+    padding-top: 16px;
+    border-radius: clamp(9px, 1.3vw, 16px) clamp(9px, 1.3vw, 16px) 0 0;
+    background: var(--couleur);
+    color: var(--encre);
     font-weight: 600;
     font-size: clamp(0.8125rem, 0.7rem + 0.5vw, 1rem);
     line-height: 1;
@@ -167,13 +187,13 @@ const journee = [
     text-transform: uppercase;
   }
 
-  @media (max-width: 359px) {
+  @media (max-width: 479px) {
     .lundi {
-      padding-inline: 14px;
+      padding-inline: 16px 14px;
     }
 
-    .lundi li {
-      grid-template-columns: 3.6rem 1fr;
+    .jour {
+      font-size: 1.3125rem;
     }
   }
 
@@ -193,11 +213,11 @@ const journee = [
     }
 
     .lundi {
-      padding: 26px 28px 40px;
+      padding: 26px 28px 28px;
     }
 
     .lundi li {
-      padding-block: 9px;
+      grid-template-columns: 4.75rem 1fr;
       font-size: 1rem;
     }
 

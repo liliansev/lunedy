@@ -12,7 +12,7 @@ export const ETAPES: readonly Etape[] = [
   {
     quand: "Lundi, 9 h",
     titre: "Émargement",
-    texte: "La signature ouvre 15 minutes avant le créneau. Elle garde le tracé, l'heure, l'adresse IP et une empreinte.",
+    texte: "Chacun signe depuis son compte, un lien ou un QR code. Lunedy garde le tracé, l'heure, l'adresse IP et une empreinte.",
   },
   { quand: "Chaque semaine", titre: "Leçons, livrables et temps passé", texte: "Le suivi à distance s'écrit pendant que vos stagiaires travaillent." },
   { quand: "Le dernier jour", titre: "Évaluation de sortie et avis", texte: "Les mêmes questions qu'à l'entrée montrent ce que chacun a appris." },

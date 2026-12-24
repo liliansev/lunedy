@@ -1,15 +1,27 @@
 ---
 import { ACTION, LIEN_DEMO } from "@/donnees/site";
 import Marque from "./Marque.astro";
+import Pastille from "./Pastille.astro";
+
+const liens = [
+  { vers: "#cours", nom: "Cours", icone: "cours", couleur: "rose" },
+  { vers: "#qualiopi", nom: "Qualiopi", icone: "qualiopi", couleur: "menthe" },
+  { vers: "#tarifs", nom: "Tarifs", icone: "tarifs", couleur: "lilas" },
+] as const;
 ---
 
-<header class="barre sur-tableau">
+<header class="barre sur-violet">
   <div class="cadre dedans">
     <a href="#haut" class="accueil" aria-label="Lunedy, haut de la page"><Marque /></a>
     <nav id="menu" popover aria-label="Dans cette page">
-      <a href="#cours">Cours</a>
-      <a href="#qualiopi">Qualiopi</a>
-      <a href="#tarifs">Tarifs</a>
+      {
+        liens.map((l) => (
+          <a href={l.vers}>
+            <Pastille icone={l.icone} couleur={l.couleur} />
+            {l.nom}
+          </a>
+        ))
+      }
     </nav>
     <a class="action" href={LIEN_DEMO} data-action-barre>{ACTION}</a>
     <button type="button" class="ouvrir" popovertarget="menu" aria-label="Menu">
@@ -23,7 +35,7 @@ import Marque from "./Marque.astro";
     position: sticky;
     top: 0;
     z-index: 20;
-    border-bottom: 1px solid rgb(245 247 242 / 0.14);
+    border-bottom: 1px solid rgb(255 255 255 / 0.16);
   }
 
   .dedans {
@@ -50,9 +62,9 @@ import Marque from "./Marque.astro";
     margin: 0;
     padding: 4px var(--bord) 20px;
     border: 0;
-    background: var(--tableau);
-    color: var(--craie);
-    box-shadow: 0 24px 32px -16px rgb(10 24 18 / 0.6);
+    background: var(--violet);
+    color: var(--sur-violet);
+    box-shadow: 0 24px 32px -16px rgb(35 25 66 / 0.6);
   }
 
   nav:popover-open {
@@ -62,8 +74,9 @@ import Marque from "./Marque.astro";
   nav a {
     display: flex;
     align-items: center;
-    min-height: 56px;
-    border-top: 1px solid rgb(245 247 242 / 0.16);
+    gap: 14px;
+    min-height: 60px;
+    border-top: 1px solid rgb(255 255 255 / 0.18);
     font-size: 1.1875rem;
     text-decoration: none;
   }
@@ -81,7 +94,7 @@ import Marque from "./Marque.astro";
     padding: 0;
     border: 0;
     background: none;
-    color: var(--craie);
+    color: var(--sur-violet);
   }
 
   .ouvrir path {
@@ -97,7 +110,7 @@ import Marque from "./Marque.astro";
   }
 
   nav a:hover {
-    color: var(--craie);
+    color: var(--sur-violet);
     text-decoration: underline;
     text-decoration-thickness: 1.5px;
     text-underline-offset: 0.35em;
@@ -107,9 +120,9 @@ import Marque from "./Marque.astro";
     display: flex;
     align-items: center;
     min-height: 44px;
-    padding: 8px 16px;
-    border: 1.5px solid rgb(245 247 242 / 0.5);
-    border-radius: var(--coin);
+    padding: 8px 18px;
+    border: 1.5px solid rgb(255 255 255 / 0.55);
+    border-radius: 999px;
     font-weight: 600;
     white-space: nowrap;
     text-decoration: none;
@@ -120,13 +133,13 @@ import Marque from "./Marque.astro";
   }
 
   .action:hover {
-    border-color: var(--craie);
+    border-color: var(--sur-violet);
   }
 
   /* Le bouton principal du haut de page a quitté l'écran : celui de la barre prend le relais */
   .action[data-relais] {
-    border-color: var(--jaune);
-    background: var(--jaune);
+    border-color: var(--soleil);
+    background: var(--soleil);
     color: var(--encre);
   }
 
@@ -150,11 +163,18 @@ import Marque from "./Marque.astro";
     }
 
     nav a {
+      gap: 9px;
       min-height: 44px;
       padding-inline: 12px;
       border: 0;
-      color: var(--craie-2);
+      font-weight: 500;
       font-size: inherit;
+    }
+
+    nav :global(.pastille) {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
     }
   }
 

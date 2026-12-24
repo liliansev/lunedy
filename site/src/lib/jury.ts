@@ -1,10 +1,11 @@
-// Règle de décision du jury, la même que dans l'application (lib/qualiopi/jury/calcul.ts, qui fait foi).
+// Règle de décision du jury avec le barème de départ de l'application (lib/qualiopi/jury/calcul.ts, qui fait foi) :
+// notes de 0 à 2, toutes les compétences validées.
 
 export type Note = 0 | 1 | 2;
 export const NOTE_MAX = 2;
 export const LIBELLES_NOTES = ["Non acquis", "Partiellement acquis", "Acquis"] as const;
 
-// Moitié des points plus un : 3 critères, 6 points, seuil 4
+// Moitié des points plus un, avec des notes sur 2 : 3 critères, 6 points, seuil 4
 export const seuilParDefaut = (nbCriteres: number): number => nbCriteres + 1;
 
 export type Bilan = { score: number; max: number; seuil: number; etat: "validee" | "non-validee" | "en-cours" };

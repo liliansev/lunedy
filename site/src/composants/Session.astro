@@ -28,6 +28,7 @@ import Ecran from "./Ecran.astro";
       </ol>
       <div class="piece">
         <Ecran
+          couleur="menthe"
           image={documents}
           mobile={documentsMobile}
           alt="Documents d'une session dans Lunedy : conventions, convocations, feuilles d'émargement et certificats à télécharger."
@@ -45,11 +46,11 @@ import Ecran from "./Ecran.astro";
     gap: 40px;
   }
 
-  /* Une page de cahier : la date dans la marge, la ligne rouge, le reste à droite */
+  /* Un cahier ouvert : la couverture dépasse, la date dans la marge, la ligne rose, le reste à droite */
   .cahier {
+    border: 10px solid var(--menthe);
+    border-radius: var(--coin-panneau);
     background: var(--papier);
-    border: 1px solid var(--filet);
-    border-radius: var(--coin);
   }
 
   li {
@@ -64,19 +65,19 @@ import Ecran from "./Ecran.astro";
   li::before {
     content: "";
     position: absolute;
-    inset: 0 auto 0 10px;
+    inset: 0 auto 0 8px;
     width: 2px;
-    background: var(--marge);
+    background: var(--rose);
   }
 
   .quand {
-    color: #a8324a;
+    color: var(--violet);
     font-weight: 600;
     font-size: var(--t-petit);
   }
 
   h3 {
-    font-size: 1.1875rem;
+    font-size: 1.25rem;
   }
 
   .quoi p {

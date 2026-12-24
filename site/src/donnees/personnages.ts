@@ -26,6 +26,8 @@ export type Personnage = {
   prenom: string;
   role: string;
   portrait: ImageMetadata;
+  /** Le protège-cahier de la personne : sa carte et le tour de son écran */
+  couleur: "jaune" | "bleu" | "vert" | "orange" | "lilas" | "rose";
   titre: string;
   texte: string;
   ecran: ImageMetadata;
@@ -39,6 +41,7 @@ export const PERSONNAGES = {
     prenom: "Awa",
     role: "Responsable de formation",
     portrait: awa,
+    couleur: "jaune",
     titre: "Awa voit toute la session d'un coup d'œil",
     texte: "Elle ouvre les créneaux, sait qui n'a pas encore signé et télécharge les documents de chaque stagiaire.",
     ecran: emargement,
@@ -50,8 +53,9 @@ export const PERSONNAGES = {
     prenom: "Bruno",
     role: "Formateur",
     portrait: bruno,
+    couleur: "bleu",
     titre: "Bruno signe ses créneaux, puis donne son cours",
-    texte: "Son espace ne montre que les sessions qui lui sont confiées. Il peut animer la même session que Maëlle.",
+    texte: "Son espace ne montre que les sessions qui lui sont confiées. Il peut animer la même session que Maëlle, chacun dans sa salle.",
     ecran: seance,
     ecranMobile: seanceMobile,
     alt: "Espace formateur de Lunedy : un créneau à signer maintenant et la présence du groupe.",
@@ -61,6 +65,7 @@ export const PERSONNAGES = {
     prenom: "Maëlle",
     role: "Formatrice",
     portrait: maelle,
+    couleur: "vert",
     titre: "Maëlle suit le même groupe, avec son propre compte",
     texte: "Une session accepte jusqu'à vingt formateurs. Chacun signe les créneaux qu'il anime et tient son profil à jour.",
     ecran: groupe,
@@ -72,6 +77,7 @@ export const PERSONNAGES = {
     prenom: "Yanis",
     role: "Stagiaire",
     portrait: yanis,
+    couleur: "orange",
     titre: "Yanis sait toujours quelle est l'étape suivante",
     texte: "Livret d'accueil, questionnaires, leçons, émargement, épreuve : tout est rangé dans l'ordre, au même endroit.",
     ecran: parcours,
@@ -83,8 +89,9 @@ export const PERSONNAGES = {
     prenom: "Linh",
     role: "Stagiaire",
     portrait: linh,
+    couleur: "lilas",
     titre: "Linh signe au doigt, sans rien installer",
-    texte: "Elle se connecte par un lien reçu par e-mail. Si tracer est difficile pour elle, elle peut signer sans tracer.",
+    texte: "Elle ouvre le lien du créneau ou scanne le QR code affiché en salle. Si tracer est difficile pour elle, elle peut signer sans tracer.",
     ecran: signer,
     ecranMobile: signerMobile,
     alt: "Page d'émargement de Lunedy : le cadre où le stagiaire signe, et le bouton pour signer sans tracer.",
@@ -94,6 +101,7 @@ export const PERSONNAGES = {
     prenom: "Odile",
     role: "Jurée",
     portrait: odile,
+    couleur: "rose",
     titre: "Odile note pendant la soutenance",
     texte: "Elle ne voit que les candidats qu'elle évalue. Le total et la décision se calculent pendant qu'elle remplit la grille.",
     ecran: jury,

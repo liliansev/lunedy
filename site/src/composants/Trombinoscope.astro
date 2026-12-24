@@ -23,6 +23,7 @@ const gens = Object.entries(PERSONNAGES);
             aria-controls={`espace-${cle}`}
             aria-selected={i === 0 ? "true" : "false"}
             tabindex={i === 0 ? 0 : -1}
+            style={`--couleur:var(--${p.couleur})`}
           >
             <Image src={p.portrait} alt="" width={380} height={380} loading="lazy" />
             <span class="nom">{p.prenom}</span>
@@ -40,7 +41,13 @@ const gens = Object.entries(PERSONNAGES);
               <h3>{p.titre}</h3>
               <p>{p.texte}</p>
             </div>
-            <Ecran image={p.ecran} mobile={p.ecranMobile} alt={p.alt} tailles="(min-width: 1280px) 780px, (min-width: 960px) 62vw, 90vw" />
+            <Ecran
+              couleur={p.couleur}
+              image={p.ecran}
+              mobile={p.ecranMobile}
+              alt={p.alt}
+              tailles="(min-width: 1280px) 740px, (min-width: 960px) 62vw, 90vw"
+            />
           </div>
         ))
       }
@@ -51,40 +58,46 @@ const gens = Object.entries(PERSONNAGES);
 <style>
   .photo {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px 10px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
   }
 
   button {
     display: flex;
     flex-direction: column;
-    padding: 0 0 12px;
+    padding: 8px 8px 14px;
     border: 0;
-    border-bottom: 4px solid var(--filet);
-    background: none;
+    border-radius: var(--coin);
+    background: var(--lavande);
     text-align: left;
-    transition: border-color 140ms ease;
+    transition: background-color 140ms ease;
   }
 
   button img {
     width: 100%;
     margin-bottom: 10px;
-    border-radius: 2px;
-    filter: saturate(0.55);
-    transition: filter 160ms ease;
+    border-radius: var(--coin-tuile);
   }
 
   button:hover {
-    border-color: var(--filet-fort);
-  }
-
-  button:hover img,
-  button[aria-selected="true"] img {
-    filter: none;
+    background: var(--voile);
   }
 
   button[aria-selected="true"] {
-    border-color: var(--sapin);
+    background: var(--couleur);
+  }
+
+  button:focus-visible {
+    border-radius: var(--coin);
+  }
+
+  .nom,
+  .role {
+    padding-inline: 4px;
+  }
+
+  button[aria-selected="true"] .role {
+    color: var(--encre);
   }
 
   .nom {
@@ -113,15 +126,34 @@ const gens = Object.entries(PERSONNAGES);
     color: var(--encre-2);
   }
 
+  @media (max-width: 359px) {
+    .photo {
+      gap: 8px;
+    }
+
+    button {
+      padding-inline: 6px;
+    }
+
+    .nom,
+    .role {
+      padding-inline: 2px;
+    }
+
+    .role {
+      font-size: 0.75rem;
+    }
+  }
+
   @media (min-width: 640px) {
     .photo {
-      gap: 16px;
+      gap: 14px;
     }
   }
 
   @media (min-width: 768px) {
     .photo {
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(6, minmax(0, 1fr));
     }
   }
 

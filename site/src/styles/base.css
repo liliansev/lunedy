@@ -3,42 +3,54 @@
 :root {
   color-scheme: light;
 
-  /* Le tableau de la salle, la craie, le papier */
-  --tableau: #103c30;
-  --tableau-fonce: #0b2d24;
-  --craie: #f5f7f2;
-  --craie-2: #b8dac9;
+  /* L'encre violette, et les fonds qui vont avec : mêmes valeurs que dans l'application */
+  --violet: #4a2b9c;
+  --violet-appui: #371d7c;
+  --violet-trait: #6a45cf;
+  --voile: #e9e1fc;
   --papier: #ffffff;
-  --fond: #edf1ef;
-  --encre: #14201b;
-  --encre-2: #45554e;
-  --filet: #d2dbd6;
-  --filet-fort: #84968d;
+  --lavande: #f6f3fc;
+  --lavande-2: #ece6fa;
+  --encre: #231942;
+  --encre-2: #43386a;
+  --encre-3: #5f5587;
+  --filet: #e6e1f1;
+  --filet-appui: #d2cae5;
+  --contour: #8a80ac;
+  --sur-violet: #ffffff;
+  --sur-violet-2: #dcd0fb;
 
-  /* La liasse : le double jaune, le double rose. Le bleu ne sert qu'au stylo. */
-  --jaune: #ffdf6b;
-  --jaune-appui: #f5cd3d;
-  --rose: #f6c3cc;
-  --rose-clair: #fbe3e7;
-  --bleu: #2340c7;
-  --marge: #d6556a;
-  --sapin: #17624c;
+  /* Le geste principal */
+  --soleil: #ffc933;
+  --soleil-appui: #ffbb00;
 
-  --titres: "Familjen Grotesk Variable", "Helvetica Neue", Arial, sans-serif;
-  --texte: "Atkinson Hyperlegible Next Variable", "Helvetica Neue", Arial, sans-serif;
-  --code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* Les protège-cahiers : une couleur par matière, toujours sous de l'encre */
+  --jaune: #ffd766;
+  --bleu: #9fd6ff;
+  --vert: #a9e5ad;
+  --rose: #ffb3bd;
+  --lilas: #cdb8ff;
+  --orange: #ffc79a;
+  --menthe: #9fe3dc;
+
+  --titres: "Gabarito Variable", "Trebuchet MS", "Helvetica Neue", Arial, sans-serif;
+  --texte: "Figtree Variable", "Helvetica Neue", Arial, sans-serif;
+  --code: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --t-petit: 0.9375rem;
   --t-texte: 1.0625rem;
   --t-chapo: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
-  --t-h3: clamp(1.25rem, 1.18rem + 0.3vw, 1.4375rem);
-  --t-h2: clamp(1.9375rem, 1.55rem + 1.75vw, 3rem);
+  --t-h3: clamp(1.3125rem, 1.24rem + 0.3vw, 1.5rem);
+  --t-h2: clamp(2rem, 1.6rem + 1.8vw, 3.125rem);
 
   --bord: 20px;
   --section: clamp(72px, 9vw, 128px);
   --tete: clamp(32px, 4vw, 56px);
-  --coin: 3px;
-  --ombre-feuille: 0 1px 1px rgb(8 32 25 / 0.12), 0 12px 32px -12px rgb(8 32 25 / 0.35);
+  --coin-panneau: 20px;
+  --coin: 18px;
+  --coin-tuile: 12px;
+  --coin-champ: 10px;
+  --ombre-feuille: 0 1px 1px rgb(35 25 66 / 0.1), 0 14px 32px -14px rgb(35 25 66 / 0.45);
 }
 
 @media (min-width: 768px) {
@@ -96,20 +108,20 @@ h1,
 h2,
 h3 {
   font-family: var(--titres);
-  font-weight: 600;
+  font-weight: 700;
   text-wrap: balance;
 }
 
 h2 {
   font-size: var(--t-h2);
   line-height: 1.08;
-  letter-spacing: -0.022em;
+  letter-spacing: -0.015em;
 }
 
 h3 {
   font-size: var(--t-h3);
   line-height: 1.2;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.01em;
 }
 
 p,
@@ -142,18 +154,18 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--bleu);
+  outline: 3px solid var(--violet-trait);
   outline-offset: 3px;
-  border-radius: var(--coin);
+  border-radius: 6px;
 }
 
-.sur-tableau :focus-visible {
-  outline-color: var(--jaune);
+.sur-violet :focus-visible {
+  outline-color: var(--soleil);
 }
 
-/* Une feuille posée sur le tableau garde le contour bleu du papier */
-.sur-tableau .feuille :focus-visible {
-  outline-color: var(--bleu);
+/* Une feuille posée sur le violet garde le contour du papier */
+.sur-violet .feuille :focus-visible {
+  outline-color: var(--violet-trait);
 }
 
 ::selection {
@@ -173,7 +185,7 @@ a {
 }
 
 .section-fond {
-  background: var(--fond);
+  background: var(--lavande);
 }
 
 .tete {
@@ -189,9 +201,9 @@ a {
   color: var(--encre-2);
 }
 
-.sur-tableau {
-  background-color: var(--tableau);
-  color: var(--craie);
+.sur-violet {
+  background-color: var(--violet);
+  color: var(--sur-violet);
 }
 
 .lu-seulement {
@@ -210,11 +222,11 @@ a {
   align-items: center;
   justify-content: center;
   min-height: 52px;
-  padding: 12px 24px;
+  padding: 12px 26px;
   border: 2px solid transparent;
-  border-radius: var(--coin);
-  background: var(--tableau);
-  color: var(--craie);
+  border-radius: 999px;
+  background: var(--violet);
+  color: var(--sur-violet);
   font: 600 1.0625rem / 1.2 var(--texte);
   text-decoration: none;
   transition:
@@ -224,7 +236,11 @@ a {
 }
 
 .bouton:hover {
-  background: var(--sapin);
+  background: var(--violet-appui);
+}
+
+.bouton:focus-visible {
+  border-radius: 999px;
 }
 
 .bouton:active {
@@ -232,12 +248,12 @@ a {
 }
 
 .bouton-jaune {
-  background: var(--jaune);
+  background: var(--soleil);
   color: var(--encre);
 }
 
 .bouton-jaune:hover {
-  background: var(--jaune-appui);
+  background: var(--soleil-appui);
 }
 
 .lien {
@@ -251,16 +267,40 @@ a {
   text-decoration-thickness: 3px;
 }
 
-/* Les vrais écrans de l'application */
+/* Un vrai écran de l'application, posé sur la couleur de sa matière comme une page dans son protège-cahier */
+.couverture {
+  min-width: 0;
+  padding: clamp(10px, 1.8vw, 22px);
+  border-radius: var(--coin-panneau);
+  background: var(--couleur, var(--lilas));
+}
+
 .ecran {
   overflow: hidden;
-  border: 1px solid var(--filet);
-  border-radius: var(--coin);
-  background: #fcfcfc;
+  border-radius: var(--coin-tuile);
+  background: var(--papier);
 }
 
 .ecran img {
   width: 100%;
+}
+
+/* La pastille d'une matière, comme dans la barre de l'application */
+.pastille {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--couleur, var(--jaune));
+  color: var(--encre);
+}
+
+.pastille svg {
+  width: 64%;
+  height: 64%;
+  fill: currentColor;
 }
 
 @media (prefers-reduced-motion: reduce) {

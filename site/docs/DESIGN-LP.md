@@ -1,14 +1,14 @@
 # Direction visuelle de la page Lunedy
 
-Direction « La feuille », décembre 2026. Les jetons font foi dans `src/styles/base.css`.
+Direction « Les protège-cahiers », choisie par Lilian le 24 décembre 2026 pour l'application et pour cette page. Les jetons font foi dans `src/styles/base.css` ; ils reprennent ceux de l'application, à changer des deux côtés.
 
 ## L'idée
 
-Un organisme de formation tient à deux choses : le cours donné, et la feuille qui le prouve. La page prend donc la matière de la salle : le tableau vert, la craie, le papier réglé, et la feuille d'émargement avec ses doubles jaune et rose.
+À l'école, chaque matière avait son protège-cahier : on retrouvait le bon cahier à sa couleur, avant même de lire l'étiquette. Lunedy range de la même façon les cours, les sessions, les jurys et l'audit. Le violet est la couverture commune, les sept autres couleurs disent de quoi l'on parle.
 
 - **Public** : les organismes certifiés Qualiopi, et ceux qui veulent seulement vendre et donner leurs cours en ligne.
-- **Sentiment visé** : net, scolaire au bon sens du terme, rassurant.
-- **Signature de la page** : la feuille d'émargement du haut de page. Trois personnes ont signé, il manque le visiteur. Sa signature reste, et revient sur la page de lundi du dernier appel. Aucun autre outil n'a de raison d'avoir ce geste.
+- **Sentiment visé** : gai, rangé, rassurant.
+- **Signature de la page** : la feuille d'émargement du haut de page. Trois personnes ont signé, il manque le visiteur. Sa signature reste, et revient sur le cahier de lundi du dernier appel. Aucun autre outil n'a de raison d'avoir ce geste.
 
 ## Une section, une question
 
@@ -20,7 +20,7 @@ Un organisme de formation tient à deux choses : le cours donné, et la feuille 
 | Trombinoscope | Et mes formateurs, mes stagiaires, mes jurés ? | L'écran de chaque personne |
 | Indicateurs | Qu'est-ce que Lunedy couvre de Qualiopi ? | Les 33 indicateurs, un par un, avec ce qui reste à faire |
 | Jury | Comment se décide une validation ? | Une vraie grille, à remplir |
-| Code | Pourquoi vous croire ? | Les lignes de code qui tiennent trois phrases de la page, puis ce qui est prêt et ce qui arrive |
+| Code | Pourquoi vous croire ? | Les lignes de code qui tiennent trois règles de l'application, puis ce qui est prêt et ce qui arrive |
 | Tarifs | Combien ? | Un seul tableau, deux offres, cinq paliers |
 | Questions | Et si… ? | Les objections qui restent |
 | Dernier appel | Je m'y mets ? | Lundi prochain, avec la signature du visiteur |
@@ -29,41 +29,44 @@ Un organisme de formation tient à deux choses : le cours donné, et la feuille 
 
 | Rôle | Jeton | Valeur |
 | --- | --- | --- |
-| Tableau de la salle, fond du haut et du dernier appel | `--tableau`, `--tableau-fonce` | `#103c30`, `#0b2d24` |
-| Craie, texte sur le tableau | `--craie`, `--craie-2` | `#f5f7f2`, `#b8dac9` |
-| Papier et fond calme | `--papier`, `--fond` | `#ffffff`, `#edf1ef` |
-| Encre | `--encre`, `--encre-2` | `#14201b`, `#45554e` |
-| Double jaune : l'action, lundi | `--jaune` | `#ffdf6b` |
-| Double rose : le jury | `--rose` | `#f6c3cc` |
-| Stylo : ce qu'une personne écrit | `--bleu` | `#2340c7` |
+| Haut de page, indicateurs, dernier appel ; boutons sur fond clair | `--violet`, `--violet-appui` | `#4a2b9c`, `#371d7c` |
+| Ce qu'une personne écrit, et les signes d'action | `--violet-trait` | `#6a45cf` |
+| Texte sur le violet | `--sur-violet`, `--sur-violet-2` | `#ffffff`, `#dcd0fb` |
+| Fonds calmes | `--papier`, `--lavande`, `--lavande-2` | `#ffffff`, `#f6f3fc`, `#ece6fa` |
+| Encre | `--encre`, `--encre-2`, `--encre-3` | `#231942`, `#43386a`, `#5f5587` |
+| Action principale sur le violet, logo | `--soleil` | `#ffc933` |
+| Protège-cahiers | `--jaune`, `--bleu`, `--vert`, `--rose`, `--lilas`, `--orange`, `--menthe` | `#ffd766`, `#9fd6ff`, `#a9e5ad`, `#ffb3bd`, `#cdb8ff`, `#ffc79a`, `#9fe3dc` |
 
-Trois règles :
+Quatre règles :
 
-- Le bleu ne sert qu'au stylo : signatures, notes entourées, cadre à signer. Jamais un bouton ni un lien.
-- Le jaune désigne l'action principale. Un seul bouton jaune par écran : celui de la barre s'éteint quand un autre est visible.
-- Chaque grand aplat a une raison : vert pour la salle, rose pour le jury, gris clair pour les prix.
+- Une couleur de protège-cahier range, elle ne décore pas. Elle dit la rubrique (cours rose, vente lilas, sessions menthe, jurys rose), la personne, le critère Qualiopi, l'offre ou le jour.
+- Sur une couleur, le texte est toujours à l'encre. Jamais de texte coloré sur fond clair, violet excepté.
+- Un seul bouton plein par écran : celui de la barre s'éteint quand un autre est visible.
+- Les signatures et les notes entourées sont en violet de trait. Un bouton n'emploie jamais cette teinte.
 
 ## Typographie
 
-- **Titres** : Familjen Grotesk 600, serrée. Une grotesque un peu étroite, proche des titres d'un cahier d'exercices.
-- **Texte** : Atkinson Hyperlegible Next. Dessinée pour les lecteurs malvoyants, elle sert un public qui doit rendre ses formations accessibles.
-- Les deux sont libres (SIL OFL) et servies par le site.
-- La grande promesse tient sur trois lignes à toutes les largeurs, de 320 à 1 920 px, et ses lettres s'assoient sur la réglure.
+- **Titres** : Gabarito 700. Ronde et franche, elle rappelle les lettres de l'étiquette d'un cahier.
+- **Texte** : Figtree, 400 à 700. **Code** : JetBrains Mono.
+- Les trois sont libres (SIL OFL) et servies par le site.
+- La grande promesse tient sur trois lignes à toutes les largeurs, de 320 à 1 920 px.
 - Aucun surtitre, aucun numéro de section, aucun titre qui finit par un point.
 
 ## Formes
 
-- Réglure Séyès en craie sur le vert : une ligne forte par carreau, trois fines entre deux. La taille du carreau suit celle du titre.
-- Coins de 3 px, comme du papier massicoté. Aucune pastille arrondie, aucun pointillé, aucune ombre de couleur.
-- Filets pleins d'un pixel pour séparer, de deux pixels pour fermer un en-tête.
-- Le logo : cinq jours de la semaine, lundi devant, plus haut et jaune. Il revient en grand dans le dernier appel. Provisoire tant que le nom n'est pas confirmé.
+- `.couverture` : le protège-cahier. Un aplat de couleur, arrondi à 20 px, qui dépasse autour d'un écran de l'application.
+- Le cahier d'une session a une couverture menthe, une ligne de marge rose et la date dans la marge.
+- `.pastille` : une icône pleine à l'encre (Phosphor, licence MIT) sur un petit carré de couleur.
+- Cartes à 18 px, tuiles à 12 px, champs à 10 px, boutons en pilule. Aucun pointillé, aucune ombre de couleur.
+- Le logo : l'initiale à l'encre sur un carré jaune, comme dans l'application. Provisoire tant que le nom n'est pas confirmé.
+- Le dernier appel : cinq cahiers, un par jour, celui de lundi ouvert.
 
 ## Écriture
 
 - Vouvoiement, phrases courtes, verbes concrets. Pas de tiret long.
 - Un seul geste principal, « Réserver ma démo », partout avec les mêmes mots.
 - Chaque écran montré est une capture de l'application ; aucun n'est dessiné.
-- Ce qui manque se dit : liste « à venir », indicateurs à prouver soi-même, question sur les devis et factures.
+- Ce qui manque se dit : liste « à venir », indicateurs à prouver soi-même, question sur les devis et factures. Une fonction écrite mais pas encore essayée pour de vrai reste « à venir ».
 
 ## Mouvement
 
