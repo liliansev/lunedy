@@ -1,0 +1,131 @@
+---
+// Une rangée de cartes qui défile à l'horizontale quand elle dépasse. Quand tout tient (la grille d'« Et aussi »), elle ne fait rien :
+// ni flèches, ni arrêt au clavier.
+type Props = { nom: string };
+const { nom } = Astro.props;
+const FLECHE = "M221.66,133.66l-72,72A8,8,0,0,1,136,200V136H40a8,8,0,0,1,0-16h96V56a8,8,0,0,1,13.66-5.66l72,72A8,8,0,0,1,221.66,133.66Z";
+---
+
+<div class="rail" data-rail>
+  <div class="piste" role="group" aria-label={nom}><slot /></div>
+  <div class="cadre fleches" hidden>
+    <button type="button" class="avant"><svg viewBox="0 0 256 256" aria-hidden="true"><path d={FLECHE}></path></svg><span class="lu-seulement">Voir les précédents</span></button>
+    <button type="button"><svg viewBox="0 0 256 256" aria-hidden="true"><path d={FLECHE}></path></svg><span class="lu-seulement">Voir les suivants</span></button>
+  </div>
+</div>
+
+<style>
+  /* La piste va d'un bord à l'autre de la fenêtre ; sa première carte s'aligne sur le texte de la page */
+  .piste {
+    --cote: max(var(--bord), calc((100% - 1200px) / 2));
+    overflow-x: auto;
+    padding: 4px var(--cote);
+    scroll-padding-inline: var(--cote);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .piste::-webkit-scrollbar {
+    display: none;
+  }
+
+  .piste:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .piste :global(li) {
+    scroll-snap-align: start;
+  }
+
+  .fleches {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .fleches[hidden] {
+    display: none;
+  }
+
+  button {
+    border: 0;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--violet);
+    color: var(--sur-violet);
+    cursor: pointer;
+    transition: background-color 140ms ease;
+  }
+
+  button:hover {
+    background: var(--violet-appui);
+  }
+
+  button:focus-visible {
+    border-radius: 50%;
+  }
+
+  button[aria-disabled="true"] {
+    background: var(--lavande-2);
+    color: var(--encre-2);
+    cursor: default;
+  }
+
+  svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+  }
+
+  .avant svg {
+    transform: scaleX(-1);
+  }
+
+  /* Au doigt, la carte coupée au bord dit déjà qu'il y a une suite */
+  @media (max-width: 39.9375rem) {
+    .fleches {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .piste {
+      scroll-behavior: smooth;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-rail]").forEach((rail) => {
+    const piste = rail.querySelector<HTMLElement>(".piste")!;
+    const fleches = rail.querySelector<HTMLElement>(".fleches")!;
+    const [avant, apres] = fleches.querySelectorAll("button");
+
+    const etat = () => {
+      const reste = piste.scrollWidth - piste.clientWidth;
+      fleches.hidden = reste < 2;
+      if (reste < 2) piste.removeAttribute("tabindex");
+      else piste.tabIndex = 0;
+      avant.setAttribute("aria-disabled", String(piste.scrollLeft < 2));
+      apres.setAttribute("aria-disabled", String(piste.scrollLeft > reste - 2));
+    };
+
+    // Autant de cartes qu'il en tient d'entières à l'écran
+    const avancer = (sens: 1 | -1) => {
+      const [une, deux] = piste.querySelectorAll("li");
+      const pas = deux.offsetLeft - une.offsetLeft;
+      const largeur = piste.clientWidth - 2 * parseFloat(getComputedStyle(piste).paddingLeft);
+      piste.scrollBy({ left: sens * pas * Math.max(1, Math.floor((largeur + pas - une.offsetWidth) / pas)) });
+    };
+
+    avant.addEventListener("click", () => avancer(-1));
+    apres.addEventListener("click", () => avancer(1));
+    piste.addEventListener("scroll", etat, { passive: true });
+    new ResizeObserver(etat).observe(piste);
+  });
+</script>

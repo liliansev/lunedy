@@ -15,13 +15,13 @@ Direction « Les protège-cahiers », choisie par Lilian le 24 décembre 2026 po
 | Section | Question du visiteur | Ce qu'elle montre |
 | --- | --- | --- |
 | Haut de page | C'est quoi, pour qui ? | La promesse, la feuille à signer, l'onglet « Cours seulement » |
-| Cours | Et si je veux seulement donner mes cours ? | Page de vente, leçon, statistiques |
-| Session | Comment se passe une session ? | Du premier e-mail au dossier d'audit |
+| Cours | Et si je veux seulement donner mes cours ? | Page de vente, quiz, statistiques, attestation |
+| Session | Comment se passe une session ? | Huit étapes, chacune avec son écran, de la convention au dossier d'audit |
 | Trombinoscope | Et mes formateurs, mes stagiaires, mes jurés ? | L'écran de chaque personne |
-| Indicateurs | Qu'est-ce que Lunedy couvre de Qualiopi ? | Les 33 indicateurs, un par un, avec ce que Lunedy garde et ce qui reste à prouver |
+| Indicateurs | Qu'est-ce que Lunedy couvre de Qualiopi ? | Les 33 indicateurs, un par un, avec ce que Lunedy garde et ce qui reste à prouver, puis le tableau de l'application |
 | Jury | Comment se décide une validation ? | Une vraie grille, à remplir |
 | Code | Et si je veux partir ? | L'argument d'abord, puis le code qui protège une signature |
-| Fonctions | Qu'est-ce qui est prêt ? | Ce qui marche déjà, et ce qui est « à venir » |
+| Fonctions | Qu'est-ce qui est prêt ? | Six fonctions qui marchent déjà, chacune avec son écran, et ce qui est « à venir » |
 | Tarifs | Combien ? | Un seul tableau, deux offres hébergées, cinq paliers ; puis deux offres auto-hébergées, mêmes lignes (compris, à votre charge, support) |
 | Questions | Et si… ? | Les objections qui restent |
 | Dernier appel | Je m'y mets ? | Lundi prochain, avec la signature du visiteur |
@@ -63,7 +63,9 @@ Cinq règles :
 - Le cahier d'une session a une couverture menthe, une ligne de marge rose et la date dans la marge.
 - `.pastille` : une icône pleine à l'encre (Phosphor, licence MIT) sur un petit carré de couleur.
 - Un filet se pose par jeton, selon le fond : `--filet-encre` sur une couleur, `--filet-clair` sur le violet, `--contour-clair` pour un contrôle posé sur le violet. Un seul filet ouvre une liste, pas un sous chaque ligne ; le tableau des prix garde les siens.
-- Dans « Cours », chaque texte est au-dessus de son écran, et les deux colonnes finissent à la même hauteur.
+- Dans « Cours », chaque texte est au-dessus de son écran. Sur ordinateur, les deux colonnes finissent à la même hauteur ; en largeur de tablette, la vente prend toute la rangée.
+- `Rail` : une rangée d'étapes ou de cartes qui défile de côté, au doigt, avec deux flèches dès 640 px. Au téléphone, elle garde la page courte malgré ses captures.
+- « Et aussi, déjà prêt » : mosaïque de cartes dès 1 120 px, `Rail` en dessous. L'écran sort par le bas de sa carte, et la rangée prend la hauteur du plus haut : rien ne coupe une capture.
 - Cartes à 18 px, tuiles à 12 px, champs à 10 px, boutons en pilule. Aucun pointillé, aucune ombre de couleur.
 - Le logo : l'initiale à l'encre sur un carré jaune, comme dans l'application. Provisoire tant que le nom n'est pas confirmé.
 - Le dernier appel : cinq cahiers, un par jour, celui de lundi ouvert.
@@ -72,7 +74,7 @@ Cinq règles :
 
 - Vouvoiement, phrases courtes, verbes concrets. Pas de tiret long.
 - Un seul geste principal, « Réserver ma démo », partout avec les mêmes mots.
-- Chaque écran montré est une capture de l'application ; aucun n'est dessiné.
+- Chaque écran montré est une capture de l'application ; aucun n'est dessiné. Il finit entre deux lignes, et la phrase à côté ne dit que ce qu'on y voit. Fichiers et cadrages : `src/assets/ecrans/PROVENANCE.md`.
 - Ce qui manque se dit : liste « à venir », indicateurs à prouver soi-même, question sur les devis et factures. Une fonction écrite mais pas encore essayée pour de vrai reste « à venir ».
 
 ## Mouvement
