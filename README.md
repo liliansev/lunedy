@@ -60,4 +60,6 @@ Le `Dockerfile` construit une image qui applique les migrations puis sert l'appl
 
 ## Licence
 
-La licence n'est pas encore choisie. En attendant, le code est visible, sans autorisation de réutilisation.
+Lunedy est un logiciel libre, sous [GNU Affero General Public License, version 3](LICENSE) (AGPL-3.0). Vous pouvez l'utiliser, le modifier et le redistribuer ; si vous proposez une version modifiée en ligne, vous donnez accès à son code source, sous la même licence.
+
+Le nom et le logo Lunedy ne sont pas couverts par cette licence.
