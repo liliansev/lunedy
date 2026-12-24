@@ -46,5 +46,8 @@ export async function register() {
     // Pack Qualiopi : questionnaire de satisfaction à froid envoyé 90 jours après la fin de session (lib/qualiopi/froid.ts)
     const { demarrerQuestionnairesFroid } = await import("@/lib/qualiopi/froid");
     demarrerQuestionnairesFroid();
+    // Inscrits actifs du mois, et mois terminés figés (lib/inscrits-actifs.ts)
+    const { demarrerInscritsActifs } = await import("@/lib/inscrits-actifs");
+    demarrerInscritsActifs();
   }
 }

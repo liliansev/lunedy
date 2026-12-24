@@ -222,7 +222,7 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
         ...(c.fin > maintenant
           ? alerteSansSalle(
               c.salles,
-              s.stagiaires.filter((st) => st.statut !== "ABANDON").map((st) => st.id),
+              s.stagiaires.filter((st) => st.statut !== "ABANDON" && !c.nonAttendus.includes(st.id)).map((st) => ({ id: st.id, nom: st.user.name })),
             )
           : []),
       ],
@@ -354,6 +354,7 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
                 stagiaires={s.stagiaires.map((st) => ({
                   id: st.id,
                   nom: st.user.name,
+                  actif: st.statut !== "ABANDON",
                   signatures: Object.fromEntries(Object.entries(st.signatures).map(([c, d]) => [c, heure(d)])),
                 }))}
                 lives={lives.map((l) => ({ id: l.id, libelle: `${jourAvecAnnee(l.debut)} · ${l.titre}` }))}
@@ -398,6 +399,7 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
                 stagiaires={s.stagiaires.map((st) => ({
                   id: st.id,
                   nom: st.user.name,
+                  actif: st.statut !== "ABANDON",
                   modele: modeleConvention(st),
                   tarifCentimes: st.tarifCentimes,
                   entreprise: st.entreprise,

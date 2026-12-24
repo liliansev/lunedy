@@ -129,7 +129,8 @@ export default async function PageLecon({ params, searchParams }: PageProps<"/fo
     if (moduleId) after(() => marquerTerminee(utilisateur.id, { id: lecon.id, moduleId }).catch((e) => console.error("[ateliers] leçon non validée", e)));
   }
   // Présence du jour pour les statistiques, enregistrée après la réponse ; l'administration ne compte pas.
-  if (utilisateur.role === "ELEVE") after(() => noterVisite(utilisateur.id).catch((erreur) => console.error("[visites] présence non notée", erreur)));
+  if (utilisateur.role === "ELEVE")
+    after(() => noterVisite(utilisateur.id, formation.id).catch((erreur) => console.error("[visites] présence non notée", erreur)));
 
   // Leçons dans l'ordre : une suivante qui n'attend que celle-ci garde son lien, actif dès que celle-ci est faite
   // (ActionsLecon) ; bloquée par une autre leçon, elle le dit (suivanteBloqueePar).

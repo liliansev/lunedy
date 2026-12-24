@@ -14,6 +14,8 @@ Projet en construction : première base de l'application, pas encore une version
 - **Facturation** : brouillons de facture créés depuis une session dans Pennylane ou Qonto, avec le compte de l'organisme. Lunedy n'émet ni devis ni facture.
 - **Quatre espaces** : administration, élève, formateur, jury. Nom, logo et couleur réglables par organisme.
 
+- **Plusieurs organismes** : une base de données par organisme sur un même serveur, une offre (Formation ou Qualiopi) et le compte des inscrits actifs du mois, calculé puis arrêté tout seul.
+
 Les modèles de documents et le tableau Qualiopi aident à préparer un audit ; ils sont à faire relire et ne garantissent pas une certification.
 
 ## Lancer en local
@@ -48,7 +50,7 @@ pnpm exec tsx scripts/qa/facturation.ts   # Pennylane et Qonto, contre une fauss
 ESSAI_POSTGRES_URL=postgresql://postgres:postgres@127.0.0.1:5432/postgres pnpm test:achat
 ```
 
-Le dernier rejoue un achat fictif de bout en bout dans une base jetable.
+Le dernier rejoue un achat fictif de bout en bout dans une base jetable. `scripts/qa/inscrits-actifs.ts`, avec la même variable, éprouve la règle de l'inscrit actif. Test de charge et mesures : `scripts/charge/README.md`.
 
 ## Mettre en ligne
 

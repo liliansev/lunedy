@@ -437,7 +437,7 @@ function AvisRejoindre({
     },
     choisir: {
       titre: "Choisissez votre salle",
-      texte: salles.length ? <>{nom} a plusieurs salles de réunion.</> : <>Les salles de ce live ne sont pas ouvertes{FINE}: rechargez la page.</>,
+      texte: salles.length ? <>{nom}</> : <>Les salles de ce live ne sont pas ouvertes{FINE}: rechargez la page.</>,
       action:
         live && salles.length ? (
           <div className="flex flex-wrap gap-2">
@@ -471,6 +471,27 @@ function AvisRejoindre({
         </Link>
       </AlertAction>
     </Alert>
+  );
+}
+
+// Live à plusieurs salles : un bouton par salle à la place de « Rejoindre le live », qui ne saurait pas laquelle ouvrir
+function SallesLive({ e, variante }: { e: EvenementAffiche; variante: "jaune" | "outline" }) {
+  return (
+    <div role="group" aria-label={`Salles de ${guillemets(e.titre)}`} className="flex flex-wrap gap-2">
+      {e.salles.map((s) => (
+        <a
+          key={s.id}
+          href={lienRejoindre(e.id, s.id)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(buttonVariants({ variant: variante }), "max-w-full")}
+        >
+          <Radio strokeWidth={1.75} aria-hidden="true" />
+          <span className="min-w-0 truncate">{typographie(s.libelle)}</span>
+          <span className="sr-only"> (nouvel onglet)</span>
+        </a>
+      ))}
+    </div>
   );
 }
 
@@ -558,11 +579,15 @@ function LigneDirect({ e, masquerTag }: { e: EvenementAffiche; masquerTag?: stri
               Le lien de la visio de {guillemets(e.titre)} est disponible.
             </span>
             {/* Un <a> et pas un <Link> : la route note la présence, elle ne doit jamais être préchargée. */}
-            <a href={e.rejoindre} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "jaune", size: "lg" })}>
-              <Radio className="icone-arcs size-[18px]" strokeWidth={1.75} aria-hidden="true" />
-              Rejoindre le live
-              <span className="sr-only"> (nouvel onglet)</span>
-            </a>
+            {e.salles.length ? (
+              <SallesLive e={e} variante="jaune" />
+            ) : (
+              <a href={e.rejoindre} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "jaune", size: "lg" })}>
+                <Radio className="icone-arcs size-[18px]" strokeWidth={1.75} aria-hidden="true" />
+                Rejoindre le live
+                <span className="sr-only"> (nouvel onglet)</span>
+              </a>
+            )}
             <span className="text-xs text-on-canvas-2">
               Commencé à <span className="font-medium text-on-canvas tabular-nums">{heure(e.debut)}</span>
             </span>
@@ -626,11 +651,15 @@ function Ligne({ e, adresse, masquerTag }: { e: EvenementAffiche; adresse: strin
               <span role="status" className="sr-only">
                 Le lien de la visio de {guillemets(e.titre)} est disponible.
               </span>
-              <a href={e.rejoindre} target="_blank" rel="noopener noreferrer" className={buttonVariants()}>
-                <Radio strokeWidth={1.75} aria-hidden="true" />
-                Rejoindre le live
-                <span className="sr-only"> (nouvel onglet)</span>
-              </a>
+              {e.salles.length ? (
+                <SallesLive e={e} variante="outline" />
+              ) : (
+                <a href={e.rejoindre} target="_blank" rel="noopener noreferrer" className={buttonVariants()}>
+                  <Radio strokeWidth={1.75} aria-hidden="true" />
+                  Rejoindre le live
+                  <span className="sr-only"> (nouvel onglet)</span>
+                </a>
+              )}
               <span className="text-xs text-ink-3">
                 {passe ? "Terminé à " : "Commence à "}
                 <span className="font-medium text-ink-2 tabular-nums">{heure(passe ? e.fin : e.debut)}</span>
