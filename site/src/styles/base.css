@@ -1,0 +1,277 @@
+/* Jetons et bases de la page. La charte complète est dans docs/DESIGN-LP.md. */
+
+:root {
+  color-scheme: light;
+
+  /* Le tableau de la salle, la craie, le papier */
+  --tableau: #103c30;
+  --tableau-fonce: #0b2d24;
+  --craie: #f5f7f2;
+  --craie-2: #bcd1c7;
+  --papier: #ffffff;
+  --fond: #edf1ef;
+  --encre: #14201b;
+  --encre-2: #45554e;
+  --filet: #d2dbd6;
+  --filet-fort: #84968d;
+
+  /* La liasse : le double jaune, le double rose. Le bleu ne sert qu'au stylo. */
+  --jaune: #ffdf6b;
+  --jaune-appui: #f5cd3d;
+  --rose: #f6c3cc;
+  --rose-clair: #fbe3e7;
+  --bleu: #2340c7;
+  --marge: #d6556a;
+  --sapin: #17624c;
+
+  --titres: "Familjen Grotesk Variable", "Helvetica Neue", Arial, sans-serif;
+  --texte: "Atkinson Hyperlegible Next Variable", "Helvetica Neue", Arial, sans-serif;
+  --code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --t-petit: 0.9375rem;
+  --t-texte: 1.0625rem;
+  --t-chapo: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  --t-h3: clamp(1.25rem, 1.18rem + 0.3vw, 1.4375rem);
+  --t-h2: clamp(1.9375rem, 1.55rem + 1.75vw, 3rem);
+
+  --bord: 20px;
+  --section: clamp(72px, 9vw, 128px);
+  --tete: clamp(32px, 4vw, 56px);
+  --coin: 3px;
+  --ombre-feuille: 0 1px 1px rgb(8 32 25 / 0.12), 0 12px 32px -12px rgb(8 32 25 / 0.35);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --bord: 40px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--papier);
+  color: var(--encre);
+  font: 400 var(--t-texte) / 1.6 var(--texte);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+fieldset {
+  border: 0;
+  min-inline-size: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--titres);
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: var(--t-h2);
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+}
+
+h3 {
+  font-size: var(--t-h3);
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--bleu);
+  outline-offset: 3px;
+  border-radius: var(--coin);
+}
+
+.sur-tableau :focus-visible {
+  outline-color: var(--jaune);
+}
+
+/* Une feuille posée sur le tableau garde le contour bleu du papier */
+.sur-tableau .feuille :focus-visible {
+  outline-color: var(--bleu);
+}
+
+::selection {
+  background: var(--jaune);
+  color: var(--encre);
+}
+
+.cadre {
+  width: 100%;
+  max-width: calc(1200px + 2 * var(--bord));
+  margin-inline: auto;
+  padding-inline: var(--bord);
+}
+
+.section {
+  padding-block: var(--section);
+}
+
+.section-fond {
+  background: var(--fond);
+}
+
+.tete {
+  max-width: 46rem;
+  margin-bottom: var(--tete);
+}
+
+.chapo {
+  margin-top: 18px;
+  max-width: 38rem;
+  font-size: var(--t-chapo);
+  line-height: 1.5;
+  color: var(--encre-2);
+}
+
+.sur-tableau {
+  background-color: var(--tableau);
+  color: var(--craie);
+}
+
+.lu-seulement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Le geste principal */
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 12px 24px;
+  border: 2px solid transparent;
+  border-radius: var(--coin);
+  background: var(--tableau);
+  color: var(--craie);
+  font: 600 1.0625rem / 1.2 var(--texte);
+  text-decoration: none;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    transform 140ms ease;
+}
+
+.bouton:hover {
+  background: var(--sapin);
+}
+
+.bouton:active {
+  transform: translateY(1px);
+}
+
+.bouton-jaune {
+  background: var(--jaune);
+  color: var(--encre);
+}
+
+.bouton-jaune:hover {
+  background: var(--jaune-appui);
+}
+
+.lien {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+}
+
+.lien:hover {
+  text-decoration-thickness: 3px;
+}
+
+/* Les vrais écrans de l'application */
+.ecran {
+  overflow: hidden;
+  border: 1px solid var(--filet);
+  border-radius: var(--coin);
+  background: #fcfcfc;
+}
+
+.ecran img {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

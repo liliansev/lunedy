@@ -1,0 +1,219 @@
+---
+import { euros, PREMIER_PRIX } from "@/donnees/offres";
+import { ACTION, LIEN_CODE, LIEN_DEMO } from "@/donnees/site";
+import FeuilleCours from "./FeuilleCours.astro";
+import FeuilleEmargement from "./FeuilleEmargement.astro";
+---
+
+<section class="hero sur-tableau" id="haut" aria-labelledby="promesse">
+  <div class="cadre dedans">
+    <div class="propos">
+      <h1 id="promesse">
+        <span>Vos cours en ligne,</span>
+        <span>et les preuves Qualiopi</span>
+        <span>quand il vous en faut</span>
+      </h1>
+      <p class="chapo">
+        Lunedy est une plateforme de formation open source. Vendez et donnez vos cours. Si vous êtes certifié Qualiopi, ajoutez les
+        sessions, l'émargement, les jurys et le dossier d'audit.
+      </p>
+      <div class="gestes">
+        <a class="bouton bouton-jaune" href={LIEN_DEMO} data-action>{ACTION}</a>
+        <a class="lien" href={LIEN_CODE}>Voir le code sur GitHub</a>
+      </div>
+      <p class="frein">Dès {euros(PREMIER_PRIX)} HT par mois, sans engagement.</p>
+    </div>
+
+    <div class="demo" data-demo>
+      <div class="onglets" role="tablist" aria-label="Essayer Lunedy">
+        <button type="button" role="tab" id="onglet-qualiopi" aria-controls="demo-qualiopi" aria-selected="true">Avec Qualiopi</button>
+        <button type="button" role="tab" id="onglet-formation" aria-controls="demo-formation" aria-selected="false" tabindex="-1">
+          Cours seulement
+        </button>
+      </div>
+      <div class="feuilles">
+        <div role="tabpanel" id="demo-qualiopi" aria-labelledby="onglet-qualiopi"><FeuilleEmargement /></div>
+        <div role="tabpanel" id="demo-formation" aria-labelledby="onglet-formation" data-ferme inert><FeuilleCours /></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    --h1: clamp(1.525rem, 7.55vw, 2.5rem);
+    --carreau: calc(var(--h1) * 1.16);
+    --trait: rgb(245 247 242 / 0.075);
+    --trait-fin: rgb(245 247 242 / 0.032);
+    position: relative;
+    overflow: hidden;
+    /* Réglure Séyès, à la craie sur le tableau : une ligne forte par carreau, trois fines entre deux */
+    background-image:
+      linear-gradient(var(--trait) 1px, transparent 1px), linear-gradient(90deg, var(--trait) 1px, transparent 1px),
+      linear-gradient(var(--trait-fin) 1px, transparent 1px);
+    background-size:
+      100% var(--carreau),
+      var(--carreau) 100%,
+      100% calc(var(--carreau) / 4);
+    background-position:
+      0 0,
+      max(var(--bord), calc((100vw - 1200px) / 2)) 0,
+      0 0;
+  }
+
+  .dedans {
+    display: grid;
+    gap: 40px;
+    padding-block: var(--carreau) 40px;
+  }
+
+  h1 {
+    font-size: var(--h1);
+    line-height: var(--carreau);
+    letter-spacing: -0.03em;
+    text-wrap: nowrap;
+    /* L'encre des lettres s'assoit sur la ligne */
+    transform: translateY(calc(var(--h1) * 0.18));
+  }
+
+  h1 span {
+    display: block;
+  }
+
+  .hero .chapo {
+    margin-top: 28px;
+    max-width: 35rem;
+    color: var(--craie-2);
+  }
+
+  .gestes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+    margin-top: 28px;
+  }
+
+  .gestes .lien {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .frein {
+    margin-top: 12px;
+    color: var(--craie-2);
+    font-size: var(--t-petit);
+  }
+
+  .demo {
+    min-width: 0;
+    max-width: 560px;
+    padding-right: 12px;
+  }
+
+  .onglets {
+    display: flex;
+    gap: 4px;
+  }
+
+  .onglets button {
+    min-height: 46px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: var(--coin) var(--coin) 0 0;
+    background: #2a5447;
+    color: var(--craie);
+    font-weight: 600;
+    font-size: var(--t-petit);
+    white-space: nowrap;
+  }
+
+  .onglets button:hover {
+    background: #356354;
+  }
+
+  .onglets [aria-selected="true"],
+  .onglets [aria-selected="true"]:hover {
+    background: var(--papier);
+    color: var(--encre);
+  }
+
+  @media (max-width: 359px) {
+    .onglets button {
+      padding-inline: 13px;
+    }
+  }
+
+  .feuilles {
+    display: grid;
+  }
+
+  .feuilles > div {
+    display: grid;
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  .feuilles > [data-ferme] {
+    visibility: hidden;
+  }
+
+  @media (min-width: 640px) {
+    .hero {
+      --h1: clamp(2.5rem, 5.6vw, 3.25rem);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero {
+      --h1: clamp(2.625rem, 4.15vw, 3.5rem);
+      --carreau: calc(var(--h1) * 8 / 7);
+    }
+
+    .dedans {
+      grid-template-columns: minmax(0, 1fr) minmax(0, min(520px, 47vw));
+      gap: 48px;
+      align-items: start;
+      padding-block: var(--carreau) 40px;
+    }
+
+    .propos {
+      padding-top: calc(var(--carreau) * 1);
+    }
+
+    .hero .chapo {
+      margin-top: 44px;
+      max-width: 33rem;
+    }
+  }
+</style>
+
+<script>
+  // Deux publics, un seul choix : l'onglet règle aussi l'offre montrée dans les tarifs (événement « public »).
+  const demo = document.querySelector<HTMLElement>("[data-demo]");
+  const onglets = [...(demo?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [])];
+
+  const ouvrir = (choisi: HTMLButtonElement) => {
+    for (const o of onglets) {
+      const actif = o === choisi;
+      o.setAttribute("aria-selected", String(actif));
+      o.tabIndex = actif ? 0 : -1;
+      const panneau = document.getElementById(o.getAttribute("aria-controls")!)!;
+      panneau.toggleAttribute("data-ferme", !actif);
+      panneau.inert = !actif;
+    }
+    document.dispatchEvent(new CustomEvent("public", { detail: choisi.id.replace("onglet-", "") }));
+  };
+
+  onglets.forEach((o, i) => {
+    o.addEventListener("click", () => ouvrir(o));
+    o.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      e.preventDefault();
+      const suivant = onglets[(i + 1) % onglets.length]!;
+      ouvrir(suivant);
+      suivant.focus();
+    });
+  });
+</script>

@@ -1,0 +1,30 @@
+---
+// Un vrai écran de l'application : la version téléphone sous 640 px, la version ordinateur au-dessus.
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+type Props = { image: ImageMetadata; mobile: ImageMetadata; alt: string; tailles?: string; class?: string };
+const { image, mobile, alt, tailles = "(min-width: 1280px) 745px, 60vw", class: classe } = Astro.props;
+
+const [grande, moyenne, petite] = await Promise.all([
+  getImage({ src: image, width: image.width }),
+  getImage({ src: image, width: Math.round(image.width * 0.6) }),
+  getImage({ src: mobile, width: mobile.width }),
+]);
+---
+
+<div class:list={["ecran", classe]}>
+  <picture>
+    <source media="(max-width: 639px)" srcset={petite.src} width={mobile.width} height={mobile.height} />
+    <img
+      src={grande.src}
+      srcset={`${moyenne.src} ${Math.round(image.width * 0.6)}w, ${grande.src} ${image.width}w`}
+      sizes={tailles}
+      width={image.width}
+      height={image.height}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+    />
+  </picture>
+</div>

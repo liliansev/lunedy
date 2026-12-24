@@ -1,0 +1,55 @@
+---
+import { SIGNATURES } from "@/donnees/signatures";
+
+type Props = { de: keyof typeof SIGNATURES; depart?: number; class?: string };
+const { de, depart = 0, class: classe } = Astro.props;
+const { l, h, traits } = SIGNATURES[de];
+
+// Chaque trait commence quand le précédent finit, à vitesse de main à peu près constante
+const longueur = (d: string) => {
+  const n = (d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+  let total = 0;
+  for (let i = 2; i + 5 < n.length; i += 6) total += Math.hypot(n[i + 4]! - n[i - 2]!, n[i + 5]! - n[i - 1]!);
+  return total;
+};
+let instant = depart;
+const temps = traits.map((d) => {
+  const duree = 60 + longueur(d) * 0.9;
+  const debut = instant;
+  instant += duree + 30;
+  return `--debut:${Math.round(debut)}ms;--duree:${Math.round(duree)}ms`;
+});
+---
+
+<svg viewBox={`0 0 ${l} ${h}`} class:list={["signature", classe]} aria-hidden="true">
+  {traits.map((d, i) => <path d={d} pathLength="1" style={temps[i]} />)}
+</svg>
+
+<style>
+  .signature {
+    overflow: visible;
+  }
+
+  path {
+    fill: none;
+    stroke: var(--bleu);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1 1;
+    animation: ecrire var(--duree) var(--debut) linear backwards;
+  }
+
+  @keyframes ecrire {
+    from {
+      stroke-dashoffset: 1;
+      opacity: 0;
+    }
+    1% {
+      opacity: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

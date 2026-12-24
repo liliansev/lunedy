@@ -1,0 +1,163 @@
+---
+import { Image } from "astro:assets";
+import { PERSONNAGES } from "@/donnees/personnages";
+import Ecran from "./Ecran.astro";
+
+const gens = Object.entries(PERSONNAGES);
+---
+
+<section class="section" id="equipe" aria-labelledby="titre-equipe">
+  <div class="cadre">
+    <header class="tete">
+      <h2 id="titre-equipe">Chacun a son espace, la session est la même</h2>
+      <p class="chapo">Choisissez une personne pour voir ce qu'elle voit.</p>
+    </header>
+
+    <div class="photo" role="tablist" aria-label="Les personnes d'une session" data-trombinoscope>
+      {
+        gens.map(([cle, p], i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`personne-${cle}`}
+            aria-controls={`espace-${cle}`}
+            aria-selected={i === 0 ? "true" : "false"}
+            tabindex={i === 0 ? 0 : -1}
+          >
+            <Image src={p.portrait} alt="" width={380} height={380} loading="lazy" />
+            <span class="nom">{p.prenom}</span>
+            <span class="role">{p.role}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="espaces">
+      {
+        gens.map(([cle, p], i) => (
+          <div role="tabpanel" id={`espace-${cle}`} aria-labelledby={`personne-${cle}`} hidden={i > 0}>
+            <div class="texte">
+              <h3>{p.titre}</h3>
+              <p>{p.texte}</p>
+            </div>
+            <Ecran image={p.ecran} mobile={p.ecranMobile} alt={p.alt} tailles="(min-width: 1280px) 780px, (min-width: 960px) 62vw, 90vw" />
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .photo {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  button {
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 12px;
+    border: 0;
+    border-bottom: 4px solid var(--filet);
+    background: none;
+    text-align: left;
+    transition: border-color 140ms ease;
+  }
+
+  button img {
+    width: 100%;
+    margin-bottom: 10px;
+    border-radius: 2px;
+    filter: saturate(0.55);
+    transition: filter 160ms ease;
+  }
+
+  button:hover {
+    border-color: var(--filet-fort);
+  }
+
+  button:hover img,
+  button[aria-selected="true"] img {
+    filter: none;
+  }
+
+  button[aria-selected="true"] {
+    border-color: var(--sapin);
+  }
+
+  .nom {
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .role {
+    color: var(--encre-2);
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .espaces {
+    margin-top: 32px;
+  }
+
+  .espaces > div:not([hidden]) {
+    display: grid;
+    gap: 22px;
+  }
+
+  .texte p {
+    margin-top: 10px;
+    max-width: 34rem;
+    color: var(--encre-2);
+  }
+
+  @media (min-width: 640px) {
+    .photo {
+      gap: 16px;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .photo {
+      grid-template-columns: repeat(6, 1fr);
+    }
+  }
+
+  @media (min-width: 960px) {
+    .espaces {
+      margin-top: 48px;
+    }
+
+    .espaces > div:not([hidden]) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.05fr);
+      gap: 48px;
+      align-items: start;
+    }
+  }
+</style>
+
+<script>
+  const liste = document.querySelector("[data-trombinoscope]");
+  const onglets = [...(liste?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [])];
+  const ouvrir = (choisi: HTMLButtonElement) => {
+    for (const o of onglets) {
+      const actif = o === choisi;
+      o.setAttribute("aria-selected", String(actif));
+      o.tabIndex = actif ? 0 : -1;
+      document.getElementById(o.getAttribute("aria-controls")!)!.hidden = !actif;
+    }
+  };
+  onglets.forEach((o, i) => {
+    o.addEventListener("click", () => ouvrir(o));
+    o.addEventListener("keydown", (e) => {
+      const pas = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      const cible = pas ? onglets.at((i + pas) % onglets.length) : { Home: onglets[0], End: onglets.at(-1) }[e.key];
+      if (!cible) return;
+      e.preventDefault();
+      ouvrir(cible);
+      cible.focus();
+    });
+  });
+</script>

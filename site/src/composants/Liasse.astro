@@ -1,0 +1,78 @@
+---
+// Une feuille et ses deux doubles. Tant que le geste n'est pas fait, les doubles dépassent à peine ; ils sortent
+// quand la liasse porte data-fait. La place est réservée : rien ne bouge autour.
+type Props = { jaune: string; rose: string; class?: string };
+const { jaune, rose, class: classe } = Astro.props;
+---
+
+<div class:list={["liasse", classe]} data-liasse>
+  <div class="feuille"><slot /></div>
+  <p class="double jaune">{jaune}</p>
+  <p class="double rose">{rose}</p>
+</div>
+
+<style>
+  .liasse {
+    --bande: 50px;
+    display: grid;
+    position: relative;
+    width: 100%;
+    padding-bottom: calc(2 * var(--bande));
+  }
+
+  .feuille {
+    position: relative;
+    z-index: 3;
+    min-width: 0;
+    background: var(--papier);
+    color: var(--encre);
+    border-radius: 0 var(--coin) var(--coin) var(--coin);
+    box-shadow: var(--ombre-feuille);
+  }
+
+  .double {
+    position: absolute;
+    display: flex;
+    align-items: flex-end;
+    height: 220px;
+    padding: 0 20px;
+    border-radius: var(--coin);
+    color: var(--encre);
+    font-weight: 600;
+    font-size: var(--t-petit);
+    line-height: calc(var(--bande) - 2px);
+    transition: transform 520ms cubic-bezier(0.22, 0.8, 0.28, 1);
+  }
+
+  .jaune {
+    z-index: 2;
+    bottom: var(--bande);
+    left: 6px;
+    right: -6px;
+    background: var(--jaune);
+    transform: translateY(calc(8px - var(--bande)));
+    box-shadow: 0 1px 1px rgb(8 32 25 / 0.2);
+  }
+
+  .rose {
+    z-index: 1;
+    bottom: 0;
+    left: 12px;
+    right: -12px;
+    background: var(--rose);
+    transform: translateY(calc(16px - 2 * var(--bande)));
+  }
+
+  .liasse[data-fait] .double {
+    transform: none;
+  }
+
+  .liasse[data-fait] .rose {
+    transition-delay: 140ms;
+  }
+
+  /* Caché tant que rien n'est fait, pour l'œil comme pour la lecture d'écran */
+  .liasse:not([data-fait]) .double {
+    color: transparent;
+  }
+</style>

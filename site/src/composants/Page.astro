@@ -1,0 +1,36 @@
+---
+import "@fontsource-variable/familjen-grotesk/wght.css";
+import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+import "@/styles/base.css";
+import { DESCRIPTION, NOM, TITRE } from "@/donnees/site";
+import { typo } from "@/lib/typo";
+
+// Une image de partage demande une adresse complète : elle le devient dès que « site » est réglé dans astro.config.mjs.
+const partage = Astro.site ? new URL("partage.png", Astro.site).href : "partage.png";
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>{TITRE}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={typo(DESCRIPTION)} />
+    <!-- Page privée : à retirer seulement quand la marque et la licence sont réglées (README) -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#103c30" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content={NOM} />
+    <meta property="og:title" content={typo(TITRE)} />
+    <meta property="og:description" content={typo(DESCRIPTION)} />
+    <meta property="og:image" content={partage} />
+    <meta property="og:image:alt" content={typo("Une feuille d'émargement signée par un groupe en formation.")} />
+    {Astro.site && <link rel="canonical" href={Astro.site.href} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

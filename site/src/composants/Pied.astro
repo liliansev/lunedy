@@ -1,0 +1,68 @@
+---
+import { LIEN_CODE } from "@/donnees/site";
+import Marque from "./Marque.astro";
+---
+
+<footer>
+  <div class="cadre">
+    <div class="haut">
+      <Marque />
+      <nav aria-label="Pied de page">
+        <a class="lien" href="#cours">Cours</a>
+        <a class="lien" href="#qualiopi">Qualiopi</a>
+        <a class="lien" href="#tarifs">Tarifs</a>
+        <a class="lien" href="#questions">Questions</a>
+        <a class="lien" href={LIEN_CODE}>GitHub</a>
+      </nav>
+    </div>
+    <p>
+      Les personnes et les organismes montrés sur cette page sont imaginés. Les écrans viennent de l'application, avec des données fictives.
+      Qualiopi est une marque du ministère du Travail : Lunedy n'est ni certifié ni recommandé par lui.
+    </p>
+    <p>Un projet de Lilian Sevoumian.</p>
+  </div>
+</footer>
+
+<style>
+  footer {
+    padding-block: 40px 48px;
+    background: var(--tableau-fonce);
+    color: var(--craie-2);
+    font-size: var(--t-petit);
+  }
+
+  .haut {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 32px;
+    margin-bottom: 28px;
+    color: var(--craie);
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 22px;
+    font-size: 1rem;
+  }
+
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  p {
+    max-width: 44rem;
+  }
+
+  p + p {
+    margin-top: 10px;
+  }
+
+  :focus-visible {
+    outline-color: var(--jaune);
+  }
+</style>

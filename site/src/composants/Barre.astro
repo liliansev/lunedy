@@ -1,0 +1,113 @@
+---
+import { ACTION, LIEN_DEMO } from "@/donnees/site";
+import Marque from "./Marque.astro";
+---
+
+<header class="barre sur-tableau">
+  <div class="cadre dedans">
+    <a href="#haut" class="accueil" aria-label="Lunedy, haut de la page"><Marque /></a>
+    <nav aria-label="Dans cette page">
+      <a href="#cours">Cours</a>
+      <a href="#qualiopi">Qualiopi</a>
+      <a href="#tarifs">Tarifs</a>
+    </nav>
+    <a class="action" href={LIEN_DEMO} data-action-barre>{ACTION}</a>
+  </div>
+</header>
+
+<style>
+  .barre {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-bottom: 1px solid rgb(245 247 242 / 0.14);
+  }
+
+  .dedans {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    min-height: 68px;
+  }
+
+  .accueil {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin-right: auto;
+    text-decoration: none;
+  }
+
+  nav {
+    display: none;
+    gap: 4px;
+  }
+
+  nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 12px;
+    color: var(--craie-2);
+    text-decoration: none;
+  }
+
+  nav a:hover {
+    color: var(--craie);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.35em;
+  }
+
+  .action {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1.5px solid rgb(245 247 242 / 0.5);
+    border-radius: var(--coin);
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease;
+  }
+
+  .action:hover {
+    border-color: var(--craie);
+  }
+
+  /* Le bouton principal du haut de page a quitté l'écran : celui de la barre prend le relais */
+  .action[data-relais] {
+    border-color: var(--jaune);
+    background: var(--jaune);
+    color: var(--encre);
+  }
+
+  @media (min-width: 768px) {
+    nav {
+      display: flex;
+    }
+  }
+
+  @media (max-width: 359px) {
+    .action {
+      padding-inline: 12px;
+      font-size: 0.9375rem;
+    }
+  }
+</style>
+
+<script>
+  // Un seul bouton plein à l'écran : celui de la barre se remplit quand aucun autre n'est visible.
+  const barre = document.querySelector<HTMLElement>("[data-action-barre]");
+  const principaux = document.querySelectorAll("[data-action]");
+  const visibles = new Set<Element>();
+  const veille = new IntersectionObserver((entrees) => {
+    for (const e of entrees) e.isIntersecting ? visibles.add(e.target) : visibles.delete(e.target);
+    barre?.toggleAttribute("data-relais", visibles.size === 0);
+  });
+  principaux.forEach((p) => veille.observe(p));
+</script>

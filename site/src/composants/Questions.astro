@@ -1,0 +1,92 @@
+---
+import { QUESTIONS } from "@/donnees/questions";
+---
+
+<section class="section" id="questions" aria-labelledby="titre-questions">
+  <div class="cadre deux">
+    <h2 id="titre-questions">Vos questions avant de signer</h2>
+    <div class="liste">
+      {
+        QUESTIONS.map((q) => (
+          <details name="questions">
+            <summary>
+              {q.question}
+              <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+                <path d="M9 2h2v16H9z" class="debout" />
+                <path d="M2 9h16v2H2z" />
+              </svg>
+            </summary>
+            <p>{q.reponse}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .deux {
+    display: grid;
+    gap: 32px;
+  }
+
+  .liste {
+    border-top: 2px solid var(--encre);
+  }
+
+  details {
+    border-bottom: 1px solid var(--filet);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 64px;
+    padding-block: 14px;
+    font-weight: 600;
+    font-size: 1.125rem;
+    line-height: 1.35;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+  }
+
+  svg {
+    flex: none;
+    fill: var(--sapin);
+  }
+
+  .debout {
+    transform-origin: center;
+    transition: transform 160ms ease;
+  }
+
+  [open] .debout {
+    transform: scaleY(0);
+  }
+
+  details p {
+    max-width: 40rem;
+    padding-bottom: 22px;
+    color: var(--encre-2);
+  }
+
+  @media (min-width: 960px) {
+    .deux {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+      gap: 48px;
+      align-items: start;
+    }
+  }
+</style>

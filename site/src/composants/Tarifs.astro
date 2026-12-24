@@ -1,0 +1,430 @@
+---
+import { enChiffres, euros, HEBERGEMENT_COMPREND, INSTALLATION, MOIS_PAYES_A_LANNEE, OFFRES, PALIER_PAR_DEFAUT, PALIERS, type CleOffre } from "@/donnees/offres";
+import { ACTION, LIEN_CODE, LIEN_DEMO } from "@/donnees/site";
+
+const cles = Object.keys(OFFRES) as CleOffre[];
+const depart = PALIERS[PALIER_PAR_DEFAUT]!;
+const dernier = PALIERS.at(-1)!;
+---
+
+<section class="section section-fond" id="tarifs" aria-labelledby="titre-tarifs">
+  <div class="cadre">
+    <header class="tete">
+      <h2 id="titre-tarifs">Vous payez pour les stagiaires qui se forment</h2>
+      <p class="chapo">Les inscrits qui ne viennent jamais ne comptent pas. Votre équipe, vos formateurs et vos jurés non plus.</p>
+    </header>
+
+    <div class="heberge" data-tarifs>
+      <form>
+        <table>
+          <caption class="lu-seulement">Prix par mois, hors taxes, selon le nombre de stagiaires actifs. Choisissez une case.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Stagiaires actifs<span class="par-mois"> par mois</span></th>
+              {
+                cles.map((c) => (
+                  <th scope="col">
+                    <span class="offre">{OFFRES[c].nom}</span>
+                    <span class="pour">{OFFRES[c].pour}</span>
+                  </th>
+                ))
+              }
+            </tr>
+          </thead>
+          <tbody>
+            {
+              PALIERS.map((p, i) => (
+                <tr>
+                  <th scope="row">
+                    <span class="jusqua">Jusqu'à </span>
+                    {enChiffres(p.jusqua)}
+                  </th>
+                  {cles.map((c) => (
+                    <td>
+                      <label>
+                        <input
+                          type="radio"
+                          name="tarif"
+                          value={`${c}-${i}`}
+                          checked={c === "qualiopi" && i === PALIER_PAR_DEFAUT}
+                          data-offre={c}
+                          data-prix={p[c]}
+                          data-jusqua={p.jusqua}
+                        />
+                        {euros(p[c])}
+                      </label>
+                    </td>
+                  ))}
+                </tr>
+              ))
+            }
+            <tr class="devis">
+              <th scope="row">Au-delà<span class="par-mois"> de {enChiffres(dernier.jusqua)}</span></th>
+              <td colspan="2">Sur devis</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="actif">
+          <strong>Un stagiaire actif</strong> a suivi sa formation au moins une fois dans le mois : une leçon ouverte, une feuille signée, un live,
+          un quiz, un livrable ou un passage devant le jury.
+        </p>
+      </form>
+
+      <div class="devis-feuille" data-feuille data-offre="qualiopi">
+        <p class="nom">Offre <span data-nom>{OFFRES.qualiopi.nom}</span></p>
+        <p class="prix" aria-live="polite">
+          <span data-prix>{euros(depart.qualiopi)}</span>
+          <small>HT par mois</small>
+        </p>
+        <p class="annee">
+          Jusqu'à <span data-jusqua>{enChiffres(depart.jusqua)}</span> stagiaires actifs. À l'année,{" "}
+          <span data-annee>{euros(depart.qualiopi * MOIS_PAYES_A_LANNEE)}</span> : deux mois offerts.
+        </p>
+        {
+          cles.map((c) => (
+            <ul data-compris={c} hidden={c !== "qualiopi"}>
+              {OFFRES[c].compris.map((l) => (
+                <li>{l}</li>
+              ))}
+            </ul>
+          ))
+        }
+        <a class="bouton" href={LIEN_DEMO} data-action>{ACTION}</a>
+        <p class="compris">{HEBERGEMENT_COMPREND}</p>
+      </div>
+    </div>
+
+    <h3 class="chez-vous">Ou sur votre propre serveur</h3>
+    <div class="autres">
+      <article>
+        <h4>Installé par nous</h4>
+        <p class="montant">{euros(INSTALLATION.prix)} HT <small>une fois, puis {euros(INSTALLATION.maintenance)} HT par mois de maintenance</small></p>
+        <p>
+          Un serveur, votre domaine, une prise en main et 30 jours de corrections. Toutes les fonctions, jusqu'à {INSTALLATION.jusqua} stagiaires
+          actifs, puis sur devis.
+        </p>
+      </article>
+      <article>
+        <h4>Installé par vous</h4>
+        <p class="montant">{euros(0)} <small>tout le code, sans limite</small></p>
+        <p>
+          Le serveur, les e-mails, les mises à jour et les sauvegardes sont à votre charge. L'entraide se fait en public,{" "}
+          <a class="lien" href={LIEN_CODE}>sur GitHub</a>.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .heberge {
+    display: grid;
+    gap: 28px;
+  }
+
+  form {
+    min-width: 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--papier);
+    font-variant-numeric: tabular-nums;
+  }
+
+  th {
+    font-weight: 400;
+    text-align: left;
+  }
+
+  thead th {
+    padding: 16px 12px 14px;
+    border-bottom: 2px solid var(--encre);
+    vertical-align: bottom;
+    line-height: 1.3;
+  }
+
+  thead th:first-child {
+    color: var(--encre-2);
+    font-size: var(--t-petit);
+  }
+
+  thead th + th {
+    text-align: right;
+  }
+
+  .offre {
+    display: block;
+    font: 600 1.25rem / 1.2 var(--titres);
+    letter-spacing: -0.012em;
+  }
+
+  .pour {
+    display: block;
+    color: var(--encre-2);
+    font-size: 0.875rem;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--filet);
+  }
+
+  tbody th {
+    padding: 0 12px;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 0;
+  }
+
+  label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: 56px;
+    padding-inline: 12px;
+    font-weight: 600;
+    font-size: 1.125rem;
+    cursor: pointer;
+  }
+
+  label input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  label:hover {
+    background: var(--fond);
+  }
+
+  label:has(:checked) {
+    background: var(--tableau);
+    color: var(--craie);
+  }
+
+  label:has(:focus-visible) {
+    outline: 3px solid var(--bleu);
+    outline-offset: 2px;
+  }
+
+  .devis {
+    border-bottom: 0;
+  }
+
+  .devis th,
+  .devis td {
+    height: 56px;
+    padding-inline: 12px;
+  }
+
+  .devis td {
+    text-align: right;
+  }
+
+  .actif {
+    margin-top: 16px;
+    max-width: 38rem;
+    color: var(--encre-2);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .actif strong {
+    color: var(--encre);
+  }
+
+  /* Le double jaune pour Qualiopi, la feuille blanche pour Formation */
+  .devis-feuille {
+    display: flex;
+    flex-direction: column;
+    padding: 24px 20px 24px;
+    border-radius: var(--coin);
+    background: var(--papier);
+    transition: background-color 200ms ease;
+  }
+
+  .devis-feuille[data-offre="qualiopi"] {
+    background: var(--jaune);
+  }
+
+  .nom {
+    font: 600 1.25rem / 1.2 var(--titres);
+  }
+
+  .prix {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 12px;
+    margin-top: 10px;
+    font: 600 clamp(3.5rem, 2.6rem + 3.4vw, 5.25rem) / 1 var(--titres);
+    letter-spacing: -0.045em;
+  }
+
+  .prix small,
+  .montant small {
+    font: 400 1.0625rem / 1.4 var(--texte);
+    letter-spacing: 0;
+  }
+
+  .annee {
+    margin-top: 10px;
+  }
+
+  .devis-feuille ul {
+    margin-block: 20px 24px;
+  }
+
+  .devis-feuille li {
+    padding-block: 10px;
+    border-top: 1px solid rgb(20 32 27 / 0.22);
+    line-height: 1.4;
+  }
+
+  .devis-feuille .bouton {
+    margin-top: auto;
+  }
+
+  .compris {
+    margin-top: 14px;
+    font-size: var(--t-petit);
+    line-height: 1.45;
+  }
+
+  .chez-vous {
+    margin: clamp(48px, 6vw, 72px) 0 20px;
+  }
+
+  .autres {
+    display: grid;
+    gap: 16px;
+  }
+
+  .autres article {
+    padding: 22px 20px 24px;
+    border-radius: var(--coin);
+    background: var(--papier);
+  }
+
+  h4 {
+    margin: 0;
+    font: 600 1.125rem / 1.3 var(--titres);
+  }
+
+  .montant {
+    margin: 8px 0 12px;
+    font: 600 2rem / 1.2 var(--titres);
+    letter-spacing: -0.025em;
+  }
+
+  .montant small {
+    display: block;
+  }
+
+  .autres article > p:last-child {
+    color: var(--encre-2);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .autres .lien {
+    color: var(--encre);
+  }
+
+  @media (max-width: 479px) {
+    .jusqua,
+    .par-mois {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+
+    .pour {
+      display: none;
+    }
+
+    .offre {
+      font-size: 1.125rem;
+    }
+
+    thead th,
+    tbody th,
+    label,
+    .devis th,
+    .devis td {
+      padding-inline: 10px;
+    }
+  }
+
+  @media (min-width: 640px) {
+    thead th,
+    tbody th,
+    label,
+    .devis th,
+    .devis td {
+      padding-inline: 20px;
+    }
+
+    .devis-feuille,
+    .autres article {
+      padding-inline: 28px;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .autres {
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .heberge {
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+      gap: 32px;
+      align-items: stretch;
+    }
+
+    .devis-feuille {
+      padding: 32px 36px;
+    }
+  }
+</style>
+
+<script>
+  import { enChiffres, euros, MOIS_PAYES_A_LANNEE, OFFRES, type CleOffre } from "@/donnees/offres";
+  import { typo } from "@/lib/typo";
+
+  const tarifs = document.querySelector<HTMLElement>("[data-tarifs]");
+  if (tarifs) {
+    const feuille = tarifs.querySelector<HTMLElement>("[data-feuille]")!;
+    const ecrire = (nom: string, texte: string) => (feuille.querySelector(`[data-${nom}]`)!.textContent = typo(texte));
+
+    const montrer = () => {
+      const choix = tarifs.querySelector<HTMLInputElement>("input:checked")!;
+      const offre = choix.dataset.offre as CleOffre;
+      const prix = Number(choix.dataset.prix);
+      feuille.dataset.offre = offre;
+      ecrire("nom", OFFRES[offre].nom);
+      ecrire("prix", euros(prix));
+      ecrire("jusqua", enChiffres(Number(choix.dataset.jusqua)));
+      ecrire("annee", euros(prix * MOIS_PAYES_A_LANNEE));
+      feuille.querySelectorAll<HTMLElement>("[data-compris]").forEach((l) => (l.hidden = l.dataset.compris !== offre));
+    };
+    tarifs.addEventListener("change", montrer);
+
+    // L'onglet choisi en haut de page mène à la bonne colonne, au même palier
+    document.addEventListener("public", (e) => {
+      const palier = tarifs.querySelector<HTMLInputElement>("input:checked")!.value.split("-")[1];
+      const cible = tarifs.querySelector<HTMLInputElement>(`input[value="${(e as CustomEvent<string>).detail}-${palier}"]`);
+      if (!cible) return;
+      cible.checked = true;
+      montrer();
+    });
+  }
+</script>

@@ -1,0 +1,44 @@
+import { euros, INSTALLATION, PALIERS } from "./offres";
+
+export type Question = { question: string; reponse: string };
+
+const premier = PALIERS[0]!;
+
+export const QUESTIONS: readonly Question[] = [
+  {
+    question: "Je ne suis pas certifié Qualiopi, Lunedy est fait pour moi ?",
+    reponse: `Oui. L'offre Formation contient les cours, la vente, les accès et les attestations, dès ${euros(premier.formation)} par mois. Le jour où vous préparez la certification, vous passez à l'offre Qualiopi et vous gardez vos cours, vos stagiaires et leur progression.`,
+  },
+  {
+    question: "Lunedy garantit-il ma certification ?",
+    reponse:
+      "Non, et aucun logiciel ne le peut. Lunedy range vos preuves et vous dit ce qui manque, indicateur par indicateur. La décision revient à votre certificateur.",
+  },
+  {
+    question: "L'émargement en ligne sera-t-il accepté ?",
+    reponse:
+      "C'est une signature électronique simple : le tracé, l'heure, l'adresse IP et une empreinte sont gardés pour chaque créneau. Montrez un exemple à votre certificateur ou à votre financeur avant votre première session. Vous pouvez aussi en signer un pendant la démo.",
+  },
+  {
+    question: "Faites-vous les devis, les factures et le CPF ?",
+    reponse:
+      "Pas encore. Gardez votre outil de facturation : des liens avec Qonto, Pennylane et d'autres sont prévus. Lunedy n'est pas relié à Mon Compte Formation.",
+  },
+  {
+    question: "Où sont mes données ?",
+    reponse:
+      "Installé chez vous, Lunedy garde tout sur votre serveur et dans l'espace de fichiers que vous choisissez. Pour l'offre hébergée, le lieu d'hébergement sera écrit ici et dans le contrat avant le lancement.",
+  },
+  {
+    question: "Et si vous arrêtez Lunedy ?",
+    reponse: "Le code est public. Vous pouvez le faire tourner vous-même, ou demander à un autre prestataire de reprendre votre installation.",
+  },
+  {
+    question: "Faut-il un développeur pour l'installer soi-même ?",
+    reponse: `Il faut savoir tenir un serveur, une base PostgreSQL et des sauvegardes. Sinon, nous l'installons chez vous pour ${euros(INSTALLATION.prix)} HT, ou nous l'hébergeons.`,
+  },
+  {
+    question: "Mes formateurs et mes stagiaires doivent-ils installer quelque chose ?",
+    reponse: "Non. Tout s'ouvre dans le navigateur, au téléphone comme à l'ordinateur. Chacun se connecte par un lien reçu par e-mail.",
+  },
+];

@@ -1,0 +1,126 @@
+---
+import documents from "@/assets/ecrans/documents.webp";
+import documentsMobile from "@/assets/ecrans/documents-mobile.webp";
+import { ETAPES } from "@/donnees/session";
+import Ecran from "./Ecran.astro";
+---
+
+<section class="section section-fond" id="session" aria-labelledby="titre-session">
+  <div class="cadre">
+    <header class="tete">
+      <h2 id="titre-session">Avec Qualiopi, chaque session garde ses preuves au fil des jours</h2>
+      <p class="chapo">Vous formez. Lunedy range ce que l'auditeur demandera, à la date où cela se passe.</p>
+    </header>
+
+    <div class="deux">
+      <ol class="cahier">
+        {
+          ETAPES.map((e) => (
+            <li>
+              <p class="quand">{e.quand}</p>
+              <div class="quoi">
+                <h3>{e.titre}</h3>
+                <p>{e.texte}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="piece">
+        <Ecran
+          image={documents}
+          mobile={documentsMobile}
+          alt="Documents d'une session dans Lunedy : conventions, convocations, feuilles d'émargement et certificats à télécharger."
+          tailles="(min-width: 1280px) 520px, (min-width: 1024px) 43vw, 90vw"
+        />
+        <p>L'écran Documents d'une session. La convention se signe encore à part : sa signature en ligne est à venir.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .deux {
+    display: grid;
+    gap: 40px;
+  }
+
+  /* Une page de cahier : la date dans la marge, la ligne rouge, le reste à droite */
+  .cahier {
+    background: var(--papier);
+    border: 1px solid var(--filet);
+    border-radius: var(--coin);
+  }
+
+  li {
+    position: relative;
+    padding: 18px 20px 20px 24px;
+  }
+
+  li + li {
+    border-top: 1px solid var(--filet);
+  }
+
+  li::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 10px;
+    width: 2px;
+    background: var(--marge);
+  }
+
+  .quand {
+    color: #a8324a;
+    font-weight: 600;
+    font-size: var(--t-petit);
+  }
+
+  h3 {
+    font-size: 1.1875rem;
+  }
+
+  .quoi p {
+    margin-top: 4px;
+    color: var(--encre-2);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .piece p {
+    margin-top: 12px;
+    color: var(--encre-2);
+    font-size: var(--t-petit);
+  }
+
+  @media (min-width: 640px) {
+    li {
+      display: grid;
+      grid-template-columns: 116px 1fr;
+      gap: 44px;
+      padding: 22px 28px 24px 24px;
+    }
+
+    li::before {
+      left: 162px;
+    }
+
+    .quand {
+      padding-top: 2px;
+      text-align: right;
+      line-height: 1.35;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .deux {
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+      gap: 48px;
+      align-items: start;
+    }
+
+    .piece {
+      position: sticky;
+      top: 96px;
+    }
+  }
+</style>

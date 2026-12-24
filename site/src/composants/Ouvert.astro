@@ -1,0 +1,183 @@
+---
+import { EXTRAITS } from "@/donnees/code";
+import { A_VENIR, DISPONIBLES } from "@/donnees/fonctions";
+import { LIEN_CODE } from "@/donnees/site";
+---
+
+<section class="section" id="code" aria-labelledby="titre-code">
+  <div class="cadre">
+    <header class="tete">
+      <h2 id="titre-code">Le code est public, vous pouvez vérifier</h2>
+      <p class="chapo">Trois phrases de cette page, et les lignes de code qui les tiennent.</p>
+    </header>
+
+    <ul class="extraits">
+      {
+        EXTRAITS.map((e) => (
+          <li>
+            <p>{e.phrase}</p>
+            <figure>
+              <figcaption>{e.fichier}</figcaption>
+              <pre tabindex="0"><code>{e.code}</code></pre>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="suite">
+      Vos données ne sont donc jamais enfermées chez nous : vous pouvez faire tourner Lunedy vous-même.
+    </p>
+    <a class="lien voir" href={LIEN_CODE}>Voir le code sur GitHub</a>
+
+    <div class="etat" id="fonctions">
+      <div class="pret">
+        <h3>Ce qui est prêt</h3>
+        <ul>
+          {
+            DISPONIBLES.map((f) => (
+              <li>
+                <strong>{f.nom}</strong>
+                <span>{f.detail}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="venir">
+        <h3>Ce qui arrive ensuite</h3>
+        <ul>
+          {
+            A_VENIR.map((f) => (
+              <li>
+                <strong>{f.nom}</strong>
+                <span>{f.detail}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .extraits > li {
+    display: grid;
+    gap: 14px;
+    padding-block: 24px;
+    border-top: 1px solid var(--filet);
+  }
+
+  .extraits > li:first-child {
+    border-top: 2px solid var(--encre);
+  }
+
+  .extraits p {
+    max-width: 24rem;
+    font: 600 var(--t-h3) / 1.25 var(--titres);
+    letter-spacing: -0.012em;
+  }
+
+  figure {
+    min-width: 0;
+    border-radius: var(--coin);
+    background: var(--tableau-fonce);
+    color: var(--craie);
+  }
+
+  figcaption {
+    padding: 10px 18px 0;
+    color: var(--craie-2);
+    font-size: 0.875rem;
+  }
+
+  pre {
+    margin: 0;
+    padding: 6px 18px 16px;
+    overflow-x: auto;
+    font: 400 clamp(0.8125rem, 0.7rem + 0.5vw, 0.9375rem) / 1.65 var(--code);
+  }
+
+  .suite {
+    max-width: 44rem;
+    margin-top: 12px;
+    color: var(--encre-2);
+  }
+
+  .voir {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 6px;
+    font-weight: 600;
+  }
+
+  .etat {
+    display: grid;
+    gap: 32px;
+    margin-top: var(--section);
+  }
+
+  .etat h3 {
+    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+    letter-spacing: -0.018em;
+  }
+
+  .etat ul {
+    margin-top: 16px;
+  }
+
+  .etat li {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    padding-block: 14px;
+    border-top: 1px solid var(--filet);
+    line-height: 1.4;
+  }
+
+  .etat span {
+    color: var(--encre-2);
+    font-size: var(--t-petit);
+  }
+
+  .venir {
+    padding: 24px 20px 12px;
+    border-radius: var(--coin);
+    background: var(--fond);
+  }
+
+  .venir li {
+    border-color: var(--filet-fort);
+  }
+
+  @media (min-width: 640px) {
+    .pret ul {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 32px;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .extraits > li {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: 48px;
+      align-items: center;
+    }
+
+    .etat {
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+      gap: 48px;
+      align-items: start;
+    }
+
+    .pret {
+      padding-top: 24px;
+    }
+
+    .venir {
+      padding: 24px 28px 14px;
+    }
+  }
+</style>
