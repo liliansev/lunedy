@@ -41,6 +41,8 @@ pnpm exec tsx prisma/seed-eleves-demo.ts    # 130 élèves fictifs
 pnpm exec tsx prisma/seed-qualiopi.ts       # sessions, émargement, questionnaires, jury
 ```
 
+Démo complète, avec un organisme fictif et quatre rôles à essayer sans compte : `scripts/demo/README.md`.
+
 ## Vérifier
 
 ```sh

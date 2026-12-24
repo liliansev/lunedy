@@ -1,4 +1,4 @@
-// Données de démonstration du pack Qualiopi (base lms_dev ou lms_qualiopi seulement) : un organisme fictif, ses textes, les quatre
+// Données de démonstration du pack Qualiopi (bases lms_dev, lms_qualiopi ou lunedy_demo seulement) : un organisme fictif, ses textes, les quatre
 // questionnaires communs, une formation à fiche publique, une session terminée de 8 stagiaires (réponses, temps passé,
 // émargements signés, une sortie en abandon) et une session en cours où l'élève de test est inscrit, deux réclamations
 // et le registre d'amélioration, puis les épreuves de certification avec jury (une grille d'exemple, un juré, une
@@ -24,8 +24,8 @@ import type { QuestionQuestionnaire } from "../lib/validations/qualiopi";
 
 config({ path: ".env.local", override: true });
 const url = process.env.DATABASE_URL?.trim() ?? "";
-if (!/\/(lms_dev|lms_qualiopi)(\?|$)/.test(url)) {
-  console.error("seed-qualiopi refuse de tourner hors des bases lms_dev et lms_qualiopi.");
+if (!/\/(lms_dev|lms_qualiopi|lunedy_demo)(\?|$)/.test(url)) {
+  console.error("seed-qualiopi refuse de tourner hors des bases lms_dev, lms_qualiopi et lunedy_demo.");
   process.exit(1);
 }
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
