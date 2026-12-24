@@ -1507,6 +1507,7 @@ model Inscription {
   salles               LienReunion[]
   signatures           SignatureEmargement[]
   absences             AbsenceCreneau[]
+  conventions          SignatureConvention[]
   // Passages aux épreuves de certification
   passages             PassageEpreuve[]
   createdAt            DateTime               @default(now())
@@ -1514,6 +1515,56 @@ model Inscription {
 
   @@unique([sessionId, userId])
   @@index([userId])
+}
+
+enum StatutSignatureConvention {
+  ENVOYEE
+  SIGNEE_CLIENT
+  COMPLETE
+  ANNULEE
+}
+
+// Convention ou contrat envoyé à signer en ligne (lib/qualiopi/signature-convention.ts). `original` est le PDF figé à
+// l'envoi, jamais refait ; `signe` est ce même PDF suivi de sa page de signatures. Une demande annulée reste, avec ses
+// signatures. `active` vaut null une fois annulée : l'unicité ne laisse qu'une demande en cours par inscription.
+model SignatureConvention {
+  id                 String                    @id @default(cuid())
+  inscriptionId      String
+  inscription        Inscription               @relation(fields: [inscriptionId], references: [id], onDelete: Cascade)
+  active             Boolean?                  @default(true)
+  statut             StatutSignatureConvention @default(ENVOYEE)
+  // « convention » ou « contrat »
+  modele             String
+  fichier            String
+  original           Bytes
+  originalEmpreinte  String
+  signataireNom      String
+  signataireQualite  String?
+  signataireEmail    String
+  envoyeLe           DateTime?
+  envoyeParId        String?
+  relanceLe          DateTime?
+  consulteLe         DateTime?
+  clientTrace        String?
+  clientSigneLe      DateTime?
+  clientIp           String?
+  clientUserAgent    String?
+  clientEmpreinte    String?
+  organismeNom       String?
+  organismeQualite   String?
+  organismeTrace     String?
+  organismeSigneLe   DateTime?
+  organismeIp        String?
+  organismeUserAgent String?
+  organismeEmpreinte String?
+  organismeParId     String?
+  signe              Bytes?
+  signeEmpreinte     String?
+  annuleLe           DateTime?
+  createdAt          DateTime                  @default(now())
+  updatedAt          DateTime                  @updatedAt
+
+  @@unique([inscriptionId, active])
 }
 
 // Questionnaire d'un type, propre à une formation ou commun à toutes (formationId vide). Questions validées par Zod

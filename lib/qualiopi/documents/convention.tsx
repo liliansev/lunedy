@@ -90,11 +90,28 @@ const partDistance = (modalite: Inscription["session"]["modalite"]) =>
       ? "Une partie de l’action se déroule à distance, sur la plateforme de formation et en classe virtuelle, selon le programme."
       : "L’action se déroule en présentiel ; aucune partie n’est dispensée à distance.";
 
-function Signatures({ gauche, droite, ville, maintenant }: { gauche: string[]; droite: string[]; ville: string; maintenant: Date }) {
+// Signataire désigné quand le document part à signer en ligne : les cadres renvoient alors à la page de signatures jointe
+export type SignataireEnLigne = { nom: string; qualite: string | null };
+const nomQualite = (s: SignataireEnLigne) => [s.nom, s.qualite].filter(Boolean).join(", ");
+const EN_LIGNE = "Signature électronique : voir la dernière page";
+
+function Signatures({
+  gauche,
+  droite,
+  ville,
+  maintenant,
+  enLigne,
+}: {
+  gauche: string[];
+  droite: string[];
+  ville: string;
+  maintenant: Date;
+  enLigne?: SignataireEnLigne;
+}) {
   return (
     <View wrap={false} style={{ marginTop: 18 }}>
       <Text style={{ marginBottom: 10 }}>
-        <T>Fait en deux exemplaires originaux, à </T>
+        <T>{enLigne ? "Document établi pour signature électronique, à " : "Fait en deux exemplaires originaux, à "}</T>
         <T style={styles.gras}>{ville}</T>
         <T>, le </T>
         <T style={styles.gras}>{jourLong(maintenant)}</T>
@@ -231,7 +248,7 @@ function Prix({ ctx, numero, contrat }: { ctx: ContexteInscription; numero: numb
   );
 }
 
-function Convention({ ctx, maintenant }: { ctx: ContexteInscription; maintenant: Date }) {
+function Convention({ ctx, maintenant, enLigne }: { ctx: ContexteInscription; maintenant: Date; enLigne?: SignataireEnLigne }) {
   const { organisme, inscription: i } = ctx;
   const representant = [organisme.representantNom, organisme.representantQualite].filter(Boolean).join(", ");
   const acheteur = i.entreprise ?? (i.financement === "FRANCE_TRAVAIL" ? "France Travail" : "");
@@ -287,15 +304,20 @@ function Convention({ ctx, maintenant }: { ctx: ContexteInscription; maintenant:
         <Signatures
           ville={organisme.ville ?? ""}
           maintenant={maintenant}
-          gauche={[i.entreprise ? "Pour l’entreprise" : "Pour le financeur", i.entrepriseContact ?? "Nom et qualité du signataire", "Cachet et signature"]}
-          droite={["Pour l’organisme de formation", representant, "Cachet et signature"]}
+          enLigne={enLigne}
+          gauche={[
+            i.entreprise ? "Pour l’entreprise" : "Pour le financeur",
+            enLigne ? nomQualite(enLigne) : (i.entrepriseContact ?? "Nom et qualité du signataire"),
+            enLigne ? EN_LIGNE : "Cachet et signature",
+          ]}
+          droite={["Pour l’organisme de formation", representant, enLigne ? EN_LIGNE : "Cachet et signature"]}
         />
       </PageDocument>
     </Document>
   );
 }
 
-function Contrat({ ctx, maintenant }: { ctx: ContexteInscription; maintenant: Date }) {
+function Contrat({ ctx, maintenant, enLigne }: { ctx: ContexteInscription; maintenant: Date; enLigne?: SignataireEnLigne }) {
   const { organisme, inscription: i } = ctx;
   const representant = [organisme.representantNom, organisme.representantQualite].filter(Boolean).join(", ");
   return (
@@ -369,16 +391,19 @@ function Contrat({ ctx, maintenant }: { ctx: ContexteInscription; maintenant: Da
         <Signatures
           ville={organisme.ville ?? ""}
           maintenant={maintenant}
-          gauche={["Le stagiaire", i.user.name, "Signature précédée de « Lu et approuvé »"]}
-          droite={["Pour l’organisme de formation", representant, "Cachet et signature"]}
+          enLigne={enLigne}
+          gauche={["Le stagiaire", i.user.name, enLigne ? EN_LIGNE : "Signature précédée de « Lu et approuvé »"]}
+          droite={["Pour l’organisme de formation", representant, enLigne ? EN_LIGNE : "Cachet et signature"]}
         />
       </PageDocument>
     </Document>
   );
 }
 
-export async function pdfConvention(ctx: ContexteInscription, modele: ModeleConvention, maintenant = new Date()) {
-  const buffer = await renderToBuffer(modele === "contrat" ? <Contrat ctx={ctx} maintenant={maintenant} /> : <Convention ctx={ctx} maintenant={maintenant} />);
+export async function pdfConvention(ctx: ContexteInscription, modele: ModeleConvention, maintenant = new Date(), enLigne?: SignataireEnLigne) {
+  const Modele = modele === "contrat" ? Contrat : Convention;
+  // Appel direct : renderToBuffer attend un élément <Document>
+  const buffer = await renderToBuffer(Modele({ ctx, maintenant, enLigne }));
   const fichier = `${nomFichier(modele === "contrat" ? "contrat-formation" : "convention-formation", ctx.inscription.user.name, aujourdhuiIso(maintenant))}.pdf`;
   return { buffer, fichier };
 }

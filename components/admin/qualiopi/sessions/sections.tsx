@@ -292,10 +292,19 @@ const LIEN_DOCUMENT =
 // `content-disposition: attachment`), un refus du serveur (409 : identité de l'organisme incomplète…) s'y lit en clair.
 const NOUVEL_ONGLET = { target: "_blank", rel: "noopener noreferrer" } as const;
 
+// Convention ou contrat envoyé à signer en ligne
+const ETATS_SIGNATURE = {
+  ENVOYEE: "À signer",
+  SIGNEE_CLIENT: "À contresigner",
+  COMPLETE: "Signé",
+  ANNULEE: "Annulé",
+} as const;
+
 type StagiaireDocuments = {
   id: string;
   nom: string;
   modele: "convention" | "contrat" | null;
+  signature: keyof typeof ETATS_SIGNATURE | null;
   tarifCentimes: number | null;
   entreprise: string | null;
   financement: string;
@@ -384,7 +393,8 @@ export function SectionDocuments({ sessionId, stagiaires }: { sessionId: string;
 // cellules à la suite. La convention qui ne se produit pas (CPF, tarif à renseigner) laisse sa raison à la place du lien.
 function CelluleDocument({ stagiaire: s, chemin, libelle }: { stagiaire: StagiaireDocuments; chemin: string; libelle: string }) {
   const nom = chemin === "convention" && s.modele === "contrat" ? "Contrat" : libelle;
-  const convention = chemin === "convention" ? etatConvention(s) : null;
+  const signature = chemin === "convention" && s.signature ? ETATS_SIGNATURE[s.signature] : null;
+  const convention = chemin === "convention" && !signature ? etatConvention(s) : null;
   if (convention && !convention.lien)
     return (
       <span role="cell" className="texte-meta text-ink-3 @min-[760px]:text-center">
@@ -398,7 +408,7 @@ function CelluleDocument({ stagiaire: s, chemin, libelle }: { stagiaire: Stagiai
       </span>
     );
   return (
-    <span role="cell" className="inline-flex @max-[759px]:-mx-2 @min-[760px]:justify-center">
+    <span role="cell" className="inline-flex items-center @max-[759px]:-mx-2 @min-[760px]:flex-col @min-[760px]:justify-center">
       <a
         href={`/api/qualiopi/inscriptions/${s.id}/${chemin}`}
         {...NOUVEL_ONGLET}
@@ -409,6 +419,7 @@ function CelluleDocument({ stagiaire: s, chemin, libelle }: { stagiaire: Stagiai
         <Download className="size-4 flex-none" strokeWidth={1.75} aria-hidden="true" />
         <span className="@min-[760px]:sr-only">{nom}</span>
       </a>
+      {signature ? <span className="texte-meta text-ink-3">{signature}</span> : null}
     </span>
   );
 }

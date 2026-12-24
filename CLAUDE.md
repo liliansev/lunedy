@@ -18,6 +18,7 @@ Application de gestion et de formation pour organismes de formation. Installatio
 - `app/(eleve)`, `app/(lecon)`, `app/(admin)`, `app/(formateur)` : les espaces. `app/api` : webhooks, API d'accès, fichiers.
 - `lib/qualiopi/` : sessions, émargement, questionnaires, documents PDF, indicateurs. `lib/qualiopi/jury/` : épreuves, grilles, signatures.
 - Émargement : règles pures dans `lib/qualiopi/emargement-regles.ts` (fenêtre, formateurs attendus, absences), écritures dans `emargement.ts`, lien et QR code dans `lien-emargement.ts`. Ce qui dépend d'un certificateur ou d'un organisme (délais, échelle, seuils, décisions du jury) se règle, il ne s'écrit pas dans le code. Contrôles : `scripts/qa/emargement.ts` et `scripts/qa/jury-calcul.ts`.
+- Signature en ligne des conventions : `lib/qualiopi/signature-convention.ts` (envoi, relance, signatures, annulation), lien personnel `/convention/<jeton>`. Le PDF envoyé est figé en base et ne se redessine jamais ; pour le corriger, on annule et on renvoie. Une seule demande active par inscription (`active`, vide une fois annulée). Signature simple au sens d'eIDAS. Contrôle : `scripts/qa/convention-signature.ts`.
 - `lib/fonctions-base.ts` : fonctions que l'administration allume ou coupe.
 - `lib/organisme/` et `scripts/orgs/` : plusieurs organismes sur un même serveur, une base chacun ; écrit mais pas encore éprouvé.
 - `site/` : site de présentation, projet à part, hors des types et du lint de l'application.
