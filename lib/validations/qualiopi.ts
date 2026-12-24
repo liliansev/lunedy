@@ -335,6 +335,13 @@ export const traceSignatureSchema = z
   .max(40000, "Signature trop longue.")
   .regex(/^[MLQCZ0-9 .,-]+$/i, "Signature illisible.");
 
+// Signature d'un créneau par son lien ou son QR code, sans session
+export const signerParLienSchema = z.object({
+  jeton: z.string().min(1).max(80),
+  email: z.string().trim().toLowerCase().max(200, "Adresse trop longue.").pipe(z.email("Indiquez une adresse e-mail valide.")),
+  trace: traceSignatureSchema,
+});
+
 export const signerSchema = z.object({ creneauId: z.string().min(1).max(40), trace: traceSignatureSchema });
 
 // ---------- Réclamations et amélioration continue ----------

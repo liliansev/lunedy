@@ -91,6 +91,7 @@ export default async function PageEpreuve({ params }: PageProps<"/parcours/[insc
               inscriptionId={parcours.id}
               passageId={passage.id}
               competences={passage.grille.competences.map((c) => ({ id: c.id, code: c.code, intitule: c.intitule, criteres: c.criteres }))}
+              echelle={passage.grille.bareme.echelle}
               initiales={passage.autoEvaluation}
               enregistreLe={passage.autoEvaluationLe}
             />

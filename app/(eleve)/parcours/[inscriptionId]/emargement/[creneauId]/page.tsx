@@ -16,7 +16,7 @@ import { actionEtape, horaireCreneau } from "@/components/qualiopi/textes-parcou
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { prisma } from "@/lib/db";
-import { fenetreSignature } from "@/lib/qualiopi/emargement";
+import { fenetreReunion } from "@/lib/qualiopi/emargement-regles";
 import { parcoursInscription } from "@/lib/qualiopi/parcours";
 import { exigerUtilisateur } from "@/lib/session";
 import { FINE, typographie } from "@/lib/typographie";
@@ -24,8 +24,8 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Émargement" };
 
-// Émargement d'un créneau de la session (lib/qualiopi/emargement.ts) : à signer de 15 minutes avant le début jusqu'à
-// 30 minutes après la fin du créneau (l'heure de fermeture est dite sous l'intitulé). Signé : la signature, sa date et
+// Émargement d'un créneau de la session (lib/qualiopi/emargement.ts) : à signer dans la fenêtre réglée par l'organisme
+// (l'heure de fermeture est dite sous l'intitulé). Signé : la signature, sa date et
 // son heure. Pas encore ouvert : quand. Manqué : le dire, et à qui écrire.
 export default async function PageEmargement({ params }: PageProps<"/parcours/[inscriptionId]/emargement/[creneauId]">) {
   const { inscriptionId, creneauId } = await params;
@@ -34,6 +34,7 @@ export default async function PageEmargement({ params }: PageProps<"/parcours/[i
   const parcours = await parcoursInscription(utilisateur.id, inscriptionId);
   const creneau = parcours?.etapes.find((e) => e.cle === "emargement")?.creneaux?.find((c) => c.id === creneauId);
   if (!parcours || !creneau) notFound();
+  const reunion = fenetreReunion(creneau);
 
   const signature =
     creneau.etat === "signe"
@@ -48,14 +49,17 @@ export default async function PageEmargement({ params }: PageProps<"/parcours/[i
     <main className="grid mx-auto w-full max-w-page-formulaire content-start gap-carte px-page py-page">
       <EnteteEtape parcours={parcours} titre="Émargement" chapo={horaireCreneau(creneau)} />
       {/* La signature et « Rejoindre » s'ouvrent à l'heure dite, sans recharger la page */}
-      <RafraichirAuxMoments moments={[creneau.ouvre, fenetreSignature(creneau).ferme].map((d) => d.toISOString())} rendue={new Date().toISOString()} />
+      <RafraichirAuxMoments
+        moments={[creneau.ouvre, creneau.ferme, reunion.ouvre, reunion.ferme].map((d) => d.toISOString())}
+        rendue={new Date().toISOString()}
+      />
       <Card className="gap-5 px-5 py-5 sm:px-6">
         {creneau.intitule || creneau.etat === "a_signer" ? (
           <div className="grid gap-1">
             {creneau.intitule ? <h2 className="titre-carte">{typographie(creneau.intitule)}</h2> : null}
             {creneau.etat === "a_signer" ? (
               <p className="texte-meta text-ink-3">
-                Signature ouverte jusqu’à <span className="donnee text-ink-2">{heure(fenetreSignature(creneau).ferme)}</span>
+                Signature ouverte jusqu’à <span className="donnee text-ink-2">{heure(creneau.ferme)}</span>
               </p>
             ) : null}
           </div>

@@ -11,22 +11,21 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from "@/components/ui/segmented-control";
 import { echecAction } from "@/lib/action-echouee";
-import type { ValeurNote } from "@/lib/qualiopi/jury/calcul";
+import { dansEchelle, libelleNote, type NiveauEchelle, type ValeurNote } from "@/lib/qualiopi/jury/calcul";
 import { FINE, typographie } from "@/lib/typographie";
 import { valeurNoteSchema } from "@/lib/validations/jury";
 
-// Auto-évaluation facultative du candidat avant son passage, sur la grille de l'épreuve : pour chaque critère, « Non
-// acquis », « En partie » ou « Acquis » (0, 1 ou 2, comme le jury), sans observation. Enregistrée par le bouton, rouverte
+// Auto-évaluation facultative du candidat avant son passage, sur la grille de l'épreuve : pour chaque critère, un niveau
+// de l'échelle du jury, sans observation. Enregistrée par le bouton, rouverte
 // avec ses valeurs, modifiable jusqu'au début du passage. Le jury la voit en regard de ses propres notes.
 
 export type CompetenceAutoEvaluation = { id: string; code: string; intitule: string; criteres: { id: string; texte: string }[] };
 
-// Libellés courts : les trois tiennent sur une ligne à 393 px (« Partiellement acquis » dans la grille du jury)
-const CHOIX: { valeur: ValeurNote; libelle: string }[] = [
-  { valeur: 0, libelle: "Non acquis" },
-  { valeur: 1, libelle: "En partie" },
-  { valeur: 2, libelle: "Acquis" },
-];
+// Les noms de l'échelle s'écrivent dans le contrôle quand ils tiennent sur une ligne à 393 px ; « Partiellement acquis »,
+// de l'échelle par défaut, y devient « En partie ». Sinon le contrôle ne porte que les notes, et le nom de la note choisie
+// se lit dessous.
+const NOMS_AU_PLUS = 28;
+const court = (libelle: string) => (libelle === "Partiellement acquis" ? "En partie" : libelle);
 
 const schema = z.object({
   notes: z
@@ -42,12 +41,14 @@ export function AutoEvaluation({
   inscriptionId,
   passageId,
   competences,
+  echelle,
   initiales,
   enregistreLe,
 }: {
   inscriptionId: string;
   passageId: string;
   competences: CompetenceAutoEvaluation[];
+  echelle: readonly NiveauEchelle[];
   initiales: Record<string, ValeurNote>;
   enregistreLe: Date | null;
 }) {
@@ -55,6 +56,7 @@ export function AutoEvaluation({
   const form = useForm<Valeurs>({ resolver: zodResolver(schema), defaultValues: { notes: initiales } });
   const { isSubmitting, isDirty, errors } = form.formState;
   const notes = useWatch({ control: form.control, name: "notes" });
+  const noms = echelle.reduce((n, e) => n + court(e.libelle).length, 0) <= NOMS_AU_PLUS;
   const total = competences.reduce((n, c) => n + c.criteres.length, 0);
   const notees = Object.values(notes ?? {}).filter((v) => v !== undefined).length;
 
@@ -102,24 +104,35 @@ export function AutoEvaluation({
                     control={form.control}
                     name={`notes.${cr.id}`}
                     render={({ field }) => (
-                      <SegmentedControl
-                        aria-labelledby={`critere-${cr.id}`}
-                        value={field.value === undefined ? null : String(field.value)}
-                        onValueChange={(v) => {
-                          const lu = valeurNoteSchema.safeParse(Number(v));
-                          if (lu.success) field.onChange(lu.data);
-                        }}
-                        disabled={isSubmitting}
-                        largeur="pleine"
-                        className="@min-[620px]:w-auto"
-                      >
-                        <SegmentedControlIndicator />
-                        {CHOIX.map((choix) => (
-                          <SegmentedControlItem key={choix.valeur} value={String(choix.valeur)}>
-                            {choix.libelle}
-                          </SegmentedControlItem>
-                        ))}
-                      </SegmentedControl>
+                      <div className="grid gap-1">
+                        <SegmentedControl
+                          aria-labelledby={`critere-${cr.id}`}
+                          value={field.value === undefined ? null : String(field.value)}
+                          onValueChange={(v) => {
+                            const note = Number(v);
+                            if (v !== null && dansEchelle(note, echelle)) field.onChange(note);
+                          }}
+                          disabled={isSubmitting}
+                          largeur="pleine"
+                          className="@min-[620px]:w-auto"
+                        >
+                          <SegmentedControlIndicator />
+                          {echelle.map((choix) => (
+                            <SegmentedControlItem
+                              key={choix.valeur}
+                              value={String(choix.valeur)}
+                              aria-label={noms ? undefined : `${choix.valeur}, ${choix.libelle}`}
+                            >
+                              {noms ? court(choix.libelle) : choix.valeur}
+                            </SegmentedControlItem>
+                          ))}
+                        </SegmentedControl>
+                        {noms ? null : (
+                          <span aria-hidden="true" className="texte-meta text-ink-3">
+                            {field.value === undefined ? "Pas encore noté" : libelleNote(field.value, echelle)}
+                          </span>
+                        )}
+                      </div>
                     )}
                   />
                 </li>

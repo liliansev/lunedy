@@ -1,3 +1,4 @@
+import { ETATS_ABSENCE, MOTIF_ABSENCE_MAX } from "@/lib/qualiopi/emargement-regles";
 import { z } from "zod";
 import { sallesCreneauSchema } from "@/lib/validations/salles";
 import { adresseVisioValide, MODALITES_SESSION, traceSignatureSchema } from "@/lib/validations/qualiopi";
@@ -93,8 +94,19 @@ export const inscrireSchema = z.object({
 });
 export const signerFormateurSchema = z.object({
   creneauId: id,
+  // Compte d'un formateur attendu ; vide pour un intervenant sans compte, reconnu à son nom
+  formateurId: id.nullable(),
   nom: z.string().trim().min(1, "Indiquez le nom du formateur.").max(200, "200 caractères au plus."),
   trace: traceSignatureSchema,
+});
+export const lienCreneauSchema = z.object({ sessionId: id, creneauId: id });
+export const absencesSchema = z.object({
+  sessionId: id,
+  creneauId: id,
+  saisies: z
+    .array(z.object({ inscriptionId: id, etat: z.enum(ETATS_ABSENCE), motif: z.string().max(MOTIF_ABSENCE_MAX, `${MOTIF_ABSENCE_MAX} caractères au plus.`) }))
+    .min(1)
+    .max(500),
 });
 export const relancerSchema = z.object({ inscriptionId: id });
 export const convoquerSchema = z.object({ inscriptionId: id });

@@ -69,8 +69,8 @@ model User {
   alertesAuto          AlerteAutomatisation[]
   executionsAuto       ExecutionAutomatisation[]
   // Notes internes de la fiche élève (écrites sur lui, ou par lui quand il est administrateur) et modules ouverts pour lui
-  notesFiche           NoteFiche[]               @relation("NotesFicheEleve")
-  notesFicheEcrites    NoteFiche[]               @relation("NotesFicheAuteur")
+  notesFiche           NoteFiche[]                 @relation("NotesFicheEleve")
+  notesFicheEcrites    NoteFiche[]                 @relation("NotesFicheAuteur")
   ouverturesModules    OuvertureModule[]
   // Qualiopi : inscriptions aux sessions, temps passé sur les leçons, réclamations déposées
   inscriptions         Inscription[]
@@ -78,13 +78,15 @@ model User {
   sessionsAnimees      FormateurSession[]
   creneauxAnimes       CreneauFormateur[]
   sallesAnimees        LienReunion[]
-  creneauxSignes       CreneauEmargement[]       @relation("CreneauxSignes")
+  signaturesFormateur  SignatureFormateurCreneau[] @relation("SignatureFormateur")
+  signaturesSaisies    SignatureFormateurCreneau[] @relation("SaisieSignatureFormateur")
+  absencesNotees       AbsenceCreneau[]
   tempsLecons          TempsLecon[]
   reclamations         Reclamation[]
   // Intervenant (indicateur 21) : profil de compétences et évaluations reçues ; journal de veille (indicateurs 23 à 25)
   profilIntervenant    ProfilIntervenant?
-  evaluationsRecues    EvaluationIntervenant[]   @relation("EvaluationIntervenant")
-  actionsDeveloppement ActionDeveloppement[]     @relation("DeveloppementPersonne")
+  evaluationsRecues    EvaluationIntervenant[]     @relation("EvaluationIntervenant")
+  actionsDeveloppement ActionDeveloppement[]       @relation("DeveloppementPersonne")
   entreesVeille        EntreeVeille[]
   // Épreuves de certification : passages où il est juré, notes de critères qu'il a écrites
   passagesJures        PassageJure[]
@@ -1248,6 +1250,8 @@ model Reglages {
   livretMd           String?
   reglementMd        String?
   indicateursPublics Boolean  @default(false)
+  // Fenêtre de signature des créneaux : { avance, marge } en minutes (lib/qualiopi/emargement-regles.ts). Vide : 15 et 30.
+  emargement         Json?
   // Fonctions allumées ou coupées depuis l'admin (/admin/reglages/fonctions, lib/fonctions-base.ts) : { lives, qualiopi }.
   // Vide ou clé absente : la valeur par défaut de la fonction.
   fonctions          Json?
@@ -1502,6 +1506,7 @@ model Inscription {
   // Salles de réunion où le stagiaire est attendu
   salles               LienReunion[]
   signatures           SignatureEmargement[]
+  absences             AbsenceCreneau[]
   // Passages aux épreuves de certification
   passages             PassageEpreuve[]
   createdAt            DateTime               @default(now())
@@ -1547,28 +1552,70 @@ model ReponseQuestionnaire {
   @@unique([questionnaireId, inscriptionId, moment])
 }
 
-// Créneau à émarger (demi-journée en salle ou classe virtuelle), signé par chaque stagiaire puis par le formateur
+// Créneau à émarger (demi-journée en salle ou classe virtuelle), signé par chaque stagiaire et par chaque formateur présent
 model CreneauEmargement {
-  id                  String                @id @default(cuid())
+  id                  String                      @id @default(cuid())
   sessionId           String
-  session             SessionFormation      @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  session             SessionFormation            @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   debut               DateTime
   fin                 DateTime
   intitule            String?
   evenementId         String?
-  evenement           Evenement?            @relation(fields: [evenementId], references: [id], onDelete: SetNull)
-  formateurNom        String?
-  formateurTrace      String?
-  formateurSigneLe    DateTime?
-  // Compte qui a signé pour le formateur (admin ou formateur de la session)
-  formateurSigneParId String?
-  formateurSignePar   User?                 @relation("CreneauxSignes", fields: [formateurSigneParId], references: [id], onDelete: SetNull)
+  evenement           Evenement?                  @relation(fields: [evenementId], references: [id], onDelete: SetNull)
   signatures          SignatureEmargement[]
+  signaturesFormateur SignatureFormateurCreneau[]
+  absences            AbsenceCreneau[]
   formateurs          CreneauFormateur[]
   salles              LienReunion[]
-  createdAt           DateTime              @default(now())
+  createdAt           DateTime                    @default(now())
 
   @@index([sessionId, debut])
+}
+
+// Signature d'un formateur sur un créneau, une par formateur. `userId` vide : intervenant sans compte, dont l'administration
+// a saisi le nom. `saisieParId` : compte d'administration qui a recueilli la signature. `empreinte` vide : signature
+// reprise d'avant cette table.
+model SignatureFormateurCreneau {
+  id          String            @id @default(cuid())
+  creneauId   String
+  creneau     CreneauEmargement @relation(fields: [creneauId], references: [id], onDelete: Cascade)
+  userId      String?
+  user        User?             @relation("SignatureFormateur", fields: [userId], references: [id], onDelete: SetNull)
+  nomSigne    String
+  trace       String
+  ip          String?
+  userAgent   String?
+  empreinte   String?
+  signeLe     DateTime          @default(now())
+  saisieParId String?
+  saisiePar   User?             @relation("SaisieSignatureFormateur", fields: [saisieParId], references: [id], onDelete: SetNull)
+
+  @@unique([creneauId, userId])
+  @@index([userId])
+  @@index([saisieParId])
+}
+
+// Absence notée d'un stagiaire à un créneau (motif, justifiée ou non). Effacée si le stagiaire signe ensuite.
+model AbsenceCreneau {
+  creneauId     String
+  creneau       CreneauEmargement @relation(fields: [creneauId], references: [id], onDelete: Cascade)
+  inscriptionId String
+  inscription   Inscription       @relation(fields: [inscriptionId], references: [id], onDelete: Cascade)
+  justifiee     Boolean
+  motif         String?
+  noteParId     String?
+  notePar       User?             @relation(fields: [noteParId], references: [id], onDelete: SetNull)
+  noteLe        DateTime          @default(now())
+
+  @@id([creneauId, inscriptionId])
+  @@index([inscriptionId])
+  @@index([noteParId])
+}
+
+// Signé depuis l'espace du stagiaire (COMPTE) ou par le lien ou le QR code du créneau, sans compte (LIEN)
+enum ModeSignature {
+  COMPTE
+  LIEN
 }
 
 // Signature électronique simple : tracé (chemin SVG), date, adresse IP et navigateur, empreinte SHA-256 de ces données
@@ -1581,6 +1628,7 @@ model SignatureEmargement {
   ip            String?
   userAgent     String?
   empreinte     String
+  mode          ModeSignature     @default(COMPTE)
   signeLe       DateTime          @default(now())
 
   @@id([creneauId, inscriptionId])
@@ -1767,7 +1815,8 @@ enum DecisionJury {
   NON_VALIDE
 }
 
-// Grille d'évaluation réutilisable. Échelle fixe 0 / 1 / 2 en V1 (non stockée : lib/qualiopi/jury/calcul.ts).
+// Grille d'évaluation réutilisable. `bareme` : échelle de notes, règle de décision et mot employé (baremeSchema,
+// lib/validations/jury.ts) ; vide : barème par défaut (0 / 1 / 2, toutes les compétences validées).
 // `version` : contrôle de version de l'éditeur (même principe que lib/version-contenu.ts).
 model GrilleEvaluation {
   id                    String                 @id @default(cuid())
@@ -1775,7 +1824,7 @@ model GrilleEvaluation {
   // Mise en situation professionnelle
   description           String?
   certificationType     TypeCertification      @default(RNCP)
-  // Chiffres seuls pour RNCP et RS (« 41143 ») ; affiché « RNCP41143 »
+  // Chiffres seuls pour RNCP et RS (« 12345 ») ; affiché « RNCP12345 »
   certificationCode     String?
   certificationIntitule String
   blocCode              String?
@@ -1784,6 +1833,7 @@ model GrilleEvaluation {
   certificateurSiret    String?
   // Mention de pied de la pièce justificative (certificateur, SIRET, titre enregistré jusqu'au…)
   mentionPied           String?
+  bareme                Json?
   version               Int                    @default(1)
   archiveeLe            DateTime?
   competences           CompetenceGrille[]
@@ -1800,7 +1850,7 @@ model CompetenceGrille {
   // « C1 »
   code     String
   intitule String
-  // Points requis ; vide : moitié des points + 1 (lib/qualiopi/jury/calcul.ts, seuilParDefaut)
+  // Points requis ; vide : plus de la moitié des points (lib/qualiopi/jury/calcul.ts, seuilParDefaut)
   seuil    Int?
   criteres CritereGrille[]
 
@@ -1864,7 +1914,7 @@ model PassageEpreuve {
   livrableRecuLe      DateTime?
   synthese            String?
   syntheseVersion     Int                  @default(0)
-  // { <id de critère>: 0 | 1 | 2 }, écrit par le seul candidat (notes seulement)
+  // { <id de critère>: note de l'échelle }, écrit par le seul candidat (notes seulement)
   autoEvaluation      Json?
   autoEvaluationLe    DateTime?
   // Gel (première signature d'un juré) et résultat calculé à ce moment
@@ -1912,8 +1962,9 @@ model PassageJure {
 }
 
 // Une note de critère. `critereId` désigne un critère de l'instantané (pas une clé étrangère : la grille vivante peut
-// changer). `version` : compare-and-swap par critère, pour deux jurés sur la même grille. Valeur 0, 1 ou 2 (contrainte
-// CHECK posée par la migration 20261119120000_qualiopi_jury).
+// changer). `version` : compare-and-swap par critère, pour deux jurés sur la même grille. Valeur prise dans
+// l'échelle de l'instantané, vérifiée à l'écriture ; bornée de 0 à 20 en base (contrainte CHECK, migration
+// 20261224130000_bareme_grilles).
 model NotePassage {
   passageId   String
   passage     PassageEpreuve @relation(fields: [passageId], references: [id], onDelete: Cascade)
