@@ -128,7 +128,7 @@ const leJour = (d: Date | null) => (d ? `le ${jourAvecAnnee(d)}` : null);
 
 export default function PageSession({ params, searchParams }: PageProps<"/admin/sessions/[id]">) {
   return (
-    <main className="grid mx-auto w-full max-w-page-fiche content-start gap-5 px-4 py-contenu max-sm:gap-3 sm:px-5">
+    <main className="grid grid-cols-1 mx-auto w-full max-w-page-fiche content-start gap-5 px-4 py-contenu max-sm:gap-3 sm:px-5">
       <Link href="/admin/sessions" className="cible-tactile relative inline-flex w-fit items-center gap-2 text-sm text-ink-2 transition-colors hover:text-ink">
         <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
         Sessions

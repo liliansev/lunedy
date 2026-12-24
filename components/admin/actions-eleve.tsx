@@ -135,7 +135,7 @@ export function BoutonGererAccesCarte({ eleve, acces, tags }: { eleve: Eleve; ac
       <Button
         variant="ghost"
         size="icon"
-        className="relative z-10 -mr-2 shrink-0 cible-tactile"
+        className="relative z-10 -mr-1.5 shrink-0 cible-tactile"
         onClick={() => setGerer(true)}
         aria-label={`Gérer les accès ${deNom(eleve.nom)}`}
       >
