@@ -16,6 +16,7 @@ const dernier = PALIERS.at(-1)!;
 
     <div class="heberge" data-tarifs>
       <form>
+        <p class="mode">Prix HT par mois. Choisissez un prix pour voir ce qu'il comprend.</p>
         <table>
           <caption class="lu-seulement">Prix par mois, hors taxes, selon le nombre de stagiaires actifs. Choisissez une case.</caption>
           <thead>
@@ -51,7 +52,8 @@ const dernier = PALIERS.at(-1)!;
                           data-prix={p[c]}
                           data-jusqua={p.jusqua}
                         />
-                        {euros(p[c])}
+                        <span class="rond" aria-hidden="true"></span>
+                        <span class="somme">{euros(p[c])}</span>
                       </label>
                     </td>
                   ))}
@@ -64,10 +66,6 @@ const dernier = PALIERS.at(-1)!;
             </tr>
           </tbody>
         </table>
-        <p class="actif">
-          <strong>Un stagiaire actif</strong> a suivi sa formation au moins une fois dans le mois : une leçon ouverte, une feuille signée, un live,
-          un quiz, un livrable ou un passage devant le jury.
-        </p>
       </form>
 
       <div class="devis-feuille" data-feuille data-offre="qualiopi">
@@ -92,6 +90,11 @@ const dernier = PALIERS.at(-1)!;
         <a class="bouton" href={LIEN_DEMO} data-action>{ACTION}</a>
         <p class="compris">{HEBERGEMENT_COMPREND}</p>
       </div>
+
+      <p class="actif">
+        <strong>Un stagiaire actif</strong> a suivi sa formation au moins une fois dans le mois : une leçon ouverte, une feuille signée, un live, un
+        quiz, un livrable ou un passage devant le jury.
+      </p>
     </div>
 
     <h3 class="chez-vous">Ou sur votre propre serveur</h3>
@@ -124,6 +127,11 @@ const dernier = PALIERS.at(-1)!;
 
   form {
     min-width: 0;
+  }
+
+  .mode {
+    margin-bottom: 12px;
+    color: var(--encre-2);
   }
 
   table {
@@ -184,6 +192,7 @@ const dernier = PALIERS.at(-1)!;
     display: flex;
     align-items: center;
     justify-content: flex-end;
+    gap: 10px;
     min-height: 56px;
     padding-inline: 12px;
     font-weight: 600;
@@ -199,6 +208,19 @@ const dernier = PALIERS.at(-1)!;
     cursor: pointer;
   }
 
+  .rond {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--encre-2);
+    border-radius: 50%;
+  }
+
+  .somme {
+    min-width: 3.1em;
+    text-align: right;
+  }
+
   label:hover {
     background: var(--fond);
   }
@@ -206,6 +228,10 @@ const dernier = PALIERS.at(-1)!;
   label:has(:checked) {
     background: var(--tableau);
     color: var(--craie);
+  }
+
+  :checked + .rond {
+    border: 5.5px solid var(--jaune);
   }
 
   label:has(:focus-visible) {
@@ -228,7 +254,7 @@ const dernier = PALIERS.at(-1)!;
   }
 
   .actif {
-    margin-top: 16px;
+    margin-top: -8px;
     max-width: 38rem;
     color: var(--encre-2);
     font-size: 1rem;
@@ -338,7 +364,6 @@ const dernier = PALIERS.at(-1)!;
   }
 
   @media (max-width: 479px) {
-    .jusqua,
     .par-mois {
       position: absolute;
       clip-path: inset(50%);
@@ -352,12 +377,45 @@ const dernier = PALIERS.at(-1)!;
       font-size: 1.125rem;
     }
 
+    tbody th {
+      font-size: 1rem;
+    }
+
+    label {
+      gap: 6px;
+      font-size: 1.0625rem;
+    }
+
+    .somme {
+      min-width: 2.9em;
+    }
+
     thead th,
     tbody th,
     label,
     .devis th,
     .devis td {
       padding-inline: 10px;
+    }
+  }
+
+  @media (max-width: 359px) {
+    .rond {
+      width: 15px;
+      height: 15px;
+    }
+
+    .offre,
+    label {
+      font-size: 1rem;
+    }
+
+    thead th,
+    tbody th,
+    label,
+    .devis th,
+    .devis td {
+      padding-inline: 6px;
     }
   }
 
@@ -386,8 +444,16 @@ const dernier = PALIERS.at(-1)!;
   @media (min-width: 1024px) {
     .heberge {
       grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
-      gap: 32px;
-      align-items: stretch;
+      grid-template-rows: auto 1fr;
+      gap: 24px 32px;
+    }
+
+    .devis-feuille {
+      grid-area: 1 / 2 / 3 / 3;
+    }
+
+    .actif {
+      margin-top: 0;
     }
 
     .devis-feuille {

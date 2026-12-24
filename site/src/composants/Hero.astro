@@ -1,6 +1,6 @@
 ---
 import { euros, PREMIER_PRIX } from "@/donnees/offres";
-import { ACTION, LIEN_CODE, LIEN_DEMO } from "@/donnees/site";
+import { ACTION, LIEN_DEMO } from "@/donnees/site";
 import FeuilleCours from "./FeuilleCours.astro";
 import FeuilleEmargement from "./FeuilleEmargement.astro";
 ---
@@ -19,7 +19,7 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
       </p>
       <div class="gestes">
         <a class="bouton bouton-jaune" href={LIEN_DEMO} data-action>{ACTION}</a>
-        <a class="lien" href={LIEN_CODE}>Voir le code sur GitHub</a>
+        <a class="lien" href="#tarifs">Voir les tarifs</a>
         <p class="frein">Dès {euros(PREMIER_PRIX)} HT par mois, sans engagement.</p>
       </div>
     </div>

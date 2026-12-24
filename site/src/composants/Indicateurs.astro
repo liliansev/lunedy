@@ -22,7 +22,7 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
           criteres.map((c) => (
             <div class="critere">
               <p>{c.nom}</p>
-              <div class="cases">
+              <div class:list={["cases", c.liste.length === 8 && "huit"]}>
                 {c.liste.map((i) => (
                   <label class:list={["case", i.preuve && "gardee"]}>
                     <input type="radio" name="indicateur" value={i.numero} checked={i.numero === parDefaut} />
@@ -76,7 +76,7 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
       <Ecran
         image={referentiel}
         mobile={referentielMobile}
-        alt="Tableau Qualiopi de Lunedy : satisfaction, complétion, abandon et progression des acquis, puis les indicateurs couverts."
+        alt="Tableau Qualiopi de Lunedy, filtre « À compléter » : quatre indicateurs, et pour l'indicateur 3, ce qui manque encore."
         tailles="(min-width: 1280px) 780px, (min-width: 960px) 62vw, 90vw"
       />
     </div>
@@ -100,7 +100,7 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
     border-top: 1px solid rgb(245 247 242 / 0.16);
   }
 
-  .critere p {
+  .critere > p {
     color: var(--craie-2);
     font-size: var(--t-petit);
   }
@@ -216,6 +216,12 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
     line-height: 1.5;
   }
 
+  /* Au téléphone, la fiche vient sous la rangée touchée */
+  .critere .fiches {
+    grid-column: 1 / -1;
+    margin-block: 6px 4px;
+  }
+
   .portee {
     margin-top: 16px;
     color: var(--encre-2);
@@ -238,6 +244,13 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
     border-color: transparent;
   }
 
+  /* Huit cases : deux rangées de quatre plutôt que sept et une */
+  @media (max-width: 639px) {
+    .huit {
+      max-width: 194px;
+    }
+  }
+
   @media (min-width: 640px) {
     .critere {
       grid-template-columns: 200px 1fr;
@@ -253,16 +266,42 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
     }
 
     .tableau {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 2.05fr);
+      grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr);
       gap: 48px;
-      align-items: start;
+      align-items: center;
+    }
+
+    .tableau .texte {
+      order: 1;
     }
   }
 </style>
 
 <script>
-  document.querySelector("[data-indicateurs]")?.addEventListener("change", (e) => {
-    const { value } = e.target as HTMLInputElement;
-    document.querySelectorAll<HTMLElement>("[data-indicateur]").forEach((f) => (f.hidden = f.dataset.indicateur !== value));
-  });
+  const bloc = document.querySelector<HTMLElement>("[data-indicateurs]");
+  const fiches = bloc?.querySelector<HTMLElement>(".fiches");
+  if (bloc && fiches) {
+    const large = matchMedia("(min-width: 960px)");
+
+    // En une colonne, la fiche se range sous la rangée du critère touché : la réponse arrive sous le doigt.
+    const ranger = () => {
+      const case_ = bloc.querySelector<HTMLInputElement>("input:checked")!;
+      if (large.matches) bloc.append(fiches);
+      else case_.closest(".cases")!.after(fiches);
+    };
+
+    bloc.addEventListener("change", (e) => {
+      const touchee = e.target as HTMLInputElement;
+      const racine = document.documentElement;
+      const avant = touchee.getBoundingClientRect().top;
+      racine.style.overflowAnchor = "none";
+      bloc.querySelectorAll<HTMLElement>("[data-indicateur]").forEach((f) => (f.hidden = f.dataset.indicateur !== touchee.value));
+      ranger();
+      // La fiche quitte parfois une rangée plus haute : la case touchée ne doit pas bouger.
+      scrollBy({ top: touchee.getBoundingClientRect().top - avant, behavior: "instant" });
+      requestAnimationFrame(() => (racine.style.overflowAnchor = ""));
+    });
+    large.addEventListener("change", ranger);
+    ranger();
+  }
 </script>

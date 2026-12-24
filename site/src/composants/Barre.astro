@@ -6,12 +6,15 @@ import Marque from "./Marque.astro";
 <header class="barre sur-tableau">
   <div class="cadre dedans">
     <a href="#haut" class="accueil" aria-label="Lunedy, haut de la page"><Marque /></a>
-    <nav aria-label="Dans cette page">
+    <nav id="menu" popover aria-label="Dans cette page">
       <a href="#cours">Cours</a>
       <a href="#qualiopi">Qualiopi</a>
       <a href="#tarifs">Tarifs</a>
     </nav>
     <a class="action" href={LIEN_DEMO} data-action-barre>{ACTION}</a>
+    <button type="button" class="ouvrir" popovertarget="menu" aria-label="Menu">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 6.5h18M3 12h18M3 17.5h18"></path></svg>
+    </button>
   </div>
 </header>
 
@@ -26,7 +29,7 @@ import Marque from "./Marque.astro";
   .dedans {
     display: flex;
     align-items: center;
-    gap: 32px;
+    gap: 12px;
     min-height: 68px;
   }
 
@@ -38,18 +41,59 @@ import Marque from "./Marque.astro";
     text-decoration: none;
   }
 
+  /* Au téléphone, les trois liens se déplient sous la barre ; à partir de 768 px, ils y tiennent */
   nav {
     display: none;
-    gap: 4px;
+    position: fixed;
+    inset: 69px 0 auto;
+    width: 100%;
+    margin: 0;
+    padding: 4px var(--bord) 20px;
+    border: 0;
+    background: var(--tableau);
+    color: var(--craie);
+    box-shadow: 0 24px 32px -16px rgb(10 24 18 / 0.6);
+  }
+
+  nav:popover-open {
+    display: grid;
   }
 
   nav a {
     display: flex;
     align-items: center;
-    min-height: 44px;
-    padding-inline: 12px;
-    color: var(--craie-2);
+    min-height: 56px;
+    border-top: 1px solid rgb(245 247 242 / 0.16);
+    font-size: 1.1875rem;
     text-decoration: none;
+  }
+
+  nav a:first-child {
+    border-top: 0;
+  }
+
+  .ouvrir {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--craie);
+  }
+
+  .ouvrir path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+
+  @supports not selector(:popover-open) {
+    .ouvrir {
+      display: none;
+    }
   }
 
   nav a:hover {
@@ -87,12 +131,38 @@ import Marque from "./Marque.astro";
   }
 
   @media (min-width: 768px) {
+    .dedans {
+      gap: 32px;
+    }
+
+    .ouvrir {
+      display: none;
+    }
+
     nav {
       display: flex;
+      position: static;
+      gap: 4px;
+      width: auto;
+      padding: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    nav a {
+      min-height: 44px;
+      padding-inline: 12px;
+      border: 0;
+      color: var(--craie-2);
+      font-size: inherit;
     }
   }
 
   @media (max-width: 359px) {
+    .dedans {
+      gap: 6px;
+    }
+
     .action {
       padding-inline: 12px;
       font-size: 0.9375rem;
@@ -110,4 +180,12 @@ import Marque from "./Marque.astro";
     barre?.toggleAttribute("data-relais", visibles.size === 0);
   });
   principaux.forEach((p) => veille.observe(p));
+
+  // Le menu du téléphone se referme sur le lien choisi, et quand la fenêtre s'élargit
+  const menu = document.getElementById("menu")!;
+  const fermer = () => menu.matches(":popover-open") && menu.hidePopover();
+  if ("popover" in HTMLElement.prototype) {
+    menu.addEventListener("click", (e) => (e.target as Element).closest("a") && fermer());
+    matchMedia("(min-width: 768px)").addEventListener("change", fermer);
+  }
 </script>

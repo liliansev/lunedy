@@ -13,13 +13,16 @@ import { LIEN_CODE } from "@/donnees/site";
 
     <ul class="extraits">
       {
-        EXTRAITS.map((e) => (
+        EXTRAITS.map((e, i) => (
           <li>
             <p>{e.phrase}</p>
-            <figure>
-              <figcaption>{e.fichier}</figcaption>
+            <details open data-extrait={i}>
+              <summary>
+                {e.fichier}
+                <span class="voir-code">Voir le code</span>
+              </summary>
               <pre tabindex="0"><code>{e.code}</code></pre>
-            </figure>
+            </details>
           </li>
         ))
       }
@@ -82,22 +85,50 @@ import { LIEN_CODE } from "@/donnees/site";
     letter-spacing: -0.012em;
   }
 
-  figure {
+  details {
     min-width: 0;
     border-radius: var(--coin);
     background: var(--tableau-fonce);
     color: var(--craie);
   }
 
-  figcaption {
-    padding: 10px 18px 0;
+  summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 16px;
+    min-height: 44px;
+    padding: 8px 18px;
     color: var(--craie-2);
     font-size: 0.875rem;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover {
+    color: var(--craie);
+  }
+
+  .voir-code {
+    color: var(--craie);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.35em;
+  }
+
+  [open] .voir-code {
+    display: none;
   }
 
   pre {
     margin: 0;
-    padding: 6px 18px 16px;
+    padding: 0 18px 16px;
     overflow-x: auto;
     font: 400 clamp(0.8125rem, 0.7rem + 0.5vw, 0.9375rem) / 1.65 var(--code);
   }
@@ -155,6 +186,14 @@ import { LIEN_CODE } from "@/donnees/site";
     border-color: var(--filet-fort);
   }
 
+  /* Au téléphone, treize fonctions se parcourent d'un seul geste */
+  @media (max-width: 639px) {
+    .pret li {
+      gap: 0;
+      padding-block: 8px 9px;
+    }
+  }
+
   @media (min-width: 640px) {
     .pret ul {
       display: grid;
@@ -185,3 +224,9 @@ import { LIEN_CODE } from "@/donnees/site";
     }
   }
 </style>
+
+<script>
+  // Au téléphone, seul le premier extrait reste ouvert : les deux autres s'ouvrent au toucher.
+  if (matchMedia("(max-width: 767px)").matches)
+    document.querySelectorAll<HTMLDetailsElement>('[data-extrait]:not([data-extrait="0"])').forEach((d) => (d.open = false));
+</script>

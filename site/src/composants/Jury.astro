@@ -12,7 +12,7 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
 <section class="section jury" id="jury" aria-labelledby="titre-jury">
   <div class="cadre deux">
     <header>
-      <h2 id="titre-jury">Le jury note, la décision se calcule</h2>
+      <h2 id="titre-jury"><span>Le jury note,</span> <span>la décision se calcule</span></h2>
       <p class="chapo">
         Il reste deux critères à {odile.prenom}. Notez-les à sa place : le total, puis la décision, suivent la même règle que dans l'application.
       </p>
@@ -81,6 +81,10 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
   .deux {
     display: grid;
     gap: 40px;
+  }
+
+  h2 span {
+    display: inline-block;
   }
 
   .chapo {
@@ -253,8 +257,9 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
     color: var(--craie);
   }
 
+  /* La ligne rouge de la marge, comme sur une copie rendue */
   .decision[data-etat="non-validee"] {
-    background: var(--jaune);
+    background: linear-gradient(var(--marge), var(--marge)) 10px 0 / 2px 100% no-repeat var(--papier);
   }
 
   .signe {

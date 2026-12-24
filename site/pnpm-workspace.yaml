@@ -1,0 +1,6 @@
+# Projet à part : sans ce fichier, pnpm remonte à la racine et installe l'application à la place du site.
+packages:
+  - "."
+onlyBuiltDependencies:
+  - esbuild
+  - sharp

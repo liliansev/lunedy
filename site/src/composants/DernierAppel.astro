@@ -3,11 +3,13 @@ import { euros, PREMIER_PRIX } from "@/donnees/offres";
 import { ACTION, LIEN_DEMO } from "@/donnees/site";
 
 const jours = ["mardi", "mercredi", "jeudi", "vendredi"];
-const matinee = [
+const journee = [
   ["9 h", "Émargement"],
   ["9 h 15", "Cadrer le besoin"],
   ["11 h", "Atelier en groupe"],
-  ["12 h 30", "Feuille complète"],
+  ["14 h", "Émargement"],
+  ["14 h 15", "Passer à la pratique"],
+  ["17 h", "Feuilles complètes"],
 ];
 ---
 
@@ -19,12 +21,12 @@ const matinee = [
       <a class="bouton bouton-jaune" href={LIEN_DEMO} data-action>{ACTION}</a>
       <p class="frein">Dès {euros(PREMIER_PRIX)} HT par mois, sans engagement.</p>
     </div>
-    <div class="semaine" aria-hidden="true">
+    <div class="semaine" aria-hidden="true" data-semaine>
       <div class="lundi">
         <p class="jour" data-prochain-lundi>Lundi</p>
         <ul>
           {
-            matinee.map(([heure, quoi]) => (
+            journee.map(([heure, quoi]) => (
               <li>
                 <span>{heure}</span>
                 {quoi}
@@ -34,7 +36,7 @@ const matinee = [
         </ul>
         <div class="paraphe">
           <svg data-paraphe></svg>
-          <p data-legende>Votre signature ici</p>
+          <p>Votre signature, tracée plus haut</p>
         </div>
       </div>
       {jours.map((j) => <div class="autre"><span>{j}</span></div>)}
@@ -117,6 +119,12 @@ const matinee = [
     font-variant-numeric: tabular-nums;
   }
 
+  /* La fin de journée laisse la place à la signature, si le visiteur a signé la feuille du haut */
+  .semaine:not([data-signee]) .paraphe,
+  .semaine[data-signee] li:nth-child(n + 5) {
+    display: none;
+  }
+
   .paraphe svg {
     width: 100%;
     height: 72px;
@@ -139,12 +147,24 @@ const matinee = [
   }
 
   .autre {
+    display: flex;
+    align-items: center;
     height: 64%;
+    padding-top: 14px;
     background: #2f6151;
+    color: var(--craie-2);
+    font-weight: 600;
+    font-size: clamp(0.8125rem, 0.7rem + 0.5vw, 1rem);
+    line-height: 1;
+    writing-mode: vertical-rl;
   }
 
   .autre span {
-    display: none;
+    display: block;
+  }
+
+  .autre span:first-letter {
+    text-transform: uppercase;
   }
 
   @media (max-width: 359px) {
@@ -195,10 +215,10 @@ const matinee = [
 
   // La signature tracée en haut de page revient ici, sur la case de lundi
   const dessin = document.querySelector<SVGSVGElement>("[data-paraphe]")!;
-  const legende = document.querySelector("[data-legende]")!;
+  const semaine = document.querySelector("[data-semaine]")!;
   document.addEventListener("signature", () => {
     const trace = lireTrace();
-    legende.textContent = trace ? "Votre signature, tracée plus haut" : "Votre signature ici";
+    semaine.toggleAttribute("data-signee", !!trace);
     dessin.replaceChildren(
       ...(trace?.traits ?? []).map((d) => {
         const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
