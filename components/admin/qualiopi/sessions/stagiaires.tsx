@@ -144,7 +144,7 @@ export function ListeStagiaires({
                 <button
                   type="button"
                   onClick={() => setOuverte(l.id)}
-                  className="grid w-full grid-cols-[minmax(0,1fr)] gap-0.5 px-ligne py-2.5 text-left anneau-dedans transition-colors hover:bg-hover focus-visible:bg-hover @min-[720px]:grid-cols-[minmax(0,1.15fr)_minmax(0,1.1fr)_minmax(0,1fr)] @min-[720px]:items-center @min-[720px]:gap-x-5 @min-[720px]:py-3.5"
+                  className="grid w-full grid-cols-[minmax(0,1fr)] gap-0.5 px-ligne py-2.5 text-left anneau-dedans transition-colors hover:bg-hover focus-visible:bg-hover @min-[720px]:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)_minmax(0,1fr)] @min-[720px]:items-center @min-[720px]:gap-x-5 @min-[720px]:py-3.5"
                   aria-label={`Modifier l’inscription ${deNom(l.nom)}`}
                 >
                   <span className="grid min-w-0 gap-0.5">
@@ -206,8 +206,8 @@ export function ListeStagiaires({
   );
 }
 
-// Questionnaires d'un stagiaire : le compte, et seulement ceux qui manquent (« 3/5 questionnaires, manquent Sortie, À
-// froid ») ; un questionnaire pas encore dû manque aussi, en ton neutre, puisque rien ne dit ici qu'il est en retard. Tous
+// Questionnaires d'un stagiaire : le compte, et seulement ceux qui manquent (« 3/5 questionnaires, restent : sortie,
+// à froid ») ; un questionnaire pas encore dû manque aussi, en ton neutre, puisque rien ne dit ici qu'il est en retard. Tous
 // remplis : une coche.
 function Questionnaires({ questionnaires }: { questionnaires: LigneStagiaire["questionnaires"] }) {
   const remplis = questionnaires.filter((q) => q.rempli).length;
@@ -220,7 +220,7 @@ function Questionnaires({ questionnaires }: { questionnaires: LigneStagiaire["qu
         {formaterNombre(remplis)}/{formaterNombre(questionnaires.length)}
       </span>{" "}
       questionnaires
-      {manquants.length ? `, ${manquants.length > 1 ? "manquent" : "manque"} ${manquants.join(", ")}` : null}
+      {manquants.length ? `, ${manquants.length > 1 ? "restent" : "reste"}${INSECABLE}: ${manquants.join(", ").toLowerCase()}` : null}
     </span>
   );
 }

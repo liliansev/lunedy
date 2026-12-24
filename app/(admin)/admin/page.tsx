@@ -15,6 +15,8 @@ import {
   Workflow,
   Wrench,
 } from "lucide-react";
+import { creemActif } from "@/lib/creem";
+import { clientStripe } from "@/lib/stripe";
 import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
@@ -178,7 +180,7 @@ async function Tete({ lives }: { lives: boolean }) {
   return (
     <>
       <BlocATraiter />
-      <div className={PILE}>
+      <div className={cn(PILE, "@max-[840px]:contents")}>
         <BlocAcces />
         {live}
       </div>
@@ -338,7 +340,8 @@ async function BlocLive() {
 // Un live a commencé et personne ne peut le rejoindre : rien n'est plus urgent sur cet écran, il prend la couverture
 function LiveSansLien({ live }: { live: ProchainLive }) {
   return (
-    <Scene reliure coins="panneau">
+    // En une colonne, il passe avant les autres cartes
+    <Scene reliure coins="panneau" className="@max-[840px]:order-first">
       <section aria-labelledby="titre-live" className="grid justify-items-start gap-3 px-carte py-4">
         <div className="grid gap-1">
           <Etat ton="direct" className="texte-meta text-on-canvas-2">{`En direct jusqu’à ${HEURE.format(live.fin)}`}</Etat>
@@ -449,13 +452,14 @@ async function BlocOffres() {
   await connection();
   const maintenant = new Date();
   const offres = await offresEnVente(maintenant);
+  const venteDisponible = clientStripe() !== null || creemActif();
   return (
     <Card variant="cadre" role="region" aria-labelledby="titre-offres" className={CARTE}>
       <EnteteCarte id="titre-offres" titre="Offres en vente" lien={{ href: "/admin/offres", libelle: "Offres" }} />
       {offres.length ? (
         <ul className="grid">
           {offres.slice(0, 5).map((o) => (
-            <LigneOffre key={o.id} offre={o} />
+            <LigneOffre key={o.id} offre={o} venteDisponible={venteDisponible} />
           ))}
         </ul>
       ) : (
@@ -469,12 +473,14 @@ async function BlocOffres() {
   );
 }
 
-function LigneOffre({ offre }: { offre: OffreEnVente }) {
+function LigneOffre({ offre, venteDisponible }: { offre: OffreEnVente; venteDisponible: boolean }) {
   const { ventes } = offre;
   // L'état de la vente en un point et un mot, comme la liste des offres : complet, inscriptions closes, lien éteint chez
   // le prestataire, vitrine pas publiée, sinon ouvert (avec la date de fin s'il y en a une).
   const etat = !ventes.ouvertes ? (
     <Etat ton="neutre">{ventes.raison === "complet" ? "Complet" : "Inscriptions closes"}</Etat>
+  ) : !venteDisponible ? (
+    <Etat ton="attention">Paiement non relié</Etat>
   ) : offre.eteintes ? (
     <Etat ton="attention">Lien éteint</Etat>
   ) : !offre.publiee ? (

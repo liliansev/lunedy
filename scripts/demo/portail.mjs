@@ -46,7 +46,7 @@ const html = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "
 // Couleurs de `app/globals.css` (DESIGN.md) : la page vit hors de l'application, elle les recopie
 const STYLE = `
   :root { color-scheme: light dark; --fond: #f6f3fc; --carte: #fff; --encre: #231942; --encre2: #5f5587; --filet: #e6e1f1; --controle: #8f87ad; --survol: #f1ecfb; --action: #4a2b9c; --sur-action: #fff; --marque: #ffc933; --erreur: #b42318; }
-  @media (prefers-color-scheme: dark) { :root { --fond: #0f0a1a; --carte: #1a1429; --encre: #f4f1fc; --encre2: #b9b1d1; --filet: #362d50; --controle: #80779e; --survol: #261d3c; --action: #bda4ff; --sur-action: #231942; --erreur: #ff9c92; } }
+  @media (prefers-color-scheme: dark) { :root { --fond: #0d0918; --carte: #221b36; --encre: #f4f1fc; --encre2: #b9b1d1; --filet: #3e345b; --controle: #8f86b0; --survol: #31294c; --action: #bda4ff; --sur-action: #231942; --erreur: #ff9c92; } }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--fond); color: var(--encre); font: 16px/1.5 Figtree, ui-sans-serif, system-ui, sans-serif; }
   main { max-width: 560px; margin: 0 auto; padding: 24px 16px 40px; }
@@ -75,6 +75,9 @@ const STYLE = `
   .plein { min-height: 44px; margin-top: 8px; padding: 0 24px; border: 0; border-radius: 22px; background: var(--action); color: var(--sur-action); font: inherit; font-weight: 600; cursor: pointer; }
   .pied { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; margin-top: 16px; padding-top: 8px; border-top: 1px solid var(--filet); font-size: 14px; }
   .pied a, .pied button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-decoration-color: var(--controle); text-underline-offset: 3px; cursor: pointer; }
+  .pied form { margin-left: auto; }
+  .pied form button { padding: 0 16px; border: 1px solid var(--controle); border-radius: 22px; text-decoration: none; }
+  .pied form button:hover { background: var(--survol); }
   .erreur { color: var(--erreur); font-size: 14px; }
 `;
 const icone = (trace, taille = 20, classe = "") =>
@@ -173,7 +176,7 @@ export function creerPortail({ url, code, application, services, entrer, remettr
           `<li><form method="post" action="/demo/entrer/${r.cle}">${champSuite(suite)}<button><i style="background:${r.teinte}">${icone(r.trace)}</i><div><strong>${html(r.nom)}</strong><span>${html(r.texte)}</span></div>${icone("M9 6l6 6-6 6", 18, "fleche")}</button></form></li>`,
       ).join(
         "",
-      )}</ul><p class="note">Pour changer de rôle, revenez à cette page. Essayez tout : les données reviennent à neuf chaque nuit.</p><div class="pied"><a href="/demo/courriels">E-mails envoyés par la démo</a><a href="/connexion?voir">Page de connexion</a><form method="post" action="/demo/remettre"><button>Remettre à neuf maintenant</button></form></div>`,
+      )}</ul><p class="note">Pour changer de rôle, revenez à cette page. Essayez tout : les données reviennent à neuf chaque nuit.</p><div class="pied"><a href="/demo/courriels">E-mails envoyés par la démo</a><a href="/connexion?voir">Page de connexion</a><form method="post" action="/demo/remettre"><button>Remettre à neuf</button></form></div>`,
     );
   const pageAttente = () =>
     page(

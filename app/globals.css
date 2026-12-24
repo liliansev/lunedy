@@ -488,26 +488,26 @@
 .dark {
   color-scheme: dark;
 
-  /* Aubergine de nuit. Contre la carte : bande 1,11, survol 1,19, choisi 1,44, filet 1,4, filet appuyé 1,8, contour de
-     contrôle 4,5. Un écart sous 1,2 ne se voit pas sur un téléphone en plein jour. */
-  --bg: #120d1f;
-  --surface: #1a1429;
-  --surface-2: #241d37;
-  --sunken: #0d0917;
-  --hover: #2a2240;
-  --survol-contour: #30284a;
-  --accent-soft: #312949;
+  /* Aubergine de nuit. Contre la carte : page 1,2, bande 1,12, survol 1,19, choisi 1,44, filet 1,45, filet appuyé 1,85, contour de
+     contrôle 4,6. Un écart sous 1,2 ne se voit pas sur un téléphone en plein jour. */
+  --bg: #0d0918;
+  --surface: #221b36;
+  --surface-2: #2b2443;
+  --sunken: #0a0713;
+  --hover: #31294c;
+  --survol-contour: #382f56;
+  --accent-soft: #393056;
   --dot: transparent;
 
   --ink: #f4f1fc;
   --ink-2: #d5cee8;
-  --ink-3: #aaa1c6;
-  --ink-4: #80779e;
-  --indicatif: #8880a6;
-  --line: #362d50;
-  --line-strong: #463c63;
-  --control-line: #837aa3;
-  --control: #5b517b;
+  --ink-3: #b1a8cd;
+  --ink-4: #8a81a9;
+  --indicatif: #9088ae;
+  --line: #3e345b;
+  --line-strong: #4f456e;
+  --control-line: #8f86b0;
+  --control: #645a86;
 
   /* Bouton d'action : lavande claire, texte à l'encre (9:1) */
   --cta: #cdbbff;
@@ -515,8 +515,8 @@
   --cta-survol: #ded1ff;
   --cta-filet: transparent;
   --cta-reflet: 0 0 #0000;
-  --choisi: #382e55;
-  --wire-idle: #463c63;
+  --choisi: #423765;
+  --wire-idle: #4f456e;
 
   --marque: #ffc933;
   --on-marque: #231942;
@@ -524,22 +524,22 @@
   --marque-trait: #a88aff;
   --on-trait: #1a1429;
   --marque-texte: #bda4ff;
-  --marque-voile: #33265c;
+  --marque-voile: #3b2c69;
   --surligneur: transparent;
 
-  --barre: #0d0917;
-  --survol-barre: #251d3a;
+  --barre: #0a0713;
+  --survol-barre: #282040;
 
   --matiere-part: 20%;
   --fond-accueil: #2b1b5e;
 
-  --canvas: #0f0a1a;
-  --canvas-haut: #0f0a1a;
-  --canvas-bas: #0f0a1a;
-  --canvas-2: #241d37;
+  --canvas: #0d0918;
+  --canvas-haut: #0d0918;
+  --canvas-bas: #0d0918;
+  --canvas-2: #2b2443;
   --canvas-dot: transparent;
-  --canvas-line: #362d50;
-  --canvas-buffer: #5b517b;
+  --canvas-line: #3e345b;
+  --canvas-buffer: #645a86;
   --on-canvas: #f4f1fc;
   --on-canvas-2: #d5cee8;
   --canvas-mark: #f4f1fc;
@@ -557,10 +557,10 @@
   --success-text: #5ccb8b;
   --on-live: #2a0906;
 
-  --toast: #241d37;
+  --toast: #2b2443;
   --on-toast: #f4f1fc;
-  --on-toast-2: #aaa1c6;
-  --toast-line: #463c63;
+  --on-toast-2: #b1a8cd;
+  --toast-line: #4f456e;
 
   --tag-sarcelle: #2bb0a6;
   --tag-orange: #dd7c35;
@@ -577,7 +577,7 @@
   --elev-pose: 0 0 #0000;
   --elev-repos: 0 0 #0000;
   --elev-survol: 0 0 #0000;
-  --elev-flottant: 0 10px 28px rgb(0 0 0 / 50%), 0 0 0 1px #463c63;
+  --elev-flottant: 0 10px 28px rgb(0 0 0 / 50%), 0 0 0 1px #4f456e;
 
   --ardoise: #7f8cc9;
   --ardoise-texte: #a9b2e8;
@@ -686,7 +686,7 @@
   --barre-admin-actif: #ffffff;
 }
 :root.dark {
-  --barre-admin: #0d0917;
+  --barre-admin: #0a0713;
   --barre-admin-actif: #33265c;
 }
 /* En sombre, la barre et le papier ne diffèrent presque pas : la barre, sa barre haute et son
@@ -766,9 +766,13 @@
   border-color: color-mix(in srgb, var(--tag) 45%, var(--surface));
 }
 
-/* Teinte pâle d'une rubrique (tuiles de l'accueil) : `--matiere` est posée sur l'élément */
+/* Teinte d'une rubrique (tuiles de l'accueil) : `--matiere` est posée sur l'élément. Pâle en clair ; en sombre, la même
+   teinte foncée et saturée : mélangée à la carte, elle tournait au gris. */
 @utility fond-matiere {
   background-color: color-mix(in srgb, var(--matiere) var(--matiere-part), var(--surface));
+  .dark & {
+    background-color: oklch(from var(--matiere) 0.38 calc(c* 0.95) h);
+  }
 }
 
 @utility h-panneau {

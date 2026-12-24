@@ -60,7 +60,7 @@ export function CarteParcours({ parcours, principale = false }: { parcours: Parc
   const faites = simples.filter((e) => e.etat === "faite");
   const passes = creneaux.filter((c) => c.etat === "signe" || c.etat === "manque");
   const epreuves = passages.filter((p) => p.etat === "signe" || p.etat === "absent");
-  const nombreFait = faites.length + passes.length + epreuves.length;
+  const avecFait = faites.length + passes.length + epreuves.length > 0;
 
   const avancees = etapes.filter((e) => e.etat === "faite").length;
 
@@ -138,12 +138,10 @@ export function CarteParcours({ parcours, principale = false }: { parcours: Parc
         </Bloc>
       ) : null}
 
-      {nombreFait ? (
+      {avecFait ? (
         <details className="group/fait border-t border-line">
           <summary className="anneau-dedans flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 text-sm font-semibold text-ink hover:bg-hover sm:px-6 [&::-webkit-details-marker]:hidden">
-            <span className="flex-1">
-              Déjà fait <span className="ml-1 font-normal text-ink-3 tabular-nums">{nombreFait}</span>
-            </span>
+            <span className="flex-1">Déjà fait</span>
             <ChevronDown className="size-4 text-ink-3 transition-transform duration-150 group-open/fait:rotate-180" strokeWidth={1.75} aria-hidden="true" />
           </summary>
           <ul className="px-4 pb-3 sm:px-6">

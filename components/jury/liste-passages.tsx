@@ -42,6 +42,11 @@ export function PassageAFaire({ p, aujourdhui }: { p: PassageJureListe; aujourdh
             {p.candidat}
           </h2>
           <p className="texte-meta text-on-canvas-2">{[typographie(p.epreuve), lieuDe(p)].filter(Boolean).join(" · ")}</p>
+          {p.etat === "en_cours" ? (
+            <p className="texte-meta text-on-canvas-2 tabular-nums">
+              {formaterNombre(p.criteresNotes)} critères notés sur {formaterNombre(p.criteresTotal)}
+            </p>
+          ) : null}
         </div>
         <Link href={`/jury/passages/${p.id}`} className={cn(buttonVariants({ variant: "jaune" }), "@max-[430px]/scene:w-full")}>
           {ACTIONS[p.etat] ?? "Ouvrir la grille"}
@@ -78,7 +83,7 @@ export function GroupePassages({
   const lignes = (
     <ul>
       {passages.map((p) => (
-        <LignePassage key={p.id} p={p} horaireSeul={horaireSeul} passe={cle === "a-noter" || cle === "termines"} propres={propres} />
+        <LignePassage key={p.id} p={p} horaireSeul={horaireSeul} passe={cle === "a-noter" || cle === "termines"} aVenir={cle === "a-venir"} propres={propres} />
       ))}
     </ul>
   );
@@ -118,11 +123,13 @@ function LignePassage({
   p,
   horaireSeul,
   passe,
+  aVenir,
   propres,
 }: {
   p: PassageJureListe;
   horaireSeul: boolean;
   passe: boolean;
+  aVenir: boolean;
   propres: ((p: PassageJureListe) => string | null)[];
 }) {
   const plage = p.debut && p.fin ? plageHoraire(p.debut, p.fin) : null;
@@ -146,7 +153,10 @@ function LignePassage({
               </span>
             ) : null}
             {/* « Signée » se tait quand la décision est écrite : elle n'existe qu'une fois la grille signée */}
-            {p.resultat && p.etat === "signee" ? null : <EtatPassage etat={p.etat} criteresNotes={p.criteresNotes} criteresTotal={p.criteresTotal} />}
+            {/* Un passage à venir n'attend rien de plus que son heure */}
+            {(p.resultat && p.etat === "signee") || (aVenir && p.etat === "a_noter") ? null : (
+              <EtatPassage etat={p.etat} criteresNotes={p.criteresNotes} criteresTotal={p.criteresTotal} />
+            )}
           </span>
           {faits.length ? <span className="texte-meta truncate text-ink-3">{faits.join(" · ")}</span> : null}
         </span>

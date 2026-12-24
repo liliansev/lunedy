@@ -547,7 +547,8 @@ function TitreLecon({ titre, type, duree }: { titre: string; type: Detail["lecon
       <h1 lang="fr" className={cn("titre-page text-balance hyphens-auto [overflow-wrap:anywhere]", titre.length > 48 && "titres-denses")}>
         {titre}
       </h1>
-      <p className="texte-meta flex items-center gap-1.5 text-ink-3">
+      {/* « Jalon : … » se nomme déjà dans son titre */}
+      <p className={cn("texte-meta flex items-center gap-1.5 text-ink-3", titre.startsWith(LIBELLE_TYPE[type]) && !duree && "sr-only")}>
         <Icone className="size-4 shrink-0" aria-hidden="true" />
         <span>
           {LIBELLE_TYPE[type]}

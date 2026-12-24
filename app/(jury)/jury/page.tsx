@@ -36,6 +36,9 @@ async function MesPassages() {
   const aFinir = [...p.aujourdhui, ...p.aNoter].filter((x) => resteAFaire(x.etat)).length;
   const suivant = p.aujourdhui.find((x) => resteAFaire(x.etat)) ?? p.aNoter[0];
 
+  // Celui que porte la couverture ne se répète pas dessous
+  const autres = (liste: typeof p.aNoter) => liste.filter((x) => x !== suivant);
+
   return (
     <>
       <EntetePage
@@ -45,8 +48,8 @@ async function MesPassages() {
       {total ? (
         <>
           {suivant ? <PassageAFaire p={suivant} aujourdhui={p.aujourdhui.includes(suivant)} /> : null}
-          <GroupePassages cle="aujourdhui" titre="Aujourd’hui" passages={p.aujourdhui} horaireSeul />
-          <GroupePassages cle="a-noter" titre="À noter" passages={p.aNoter} />
+          <GroupePassages cle="aujourdhui" titre="Aujourd’hui" passages={autres(p.aujourdhui)} horaireSeul />
+          <GroupePassages cle="a-noter" titre="À noter" passages={autres(p.aNoter)} />
           <GroupePassages cle="a-venir" titre="À venir" passages={p.aVenir} />
           <GroupePassages cle="termines" titre="Terminés" passages={p.termines} replie={p.termines.length < total} />
         </>

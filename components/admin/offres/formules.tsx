@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ChevronDown, CircleAlert, CircleSlash, CreditCard, ExternalLink, MoreHorizontal, Plus, TicketPercent, TriangleAlert } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState, useTransition } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -304,7 +305,12 @@ export function FormulesOffre({
         <div className="border-b border-line px-4 py-3">
           <Alert variant="attention">
             <TriangleAlert strokeWidth={1.75} aria-hidden="true" />
-            <AlertDescription>Aucun moyen de paiement n’est relié. Vos formules sont gardées, elles se vendront dès qu’il le sera.</AlertDescription>
+            <AlertDescription>
+              Aucun moyen de paiement n’est relié. Vos formules sont gardées, elles se vendront dès qu’il le sera.{" "}
+              <Link href="/admin/reglages#reglages-paiements" className="lien">
+                Relier un paiement
+              </Link>
+            </AlertDescription>
           </Alert>
         </div>
       )}

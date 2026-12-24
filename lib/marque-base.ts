@@ -111,7 +111,7 @@ export const COULEURS_LUNEDY = {
   encre: "#231942",
   violet: "#4a2b9c",
   papier: "#ffffff",
-  papierSombre: "#120d1f",
+  papierSombre: "#0d0918",
 };
 
 // ---------- Couleurs ----------

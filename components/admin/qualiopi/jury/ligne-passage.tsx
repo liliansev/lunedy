@@ -33,11 +33,16 @@ type Proprietes = {
 
 // Statut lisible : la grille signée l'emporte, puis la notation en cours, puis le statut du planning
 function statutLisible(p: PassageVue): { ton: TonEtat; texte: string; detail?: string } {
-  if (p.fige) return { ton: "succes", texte: "Grille signée", detail: p.figeLe ?? undefined };
+  if (p.fige) {
+    const signees = p.jures.filter((j) => j.signe).length;
+    if (signees < p.jures.length)
+      return { ton: "attention", texte: "Grille signée", detail: `par ${signees} juré${signees > 1 ? "s" : ""} sur ${p.jures.length}` };
+    return { ton: "succes", texte: "Grille signée", detail: p.figeLe ?? undefined };
+  }
   if (p.statut === "ABSENT") return { ton: "neutre", texte: "Absent" };
   if (p.notesSaisies) return { ton: "attention", texte: "Notation en cours" };
   if (p.statut === "PASSE") return { ton: "neutre", texte: "Passé", detail: "à noter" };
-  if (p.statut === "REPORTE") return { ton: "attention", texte: "Reporté", detail: "date à fixer" };
+  if (p.statut === "REPORTE") return { ton: "attention", texte: "Reporté", detail: p.debut ? undefined : "date à fixer" };
   if (p.statut === "A_PLANIFIER") return { ton: "attention", texte: "À planifier" };
   return { ton: "creux", texte: p.reporteDepuis ? "Décalé" : "Planifié" };
 }
@@ -351,7 +356,7 @@ export function LigneCompacte({ juresAPart, ...props }: Proprietes & { juresAPar
           <span className="donnee text-sm text-ink-2">
             {p.debut ?? (
               <>
-                <span aria-hidden="true">?</span>
+                <CalendarClock className="size-4 text-ink-3" strokeWidth={1.75} aria-hidden="true" />
                 <span className="sr-only">Sans horaire</span>
               </>
             )}

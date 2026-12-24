@@ -158,7 +158,7 @@ export function OngletsVolets({
                     aria-hidden="true"
                     className={cn("flex shrink-0 items-center @min-[860px]/volets:h-[1lh]", cote && v.detail && "@min-[860px]/volets:hidden")}
                   >
-                    <span className="size-1.5 rounded-full bg-marque-trait" />
+                    <span className="size-1.5 rounded-full bg-marque-trait @max-[400px]:-mx-0.5 @max-[400px]:size-1" />
                   </span>
                   {v.pointLu ? <span className="sr-only">{`, ${v.pointLu}`}</span> : null}
                 </Fragment>
