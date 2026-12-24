@@ -286,7 +286,7 @@ function BienvenueAcheteur({ merci, ouvert }: { merci: MerciOffre | null; ouvert
 function BienvenueSansPaiement() {
   return (
     <>
-      <EnTeteConnexion titre={`Vous venez de payer${FINE}?`}>Votre lien de connexion arrive par {EMAIL}</EnTeteConnexion>
+      <EnTeteConnexion titre="Votre accès se prépare">Votre lien de connexion arrive par {EMAIL}</EnTeteConnexion>
       <Card className="gap-0 py-0">
         <div className="grid gap-6 p-6 sm:p-8">
           <p className="text-pretty text-ink-2">

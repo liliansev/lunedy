@@ -159,6 +159,20 @@ export function phraseRegle(bareme: Pick<Bareme, "decision" | "objet">): string 
   return `${sujet} à partir de ${pluriel(d.minimum, "point")} au total.`;
 }
 
+// À l'écran, sans capitales : « Bloc non validé : 2 compétences à retravailler ». Les capitales restent au PDF.
+export function libelleDecisionEcran(r: Pick<ResultatGrille, "decision" | "aRetravailler">, objet: ObjetEvalue): string {
+  if (r.decision === null) return "Évaluation en cours";
+  const court = libelleDecisionCourt(r.decision, objet);
+  return r.decision === "NON_VALIDE" && r.aRetravailler > 0 ? `${court}${FINE}: ${pluriel(r.aRetravailler, "compétence")} à retravailler` : court;
+}
+
+// À l'écran, sous le nom de la compétence, qui n'a pas à se répéter
+export function libelleCompetenceEcran(r: Pick<ResultatCompetence, "etat" | "criteresNotes">): "Validée" | "Non validée" | "En cours" | "À noter" {
+  if (r.etat === "validee") return "Validée";
+  if (r.etat === "non_validee" || r.etat === "inatteignable") return "Non validée";
+  return r.criteresNotes ? "En cours" : "À noter";
+}
+
 // Une compétence inatteignable ne peut plus être validée : elle se dit déjà non validée
 export function libelleCompetence(etat: EtatCompetence): "Compétence VALIDÉE" | "Compétence NON VALIDÉE" | "En cours" {
   if (etat === "validee") return "Compétence VALIDÉE";

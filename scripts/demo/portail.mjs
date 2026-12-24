@@ -76,8 +76,6 @@ const STYLE = `
   .pied { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; margin-top: 16px; padding-top: 8px; border-top: 1px solid var(--filet); font-size: 14px; }
   .pied a, .pied button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-decoration-color: var(--controle); text-underline-offset: 3px; cursor: pointer; }
   .pied form { margin-left: auto; }
-  .pied form button { padding: 0 16px; border: 1px solid var(--controle); border-radius: 22px; text-decoration: none; }
-  .pied form button:hover { background: var(--survol); }
   .erreur { color: var(--erreur); font-size: 14px; }
 `;
 const icone = (trace, taille = 20, classe = "") =>

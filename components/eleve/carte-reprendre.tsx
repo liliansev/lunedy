@@ -7,6 +7,7 @@ import { PastilleFormation } from "@/components/eleve/pastille-formation";
 import { ICONE_TYPE, LIBELLE_TYPE } from "@/components/lecon/types-lecon";
 import { sceneClasses } from "@/components/scene";
 import { buttonVariants } from "@/components/ui/button";
+import { cardVariants } from "@/components/ui/card";
 import { Progress, ProgressIndicator, ProgressTrack } from "@/components/ui/progress";
 import type { Reprise } from "@/lib/catalogue";
 import { formaterDuree, formaterMinutes } from "@/lib/duree";
@@ -73,6 +74,31 @@ export function RepriseProgramme({ reprise }: { reprise: Reprise }) {
       </div>
       <BoutonReprendre reprise={reprise} className="shrink-0" />
     </div>
+  );
+}
+
+// Accueil d'un stagiaire qui a une démarche à faire : la couverture lui revient, la leçon tient en une carte claire.
+export function RepriseSobre({ reprise }: { reprise: Reprise }) {
+  const { href, libelle, nom } = actionDeReprise(reprise);
+  const { lecon } = reprise;
+  return (
+    <section
+      aria-labelledby="titre-reprise"
+      className={cn(cardVariants(), "flex flex-col gap-3 p-4 @min-[560px]:flex-row @min-[560px]:items-center @min-[560px]:justify-between @min-[560px]:px-5")}
+    >
+      <div className="grid min-w-0 gap-0.5">
+        <h2 id="titre-reprise" className="titre-carte text-pretty break-words">
+          {lecon.titre}
+        </h2>
+        <p className="texte-meta text-ink-3">
+          <Mesure texte={suite(insecable(lecon.libelleModule), insecable(`Leçon ${lecon.rang} sur ${lecon.sur}`))} />
+        </p>
+      </div>
+      <Link href={href} aria-label={nom} className={cn(buttonVariants({ variant: "outline" }), "flex-none self-start @min-[560px]:self-center")}>
+        {libelle}
+        <ArrowRight data-icon="inline-end" strokeWidth={1.75} aria-hidden="true" />
+      </Link>
+    </section>
   );
 }
 

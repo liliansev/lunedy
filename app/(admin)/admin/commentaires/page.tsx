@@ -81,6 +81,7 @@ async function Boite({ searchParams }: Pick<PageProps<"/admin/commentaires">, "s
       {/* Les compteurs vivent dans les filtres, sous l'en-tête (« À répondre 3 », « Toutes les questions 12 ») : pas de
           total qui les répète à côté du titre. */}
       <EntetePage
+        dansOnglet
         titre="Questions"
         filtres={
           <ControleSegmente

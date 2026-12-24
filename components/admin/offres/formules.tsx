@@ -362,6 +362,7 @@ export function FormulesOffre({
         )
       ) : (
         <>
+          {formules.length ? null : <p className="texte-meta px-4 py-3.5 text-ink-3">Aucune formule{FINE}: ajoutez-en une pour vendre l’offre</p>}
           {enVente.length ? (
             <ul className="grid" aria-label={`Formules en vente de ${offre.nom}`}>
               {enVente.map(ligne)}

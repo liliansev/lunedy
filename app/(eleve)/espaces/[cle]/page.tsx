@@ -114,7 +114,7 @@ export default async function PageEspace({ params }: PageProps<"/espaces/[cle]">
       <div className={cn("grid items-start gap-carte", sujet && "@min-[1000px]:grid-cols-[minmax(0,1fr)_380px]")}>
         {sujet ? <CarteSujet cle={tag.cle} sujet={sujet} className="@min-[1000px]:col-start-2 @min-[1000px]:row-start-1" /> : null}
         <div className="grid min-w-0 gap-carte @min-[1000px]:col-start-1 @min-[1000px]:row-start-1">
-          {livesAllumes ? <LivesEspace lives={lives} presence={espace.presence} tousLesLives={espace.ouvreLesLives} /> : null}
+          {livesAllumes ? <LivesEspace lives={lives} enTete={prochain?.id} presence={espace.presence} tousLesLives={espace.ouvreLesLives} /> : null}
           {formations.length ? (
             <section aria-labelledby="titre-formations" className="grid gap-3.5">
               <div className="flex items-baseline gap-2.5">

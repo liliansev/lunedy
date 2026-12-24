@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronRight, CircleAlert, Pencil } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, CircleAlert, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -181,9 +181,12 @@ function BarreWorkflow({ workflow, completer }: { workflow: WorkflowEditeur; com
             href="/admin/automatisations"
             className="relative cible-tactile flex-none text-ink-3 hover:text-ink hover:underline hover:decoration-primary/35 hover:underline-offset-3"
           >
-            Automatisations
+            {/* Au téléphone, une flèche : le nom de l'automatisation prend la largeur */}
+            <ArrowLeft className="size-5 sm:hidden" strokeWidth={1.75} aria-hidden="true" />
+            <span className="max-sm:sr-only">Automatisations</span>
           </Link>
-          <ChevronRight className="size-4 flex-none text-ink-4" strokeWidth={1.75} aria-hidden="true" />
+          <ChevronRight className="size-4 flex-none text-ink-4 max-sm:hidden" strokeWidth={1.75} aria-hidden="true" />
+          <h1 className="sr-only">{workflow.nom ?? workflow.libelle}</h1>
           <NomModifiable workflow={workflow} />
         </nav>
         <div className="flex flex-none items-center gap-3">

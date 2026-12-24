@@ -4,7 +4,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { BoutonCopier } from "@/components/admin/copier";
 import { buttonVariants } from "@/components/admin/controles";
 import { dateColonne } from "@/components/admin/date-colonne";
 import { EntetePage } from "@/components/admin/entete-page";
@@ -97,24 +96,7 @@ async function EspaceDuTag({ params, searchParams }: Pick<PageProps<"/admin/grou
             <BoutonModifierGroupe tag={modifiable} formations={formations} autres={groupes.map((g) => ({ id: g.id, nom: g.nom, couleur: g.couleur }))} />
           ) : null
         }
-        menu={<MenuGroupe tagId={tag.id} />}
-        description={
-          // Une ligne à toutes les tailles : l'adresse se coupe au bout (entière au survol), jamais sous la clé ; au
-          // téléphone, la clé seule (l'adresse de l'espace n'est que /espaces/ suivi de la clé)
-          <span className="flex min-w-0 items-center gap-x-4">
-            <span className="inline-flex shrink-0 items-center gap-1">
-              Clé <span className="donnee text-ink-2">{tag.cle}</span>
-              <BoutonCopier valeur={tag.cle} libelle={`Copier la clé ${tag.cle}`} confirmation="Clé copiée." />
-            </span>
-            {/* L'adresse ne se coupe jamais au milieu de la clé : coupée au bout s'il le faut, entière au survol */}
-            <span className="inline-flex min-w-0 items-center gap-1 @max-[560px]:hidden">
-              <span className="shrink-0">Espace{FINE}:</span>
-              <span className="donnee truncate text-ink-2" title={adresseEspace(tag.cle)}>
-                {adresseEspace(tag.cle)}
-              </span>
-            </span>
-          </span>
-        }
+        menu={<MenuGroupe tagId={tag.id} cle={tag.cle} espace={adresseEspace(tag.cle)} />}
       />
 
       {/* Trois volets (2026-12-11, « trop d'informations, il faut défiler ») : ce que le groupe ouvre, le bootcamp et ce
@@ -145,10 +127,10 @@ async function EspaceDuTag({ params, searchParams }: Pick<PageProps<"/admin/grou
           },
           {
             cle: "bootcamp",
-            libelle: "Bootcamp",
+            libelle: "Promotion",
             contenu: (
               <>
-                <Section id="tag-bootcamp" titre="Bootcamp" titreCache description="En plus, dans l’espace des élèves">
+                <Section id="tag-bootcamp" titre="Promotion" titreCache description="En plus, dans l’espace des élèves">
                   <ReglagesBootcamp
                     tagId={tag.id}
                     lives={lives}

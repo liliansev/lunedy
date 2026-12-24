@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, Suspense, useRef } from "react";
-import { Accueil, Calendrier, Menu } from "@/components/icones";
+import { Accueil, Calendrier, Menu, Sceau } from "@/components/icones";
 import { OuvrirRecherche } from "@/components/eleve/recherche/ouvrir-recherche";
 import { TiroirNavigation } from "@/components/tiroir-navigation";
 import { useEcarterToasts } from "@/components/ui/toast";
@@ -16,8 +16,8 @@ import { cn } from "@/lib/utils";
 const ONGLET =
   "anneau-dedans flex min-h-11 flex-1 flex-col items-center justify-center text-ink-3 transition-colors duration-150 ease-fil active:bg-hover active:text-ink active:duration-0 pointer-fine:hover:text-ink-2 aria-[current=page]:text-ink aria-[current=page]:[&_svg]:text-marque-texte has-data-ici:text-ink has-data-ici:[&_svg]:text-marque-texte has-data-ici:[&_.legende]:font-semibold data-open:text-ink [&_svg]:size-[22px] [&_svg]:shrink-0";
 
-// Pages des autres onglets : Accueil, Lives, Rechercher.
-const COUVERTES = ["/evenements", "/recherche"];
+// Pages des autres onglets : Accueil, Parcours, Lives, Rechercher. Un stagiaire inscrit a toujours l'onglet Parcours.
+const COUVERTES = ["/evenements", "/recherche", "/parcours"];
 
 // Marque vide posée dans l'onglet Menu quand la page courante n'est couverte par aucun autre onglet. Sous sa propre
 // limite : usePathname suspend au pré-rendu d'une adresse à paramètre, et le tiroir ne doit pas se refaire pour autant.
@@ -83,16 +83,25 @@ export function OngletLives({ pastille }: { pastille: ReactNode }) {
   );
 }
 
-// Barre d'onglets de l'élève au téléphone (sous 880 px), à la manière d'une app iOS : Accueil, Lives (pour qui y a
-// accès), Rechercher (la palette ⌘K) et Menu (le tiroir de la barre latérale : formations, espaces, catalogue, liens,
-// compte) ; trois ou quatre colonnes égales. Fixe en bas, au fond de la
+// Onglet Parcours, pour le stagiaire inscrit à une session ; la pastille compte ce qu'il doit signer ou remplir.
+export function OngletParcours({ pastille }: { pastille: ReactNode }) {
+  return (
+    <li className="flex">
+      <OngletNavigation href="/parcours" libelle="Parcours" icone={<Sceau />} pastille={pastille} />
+    </li>
+  );
+}
+
+// Barre d'onglets de l'élève au téléphone (sous 880 px), à la manière d'une app iOS : Accueil, Parcours (stagiaire inscrit à une
+// session), Lives (pour qui y a accès), Rechercher (la palette ⌘K) et Menu (le tiroir de la barre latérale : formations, espaces, catalogue, liens,
+// compte) ; trois à cinq colonnes égales. Fixe en bas, au fond de la
 // barre latérale avec un filet en haut, 56 px plus la zone de la barre d'accueil d'iOS.
 // Sur la page, elle pose --barre-onglets (sa hauteur) sur <html> sous 880 px : la zone de contenu s'en écarte
 // (app/(eleve)/layout.tsx), une barre collante se pose au-dessus (components/eleve/boutique/barre-vitrine.tsx) et le
 // défilement vers un élément focalisé le garde au-dessus d'elle (scroll-padding-bottom). Les toasts passent en haut de
 // l'écran tant qu'elle est affichée (useEcarterToasts). `menu` : le contenu du tiroir ; `lives` : l'onglet Lives
 // (OngletLives) ou rien, décidé par le serveur (components/eleve/barre-onglets.tsx).
-export function BarreOngletsClient({ menu, lives }: { menu: ReactNode; lives: ReactNode }) {
+export function BarreOngletsClient({ menu, parcours, lives }: { menu: ReactNode; parcours: ReactNode; lives: ReactNode }) {
   const barre = useRef<HTMLElement>(null);
   useEcarterToasts(barre, { cote: "bas" });
   return (
@@ -108,6 +117,7 @@ export function BarreOngletsClient({ menu, lives }: { menu: ReactNode; lives: Re
         <li className="flex">
           <OngletNavigation href="/" exact libelle="Accueil" icone={<Accueil />} />
         </li>
+        {parcours}
         {lives}
         <li className="flex">
           <OuvrirRecherche

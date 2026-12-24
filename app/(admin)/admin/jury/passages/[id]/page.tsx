@@ -9,7 +9,7 @@ import { type PassageAdminVue, SquelettePassage, VuePassage } from "@/components
 import type { TonEtat } from "@/components/etat";
 import { heure, jourAvecAnnee, jourCourt, jourSemaine } from "@/components/admin/qualiopi/sessions/format";
 import { prisma } from "@/lib/db";
-import { calculerGrille, libelleCompetence, libelleDecision, libelleNote, type ValeurNote } from "@/lib/qualiopi/jury/calcul";
+import { calculerGrille, libelleCompetenceEcran, libelleDecisionEcran, libelleNote, type ValeurNote } from "@/lib/qualiopi/jury/calcul";
 import { empreinteCourte } from "@/lib/qualiopi/jury/empreintes";
 import { passageAdmin, type PassageVueAdmin } from "@/lib/qualiopi/jury/epreuves";
 import { baremeInstantane, libelleCertification } from "@/lib/qualiopi/jury/instantane";
@@ -84,7 +84,7 @@ async function Passage({ params }: Pick<PageProps<"/admin/jury/passages/[id]">, 
         score: r.score,
         max: r.max,
         seuil: r.seuil,
-        etat: { ton: ton(r.etat), texte: libelleCompetence(r.etat) },
+        etat: { ton: ton(r.etat), texte: libelleCompetenceEcran(r) },
         criteres: c.criteres.map((cr) => {
           const n = p.notes[cr.id];
           const valeur = n?.valeur ?? null;
@@ -107,7 +107,7 @@ async function Passage({ params }: Pick<PageProps<"/admin/jury/passages/[id]">, 
       total: calcul.competencesTotal,
       complet: calcul.complet,
       decision: calcul.decision,
-      libelle: libelleDecision(calcul, bareme.objet),
+      libelle: libelleDecisionEcran(calcul, bareme.objet),
       notes: calcul.criteresNotes,
       criteres: calcul.criteresTotal,
     },

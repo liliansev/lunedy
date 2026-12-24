@@ -53,22 +53,45 @@ const TEXTES: Record<Role, { bouton: string; titre: string; description: string;
 // adresse. Crée le compte s'il n'existe pas, ou, si un compte a déjà cette adresse (élève, ou juré qu'on fait
 // formateur), demande de confirmer avant de lui donner le rôle. Un administrateur n'est jamais modifié ici. Le bouton
 // du juré est en contour : l'ajout d'un formateur reste l'action principale de la page.
-export function BoutonAjouterMembre({ role, entete = false }: { role: Role; entete?: boolean }) {
+// En-tête de la page : un seul bouton, le rôle se choisit dans son menu
+export function AjouterMembre() {
+  const [role, setRole] = useState<Role | null>(null);
+  return (
+    <>
+      <Menu>
+        <MenuTrigger render={<BoutonEntete icone={<UserPlus strokeWidth={1.75} aria-hidden="true" />}>Ajouter</BoutonEntete>} />
+        <MenuContent align="end" className="w-56">
+          <MenuItem onSelect={() => setRole("FORMATEUR")}>
+            <MenuItemIcon>
+              <UserPlus strokeWidth={1.75} aria-hidden="true" />
+            </MenuItemIcon>
+            {TEXTES.FORMATEUR.bouton}
+          </MenuItem>
+          <MenuItem onSelect={() => setRole("JURY")}>
+            <MenuItemIcon>
+              <ClipboardCheck strokeWidth={1.75} aria-hidden="true" />
+            </MenuItemIcon>
+            {TEXTES.JURY.bouton}
+          </MenuItem>
+        </MenuContent>
+      </Menu>
+      <Dialog open={role !== null} onOpenChange={(o) => (o ? null : setRole(null))}>
+        <DialogContent>{role ? <FormulaireAjout role={role} fermer={() => setRole(null)} /> : null}</DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+export function BoutonAjouterMembre({ role }: { role: Role }) {
   const [ouvert, setOuvert] = useState(false);
   const icone = role === "JURY" ? <ClipboardCheck strokeWidth={1.75} aria-hidden="true" /> : <UserPlus strokeWidth={1.75} aria-hidden="true" />;
   const variant = role === "JURY" ? "outline" : "default";
   return (
     <>
-      {entete ? (
-        <BoutonEntete icone={icone} variant={variant} onClick={() => setOuvert(true)}>
-          {TEXTES[role].bouton}
-        </BoutonEntete>
-      ) : (
-        <Button variant={variant} onClick={() => setOuvert(true)}>
-          {icone}
-          {TEXTES[role].bouton}
-        </Button>
-      )}
+      <Button variant={variant} onClick={() => setOuvert(true)}>
+        {icone}
+        {TEXTES[role].bouton}
+      </Button>
       <Dialog open={ouvert} onOpenChange={setOuvert}>
         <DialogContent>{ouvert ? <FormulaireAjout role={role} fermer={() => setOuvert(false)} /> : null}</DialogContent>
       </Dialog>

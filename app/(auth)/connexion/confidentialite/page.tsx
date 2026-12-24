@@ -219,5 +219,5 @@ async function Confidentialite() {
     },
   ];
 
-  return <PageLegale surtitre={marque.nom} titre="Politique de confidentialité" miseAJour={MISE_A_JOUR} sections={sections} />;
+  return <PageLegale titre="Politique de confidentialité" miseAJour={MISE_A_JOUR} sections={sections} />;
 }

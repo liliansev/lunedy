@@ -297,10 +297,7 @@ export function EditeurQuestionnaire({
           <AlertTitle>
             Déjà <span className="donnee">{formaterNombre(reponses)}</span> réponse{reponses > 1 ? "s" : ""}
           </AlertTitle>
-          <AlertDescription>
-            Un intitulé modifié vaut aussi pour elles, une question retirée sort des résultats. Les questions déjà posées gardent leur type et l’ordre de leurs
-            réponses.
-          </AlertDescription>
+          <AlertDescription>Retirer une question la sort des résultats</AlertDescription>
         </Alert>
       ) : null}
 

@@ -4,8 +4,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "@ui-sdk/react/toast";
 import { Send } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
-import { Controller, type FieldErrors, useForm } from "react-hook-form";
+import { useEffect, useMemo, useState } from "react";
+import { Controller, type FieldErrors, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { repondreQuestionnaire } from "@/app/(eleve)/parcours/actions";
 import { Button } from "@/components/ui/button";
@@ -66,6 +66,9 @@ function versReponses(questions: QuestionPublique[], valeurs: Valeurs) {
   return reponses;
 }
 
+// Réponses courtes (« Oui », « Plutôt satisfait ») : deux colonnes dès le téléphone
+const enColonnes = (options: string[]) => options.length > 1 && options.every((o) => o.length <= 18);
+
 const CHOIX =
   "grid min-h-12 cursor-pointer grid-cols-[18px_minmax(0,1fr)] items-center gap-3 rounded-lg border px-3.5 py-2.5 text-[0.9375rem] transition-[border-color,background-color] duration-150";
 
@@ -81,6 +84,7 @@ export function FormulaireQuestionnaire({
   questions: QuestionPublique[];
 }) {
   const router = useRouter();
+  const brouillon = `questionnaire:${inscriptionId}:${questionnaireId}:${moment}`;
   const schema = useMemo(() => schemaDe(questions), [questions]);
   const form = useForm<Valeurs>({
     resolver: zodResolver(schema),
@@ -88,6 +92,33 @@ export function FormulaireQuestionnaire({
   });
   const { isSubmitting, errors } = form.formState;
   const [erreur, setErreur] = useState<string | null>(null);
+
+  const valeurs = useWatch({ control: form.control });
+  const repondues = questions.filter((_, i) => {
+    const v = valeurs[cle(i)];
+    return Array.isArray(v) ? v.length > 0 : typeof v === "string" && v.trim() !== "";
+  }).length;
+
+  // Réponses gardées dans l'onglet tant qu'elles ne sont pas envoyées : une page rechargée les retrouve
+  useEffect(() => {
+    try {
+      const garde: unknown = JSON.parse(sessionStorage.getItem(brouillon) ?? "null");
+      if (garde && typeof garde === "object") form.reset({ ...form.getValues(), ...(garde as Valeurs) }, { keepDefaultValues: true });
+    } catch {
+      // Stockage refusé ou illisible : on repart d'un formulaire vide
+    }
+    const suivi = form.subscribe({
+      formState: { values: true },
+      callback: ({ values }) => {
+        try {
+          sessionStorage.setItem(brouillon, JSON.stringify(values));
+        } catch {
+          // Stockage plein ou refusé : l'envoi marche quand même
+        }
+      },
+    });
+    return suivi;
+  }, [brouillon, form]);
 
   // Envoi refusé par le formulaire : la première question sans réponse vient à l'écran et prend le focus
   function invalide(erreurs: FieldErrors<Valeurs>) {
@@ -106,6 +137,11 @@ export function FormulaireQuestionnaire({
     if (!r.ok) {
       setErreur(r.erreur);
       return;
+    }
+    try {
+      sessionStorage.removeItem(brouillon);
+    } catch {
+      // Rien à effacer
     }
     toast.success(`Merci${FINE}! Vos réponses sont enregistrées.`);
     router.refresh();
@@ -195,7 +231,7 @@ export function FormulaireQuestionnaire({
                       aria-labelledby={`${id}-intitule`}
                       value={Array.isArray(field.value) ? field.value : []}
                       onValueChange={(v) => field.onChange(v)}
-                      className="gap-2"
+                      className={cn("gap-2", enColonnes(q.options) && "grid grid-cols-2")}
                     >
                       {q.options.map((option, o) => {
                         const choisi = Array.isArray(field.value) && field.value.includes(String(o));
@@ -213,7 +249,7 @@ export function FormulaireQuestionnaire({
                     aria-labelledby={`${id}-intitule`}
                     value={typeof field.value === "string" ? field.value : null}
                     onValueChange={(v) => field.onChange(v)}
-                    className="gap-2"
+                    className={cn("gap-2", enColonnes(q.options) && "grid grid-cols-2")}
                   >
                     {q.options.map((option, o) => (
                       <label
@@ -238,17 +274,24 @@ export function FormulaireQuestionnaire({
         );
       })}
 
-      <div className="grid justify-items-start gap-2 border-t border-line pt-5">
+      <div className="sticky bottom-(--barre-onglets,0px) z-10 -mx-5 -mb-6 grid gap-1 rounded-b-[inherit] border-t border-line bg-card px-5 py-3 sm:-mx-6 sm:px-6">
         {erreur ? (
           <p role="alert" className="texte-meta text-error">
             {erreur}
           </p>
         ) : null}
-        <Button type="submit" chargement={isSubmitting}>
-          <Send data-icon="inline-start" strokeWidth={1.75} aria-hidden="true" />
-          Envoyer mes réponses
-        </Button>
-        <p className="texte-meta text-ink-3">Vos réponses ne pourront plus être modifiées</p>
+        <div className="flex items-center justify-between gap-4">
+          <p className="grid text-sm text-ink-2 tabular-nums">
+            <span className="font-medium text-ink">
+              {repondues} sur {questions.length}
+            </span>
+            <span className="text-xs text-ink-3">Envoi définitif</span>
+          </p>
+          <Button type="submit" chargement={isSubmitting}>
+            <Send data-icon="inline-start" strokeWidth={1.75} aria-hidden="true" />
+            Envoyer
+          </Button>
+        </div>
       </div>
     </form>
   );

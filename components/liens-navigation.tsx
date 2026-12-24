@@ -82,7 +82,7 @@ function useEstActif(groupes: GroupeLiens[]) {
 
 // Compteur de travail en attente (questions sans réponse, dépôts à corriger) : pastille jaune de 20 px, texte noir,
 // mono 11,5 px 600.
-function Compteur({ valeur, etiquette = "à traiter" }: { valeur?: number; etiquette?: string }) {
+export function Compteur({ valeur, etiquette = "à traiter" }: { valeur?: number; etiquette?: string }) {
   if (!valeur) return null;
   return (
     <span className="inline-grid h-5 min-w-5 place-items-center rounded-full bg-jaune px-1.5 text-[0.71875rem] leading-none font-semibold text-on-jaune tabular-nums">

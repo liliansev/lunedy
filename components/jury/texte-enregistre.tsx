@@ -39,6 +39,7 @@ export function TexteEnregistre({
   aujourdhui,
   vide,
   surChangement,
+  focus,
   className,
   ...aria
 }: {
@@ -56,6 +57,8 @@ export function TexteEnregistre({
   vide?: string;
   // Chaque saisie (la synthèse dit à la signature si elle est vide)
   surChangement?: (texte: string) => void;
+  // Champ ouvert à la demande : le curseur y va
+  focus?: boolean;
   className?: string;
   "aria-label"?: string;
   "aria-labelledby"?: string;
@@ -188,6 +191,7 @@ export function TexteEnregistre({
         id={id}
         value={texte}
         rows={1}
+        autoFocus={focus}
         maxLength={maxLength}
         onChange={(e) => changer(e.target.value)}
         onBlur={() => void envoyer().catch((e: unknown) => console.error("[jury] texte non enregistré", e))}

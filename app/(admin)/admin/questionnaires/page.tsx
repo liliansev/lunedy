@@ -49,7 +49,12 @@ async function Questionnaires() {
 
   return (
     <>
-      <EntetePage titre="Questionnaires" total={questionnaires.length} action={<BoutonNouveauQuestionnaire formations={formations} modeles={modeles} />} />
+      <EntetePage
+        dansOnglet
+        titre="Questionnaires"
+        total={questionnaires.length}
+        action={<BoutonNouveauQuestionnaire formations={formations} modeles={modeles} />}
+      />
 
       {questionnaires.length ? (
         TYPES_QUESTIONNAIRE.map((type) => {

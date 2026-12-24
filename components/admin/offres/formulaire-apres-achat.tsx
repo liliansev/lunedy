@@ -76,7 +76,7 @@ export function FormulaireApresAchat({ offreId, valeurs }: { offreId: string; va
             <span className="donnee text-xs">{formaterNombre(message.length)}</span> caractère{message.length > 1 ? "s" : ""}
             {message.trim() ? null : (
               <span className="mt-2 block">
-                Ex.{FINE}: Merci et bienvenue{FINE}! Rejoignez le groupe WhatsApp du bootcamp, le lien est ci-dessous.
+                Ex.{FINE}: Merci et bienvenue{FINE}! Rejoignez le groupe WhatsApp de la promotion, le lien est ci-dessous.
               </span>
             )}
           </FieldDescription>
@@ -90,7 +90,7 @@ export function FormulaireApresAchat({ offreId, valeurs }: { offreId: string; va
               <ContenuMarkdown source={apercu} />
             </div>
           ) : (
-            <p className="texte-meta text-ink-3">Rien à afficher</p>
+            <p className="texte-meta text-ink-3">Votre message s’affichera ici</p>
           )}
         </div>
       </div>
@@ -118,7 +118,7 @@ export function FormulaireApresAchat({ offreId, valeurs }: { offreId: string; va
       </div>
       {/* Une ligne (2026-11-13) : la règle ; où le bouton se montre, l'étape le dit, et l'exemple donne les deux formes d'adresse */}
       <p id="merci-bouton-aide" className="texte-meta -mt-2 max-w-texte text-ink-3">
-        Les deux ensemble, ou aucun
+        Remplissez les deux pour montrer un bouton
       </p>
 
       {erreurServeur ? <Alert variant="erreur">{erreurServeur}</Alert> : null}

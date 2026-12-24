@@ -2,6 +2,7 @@ import { ArrowUpRight, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cardVariants } from "@/components/ui/card";
+import { type Matiere, styleMatiere } from "@/lib/matiere";
 import { cn } from "@/lib/utils";
 
 // Listes de l'espace élève : une carte, une ligne par entrée séparée par un filet, toujours le même gabarit : un visuel
@@ -142,9 +143,17 @@ export function LigneActions({
 }
 
 // Visuel d'une ligne sans formation : une icône de 18 px sur une tuile de 36 px (même place que la pastille).
-export function TuileIcone({ children, className }: { children: ReactNode; className?: string }) {
+export function TuileIcone({ children, matiere, className }: { children: ReactNode; matiere?: Matiere; className?: string }) {
   return (
-    <span aria-hidden="true" className={cn("grid size-9 flex-none place-items-center rounded-tuile bg-sunken text-ink-2 [&_svg]:size-[18px]", className)}>
+    <span
+      aria-hidden="true"
+      style={matiere ? styleMatiere(matiere) : undefined}
+      className={cn(
+        "grid size-9 flex-none place-items-center rounded-tuile [&_svg]:size-[18px]",
+        matiere ? "bg-(--matiere) text-encre-matiere" : "bg-sunken text-ink-2",
+        className,
+      )}
+    >
       {children}
     </span>
   );

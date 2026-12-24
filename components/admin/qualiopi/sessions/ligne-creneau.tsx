@@ -10,6 +10,7 @@ import { Progress, ProgressIndicator, ProgressTrack } from "@/components/ui/prog
 import { initiales } from "@/lib/initiales";
 import { styleMatiere } from "@/lib/matiere";
 import { formaterNombre, INSECABLE, typographie } from "@/lib/typographie";
+import { momentDuJour } from "@/lib/heure-paris";
 import { cn } from "@/lib/utils";
 
 // Moment d'un créneau, calculé par le serveur
@@ -20,16 +21,24 @@ export type AnimateurLigne = { id: string; nom: string; le: string | null };
 // Classes des deux boutons d'`actions` : au téléphone, ils se posent eux-mêmes dans la grille de la ligne. « Signer »
 // partage la ligne des salles, à leur droite ; sans salle, il s'aligne sur le titre.
 export const PLACE_SIGNER =
-  "signer relative @max-[759px]:col-span-3 @max-[759px]:col-start-2 @max-[759px]:row-start-2 @max-[759px]:self-start @max-[759px]:justify-self-start @max-[759px]:group-has-[[data-salles]]/creneau:justify-self-end";
+  "signer relative flex flex-none items-center gap-1.5 @max-[759px]:col-span-3 @max-[759px]:col-start-2 @max-[759px]:row-start-2 @max-[759px]:self-start @max-[759px]:justify-self-start @max-[759px]:group-has-[[data-salles]]/creneau:justify-self-end";
 export const PLACE_MENU = "relative @max-[759px]:col-start-3 @max-[759px]:row-start-1";
 
-const TITRES: Record<MomentCreneau, string> = { en_cours: "En cours", a_venir: "À venir", passe: "Passés" };
+const TITRES: Record<MomentCreneau | "a_signer", string> = { a_signer: "À signer", en_cours: "En cours", a_venir: "À venir", passe: "Passés" };
 
-// Créneaux rangés par moment : en cours, à venir (le plus proche d'abord), puis passés (le plus récent d'abord)
-export function ListeCreneaux<T extends { id: string; moment: MomentCreneau }>({ creneaux, ligne }: { creneaux: T[]; ligne: (creneau: T) => ReactNode }) {
+// Créneaux rangés par moment : ceux qui attendent une signature maintenant (`aSigner`), en cours, à venir (le plus proche d'abord), puis passés (le plus récent d'abord)
+export function ListeCreneaux<T extends { id: string; moment: MomentCreneau }>({
+  creneaux,
+  ligne,
+  aSigner = () => false,
+}: {
+  creneaux: T[];
+  ligne: (creneau: T) => ReactNode;
+  aSigner?: (creneau: T) => boolean;
+}) {
   const base = useId();
-  return (["en_cours", "a_venir", "passe"] as const).map((moment) => {
-    const lignes = creneaux.filter((c) => c.moment === moment);
+  return (["a_signer", "en_cours", "a_venir", "passe"] as const).map((moment) => {
+    const lignes = creneaux.filter((c) => (aSigner(c) ? moment === "a_signer" : c.moment === moment));
     if (!lignes.length) return null;
     return (
       <section key={moment} aria-labelledby={`${base}-${moment}`} className="grid gap-2.5">
@@ -89,11 +98,11 @@ export function LigneCreneau({
   const id = useId();
   const [semaine, numero, mois] = jour.split(/\s/).map((m) => m.replace(".", ""));
   const passe = moment === "passe";
-  const titre = intitule ? typographie(intitule) : "Créneau";
+  const titre = intitule ? typographie(intitule) : momentDuJour(debut, fin);
   const personne = attendus === 0;
   return (
     <div>
-      <div className="group/creneau relative grid grid-cols-[40px_minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-2 px-ligne py-2 has-[[data-deplier]:hover]:bg-hover @min-[760px]:grid-cols-[40px_minmax(0,1fr)_172px_112px_132px_auto] @min-[760px]:gap-x-4">
+      <div className="group/creneau relative grid grid-cols-[40px_minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-2 px-ligne py-2 has-[[data-deplier]:hover]:bg-hover @min-[760px]:grid-cols-[40px_minmax(0,1fr)_172px_112px_132px_auto] @min-[760px]:gap-x-4 @min-[760px]:has-[.avec-qr]:grid-cols-[40px_minmax(0,1fr)_172px_112px_auto_auto]">
         <span
           aria-hidden="true"
           style={passe || moment === "en_cours" ? undefined : styleMatiere("bleu")}
@@ -189,7 +198,7 @@ export function LigneCreneau({
         {!passe && salles.length ? (
           <ul
             data-salles=""
-            className="relative col-start-2 col-end-[-1] row-start-2 flex flex-wrap gap-2 justify-self-start @max-[759px]:group-has-[.signer]/creneau:pr-26"
+            className="relative col-start-2 col-end-[-1] row-start-2 flex flex-wrap gap-2 justify-self-start @max-[759px]:group-has-[.signer]/creneau:pr-26 @max-[759px]:group-has-[.avec-qr]/creneau:pr-36"
             aria-label="Salles de réunion"
           >
             {salles.map((s) => (

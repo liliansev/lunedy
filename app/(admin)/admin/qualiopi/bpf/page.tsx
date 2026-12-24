@@ -1,4 +1,4 @@
-import { ArrowLeft, Download, Info, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ChevronDown, Download, Info, TriangleAlert } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -51,18 +51,17 @@ async function Bilan({ searchParams }: Pick<PageProps<"/admin/qualiopi/bpf">, "s
 
   return (
     <>
-      <EntetePage
-        titre="Bilan pédagogique et financier"
-        description={`Cerfa n°${INSECABLE}10443*17 · année civile`}
-        action={
-          <a href={`/admin/qualiopi/bpf/export?exercice=${exercice}`} className={buttonVariants({ variant: "outline" })}>
-            <Download data-icon="inline-start" strokeWidth={1.75} aria-hidden="true" />
-            Exporter en CSV
-          </a>
-        }
-      />
+      <EntetePage titre="Bilan pédagogique et financier" description={`Cerfa n°${INSECABLE}10443*17 · année civile`} />
+      {/* L'exercice d'abord, puis son export : le bouton dit l'année qu'il télécharge */}
       <div className="-mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <ChoixExercice exercice={exercice} annees={annees} />
+        <div className="flex flex-wrap items-center gap-2">
+          <ChoixExercice exercice={exercice} annees={annees} />
+          <a href={`/admin/qualiopi/bpf/export?exercice=${exercice}`} className={buttonVariants()}>
+            <Download data-icon="inline-start" strokeWidth={1.75} aria-hidden="true" />
+            {`Exporter ${exercice}`}
+            <span className="sr-only"> en CSV</span>
+          </a>
+        </div>
         <p className="texte-meta text-ink-3">
           <span className="donnee text-ink-2">{formaterNombre(b.retenues)}</span> {b.retenues > 1 ? "inscriptions" : "inscription"} sur l’exercice
         </p>
@@ -90,14 +89,17 @@ async function Bilan({ searchParams }: Pick<PageProps<"/admin/qualiopi/bpf">, "s
           </Alert>
         )}
         <ul className={CADRE} aria-label="Cadre C, origine des produits">
-          {b.produits.lignes.map((l) => (
-            <Ligne key={l.cle} ligne={l.ligne} libelle={l.libelle} note={l.note} valeurs={[euros(l.centimes)]} montant />
-          ))}
+          {b.produits.lignes
+            .filter((l) => l.centimes)
+            .map((l) => (
+              <Ligne key={l.cle} ligne={l.ligne} libelle={l.libelle} note={l.note} valeurs={[euros(l.centimes)]} montant />
+            ))}
           <Ligne ligne="2" libelle="Total des organismes gestionnaires des fonds (a à h)" valeurs={[euros(b.produits.totalOrganismes)]} montant fort />
           {b.produits.nonClasses ? (
             <Ligne ligne="?" libelle={`Financement «${FINE}Autre${FINE}», à ranger à la main`} valeurs={[euros(b.produits.nonClasses)]} montant />
           ) : null}
           <Ligne ligne="Total" libelle="Produits calculés" valeurs={[euros(b.produits.total)]} montant fort />
+          <LignesAZero lignes={b.produits.lignes.filter((l) => !l.centimes)} />
         </ul>
         {b.produits.sansTarif ? (
           <p className="texte-meta text-warn-text">
@@ -270,16 +272,18 @@ function TableauStagiaires({ lignes, total, avant }: { lignes: LigneStagiaires[]
   return (
     <ul className={CADRE}>
       <EnteteColonnes />
-      {lignes.map((l) => (
-        <Ligne
-          key={l.cle}
-          ligne={l.ligne}
-          libelle={l.libelle}
-          note={l.note}
-          valeurs={[formaterNombre(l.stagiaires), heures(l.heures)]}
-          mobile={enClair(l.stagiaires, l.heures)}
-        />
-      ))}
+      {lignes
+        .filter((l) => l.stagiaires || l.heures)
+        .map((l) => (
+          <Ligne
+            key={l.cle}
+            ligne={l.ligne}
+            libelle={l.libelle}
+            note={l.note}
+            valeurs={[formaterNombre(l.stagiaires), heures(l.heures)]}
+            mobile={enClair(l.stagiaires, l.heures)}
+          />
+        ))}
       {avant}
       <Ligne
         ligne="Total"
@@ -288,7 +292,36 @@ function TableauStagiaires({ lignes, total, avant }: { lignes: LigneStagiaires[]
         mobile={enClair(total.stagiaires, total.heures)}
         fort
       />
+      <LignesAZero lignes={lignes.filter((l) => !l.stagiaires && !l.heures)} />
     </ul>
+  );
+}
+
+// Les cases du Cerfa à zéro : rangées sous leur nombre, elles se recopient sans rien chercher
+function LignesAZero({ lignes }: { lignes: { cle: string; ligne: string; libelle: string }[] }) {
+  if (!lignes.length) return null;
+  return (
+    <li className="border-t border-line">
+      <details className="group/zero">
+        <summary className="anneau-dedans flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-ligne text-sm text-ink-2 hover:bg-hover [&::-webkit-details-marker]:hidden">
+          <span>
+            {lignes.length > 1 ? "Lignes à zéro" : "Ligne à zéro"} <span className="text-ink-3 tabular-nums">{lignes.length}</span>
+          </span>
+          <ChevronDown className="size-[18px] flex-none text-ink-3 transition-transform group-open/zero:rotate-180" strokeWidth={1.75} aria-hidden="true" />
+        </summary>
+        <ul>
+          {lignes.map((l) => (
+            <li
+              key={l.cle}
+              className="grid grid-cols-[2.75rem_minmax(0,1fr)] items-baseline gap-x-3 border-t border-line px-ligne py-2 text-sm text-ink-2 @min-[560px]:grid-cols-[3.25rem_minmax(0,1fr)]"
+            >
+              <span className="texte-meta text-ink-3">{l.ligne}</span>
+              <span className="text-pretty">{l.libelle}</span>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </li>
   );
 }
 

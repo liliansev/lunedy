@@ -770,7 +770,7 @@
 @utility fond-matiere {
   background-color: color-mix(in srgb, var(--matiere) var(--matiere-part), var(--surface));
   .dark & {
-    background-color: oklch(from var(--matiere) 0.38 calc(c* 0.95) h);
+    background-color: oklch(from var(--matiere) 0.44 calc(c* 1.15) h);
   }
 }
 

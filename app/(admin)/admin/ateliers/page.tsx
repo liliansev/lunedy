@@ -62,6 +62,7 @@ async function Depots({ searchParams }: Pick<PageProps<"/admin/ateliers">, "sear
   return (
     <>
       <EntetePage
+        dansOnglet
         titre="Livrables"
         filtres={
           <ControleSegmente

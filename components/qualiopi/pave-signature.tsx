@@ -164,7 +164,8 @@ export function PaveSignature({
   return (
     <div className={cn("grid gap-2", className)}>
       <p id={idInstructions} className="texte-meta text-pretty text-ink-3">
-        Signez dans le cadre, à la souris ou au doigt
+        Signez dans le cadre<span className="pointer-coarse:hidden">, à la souris</span>
+        <span className="hidden pointer-coarse:inline">, avec le doigt</span>
       </p>
       <div
         className={cn(

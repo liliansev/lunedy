@@ -95,8 +95,13 @@ function FormulaireNouvelleAutomatisation({ verrouiller }: { verrouiller: (enEnv
       <DialogBody>
         <Field invalid={errors.nom ? true : undefined} className="gap-1.5">
           <FieldLabel>Nom</FieldLabel>
-          <Input autoComplete="off" maxLength={NOM_MAX} placeholder="Nom de l’automatisation" {...form.register("nom", { onChange: () => setErreurServeur(null) })} />
-          <FieldExemple>Bienvenue dans le bootcamp</FieldExemple>
+          <Input
+            autoComplete="off"
+            maxLength={NOM_MAX}
+            placeholder="Nom de l’automatisation"
+            {...form.register("nom", { onChange: () => setErreurServeur(null) })}
+          />
+          <FieldExemple>Bienvenue dans la formation</FieldExemple>
           <FieldError match>{errors.nom?.message}</FieldError>
         </Field>
         {erreurServeur ? (
@@ -198,8 +203,8 @@ export function FenetreSupprimerAutomatisation({
         <AlertDialogBody>
           <AlertDialogDescription>
             Ses étapes et son historique partent avec elle
-            {membresEnCours ? `${FINE}; ${membresEnCours > 1 ? `les ${membresEnCours} membres en route s’arrêtent` : "le membre en route s’arrête"}` : ""}. Les accès et
-            les tags déjà donnés restent. Pour seulement l’arrêter un temps, mettez-la en pause.
+            {membresEnCours ? `${FINE}; ${membresEnCours > 1 ? `les ${membresEnCours} membres en route s’arrêtent` : "le membre en route s’arrête"}` : ""}. Les
+            accès et les tags déjà donnés restent. Pour seulement l’arrêter un temps, mettez-la en pause.
           </AlertDialogDescription>
           {erreur ? (
             <Alert variant="erreur">
@@ -242,7 +247,9 @@ export function MenuAutomatisation({
     <>
       <Menu>
         <MenuTrigger
-          render={<Button variant="ghost" size="icon" aria-label={`Actions pour l’automatisation ${cite}`} aria-busy={enCours || undefined} className={className} />}
+          render={
+            <Button variant="ghost" size="icon" aria-label={`Actions pour l’automatisation ${cite}`} aria-busy={enCours || undefined} className={className} />
+          }
         >
           <MoreHorizontal strokeWidth={1.75} aria-hidden="true" />
         </MenuTrigger>

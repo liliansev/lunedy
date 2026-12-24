@@ -73,17 +73,17 @@ const groupes = (compteurs: CompteursAdmin = {}, fonctions: Fonctions = FONCTION
   ];
 };
 // La même navigation dans la barre latérale et, sous 880 px, dans le tiroir de la barre haute. La recherche (⌘K :
-// élèves, formations, leçons, offres) sous le logo de la barre latérale, et en bouton icône dans la barre haute.
+// pages, sessions, élèves, formations, leçons, offres) sous le logo de la barre latérale, et en bouton icône dans la barre haute.
 // « Espace élève » ouvre l'espace comme le voit l'élève de test, en un clic (2026-12-10, ouvrirEspaceEleve) ; Ctrl ou ⌘ +
 // clic, sans l'action, l'ouvre comme avant (aperçu en cours, sinon le compte de l'admin) : ACCUEIL_ELEVE_ADMIN, puisque
 // l'accueil « / » renvoie l'admin lui-même ici.
-const BARRE: ProprietesBarre = {
+const barre = (fonctions: Fonctions): ProprietesBarre => ({
   variante: "admin",
-  attente: groupes(),
+  attente: groupes({}, fonctions),
   navigation: <NavigationAdmin />,
   pied: () => ({ href: ACCUEIL_ELEVE_ADMIN, libelle: "Espace élève", icone: <Diplome />, action: ouvrirEspaceEleve }),
-  recherche: <RechercheAdmin />,
-};
+  recherche: <RechercheAdmin fonctions={fonctions} />,
+});
 
 // Coque : dès 880 px, la page prend le fond de la barre noire et le contenu devient un panneau en retrait de 8 px
 // (coins de 12 px, filet, papier), sans filet entre la barre et lui ; sous 880 px, le papier et la barre haute comme
@@ -107,14 +107,19 @@ export default function LayoutAdmin({ children }: LayoutProps<"/admin">) {
 async function CadreAdmin({ children }: { children: ReactNode }) {
   await exigerAdmin();
   const fonctions = await lireFonctions();
+  const propsBarre = barre(fonctions);
   return (
     <div className={COQUE}>
       <AllerAuContenu />
       <RaccourcisEspace navigation={raccourcisActifs(NAVIGATION_ADMIN, fonctions)} />
-      <BarreLaterale {...BARRE} />
+      <BarreLaterale {...propsBarre} />
       <div className={cn("@container min-w-0 titres-denses", PANNEAU)}>
         {/* Le cadre n'existe que pour un admin (exigerAdmin) : « Voir en tant que » s'y pose sans autre vérification */}
-        <BarreHaute {...BARRE} rechercheTelephone={<RechercheAdmin apparence="icone" />} aDroite={<VoirEnTantQue apparence="icone" />} />
+        <BarreHaute
+          {...propsBarre}
+          rechercheTelephone={<RechercheAdmin apparence="icone" fonctions={fonctions} />}
+          aDroite={<VoirEnTantQue apparence="icone" />}
+        />
         {/* Onglets de la section (Membres, À traiter, Qualiopi, Réglages), au-dessus du titre de la page */}
         <Suspense fallback={<OngletsSection coupees={sectionsCoupees(fonctions)} />}>
           <OngletsAvecCompteurs coupees={sectionsCoupees(fonctions)} />

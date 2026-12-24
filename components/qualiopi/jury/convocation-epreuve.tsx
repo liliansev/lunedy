@@ -1,5 +1,8 @@
+import { Video } from "lucide-react";
 import type { ReactNode } from "react";
 import { dateCourte, dateLongue, heure } from "@/components/eleve/format";
+import { Etat } from "@/components/etat";
+import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { PassageCandidat } from "@/lib/qualiopi/jury/candidat";
 import { INSECABLE, typographie } from "@/lib/typographie";
@@ -46,8 +49,10 @@ export function ConvocationEpreuve({ passage }: { passage: PassageCandidat }) {
         {epreuve.modalite === "VISIO" ? (
           <Ligne terme="Visio">
             {epreuve.lienVisio ? (
-              <a href={epreuve.lienVisio} target="_blank" rel="noopener noreferrer" className="lien relative inline-block cible-tactile break-all">
-                {epreuve.lienVisio}
+              <a href={epreuve.lienVisio} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", size: "sm" })}>
+                <Video data-icon="inline-start" strokeWidth={1.75} aria-hidden="true" />
+                Rejoindre la salle
+                <span className="sr-only"> (nouvel onglet)</span>
               </a>
             ) : (
               "Lien envoyé par l’organisme"
@@ -62,7 +67,18 @@ export function ConvocationEpreuve({ passage }: { passage: PassageCandidat }) {
           <span className="donnee text-[0.9375rem]">{epreuve.dureeQuestionsMin}</span>
           {`${INSECABLE}min de questions du jury`}
         </Ligne>
-        <Ligne terme="Livrable">{livrableRecuLe ? `Reçu par l’organisme le ${dateCourte(livrableRecuLe)}` : "Pas encore reçu par l’organisme"}</Ligne>
+        <Ligne terme="Livrable">
+          {livrableRecuLe ? (
+            <Etat ton="succes" detail={`le ${dateCourte(livrableRecuLe)}`}>
+              Reçu par l’organisme
+            </Etat>
+          ) : (
+            <>
+              <Etat ton="attention">À remettre à l’organisme</Etat>
+              <span className="texte-meta block text-ink-3">{debut ? `Au plus tard le ${dateCourte(debut)}, avant le passage` : "Avant votre passage"}</span>
+            </>
+          )}
+        </Ligne>
       </dl>
     </Card>
   );

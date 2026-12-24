@@ -35,9 +35,9 @@ export const LIBELLES_STATUT_AMELIORATION: Record<(typeof STATUTS_AMELIORATION)[
 export const libelleOrigineReclamation = (o: string) => LIBELLES_ORIGINE_RECLAMATION[o as keyof typeof LIBELLES_ORIGINE_RECLAMATION] ?? o;
 export const libelleOrigineAmelioration = (o: string) => LIBELLES_ORIGINE_AMELIORATION[o as keyof typeof LIBELLES_ORIGINE_AMELIORATION] ?? o;
 
-// Variante de pastille d'un statut (components/ui/badge.tsx) : ouverte en jaune (à traiter), en cours neutre, traitée en vert
-export const BADGE_STATUT_RECLAMATION = { OUVERTE: "jaune", EN_COURS: "neutre", TRAITEE: "valide" } as const;
-export const BADGE_STATUT_AMELIORATION = { A_FAIRE: "jaune", EN_COURS: "neutre", FAITE: "valide" } as const;
+// Variante de pastille d'un statut (components/ui/badge.tsx) : ouverte en orange (à traiter), en cours neutre, traitée en vert
+export const BADGE_STATUT_RECLAMATION = { OUVERTE: "attention", EN_COURS: "neutre", TRAITEE: "valide" } as const;
+export const BADGE_STATUT_AMELIORATION = { A_FAIRE: "attention", EN_COURS: "neutre", FAITE: "valide" } as const;
 
 // Délai de traitement d'une réclamation, en jours de calendrier de Paris (« le jour même », « en 3 jours »)
 export function delaiTraitement(creee: Date, traitee: Date) {

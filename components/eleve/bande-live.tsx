@@ -11,7 +11,8 @@ import { cn } from "@/lib/utils";
 
 // Grille de la bande : tuile date de 60 px et texte ; les actions à droite dès 700 px de contenu, en dessous avant sur
 // toute la largeur (sous la tuile et le texte, pas décalées dans la colonne du texte).
-const GRILLE = "grid grid-cols-[60px_minmax(0,1fr)] items-center gap-x-4 gap-y-3 px-[18px] py-3.5 @min-[700px]:grid-cols-[60px_minmax(0,1fr)_auto]";
+const GRILLE =
+  "grid grid-cols-[60px_minmax(0,1fr)] items-center gap-x-4 gap-y-3 px-[18px] py-3.5 max-sm:grid-cols-[44px_minmax(0,1fr)] max-sm:gap-x-3 max-sm:px-4 @min-[700px]:grid-cols-[60px_minmax(0,1fr)_auto]";
 
 // Bande « Prochain live » ou « En direct » de l'accueil et de l'espace d'un tag. La tuile date est celle de la page des
 // lives (une seule tuile partout, NOUVEAU-C-G-2) ; un surtitre (« Prochain live · Demain · 18:30 », « Demain · 18:30 »
@@ -40,14 +41,11 @@ export function BandeLive({
   if (evenement.rejoindre) {
     actions = (
       <div className="flex flex-wrap items-center gap-1">
-        <a
-          href={evenement.rejoindre}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={cn(buttonVariants({ variant: "outline" }), "min-h-11 px-3")}
-        >
+        <a href={evenement.rejoindre} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: "outline" }), "min-h-11 px-3")}>
           <Radio className={direct ? "icone-arcs" : undefined} strokeWidth={1.75} aria-hidden="true" />
-          <span>Rejoindre<span className="@max-[600px]:sr-only"> le live</span></span>
+          <span>
+            Rejoindre<span className="@max-[600px]:sr-only"> le live</span>
+          </span>
           <span className="sr-only"> (nouvel onglet)</span>
         </a>
         {voirLesLives}

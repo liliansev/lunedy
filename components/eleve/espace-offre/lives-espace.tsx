@@ -34,7 +34,7 @@ function LigneLive({ live }: { live: LiveEspace }) {
   const rediffusion = passe && live.rediffusion && !live.rediffusion.ouvreLe ? live.rediffusion : null;
   return (
     <li id={`live-${live.id}`} className="grid scroll-mt-24 gap-3.5 border-t border-line px-ligne py-[18px] first:border-t-0">
-      <div className="grid grid-cols-[60px_minmax(0,1fr)] items-center gap-x-5 gap-y-3 @min-[760px]:grid-cols-[60px_minmax(0,1fr)_auto]">
+      <div className="grid grid-cols-[60px_minmax(0,1fr)] items-center gap-x-5 gap-y-3 max-sm:grid-cols-[44px_minmax(0,1fr)] max-sm:gap-x-3 @min-[760px]:grid-cols-[60px_minmax(0,1fr)_auto]">
         <TuileDate date={live.debut} direct={direct} passe={passe} />
         <div className="grid min-w-0 gap-1.5">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -112,14 +112,19 @@ function LigneLive({ live }: { live: LiveEspace }) {
 // `tousLesLives` : le groupe donne l'accès aux lives sans en avoir à lui ; l'état vide renvoie alors à la page des lives
 // au lieu de dire qu'aucun live n'est prévu.
 export function LivesEspace({
-  lives,
+  lives: tous,
+  enTete,
   presence,
   tousLesLives = false,
 }: {
   lives: EspaceOffre["lives"];
+  // Live déjà montré par la bande en tête de la page : il ne se répète pas ici, sauf s'il attend des thèmes
+  enTete?: string;
   presence: EspaceOffre["presence"];
   tousLesLives?: boolean;
 }) {
+  const lives = { ...tous, aVenir: tous.aVenir.filter((l) => l.id !== enTete || l.themes) };
+  if (enTete && !lives.aVenir.length && !lives.passes.length) return null;
   const total = lives.aVenir.length + lives.passes.length;
   const seulementPasses = !lives.aVenir.length && lives.passes.length > 0;
   const valeur = presence?.passes ? Math.round((presence.suivis / presence.passes) * 100) : 0;
@@ -132,7 +137,7 @@ export function LivesEspace({
           </h2>
           {total > 1 ? <span className="donnee text-ink-3">{total}</span> : null}
         </div>
-        {presence?.passes ? (
+        {presence && presence.passes >= 3 ? (
           <div className="grid min-w-[220px] gap-1.5">
             <p className="texte-meta text-ink-2">
               <span className="donnee font-semibold text-ink">{presence.suivis}</span>
@@ -151,7 +156,7 @@ export function LivesEspace({
               <span className="donnee text-xs text-ink-3">{pourcentage(valeur)}</span>
             </div>
           </div>
-        ) : presence ? (
+        ) : presence && !presence.passes ? (
           <p className="texte-meta text-ink-3">Votre présence se note quand vous rejoignez un live</p>
         ) : null}
       </div>

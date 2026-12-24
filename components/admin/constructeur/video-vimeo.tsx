@@ -131,7 +131,7 @@ export function VideoVimeo({
             disabled={enCours}
           />
           {/* À la hauteur du champ voisin : 32 px à la souris, 40 au doigt (le bouton restait à 32 à côté d'un champ de 40). */}
-          <Button type="submit" disabled={enCours} className="h-(--h-controle)">
+          <Button type="submit" variant="outline" disabled={enCours || !lien.trim()} className="h-(--h-controle)">
             <Link2 strokeWidth={1.75} aria-hidden="true" />
             {enCours ? "Vérification…" : "Relier"}
           </Button>

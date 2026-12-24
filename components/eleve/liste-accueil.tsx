@@ -126,7 +126,7 @@ export function LigneEspace({ carte }: { carte: CarteEspace }) {
     <LigneLien
       href={carte.href}
       visuel={
-        <TuileIcone>
+        <TuileIcone matiere="orange">
           <Espace />
         </TuileIcone>
       }

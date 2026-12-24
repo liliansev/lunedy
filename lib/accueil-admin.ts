@@ -28,7 +28,7 @@ export async function aTraiter() {
       select: { createdAt: true },
     }),
     depotsACorriger(),
-    prisma.depotAtelier.findFirst({ where: { statut: "DEPOSE", user: SANS_APERCU }, orderBy: { updatedAt: "asc" }, select: { updatedAt: true } }),
+    prisma.depotAtelier.findFirst({ where: { statut: "DEPOSE", user: SANS_APERCU }, orderBy: { createdAt: "asc" }, select: { createdAt: true } }),
     suggestionsATraiter(),
     compteursEleves(),
     // Automatisations qui ont abandonné un membre ces 30 derniers jours (dernier essai échoué), comme la liste des
@@ -43,7 +43,7 @@ export async function aTraiter() {
   ]);
   return {
     questions: { nombre: questions, depuis: plusAncienneQuestion?.createdAt ?? null },
-    livrables: { nombre: livrables, depuis: plusAncienLivrable?.updatedAt ?? null },
+    livrables: { nombre: livrables, depuis: plusAncienLivrable?.createdAt ?? null },
     sujets,
     aRelancer: eleves.invitations,
     expirentBientot: eleves.bientot,
@@ -76,6 +76,49 @@ export async function prochainLive(maintenant = new Date()) {
 }
 export type ProchainLive = NonNullable<Awaited<ReturnType<typeof prochainLive>>>;
 
+const JOURS_VEDETTE = 7;
+
+// Créneau de session en cours, ou le prochain des sept jours à venir : ce que l'accueil met en avant. `sansLien` : une
+// session à distance où personne ne pourra entrer.
+export async function prochainCreneau(maintenant = new Date()) {
+  if (!(await fonctionActive("qualiopi"))) return null;
+  const c = await prisma.creneauEmargement.findFirst({
+    where: { fin: { gt: maintenant }, debut: { lt: new Date(maintenant.getTime() + JOURS_VEDETTE * 86_400_000) } },
+    orderBy: [{ debut: "asc" }, { id: "asc" }],
+    select: {
+      debut: true,
+      fin: true,
+      intitule: true,
+      evenement: { select: { lienMeet: true } },
+      _count: { select: { salles: true } },
+      session: {
+        select: {
+          id: true,
+          nom: true,
+          modalite: true,
+          lienVisio: true,
+          formation: { select: { titre: true } },
+          _count: { select: { inscriptions: { where: { statut: { not: "ABANDON" } } } } },
+        },
+      },
+    },
+  });
+  if (!c) return null;
+  const { session } = c;
+  return {
+    sessionId: session.id,
+    session: session.nom,
+    formation: session.formation.titre,
+    intitule: c.intitule,
+    debut: c.debut,
+    fin: c.fin,
+    stagiaires: session._count.inscriptions,
+    enCours: c.debut <= maintenant,
+    sansLien: session.modalite === "DISTANCIEL" && !session.lienVisio && !c.evenement?.lienMeet && c._count.salles === 0,
+  };
+}
+export type CreneauVedette = NonNullable<Awaited<ReturnType<typeof prochainCreneau>>>;
+
 // Offres en vente (non archivées, au moins une formule en vente), les plus récentes d'abord : inscrits, places et fin
 // des inscriptions, comme la liste des offres.
 export async function offresEnVente(maintenant = new Date()) {
@@ -106,7 +149,14 @@ export async function derniersInscrits(nombre = 6) {
   });
   const arrivees = new Map<
     string,
-    { cle: string; le: Date; origine: "ACHAT" | "MANUEL"; eleve: { id: string; nom: string; email: string }; offre: string | null; tags: { nom: string; couleur: string }[] }
+    {
+      cle: string;
+      le: Date;
+      origine: "ACHAT" | "MANUEL";
+      eleve: { id: string; nom: string; email: string };
+      offre: string | null;
+      tags: { nom: string; couleur: string }[];
+    }
   >();
   for (const a of acces) {
     // Même élève, même référence (session de paiement, don) : une seule arrivée

@@ -1,4 +1,4 @@
-import { ArrowLeft, Sprout } from "lucide-react";
+import { Sprout } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -54,14 +54,8 @@ async function Registre({ searchParams }: Pick<PageProps<"/admin/amelioration">,
 
   return (
     <>
-      <Link
-        href="/admin/reclamations"
-        className="relative cible-tactile texte-meta -mb-2 inline-flex w-fit items-center gap-1.5 text-ink-3 transition-colors hover:text-ink"
-      >
-        <ArrowLeft className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-        Réclamations
-      </Link>
       <EntetePage
+        dansOnglet
         titre="Amélioration continue"
         description="Indicateur 32 · les actions et leur suivi"
         action={<BoutonNouvelleAmelioration reclamations={reclamations}>Nouvelle action</BoutonNouvelleAmelioration>}

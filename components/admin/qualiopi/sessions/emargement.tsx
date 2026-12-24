@@ -99,6 +99,7 @@ export function Emargement({
               formateurs={formateurs}
               stagiaires={inscrits}
               enregistrer={enregistrerCreneau}
+              existants={creneaux}
               valeurs={{ jour: jourParDefaut, debut: "09:00", fin: "12:30", intitule: "", evenementId: "", formateursIds: [], salles: [] }}
               fermer={() => setNouveau(false)}
             />
@@ -113,6 +114,7 @@ export function Emargement({
             <LigneAdmin
               sessionId={sessionId}
               creneau={c}
+              creneaux={creneaux}
               lives={lives}
               formateurs={formateurs}
               stagiaires={stagiaires}
@@ -139,6 +141,7 @@ const attendusDe = (c: CreneauLigne, stagiaires: StagiaireEmargement[]) => stagi
 type PropsLigne = {
   sessionId: string;
   creneau: CreneauLigne;
+  creneaux: CreneauLigne[];
   stagiaires: StagiaireEmargement[];
   lives: LiveChoix[];
   formateurs: PersonneChoix[];
@@ -273,6 +276,7 @@ function ActionsCreneau({
   lives,
   formateurs,
   formateurParDefaut,
+  creneaux,
   modifier,
   setModifier,
 }: PropsLigne & { modifier: boolean; setModifier: (ouvert: boolean) => void }) {
@@ -369,6 +373,7 @@ function ActionsCreneau({
               stagiaires={stagiaires.map((s) => ({ id: s.id, nom: s.nom }))}
               enregistrer={enregistrerCreneau}
               valeurs={creneau.valeurs}
+              existants={creneaux}
               signatures={creneau.signatures}
               formateurASigne={creneau.formateurs.length > 0}
               fermer={() => setModifier(false)}

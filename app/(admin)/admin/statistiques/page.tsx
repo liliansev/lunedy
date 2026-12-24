@@ -27,7 +27,6 @@ const jourCourt = (jour: string) => format(new Date(`${jour}T12:00:00Z`), "d MMM
 // Décrochage : une seule couleur par graphique. Les barres ordinaires sont neutres (encre 3) dans les deux thèmes ; seule la
 // leçon qui décroche est en ambre, son titre en encre 500 (pas de surligneur : jamais sur un moment négatif). Le jaune de
 // ce qui avance ne s'y confond plus (NOUVEAU-D-2) : il n'y a plus de jaune ailleurs dans la liste.
-const BARRE_NEUTRE = "[&_[data-slot=meter-indicator]]:bg-ink-3";
 // Premier jour mesuré, dans l'en-tête (avec l'année) : une période de 30 ou 90 jours peut commencer avant la mesure
 const debutMesure = (motif: string) => dateInsecable(format(new Date(`${DEBUT_MESURE}T12:00:00Z`), motif, { locale: fr }));
 
@@ -212,7 +211,7 @@ async function Contenu({ searchParams }: Pick<PageProps<"/admin/statistiques">, 
                           taille="epaisse"
                           aria-label={`Dernière leçon de ${m.titre}`}
                           aria-hidden="true"
-                          className={cn("col-span-2 col-start-2 row-start-2 sm:col-span-1 sm:col-start-3 sm:row-start-1", BARRE_NEUTRE)}
+                          className={cn("col-span-2 col-start-2 row-start-2 sm:col-span-1 sm:col-start-3 sm:row-start-1")}
                         >
                           <MeterTrack>
                             <MeterIndicator />
@@ -237,7 +236,7 @@ async function Contenu({ searchParams }: Pick<PageProps<"/admin/statistiques">, 
                                   taille="epaisse"
                                   ton={attention ? "attention" : "accent"}
                                   aria-label={attention ? `${e.titre}, la leçon où les élèves décrochent le plus` : e.titre}
-                                  className={cn("col-span-2 col-start-1 row-start-2 sm:col-span-1 sm:col-start-2 sm:row-start-1", !attention && BARRE_NEUTRE)}
+                                  className={cn("col-span-2 col-start-1 row-start-2 sm:col-span-1 sm:col-start-2 sm:row-start-1")}
                                 >
                                   <MeterTrack>
                                     <MeterIndicator />

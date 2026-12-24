@@ -29,16 +29,10 @@ export default function CourbeActivite({ donnees, pic, moyenne }: { donnees: Jou
             axisLine={false}
             minTickGap={28}
             tickMargin={8}
-            tick={{ fontFamily: "var(--font-mono)", fontSize: 11, fill: "var(--ink-3)" }}
+            tick={{ fontSize: 12, fill: "var(--ink-3)" }}
             tickFormatter={(jour: string) => format(date(jour), "d MMM", { locale: fr }).replace(".", "")}
           />
-          <YAxis
-            allowDecimals={false}
-            tickLine={false}
-            axisLine={false}
-            width={44}
-            tick={{ fontFamily: "var(--font-mono)", fontSize: 11, fill: "var(--ink-3)" }}
-          />
+          <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={44} tick={{ fontSize: 12, fill: "var(--ink-3)" }} />
           <ChartTooltip
             cursor={{ stroke: "var(--ink-3)", strokeDasharray: "3 3" }}
             content={

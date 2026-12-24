@@ -11,6 +11,7 @@ import { Progress, ProgressIndicator, ProgressTrack } from "@/components/ui/prog
 import { type CreneauParcours, entreeDepassee, type Etape, type ParcoursInscription } from "@/lib/qualiopi/parcours";
 import { styleMatiere } from "@/lib/matiere";
 import { INSECABLE, typographie } from "@/lib/typographie";
+import { momentDuJour, partiesParis } from "@/lib/heure-paris";
 import { cn } from "@/lib/utils";
 
 const LIBELLES_DOCUMENT: Record<NonNullable<Etape["documents"]>[number]["cle"], string> = {
@@ -30,7 +31,7 @@ export function CarteParcours({ parcours, principale = false }: { parcours: Parc
   const { enCours, prochaine } = parcours;
   const actif = parcours.statut !== "ABANDON";
   // Une salle ouverte se rejoint depuis toute carte ; une simple étape ne prend la couverture que sur la première
-  const vedette = enCours ? <CreneauEnCours creneau={enCours} /> : actif && principale && prochaine?.href ? <EtapeEnCours etape={prochaine} /> : null;
+  const vedette = enCours || (actif && principale && prochaine?.href) ? <VedetteParcours parcours={parcours} /> : null;
 
   const etapes = parcours.etapes.filter((e) => e.cle !== "documents" && !entreeDepassee(e, parcours.statut));
   const creneaux = parcours.etapes.flatMap((e) => e.creneaux ?? []);
@@ -39,9 +40,12 @@ export function CarteParcours({ parcours, principale = false }: { parcours: Parc
   // redisent pas la même chose
   const simples = etapes.filter((e) => e.cle !== "emargement" && e.cle !== "jury");
 
+  // Les créneaux à signer aujourd'hui passent devant tout le reste, sauf celui que la couverture porte déjà
+  const enVedette = enCours ?? (vedette && prochaine?.cle === "emargement" ? creneaux.find((c) => c.etat === "a_signer") : null);
+  const aSigner = creneaux.filter((c) => c.etat === "a_signer" && c.id !== enVedette?.id);
   const rendezVous = [
     ...creneaux
-      .filter((c) => (c.etat === "a_venir" || c.etat === "a_signer") && c.id !== enCours?.id)
+      .filter((c) => c.etat === "a_venir" && c.id !== enVedette?.id)
       .map((c) => ({ id: c.id, date: c.debut as Date | null, noeud: <LigneCreneau key={c.id} creneau={c} /> })),
     ...passages
       .filter((p) => p.etat !== "signe" && p.etat !== "absent")
@@ -105,13 +109,34 @@ export function CarteParcours({ parcours, principale = false }: { parcours: Parc
         ) : null}
       </header>
 
+      {aSigner.length ? (
+        <Bloc titre="À signer aujourd’hui">
+          {aSigner.map((c) => (
+            <LigneCreneau key={c.id} creneau={c} />
+          ))}
+        </Bloc>
+      ) : null}
+
       {rendezVous.length ? <Bloc titre="Prochains rendez-vous">{rendezVous.map((r) => r.noeud)}</Bloc> : null}
 
       {contrat || aFaire.length || plusTard.length ? (
         <Bloc titre="Ce qui reste">
-          {contrat ? <Ligne repere={<Pastille etat="a_faire" />} titre="Contrat de formation" detail="À signer" href={contrat.href} /> : null}
+          {contrat ? (
+            <Ligne
+              repere={<Pastille etat="a_faire" />}
+              titre="Contrat de formation"
+              detail={<DetailDu retard={parcours.commencee}>À signer</DetailDu>}
+              href={contrat.href}
+            />
+          ) : null}
           {aFaire.map((e) => (
-            <Ligne key={e.cle} repere={<Pastille etat="a_faire" />} titre={TITRES_ETAPE[e.cle]} detail={detailEtape(e, parcours.statut)} href={e.href} />
+            <Ligne
+              key={e.cle}
+              repere={<Pastille etat="a_faire" />}
+              titre={TITRES_ETAPE[e.cle]}
+              detail={<DetailDu retard={enRetard(parcours, e)}>{detailEtape(e, parcours.statut)}</DetailDu>}
+              href={e.href}
+            />
           ))}
           {plusTard.map((e) => (
             <Ligne
@@ -141,7 +166,9 @@ export function CarteParcours({ parcours, principale = false }: { parcours: Parc
       {avecFait ? (
         <details className="group/fait border-t border-line">
           <summary className="anneau-dedans flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 text-sm font-semibold text-ink hover:bg-hover sm:px-6 [&::-webkit-details-marker]:hidden">
-            <span className="flex-1">Déjà fait</span>
+            <span className="flex-1">
+              Déjà fait <span className="font-normal text-ink-3 tabular-nums">{faites.length + passes.length + epreuves.length}</span>
+            </span>
             <ChevronDown className="size-4 text-ink-3 transition-transform duration-150 group-open/fait:rotate-180" strokeWidth={1.75} aria-hidden="true" />
           </summary>
           <ul className="px-4 pb-3 sm:px-6">
@@ -152,7 +179,7 @@ export function CarteParcours({ parcours, principale = false }: { parcours: Parc
               <Ligne
                 key={c.id}
                 repere={<Pastille etat={c.etat === "signe" ? "faite" : "manque"} />}
-                titre={c.intitule ? typographie(c.intitule) : "Créneau"}
+                titre={c.intitule ? typographie(c.intitule) : momentDuJour(partiesParis(c.debut).heure, partiesParis(c.fin).heure)}
                 detail={`${dateCourte(c.debut)}, ${c.etat === "signe" ? "signé" : "non signé"}`}
                 href={c.href}
               />
@@ -171,6 +198,38 @@ export function CarteParcours({ parcours, principale = false }: { parcours: Parc
       ) : null}
     </section>
   );
+}
+
+// Ce qui se fait avant de commencer est en retard une fois la session ouverte
+const enRetard = (parcours: ParcoursInscription, e: Etape) =>
+  parcours.commencee && (e.cle === "accueil" || e.cle === "besoins" || e.cle === "evaluation_entree");
+
+function DetailDu({ retard, children }: { retard: boolean; children: ReactNode }) {
+  return retard ? <Etat ton="attention">En retard</Etat> : children;
+}
+
+// L'action du moment, à poser sur une couverture : la salle ouverte, sinon la prochaine étape
+export function VedetteParcours({ parcours }: { parcours: ParcoursInscription }) {
+  const { enCours, prochaine } = parcours;
+  if (enCours) return <CreneauEnCours creneau={enCours} />;
+  if (!prochaine?.href) return null;
+  const aSigner = prochaine.cle === "emargement" ? prochaine.creneaux?.find((c) => c.etat === "a_signer") : null;
+  return aSigner ? <CreneauASigner creneau={aSigner} /> : <EtapeEnCours etape={prochaine} />;
+}
+
+// Démarches dues en plus de celle de la couverture (accueil de l'élève)
+export function autresDemarches(parcours: ParcoursInscription) {
+  const contrat = parcours.etapes.flatMap((e) => e.documents ?? []).find((d) => d.cle === "contrat_a_signer");
+  const premier = parcours.enCours ? null : parcours.prochaine?.cle;
+  const etapes = parcours.etapes.filter(
+    (e) => e.etat === "a_faire" && e.href && e.cle !== "formation" && e.cle !== premier && !entreeDepassee(e, parcours.statut),
+  );
+  return [
+    ...(contrat ? [{ cle: "contrat", titre: "Contrat de formation", href: contrat.href, retard: parcours.commencee }] : []),
+    ...etapes
+      .filter((e) => !(e.cle === "emargement" && parcours.enCours?.etat === "a_signer"))
+      .map((e) => ({ cle: e.cle as string, titre: TITRES_ETAPE[e.cle], href: e.href!, retard: enRetard(parcours, e) })),
+  ];
 }
 
 // L'action du moment : un créneau dont la salle est ouverte. Rejoindre d'abord, signer ensuite.
@@ -202,6 +261,24 @@ function CreneauEnCours({ creneau }: { creneau: CreneauParcours }) {
           </Link>
         ) : null}
       </div>
+    </>
+  );
+}
+
+function CreneauASigner({ creneau }: { creneau: CreneauParcours }) {
+  return (
+    <>
+      <div className="grid gap-1">
+        <p className="text-sm font-medium text-on-canvas-2">À signer aujourd’hui</p>
+        <p className="titre-section text-2xl text-balance text-on-canvas">{creneau.intitule ? typographie(creneau.intitule) : "Votre créneau du jour"}</p>
+        <p className="text-sm text-on-canvas-2">
+          {heure(creneau.debut)} à {heure(creneau.fin)}
+        </p>
+      </div>
+      <Link href={creneau.href} className={cn(buttonVariants({ variant: "jaune" }), "sm:justify-self-start")}>
+        Signer ma présence
+        <ArrowRight data-icon="inline-end" strokeWidth={1.75} aria-hidden="true" />
+      </Link>
     </>
   );
 }
@@ -240,7 +317,7 @@ function Ligne({
 }: {
   repere: ReactNode;
   titre: string;
-  detail: string;
+  detail: ReactNode;
   href?: string | null;
   attenuee?: boolean;
 }) {
@@ -280,7 +357,15 @@ function LigneCreneau({ creneau: c }: { creneau: CreneauParcours }) {
     <Ligne
       repere={<Jour date={c.debut} />}
       titre={c.intitule ? typographie(c.intitule) : "Classe"}
-      detail={c.etat === "a_signer" ? "À signer maintenant" : [horaireCourt(c), salle].filter(Boolean).join(", ")}
+      detail={
+        c.etat === "a_signer" ? (
+          <Etat ton="attention">
+            À signer, {heure(c.debut)} à {heure(c.fin)}
+          </Etat>
+        ) : (
+          [horaireCourt(c), salle].filter(Boolean).join(", ")
+        )
+      }
       href={c.etat === "a_signer" ? c.href : null}
     />
   );

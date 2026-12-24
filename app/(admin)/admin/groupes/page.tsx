@@ -68,6 +68,7 @@ async function ListeTags({ searchParams }: { searchParams: ParamsTags }) {
   return (
     <FournisseurTags produitLab={env.STRIPE_LAB_PRODUCT_ID ?? null}>
       <EntetePage
+        dansOnglet
         titre="Groupes d’accès"
         total={tous.length}
         className="max-w-page-formulaire"
@@ -146,7 +147,7 @@ async function ListeTags({ searchParams }: { searchParams: ParamsTags }) {
           </EtatVide>
         ) : (
           <EtatVide Icone={KeyRound} titre="Aucun groupe d’accès pour l’instant">
-            Un par formation, bundle ou bootcamp
+            Un par formation, lot ou promotion
           </EtatVide>
         )}
       </section>

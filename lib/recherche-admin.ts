@@ -1,17 +1,20 @@
 import "server-only";
+import { periode } from "@/components/admin/qualiopi/sessions/format";
 import type { TypeLecon } from "@/generated/prisma/enums";
 import { DOMAINE_APERCU } from "@/lib/apercu";
 import { prisma } from "@/lib/db";
+import { fonctionActive } from "@/lib/fonctions";
 import { idOrganisme } from "@/lib/organisme/contexte";
+import { plier } from "@/lib/plier";
 
 // Recherche de l'administration (palette ⌘K de la barre latérale et de la barre haute) : élèves (nom ou adresse),
-// formations, leçons (titre, avec leur formation et leur module) et offres. Comme la recherche de l'élève
+// sessions (nom, formation), formations, leçons (titre, avec leur formation et leur module) et offres. Comme la recherche de l'élève
 // (lib/recherche.ts) : lecture puis filtrage en mémoire, insensible à la casse et aux accents (les extensions unaccent
 // et pg_trgm ne sont pas installées). Le catalogue tient en quelques centaines de lignes ; les élèves (quelques
 // centaines, quelques milliers au plus) se lisent par leurs seuls nom et adresse. Index gardé quelques secondes : la
 // palette cherche à chaque pause de frappe.
 
-export type GenreAdmin = "eleve" | "formation" | "lecon" | "offre";
+export type GenreAdmin = "eleve" | "session" | "formation" | "lecon" | "offre";
 export type ResultatAdmin = {
   cle: string;
   genre: GenreAdmin;
@@ -26,16 +29,13 @@ export type ResultatAdmin = {
 const PAR_GENRE = 5;
 const INDEX_DUREE_MS = 10_000;
 
-export const plier = (texte: string) =>
-  texte.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/[’‘ʼ]/g, "'").replace(/\s+/g, " ");
-
 type Entree = ResultatAdmin & { cherche: string };
 // Un index par organisme : jamais les élèves d'un organisme chez un autre
 const g = globalThis as unknown as { __indexRechercheAdmin?: Map<string, { date: number; entrees: Entree[] }> };
 const indexParOrganisme = (g.__indexRechercheAdmin ??= new Map<string, { date: number; entrees: Entree[] }>());
 
 async function construireIndex(): Promise<Entree[]> {
-  const [eleves, formations, offres] = await Promise.all([
+  const [eleves, formations, offres, sessions] = await Promise.all([
     prisma.user.findMany({
       where: { role: "ELEVE", NOT: { email: { endsWith: DOMAINE_APERCU } } },
       orderBy: { createdAt: "desc" },
@@ -57,6 +57,14 @@ async function construireIndex(): Promise<Entree[]> {
       },
     }),
     prisma.offre.findMany({ orderBy: { createdAt: "desc" }, select: { id: true, nom: true, archiveeLe: true } }),
+    fonctionActive("qualiopi").then((active) =>
+      active
+        ? prisma.sessionFormation.findMany({
+            orderBy: { debut: "desc" },
+            select: { id: true, nom: true, debut: true, fin: true, formation: { select: { titre: true } } },
+          })
+        : [],
+    ),
   ]);
   const entrees: Entree[] = [];
   for (const e of eleves)
@@ -69,6 +77,17 @@ async function construireIndex(): Promise<Entree[]> {
       typeLecon: null,
       brouillon: false,
       cherche: plier(`${e.name} ${e.email}`),
+    });
+  for (const x of sessions)
+    entrees.push({
+      cle: `session:${x.id}`,
+      genre: "session",
+      href: `/admin/sessions/${x.id}`,
+      titre: x.nom,
+      detail: `${periode(x.debut, x.fin)} · ${x.formation.titre}`,
+      typeLecon: null,
+      brouillon: false,
+      cherche: plier(`${x.nom} ${x.formation.titre}`),
     });
   for (const f of formations) {
     entrees.push({
@@ -128,12 +147,12 @@ export async function rechercherElevesAdmin(requete: string, limite: number) {
   return { eleves: eleves.slice(0, limite).map((e) => ({ id: e.cle.slice("eleve:".length), nom: e.titre, email: e.detail ?? "" })), total: eleves.length };
 }
 
-// Résultats par genre (5 au plus chacun), dans l'ordre : formations, leçons, élèves, offres. Tous les mots doivent se
+// Résultats par genre (5 au plus chacun), dans l'ordre : sessions, élèves, formations, leçons, offres. Tous les mots doivent se
 // trouver ; un titre qui commence par la requête passe devant.
 export async function rechercherAdmin(requete: string): Promise<{ resultats: ResultatAdmin[]; total: number }> {
   const { q, trouves } = await chercher(requete);
   if (!trouves.length) return { resultats: [], total: 0 };
-  const ordre: GenreAdmin[] = ["formation", "lecon", "eleve", "offre"];
+  const ordre: GenreAdmin[] = ["session", "eleve", "formation", "lecon", "offre"];
   const resultats = ordre.flatMap((genre) =>
     trouves
       .filter((e) => e.genre === genre)

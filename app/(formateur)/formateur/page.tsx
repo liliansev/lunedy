@@ -26,8 +26,8 @@ const GROUPES: { cle: EtatSession; titre: string }[] = [
 ];
 
 // Accueil de l'espace formateur : les sessions confiées au compte, en cours, à venir puis passées, avec la formation,
-// les dates, le nombre de stagiaires, le prochain créneau et les créneaux à signer maintenant. Le chapô ne parle que
-// d'une exception (des créneaux à signer) ; le titre suffit sinon.
+// les dates, le nombre de stagiaires, le prochain créneau et les créneaux à signer maintenant. La
+// signature attendue se dit sur la couverture et sur sa ligne, pas une troisième fois sous le titre.
 export default function PageMesSessions() {
   return (
     <main className="mx-auto grid w-full max-w-page-fiche grid-cols-1 content-start gap-5 px-4 py-contenu sm:px-5">
@@ -43,17 +43,11 @@ async function MesSessions() {
   await connection();
   const maintenant = new Date();
   const sessions = await mesSessions(utilisateur.id, maintenant);
-  const aSigner = sessions.reduce((t, s) => t + s.aSigner, 0);
   const urgente = sessions.find((s) => s.creneauASigner);
 
   return (
     <>
-      <EntetePage
-        titre="Mes sessions"
-        description={
-          aSigner ? `${formaterNombre(aSigner)}${INSECABLE}${aSigner > 1 ? "créneaux à signer maintenant" : "créneau à signer maintenant"}` : undefined
-        }
-      />
+      <EntetePage titre="Mes sessions" />
       {urgente?.creneauASigner ? <CreneauASigner s={urgente} creneau={urgente.creneauASigner} maintenant={maintenant} /> : null}
       {sessions.length ? (
         GROUPES.map((g) => {
@@ -101,7 +95,10 @@ function CreneauASigner({ s, creneau, maintenant }: { s: SessionFormateur; crene
           </h2>
           <p className="texte-meta text-on-canvas-2">{typographie(s.nom)}</p>
         </div>
-        <Link href={`/formateur/sessions/${s.id}?onglet=emargement`} className={cn(buttonVariants({ variant: "jaune" }), "@max-[430px]/scene:w-full")}>
+        <Link
+          href={`/formateur/sessions/${s.id}?onglet=emargement&signer=${creneau.id}`}
+          className={cn(buttonVariants({ variant: "jaune" }), "@max-[430px]/scene:w-full")}
+        >
           Signer l’émargement
           <ArrowRight strokeWidth={1.75} aria-hidden="true" />
         </Link>
@@ -115,8 +112,8 @@ function CreneauASigner({ s, creneau, maintenant }: { s: SessionFormateur; crene
 function LigneSession({ s, maintenant }: { s: SessionFormateur; maintenant: Date }) {
   const suite = s.prochain
     ? s.prochain.debut <= maintenant
-      ? `créneau en cours jusqu’à${INSECABLE}${heure(s.prochain.fin)}`
-      : `prochain créneau ${jourSemaine(s.prochain.debut)}, ${plageHoraire(s.prochain.debut, s.prochain.fin)}`
+      ? `votre créneau en cours jusqu’à${INSECABLE}${heure(s.prochain.fin)}`
+      : `votre prochain créneau ${jourSemaine(s.prochain.debut)}, ${plageHoraire(s.prochain.debut, s.prochain.fin)}`
     : s.etat !== "passee"
       ? "aucun créneau prévu"
       : null;

@@ -6,7 +6,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Button } from "@/components/admin/controles";
 import { Etat } from "@/components/etat";
 import { AnnonceTotaux, BarreCollante, Totaux } from "@/components/jury/barre-totaux";
-import { type CompetenceAffichee, CompetenceBloc } from "@/components/jury/critere-ligne";
+import { type CompetenceAffichee, CompetenceBloc, idLigneCritere, nomsDansLesNotes } from "@/components/jury/critere-ligne";
 import { quand } from "@/components/jury/format-jury";
 import { MarquerAbsent } from "@/components/jury/marquer-absent";
 import { texteOuNull, type StatutPassage } from "@/components/jury/regles";
@@ -87,6 +87,19 @@ export function GrilleNotation({
     .filter((s): s is string => s !== null)
     .sort()[0];
 
+  // Premier critère sans note : amené au milieu de l'écran, le clavier posé sur son contrôle
+  function allerAuSuivant() {
+    const critere = competences.flatMap((c) => c.criteres).find((cr) => (notes[cr.id]?.valeur ?? null) === null);
+    const ligne = critere ? document.getElementById(idLigneCritere(critere.id)) : null;
+    ligne?.scrollIntoView({ block: "center" });
+    ligne?.querySelector<HTMLElement>("[role=radio]")?.focus({ preventScroll: true });
+  }
+  function allerALaSignature() {
+    const bouton = document.querySelector<HTMLElement>("#signature button");
+    bouton?.scrollIntoView({ block: "center" });
+    bouton?.click();
+  }
+
   return (
     <div className="grid gap-6 @min-[1000px]:grid-cols-[minmax(0,1fr)_320px] @min-[1000px]:items-start">
       <div className="grid min-w-0 gap-5">
@@ -131,7 +144,8 @@ export function GrilleNotation({
           </details>
         ) : null}
 
-        {lectureSeule ? null : (
+        {/* L'échelle ne s'explique que si ses noms ne tiennent pas dans les boutons */}
+        {lectureSeule || nomsDansLesNotes(bareme.echelle) ? null : (
           <p className="texte-meta flex flex-wrap gap-x-3.5 gap-y-1 text-ink-3">
             {bareme.echelle.map((e) => (
               <span key={e.valeur}>
@@ -181,7 +195,7 @@ export function GrilleNotation({
           />
         </section>
 
-        {lectureSeule ? null : <BarreCollante r={resultat} objet={bareme.objet} />}
+        {lectureSeule ? null : <BarreCollante r={resultat} objet={bareme.objet} suivant={allerAuSuivant} signer={allerALaSignature} />}
       </div>
 
       <aside className="grid gap-4 @min-[1000px]:sticky @min-[1000px]:top-4 @min-[1000px]:max-h-[calc(100dvh-2rem)] @min-[1000px]:overflow-y-auto">

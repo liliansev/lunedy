@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Mail } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,6 +8,8 @@ import { ContactsReferents, MentionsOrganisme } from "@/app/(public)/mentions-or
 import { CadrePublic } from "@/components/auth/cadre-public";
 import { ContenuMarkdown } from "@/components/lecon/contenu-markdown";
 import { ContexteIndicateurs, IndicateursResultatsBande, NoteIndicateurs } from "@/components/admin/qualiopi/tableau/indicateurs-resultats";
+import { LienContact } from "@/components/contact";
+import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formaterNombre, INSECABLE, typographie } from "@/lib/typographie";
@@ -74,30 +76,61 @@ async function Programme({ params }: Pick<PageProps<"/programme/[slug]">, "param
   const donnees = await programmePublic(slug);
   if (!donnees) notFound();
   const { formation, fiche, organisme, indicateurs } = donnees;
+  // Ce qu'on compare d'abord, en tête : durée, modalité, délai, tarif. Un texte long reste dans la fiche.
+  const toutes = rubriques(fiche);
+  const estRepere = (r: (typeof toutes)[number]) => r.simple || ((r.cle === "tarif" || r.cle === "delai") && r.texte.length <= 60 && !r.texte.includes("\n"));
+  const reperes = toutes.filter(estRepere);
   const lecons = formation.modules.reduce((n, m) => n + m.lecons, 0);
+  const numerotes = formation.modules.every((m) => /^module\s+\d/i.test(m.titre));
 
   return (
     <>
       <header className="grid gap-2">
         <h1 className="titre-page text-balance">{formation.titre}</h1>
         {formation.sousTitre ? <p className="max-w-texte text-pretty text-ink-2">{typographie(formation.sousTitre)}</p> : null}
+        <div className="mt-2 flex flex-wrap gap-2">
+          <LienContact className={buttonVariants()}>
+            <Mail data-icon="inline-start" strokeWidth={1.75} aria-hidden="true" />
+            Demander une place
+          </LienContact>
+          {formation.modules.length ? (
+            <a href="#titre-contenu" className={buttonVariants({ variant: "outline" })}>
+              Voir le contenu
+            </a>
+          ) : null}
+        </div>
       </header>
+
+      {reperes.length ? (
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+          {reperes.map((r) => (
+            <div key={r.cle} className="grid content-start gap-0.5">
+              <dt className="texte-meta text-ink-3">{r.titre}</dt>
+              <dd className="min-w-0 text-sm font-medium text-pretty text-ink">{typographie(r.texte)}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
 
       <Card className="gap-0 py-0">
         <dl className="grid">
-          {rubriques(fiche).map((r) => (
-            <div key={r.cle} className="grid gap-1 border-t border-line px-5 py-4 first:border-t-0 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:gap-6">
-              <dt className="text-sm font-medium text-ink">{r.titre}</dt>
-              <dd className="min-w-0 text-sm text-pretty text-ink-2">{r.simple ? r.texte : <ContenuMarkdown source={r.texte} encart />}</dd>
-            </div>
-          ))}
+          {toutes
+            .filter((r) => !estRepere(r))
+            .map((r) => (
+              <div key={r.cle} className="grid gap-1 border-t border-line px-5 py-4 first:border-t-0 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:gap-6">
+                <dt className="text-sm font-medium text-ink">{r.titre}</dt>
+                <dd className="min-w-0 text-sm text-pretty text-ink-2">
+                  <ContenuMarkdown source={r.texte} encart />
+                </dd>
+              </div>
+            ))}
         </dl>
       </Card>
 
       {formation.modules.length ? (
         <section aria-labelledby="titre-contenu" className="grid gap-3">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-            <h2 id="titre-contenu" className="titre-section">
+            <h2 id="titre-contenu" className="titre-section scroll-mt-20">
               Contenu
             </h2>
             <p className="texte-meta text-ink-3">
@@ -108,10 +141,11 @@ async function Programme({ params }: Pick<PageProps<"/programme/[slug]">, "param
           <Card className="gap-0 py-0">
             <ol className="grid">
               {formation.modules.map((m, i) => (
-                <li key={m.id} className="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-baseline gap-x-3 border-t border-line px-5 py-3 first:border-t-0">
-                  <span className="donnee text-ink-3">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="text-sm text-ink">{typographie(m.titre)}</span>
-                  <span className="texte-meta text-ink-3">
+                <li key={m.id} className="flex items-baseline gap-x-3 border-t border-line px-5 py-3 first:border-t-0">
+                  {/* « Module 1 · … » porte déjà son numéro */}
+                  {numerotes ? null : <span className="donnee w-6 flex-none text-ink-3">{i + 1}</span>}
+                  <span className="min-w-0 flex-1 text-sm text-ink">{typographie(m.titre)}</span>
+                  <span className="texte-meta flex-none text-ink-3">
                     <span className="donnee">{formaterNombre(m.lecons)}</span>
                     {INSECABLE}leçon{m.lecons > 1 ? "s" : ""}
                   </span>

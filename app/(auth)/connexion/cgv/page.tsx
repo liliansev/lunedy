@@ -180,5 +180,5 @@ async function Cgv() {
     },
   ];
 
-  return <PageLegale surtitre={marque.nom} titre="Conditions générales de vente et d'utilisation" miseAJour={MISE_A_JOUR} sections={sections} />;
+  return <PageLegale titre="Conditions générales de vente et d'utilisation" miseAJour={MISE_A_JOUR} sections={sections} />;
 }

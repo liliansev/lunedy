@@ -1,6 +1,6 @@
 import { ChevronDown, ExternalLink, ReceiptText } from "lucide-react";
 import Link from "next/link";
-import { Actualiser, CreerBrouillon, OublierFacture } from "@/components/admin/qualiopi/sessions/facturation-actions";
+import { Actualiser, CreerBrouillon, CreerBrouillons, OublierFacture } from "@/components/admin/qualiopi/sessions/facturation-actions";
 import { buttonVariants } from "@/components/admin/controles";
 import { Etat, type TonEtat } from "@/components/etat";
 import { EtatVide } from "@/components/etat-vide";
@@ -35,6 +35,7 @@ export function SectionFacturation({ sessionId, donnees }: { sessionId: string; 
     f.statut === "A_VERIFIER" ? !(suivie(f) && FICHES[f.outil].retrouvable) : Boolean(connexion) && !suivie(f);
   const colonneRetrait = factures.some(retirable);
   const ttc = tva === "assujetti" ? " TTC" : "";
+  const prets = tva ? payeurs.filter((p) => !p.manques.length) : [];
 
   if (!outil && !factures.length)
     return (
@@ -76,22 +77,32 @@ export function SectionFacturation({ sessionId, donnees }: { sessionId: string; 
       ) : null}
 
       {/* L'onglet dit déjà « Facturation » : le titre ne sert qu'à distinguer des factures déjà préparées */}
-      <h2 className={cn("titre-carte text-ink", !factures.length && "sr-only")}>À facturer</h2>
+      <div className={cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-2", !factures.length && prets.length < 2 && "sr-only")}>
+        <h2 className="titre-carte text-ink">À facturer</h2>
+        {outil && prets.length > 1 ? (
+          <CreerBrouillons
+            sessionId={sessionId}
+            outil={outil.nom}
+            payeurs={prets.map(({ cle, nom, totalCentimes }) => ({ cle, nom, totalCentimes }))}
+            total={`${euros(prets.reduce((somme, p) => somme + p.totalCentimes, 0))}${ttc}`}
+          />
+        ) : null}
+      </div>
       <div className={CADRE}>
         {payeurs.length ? (
           <ul aria-label="Payeurs à facturer">
             {payeurs.map((p) => (
-              <li key={p.cle} className={LIGNE}>
+              <li key={p.cle} className={cn(LIGNE, "max-[560px]:grid-cols-[minmax(0,1fr)_auto]")}>
                 <div className="grid min-w-0 gap-1">
                   <p className="text-sm font-semibold text-pretty text-ink">
                     {p.nom}
                     <span className="font-normal tabular-nums text-ink-2">{` · ${euros(p.totalCentimes)}${ttc}`}</span>
                   </p>
-                  <p className="texte-meta text-pretty text-ink-3">{stagiaires(p.lignes.map((l) => l.stagiaire))}</p>
+                  {/* Un particulier paie pour lui-même : son nom, déjà en gras, ne se répète pas */}
+                  {p.lignes.length === 1 && p.lignes[0]?.stagiaire === p.nom ? null : (
+                    <p className="texte-meta text-pretty text-ink-3">{stagiaires(p.lignes.map((l) => l.stagiaire))}</p>
+                  )}
                   {p.manques.length ? <p className="texte-meta text-pretty text-warn-text">{`Manque${FINE}: ${p.manques.join(", ")}`}</p> : null}
-                  {p.opco && outil ? (
-                    <p className="texte-meta text-pretty text-ink-3">{`Si l’OPCO vous paie directement, changez le client du brouillon chez ${outil.nom}.`}</p>
-                  ) : null}
                 </div>
                 {outil ? (
                   <CreerBrouillon
@@ -110,6 +121,9 @@ export function SectionFacturation({ sessionId, donnees }: { sessionId: string; 
           <p className="px-ligne py-3.5 text-sm text-ink-2">{factures.length ? "Plus rien à facturer." : "Aucun stagiaire à facturer ici."}</p>
         )}
       </div>
+      {outil && payeurs.some((p) => p.opco) ? (
+        <p className="texte-meta max-w-texte text-pretty text-ink-3">{`Si un OPCO vous paie directement, changez le client du brouillon chez ${outil.nom}.`}</p>
+      ) : null}
 
       {factures.length ? (
         <>

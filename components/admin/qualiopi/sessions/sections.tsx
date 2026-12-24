@@ -1,4 +1,4 @@
-import { BarChart3, ChevronDown, ClipboardCheck, Download, FileArchive, FileText, HeartPulse, History, UserCheck } from "lucide-react";
+import { BarChart3, ChevronDown, ClipboardCheck, Download, FileArchive, FileText, HeartPulse, UserCheck } from "lucide-react";
 import Link from "next/link";
 import { etatConvention, heure, jourAvecAnnee } from "@/components/admin/qualiopi/sessions/format";
 import { BoutonRelancer } from "@/components/admin/qualiopi/sessions/suivi";
@@ -98,10 +98,10 @@ export function SectionSuivi({
         </>
       ) : null}
 
-      <TitreSection detail="Preuves de suivi pour l’audit">Historique des relances</TitreSection>
-      <div className={CADRE}>
-        {relances.length ? (
-          <ul aria-label="Relances envoyées">
+      {relances.length ? (
+        <>
+          <TitreSection detail="Preuves de suivi pour l’audit">Historique des relances</TitreSection>
+          <ul className={CADRE} aria-label="Relances envoyées">
             {relances.map((r) => (
               <li key={r.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-line px-ligne py-3 first:border-t-0">
                 <span className="text-sm text-ink">
@@ -118,12 +118,10 @@ export function SectionSuivi({
               </li>
             ))}
           </ul>
-        ) : (
-          <EtatVide Icone={History} titre="Aucune relance envoyée" className="py-8">
-            {null}
-          </EtatVide>
-        )}
-      </div>
+        </>
+      ) : (
+        <p className="text-sm text-ink-3">Aucune relance envoyée pour l’instant</p>
+      )}
     </>
   );
 }
@@ -157,7 +155,7 @@ export function SectionEvaluations({ stagiaires }: { stagiaires: StagiaireSessio
               <span>Stagiaire</span>
               <span className="text-right">Entrée</span>
               <span className="text-right">Sortie</span>
-              <span className="text-right">Écart</span>
+              <span className="text-right">Progression</span>
             </li>
             {lignes.map((l) => (
               <li
@@ -174,7 +172,7 @@ export function SectionEvaluations({ stagiaires }: { stagiaires: StagiaireSessio
                   <span className="tabular-nums text-ink-2">{pct(l.sortie)}</span>
                 </span>
                 <span className="texte-meta text-ink-3 @min-[560px]:text-right">
-                  <span className="@min-[560px]:sr-only">Écart </span>
+                  <span className="@min-[560px]:sr-only">Progression </span>
                   <span
                     className={cn(
                       "tabular-nums",
@@ -200,6 +198,15 @@ export function SectionEvaluations({ stagiaires }: { stagiaires: StagiaireSessio
 // ---------- Satisfaction ----------
 
 export function SectionSatisfaction({ blocs }: { blocs: BlocSatisfaction[] }) {
+  if (blocs.every((b) => !b.reponses)) {
+    return (
+      <div className={CADRE}>
+        <EtatVide Icone={HeartPulse} titre="Aucune réponse pour l’instant" className="py-8">
+          À chaud, puis à froid
+        </EtatVide>
+      </div>
+    );
+  }
   return (
     <>
       <dl aria-label="Notes moyennes" className={cn(CADRE, "grid grid-cols-2 divide-x divide-line")}>
@@ -217,62 +224,54 @@ export function SectionSatisfaction({ blocs }: { blocs: BlocSatisfaction[] }) {
           </div>
         ))}
       </dl>
-      {blocs.every((b) => !b.reponses) ? (
-        <div className={CADRE}>
-          <EtatVide Icone={HeartPulse} titre="Aucune réponse pour l’instant" className="py-8">
-            À chaud, puis à froid
-          </EtatVide>
-        </div>
-      ) : (
-        blocs
-          .filter((b) => b.reponses)
-          .flatMap((b) =>
-            b.questionnaires.map((q) => (
-              // Le nombre de réponses d'une question n'est écrit que s'il diffère de celui du questionnaire (tuile)
-              <section key={`${b.type}-${q.id}`} className="grid max-w-page-formulaire gap-3" aria-label={`${LIBELLES_QUESTIONNAIRE[b.type]}, ${q.titre}`}>
-                <TitreSection detail={LIBELLES_QUESTIONNAIRE[b.type]}>{typographie(q.titre)}</TitreSection>
-                <ul className={CADRE}>
-                  {q.questions.map((question) => (
-                    <li key={question.id} className="grid gap-2 border-t border-line px-ligne py-2.5 first:border-t-0">
-                      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4">
-                        <span className="text-sm text-ink">{typographie(question.intitule)}</span>
-                        {question.type === "echelle" ? (
-                          <span className="texte-meta whitespace-nowrap text-ink-3">
-                            <span className="tabular-nums text-ink">{note(question.moyenne)}</span>
-                            {question.reponses !== b.reponses ? (
-                              <>
-                                {" · "}
-                                <span className="donnee">{formaterNombre(question.reponses)}</span> {question.reponses > 1 ? "réponses" : "réponse"}
-                              </>
-                            ) : null}
-                          </span>
-                        ) : null}
-                      </div>
-                      {question.type === "choix" ? (
-                        <ul className="flex flex-wrap gap-1.5">
-                          {question.options.map((o) => (
-                            <li key={o.libelle}>
-                              <Badge variant="neutre">
-                                {typographie(o.libelle)} <span className="font-mono tabular-nums">{formaterNombre(o.n)}</span>
-                              </Badge>
-                            </li>
-                          ))}
-                        </ul>
+      {blocs
+        .filter((b) => b.reponses)
+        .flatMap((b) =>
+          b.questionnaires.map((q) => (
+            // Le nombre de réponses d'une question n'est écrit que s'il diffère de celui du questionnaire (tuile)
+            <section key={`${b.type}-${q.id}`} className="grid max-w-page-formulaire gap-3" aria-label={`${LIBELLES_QUESTIONNAIRE[b.type]}, ${q.titre}`}>
+              <TitreSection detail={LIBELLES_QUESTIONNAIRE[b.type]}>{typographie(q.titre)}</TitreSection>
+              <ul className={CADRE}>
+                {q.questions.map((question) => (
+                  <li key={question.id} className="grid gap-2 border-t border-line px-ligne py-2.5 first:border-t-0">
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4">
+                      <span className="text-sm text-ink">{typographie(question.intitule)}</span>
+                      {question.type === "echelle" ? (
+                        <span className="texte-meta whitespace-nowrap text-ink-3">
+                          <span className="tabular-nums text-ink">{note(question.moyenne)}</span>
+                          {question.reponses !== b.reponses ? (
+                            <>
+                              {" · "}
+                              <span className="donnee">{formaterNombre(question.reponses)}</span> {question.reponses > 1 ? "réponses" : "réponse"}
+                            </>
+                          ) : null}
+                        </span>
                       ) : null}
-                      {question.type === "texte" ? (
-                        question.textes.length ? (
-                          <Avis textes={question.textes} />
-                        ) : (
-                          <p className="texte-meta text-ink-3">Aucune réponse écrite</p>
-                        )
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )),
-          )
-      )}
+                    </div>
+                    {question.type === "choix" ? (
+                      <ul className="flex flex-wrap gap-1.5">
+                        {question.options.map((o) => (
+                          <li key={o.libelle}>
+                            <Badge variant="neutre">
+                              {typographie(o.libelle)} <span className="font-mono tabular-nums">{formaterNombre(o.n)}</span>
+                            </Badge>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    {question.type === "texte" ? (
+                      question.textes.length ? (
+                        <Avis textes={question.textes} />
+                      ) : (
+                        <p className="texte-meta text-ink-3">Aucune réponse écrite</p>
+                      )
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )),
+        )}
     </>
   );
 }
@@ -333,6 +332,7 @@ type StagiaireDocuments = {
   tarifCentimes: number | null;
   entreprise: string | null;
   financement: string;
+  statut: StagiaireSession["statut"];
 };
 
 // Colonnes du tableau par stagiaire, toujours les mêmes : un document qui ne s'applique pas laisse sa mention à sa place.
@@ -432,12 +432,19 @@ export function SectionDocuments({ sessionId, stagiaires }: { sessionId: string;
 }
 
 // Ce que devient le document d'un stagiaire : son nom, l'état de sa signature en ligne, et s'il ne se produit pas (CPF,
-// tarif à renseigner), la raison.
+// tarif à renseigner, formation pas encore terminée), la raison, en toutes lettres et en deux mots pour le tableau.
 function lireDocument(s: StagiaireDocuments, chemin: string, libelle: string) {
   const convention = chemin === "convention";
   const signature = convention && s.signature ? (s.signature === "COMPLETE" && s.modele === "contrat" ? "Signé" : ETATS_SIGNATURE[s.signature]) : null;
   const etat = convention && !signature ? etatConvention(s) : null;
-  return { nom: convention && s.modele === "contrat" ? "Contrat" : libelle, signature, empeche: etat && !etat.lien ? etat.mention : null };
+  const nom = convention && s.modele === "contrat" ? "Contrat" : libelle;
+  if (etat && !etat.lien) return { nom, signature, empeche: s.modele ? etat.mention : "Pas de convention (CPF)", court: s.modele ? "À compléter" : "CPF" };
+  // Un document de fin de formation ne s'édite pas avant la fin : daté d'aujourd'hui, il attesterait de ce qui n'a pas eu lieu
+  if ((chemin === "attestation" || chemin === "certificat") && s.statut !== "TERMINEE" && s.statut !== "ABANDON")
+    return { nom, signature, empeche: `${libelle}${FINE}: à la fin de la formation`, court: "À la fin" };
+  if (chemin === "attestation" && s.statut === "ABANDON")
+    return { nom, signature, empeche: `Pas d’attestation${FINE}: formation interrompue`, court: "Aucune" };
+  return { nom, signature, empeche: null, court: null };
 }
 
 // Sur la ligne repliée d'un stagiaire : où en est sa convention
@@ -449,7 +456,7 @@ function EtatDocuments({ stagiaire: s }: { stagiaire: StagiaireDocuments }) {
 
 function LigneDocument({ stagiaire: s, chemin, libelle }: { stagiaire: StagiaireDocuments; chemin: string; libelle: string }) {
   const { nom, signature, empeche } = lireDocument(s, chemin, libelle);
-  if (empeche) return <li className="texte-meta flex min-h-11 items-center px-ligne text-ink-3">{s.modele ? empeche : "Pas de convention (CPF)"}</li>;
+  if (empeche) return <li className="texte-meta flex min-h-11 items-center px-ligne text-ink-3">{empeche}</li>;
   return (
     <li>
       <a
@@ -468,11 +475,11 @@ function LigneDocument({ stagiaire: s, chemin, libelle }: { stagiaire: Stagiaire
 
 // Une cellule du tableau : une icône sous l'en-tête de sa colonne, ou la raison à la place du lien
 function CelluleDocument({ stagiaire: s, chemin, libelle }: { stagiaire: StagiaireDocuments; chemin: string; libelle: string }) {
-  const { nom, signature, empeche } = lireDocument(s, chemin, libelle);
+  const { nom, signature, empeche, court } = lireDocument(s, chemin, libelle);
   if (empeche)
     return (
       <span role="cell" className="texte-meta text-center text-ink-3" title={empeche}>
-        <span aria-hidden="true">{s.modele ? "À compléter" : "CPF"}</span>
+        <span aria-hidden="true">{court}</span>
         <span className="sr-only">{empeche}</span>
       </span>
     );

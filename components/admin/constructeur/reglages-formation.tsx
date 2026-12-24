@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Mail, TriangleAlert } from "lucide-react";
+import { ChevronDown, Mail, TriangleAlert } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { enregistrerReglages } from "@/app/(admin)/admin/formations/actions";
@@ -77,6 +77,9 @@ export function ReglagesFormation({
   const longueurSousTitre = (sousTitre ?? "").trim().length;
   const adresseModifiee = slug !== reglages.slug;
   const adresseAConfirmer = dejaPubliee && adresseModifiee;
+  // Seuls les messages écrits restent à l'écran ; les modules sans message se rangent sous leur nombre
+  const lignes = messagesModules.map((m, i) => ({ ...m, numero: numeros[i] ?? i + 1 }));
+  const vides = lignes.filter((m) => !m.messageFin?.trim());
   const [message, setMessage] = useState<{ cible: CibleMessageFin; texte: string | null } | null>(null);
 
   // Un sous-titre saisi avant le plafond actuel (240 caractères au départ) : l'erreur se montre dès l'ouverture, le
@@ -98,6 +101,15 @@ export function ReglagesFormation({
   const enregistrerSiModifie = () => {
     if (Object.keys(dirtyFields).length) form.handleSubmit(envoyer)().catch(console.error);
   };
+
+  const ligneModule = (m: (typeof lignes)[number]) => (
+    <LigneMessage
+      key={m.id}
+      nom={nomModule(m.titre, m.numero, m.optionnel)}
+      texte={m.messageFin}
+      onModifier={() => setMessage({ cible: { genre: "module", id: m.id, numero: m.numero, optionnel: m.optionnel }, texte: m.messageFin })}
+    />
+  );
 
   return (
     <div className="grid gap-carte">
@@ -175,7 +187,7 @@ export function ReglagesFormation({
             <Field invalid={errors.description ? true : undefined} className="gap-1.5">
               <FieldLabel>Description</FieldLabel>
               <Textarea rows={4} className="min-h-[104px] field-sizing-content" {...form.register("description", { onBlur: enregistrerSiModifie })} />
-              <FieldDescription>Texte simple, sans Markdown</FieldDescription>
+              <FieldDescription>Texte simple, sans mise en forme</FieldDescription>
               <FieldError match>{errors.description?.message}</FieldError>
             </Field>
           </div>
@@ -272,15 +284,23 @@ export function ReglagesFormation({
             texte={messageFin}
             onModifier={() => setMessage({ cible: { genre: "formation", id: reglages.id }, texte: messageFin })}
           />
-          {messagesModules.map((m, i) => (
-            <LigneMessage
-              key={m.id}
-              nom={nomModule(m.titre, numeros[i] ?? i + 1, m.optionnel)}
-              texte={m.messageFin}
-              onModifier={() => setMessage({ cible: { genre: "module", id: m.id, numero: numeros[i] ?? i + 1, optionnel: m.optionnel }, texte: m.messageFin })}
-            />
-          ))}
+          {lignes.filter((m) => m.messageFin?.trim()).map(ligneModule)}
         </ul>
+        {vides.length ? (
+          <details className="group/vides border-t border-line">
+            <summary className="anneau-dedans flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-5 text-sm font-medium text-ink hover:bg-hover [&::-webkit-details-marker]:hidden">
+              <span>
+                Modules sans message <span className="font-normal text-ink-3 tabular-nums">{vides.length}</span>
+              </span>
+              <ChevronDown
+                className="size-[18px] flex-none text-ink-3 transition-transform group-open/vides:rotate-180"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            </summary>
+            <ul className="grid border-t border-line">{vides.map(ligneModule)}</ul>
+          </details>
+        ) : null}
       </Section>
 
       {message ? (

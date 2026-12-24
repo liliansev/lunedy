@@ -6,7 +6,7 @@ import { LONGUEUR_MAX, LONGUEUR_MIN, rechercheSchema } from "@/lib/validations/r
 
 type Resultat<T> = { ok: true; donnees: T } | { ok: false; erreur: string; session?: true };
 
-// Palette de recherche de l'administration (⌘K) : élèves, formations, leçons, offres. Réservée aux administrateurs ;
+// Palette de recherche de l'administration (⌘K) : sessions, élèves, formations, leçons, offres. Réservée aux administrateurs ;
 // même borne de saisie que la recherche de l'élève (lib/validations/recherche.ts).
 export async function rechercherDansAdmin(entree: { q: string }): Promise<Resultat<{ resultats: ResultatAdmin[]; total: number }>> {
   const v = rechercheSchema.safeParse(entree);

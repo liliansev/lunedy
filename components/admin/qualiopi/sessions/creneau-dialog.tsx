@@ -26,6 +26,7 @@ const ERREUR_RESEAU = "L’action n’a pas abouti. Vérifiez votre connexion pu
 const SANS_LIVE = "aucun";
 
 export type LiveChoix = { id: string; libelle: string };
+export type CreneauExistant = { id: string; valeurs: Pick<FormulaireCreneau, "jour" | "debut" | "fin"> };
 
 // Fenêtre d'un créneau : date et heures, intitulé, formateurs qui l'animent, salles de réunion. Dans l'administration et
 // dans l'espace d'un formateur référent, qui n'a pas `lives` (le live lié ne se règle que dans l'administration).
@@ -36,6 +37,7 @@ export function FormulaireCreneauDialog({
   formateurs,
   stagiaires,
   valeurs,
+  existants = [],
   signatures = 0,
   formateurASigne = false,
   horairesFiges = false,
@@ -50,6 +52,8 @@ export function FormulaireCreneauDialog({
   formateurs: PersonneChoix[];
   stagiaires: PersonneChoix[];
   valeurs: FormulaireCreneau;
+  // Créneaux déjà prévus dans la session : un chevauchement se signale, sans bloquer (deux groupes en parallèle)
+  existants?: CreneauExistant[];
   signatures?: number;
   formateurASigne?: boolean;
   // Créneau déjà signé, vu par un formateur référent : ses heures ne changent plus
@@ -66,7 +70,10 @@ export function FormulaireCreneauDialog({
   const [suppression, demarrerSuppression] = useTransition();
   const { errors, isSubmitting } = form.formState;
   const intitule = useWatch({ control: form.control, name: "intitule" });
-  const choixLives = [{ value: SANS_LIVE, label: "Aucun live" }, ...(lives ?? []).map((l) => ({ value: l.id, label: l.libelle }))];
+  const [jour, debut, fin] = useWatch({ control: form.control, name: ["jour", "debut", "fin"] });
+  const chevauche =
+    debut && fin && debut < fin ? existants.find((c) => c.id !== id && c.valeurs.jour === jour && c.valeurs.debut < fin && debut < c.valeurs.fin) : undefined;
+  const choixLives = [{ value: SANS_LIVE, label: "Aucun" }, ...(lives ?? []).map((l) => ({ value: l.id, label: l.libelle }))];
 
   // Qui anime une salle anime le créneau (même règle au serveur, ecrireCreneau) : il s'ajoute à la liste dès qu'une salle
   // le désigne, en sort si seule cette salle l'y avait mis, et ne s'en retire pas à la main.
@@ -189,6 +196,15 @@ export function FormulaireCreneauDialog({
             <FieldError match>{errors.fin?.message}</FieldError>
           </Field>
         </div>
+        {chevauche ? (
+          <Alert variant="attention" role="status">
+            <CircleAlert strokeWidth={1.75} aria-hidden="true" />
+            <AlertDescription>
+              Un créneau existe déjà ce jour-là, de {chevauche.valeurs.debut} à {chevauche.valeurs.fin}. Vous pouvez continuer si deux groupes travaillent en
+              parallèle.
+            </AlertDescription>
+          </Alert>
+        ) : null}
         <Field invalid={errors.intitule ? true : undefined} className="gap-1.5">
           <FieldLabel>Intitulé (facultatif)</FieldLabel>
           <Input autoComplete="off" {...form.register("intitule")} />
@@ -216,7 +232,7 @@ export function FormulaireCreneauDialog({
         ) : null}
         {lives ? (
           <Field className="gap-1.5">
-            <FieldLabel>Live lié</FieldLabel>
+            <FieldLabel>Live de la plateforme (facultatif)</FieldLabel>
             <Controller
               control={form.control}
               name="evenementId"
@@ -235,7 +251,6 @@ export function FormulaireCreneauDialog({
                 </Select>
               )}
             />
-            <FieldDescription>Pour une classe virtuelle</FieldDescription>
           </Field>
         ) : null}
         <Controller

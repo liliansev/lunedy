@@ -94,7 +94,7 @@ export function SignerGrille({
   }
 
   return (
-    <div className="grid gap-2">
+    <div id="signature" className="grid gap-2">
       <Button
         variant="jaune"
         className="w-full"

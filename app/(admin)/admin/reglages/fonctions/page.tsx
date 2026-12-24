@@ -38,7 +38,7 @@ async function Fonctions() {
   const fonctions = await lireFonctions();
   return (
     <>
-      <EntetePage titre="Fonctions" description="Couper cache la fonction sans rien effacer" />
+      <EntetePage dansOnglet titre="Fonctions" description="Couper cache la fonction sans rien effacer" />
       <div className={CADRE}>
         <InterrupteursFonctions initiales={fonctions} icones={ICONES} horsOffre={horsOffre(organismeCourant())} />
       </div>

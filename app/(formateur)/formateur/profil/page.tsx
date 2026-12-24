@@ -35,7 +35,7 @@ async function MonProfil() {
   return (
     <>
       <EntetePage titre="Mon profil" description={p ? `Mis à jour le ${jourAvecAnnee(p.updatedAt)}` : "Vos compétences, lues par l’auditeur Qualiopi"} />
-      <Card variant="cadre" className="gap-0 py-0 dark:border-line-strong">
+      <Card variant="cadre" className="gap-0 overflow-clip py-0 dark:border-line-strong">
         <ProfilIntervenant
           userId={utilisateur.id}
           enregistrer={enregistrerMonProfil}

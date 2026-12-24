@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown, ChevronRight } from "lucide-react";
+import { ArrowRight, CalendarClock, ChevronDown, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { heure, jourSemaine, plageHoraire } from "@/components/admin/qualiopi/sessions/format";
 import { TuileDate } from "@/components/evenements/tuile-date";
@@ -6,7 +6,7 @@ import { EtatPassage } from "@/components/jury/etat-passage";
 import { Scene } from "@/components/scene";
 import { buttonVariants } from "@/components/ui/button";
 import { cardVariants } from "@/components/ui/card";
-import { libelleDecision } from "@/lib/qualiopi/jury/calcul";
+import { libelleDecisionEcran } from "@/lib/qualiopi/jury/calcul";
 import type { EtatGrilleJure, PassageJureListe } from "@/lib/qualiopi/jury/mes-passages";
 import { formaterNombre, typographie } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
@@ -141,6 +141,12 @@ function LignePassage({
         className="group flex min-h-14 items-center gap-3 px-ligne py-2.5 anneau-dedans transition-colors hover:bg-hover focus-visible:bg-hover"
       >
         {p.debut && !horaireSeul ? <TuileDate date={p.debut} passe={passe} taille="compacte" className="self-center" /> : null}
+        {/* Sans date : une tuile neutre, pour garder la colonne */}
+        {p.debut || horaireSeul ? null : (
+          <span aria-hidden="true" className="grid h-11 w-11 flex-none place-items-center rounded-tuile border border-line bg-surface-2 text-ink-3">
+            <CalendarClock className="size-[18px]" strokeWidth={1.75} />
+          </span>
+        )}
         <span className="grid min-w-0 flex-1 gap-0.5">
           <span className="truncate text-[0.9375rem] leading-snug font-semibold text-ink">{p.candidat}</span>
           <span className="texte-meta flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-ink-3">
@@ -148,7 +154,7 @@ function LignePassage({
             <span className="whitespace-nowrap text-ink-2 tabular-nums">{plage ?? (p.debut ? heure(p.debut) : "Date à venir")}</span>
             {p.resultat ? (
               <span className="tabular-nums">
-                {libelleDecision({ decision: p.resultat.decision, aRetravailler: p.resultat.aRetravailler }, p.resultat.objet)},{" "}
+                {libelleDecisionEcran({ decision: p.resultat.decision, aRetravailler: p.resultat.aRetravailler }, p.resultat.objet)},{" "}
                 {formaterNombre(p.resultat.scoreTotal)}/{formaterNombre(p.resultat.scoreMax)}
               </span>
             ) : null}

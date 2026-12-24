@@ -44,6 +44,7 @@ async function Grilles({ searchParams }: { searchParams: Recherche }) {
   return (
     <>
       <EntetePage
+        dansOnglet
         titre="Grilles d’évaluation"
         description="Pour noter les épreuves de certification"
         total={grilles.length}

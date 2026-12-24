@@ -35,6 +35,14 @@ export function bientot(date: Date, maintenant = new Date()) {
   return `Dans ${ecart} jours`;
 }
 
+// Fin d'une fenêtre, sans ambiguïté après minuit : « 17:30 », « cette nuit, 00:30 », « 26 déc. à 09:00 »
+export function jusqua(date: Date, maintenant = new Date()) {
+  const jours = bientot(date, maintenant);
+  if (jours === "Aujourd’hui") return `jusqu’à ${heure(date)}`;
+  if (jours === "Demain" && Number(heure(date).slice(0, 2)) < 5) return `jusqu’à cette nuit, ${heure(date)}`;
+  return `jusqu’au ${dateCourte(date, maintenant)} à ${heure(date)}`;
+}
+
 // « 1 module », « 17 modules »
 export const pluriel = (n: number, mot: string, motPluriel = `${mot}s`) => `${n} ${n > 1 ? motPluriel : mot}`;
 

@@ -10,7 +10,6 @@ import {
   MessageSquareWarning,
   Radio,
   Search,
-  ShoppingBag,
   UserPlus,
   Workflow,
   Wrench,
@@ -24,7 +23,6 @@ import { connection } from "next/server";
 import { cache, type ReactNode, Suspense } from "react";
 import { buttonVariants, Input } from "@/components/admin/controles";
 import { EntetePage } from "@/components/admin/entete-page";
-import { CourbeActiviteDifferee } from "@/components/admin/statistiques/courbe-activite-differee";
 import { GRILLE_INDICATEURS, Tuile } from "@/components/admin/statistiques/tuile-indicateur";
 import { Etat } from "@/components/etat";
 import { EtatVide } from "@/components/etat-vide";
@@ -35,12 +33,22 @@ import { buttonVariants as boutonScene } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Meter, MeterIndicator, MeterTrack } from "@/components/ui/meter";
 import { Skeleton } from "@/components/ui/skeleton";
-import { type Arrivee, aTraiter, derniersInscrits, type OffreEnVente, offresEnVente, type ProchainLive, prochainLive } from "@/lib/accueil-admin";
+import {
+  type Arrivee,
+  aTraiter,
+  type CreneauVedette,
+  derniersInscrits,
+  type OffreEnVente,
+  offresEnVente,
+  prochainCreneau,
+  type ProchainLive,
+  prochainLive,
+} from "@/lib/accueil-admin";
 import { ilYa } from "@/lib/date-relative";
 import { initiales, teinteAvatar } from "@/lib/initiales";
 import { lireFonctions } from "@/lib/fonctions";
 import { exigerAdmin } from "@/lib/session";
-import { activiteQuotidienne, indicateurs, type JourActivite } from "@/lib/statistiques";
+import { indicateurs } from "@/lib/statistiques";
 import { dateInsecable, formaterNombre, INSECABLE } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
 import { adresseEleves } from "@/lib/validations/eleves";
@@ -48,9 +56,9 @@ import { adresseEleves } from "@/lib/validations/eleves";
 export const metadata: Metadata = { title: "Accueil" };
 
 // Accueil de l'administration. Avant, /admin ouvrait la liste des élèves, passée à /admin/eleves (proxy.ts y renvoie
-// les anciennes adresses de la liste). L'ordre suit ce qu'on vient y chercher : d'abord ce qui attend une action, avec
-// le live en cours ou le prochain à côté ; puis la semaine en quatre chiffres et la courbe des 30 derniers jours (le
-// détail reste dans Statistiques) ; enfin les offres en vente et les derniers inscrits. Pas de chiffre d'affaires : le
+// les anciennes adresses de la liste). L'ordre suit ce qu'on vient y chercher : le créneau de session en cours ou à venir
+// sur la couverture, ce qui attend une action, le live à côté ; puis la semaine en quatre chiffres (la courbe est dans
+// Statistiques) ; enfin les offres en vente, s'il y en a, et les derniers inscrits. Pas de chiffre d'affaires : le
 // LMS ne garde pas les montants payés. Chaque bloc arrive seul (Suspense) : un bloc lent ne retient pas les autres.
 
 const FUSEAU = "Europe/Paris";
@@ -115,8 +123,8 @@ export default async function PageAccueilAdmin() {
         <BlocSemaine />
       </Suspense>
 
-      <div className="grid items-start gap-6 max-sm:gap-3 @min-[960px]:grid-cols-2">
-        <Suspense fallback={<SqueletteCarte titre="Offres en vente" lignes={2} />}>
+      <div className="grid items-start gap-6 max-sm:gap-3 @min-[960px]:has-[>:nth-child(2)]:grid-cols-2">
+        <Suspense fallback={null}>
           <BlocOffres />
         </Suspense>
         <Suspense fallback={<SqueletteCarte titre="Derniers inscrits" lignes={4} />}>
@@ -160,16 +168,21 @@ function EnteteCarte({ id, titre, lien, children }: { id: string; titre: string;
 // Les cartes du haut en deux colonnes. « Suivi des accès » passe sous « À traiter » quand celle-ci est courte et qu'un
 // live occupe la droite : les deux colonnes finissent à peu près à la même hauteur. Au téléphone, l'ordre ne change pas.
 async function Tete({ lives }: { lives: boolean }) {
-  const t = await lireSuivi();
+  await exigerAdmin();
+  await connection();
+  const [t, prochain, creneau] = await Promise.all([lireSuivi(), lives ? lireLive() : null, prochainCreneau()]);
   const taches = [t.questions.nombre, t.livrables.nombre, t.reclamations, t.automatisations.nombre, t.sujets].filter((n) => n > 0).length;
   const live = lives ? (
     <Suspense fallback={<SqueletteCarte titre="Prochain live" lignes={2} />}>
       <BlocLive />
     </Suspense>
   ) : null;
+  // Une seule couverture : un live que personne ne peut rejoindre passe avant la session
+  const vedette = creneau && !(prochain && liveSansLien(prochain)) ? <Vedette creneau={creneau} /> : null;
   if (lives && taches <= 2)
     return (
       <>
+        {vedette}
         <div className={PILE}>
           <BlocATraiter />
           <BlocAcces />
@@ -179,12 +192,47 @@ async function Tete({ lives }: { lives: boolean }) {
     );
   return (
     <>
+      {vedette}
       <BlocATraiter />
       <div className={cn(PILE, "@max-[840px]:contents")}>
         <BlocAcces />
         {live}
       </div>
     </>
+  );
+}
+
+// Le créneau en cours ou le prochain : quand, quelle session, et le bouton qui y mène
+function Vedette({ creneau: c }: { creneau: CreneauVedette }) {
+  const maintenant = new Date();
+  const jour = JOUR_LIVE.format(c.debut);
+  const demain = JOUR_LIVE.format(new Date(maintenant.getTime() + 86_400_000));
+  const quand = jour === JOUR_LIVE.format(maintenant) ? "Aujourd’hui" : jour === demain ? "Demain" : majuscule(dateInsecable(jour));
+  const heures = `${HEURE.format(c.debut)} à ${HEURE.format(c.fin)}`;
+  return (
+    <Scene reliure coins="panneau" className="@min-[840px]:col-span-2">
+      <section aria-labelledby="titre-vedette" className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 px-carte py-4">
+        <div className="grid min-w-0 flex-[1_1_16rem] gap-1">
+          {c.enCours ? (
+            <Etat ton="direct" className="texte-meta text-on-canvas-2">{`En cours jusqu’à ${HEURE.format(c.fin)}`}</Etat>
+          ) : (
+            <p className="texte-meta text-on-canvas-2">{`${quand}, ${heures}`}</p>
+          )}
+          <h2 id="titre-vedette" className="titre-section text-pretty text-on-canvas">
+            {c.intitule ?? c.session}
+          </h2>
+          <p className="texte-meta text-on-canvas-2">
+            {c.sansLien
+              ? "Sans lien de réunion, personne ne pourra entrer"
+              : `${c.intitule ? c.session : c.formation}${INSECABLE}· ${formaterNombre(c.stagiaires)} ${c.stagiaires > 1 ? "stagiaires" : "stagiaire"}`}
+          </p>
+        </div>
+        <Link href={`/admin/sessions/${c.sessionId}`} className={boutonScene({ variant: "jaune" })}>
+          {c.sansLien ? "Ajouter le lien" : "Ouvrir la session"}
+          <ArrowRight strokeWidth={1.75} aria-hidden="true" />
+        </Link>
+      </section>
+    </Scene>
   );
 }
 
@@ -315,12 +363,17 @@ async function BlocAcces() {
 
 // ---------- Prochain live ----------
 
-async function BlocLive() {
+const lireLive = cache(async () => {
   await exigerAdmin();
   await connection();
+  return prochainLive();
+});
+const liveSansLien = (live: ProchainLive) => live.enDirect && !live.lienMeet;
+
+async function BlocLive() {
+  const live = await lireLive();
   const maintenant = new Date();
-  const live = await prochainLive(maintenant);
-  if (live?.enDirect && !live.lienMeet) return <LiveSansLien live={live} />;
+  if (live && liveSansLien(live)) return <LiveSansLien live={live} />;
   return (
     <Card variant="cadre" role="region" aria-labelledby="titre-live" className={CARTE}>
       <EnteteCarte id="titre-live" titre={live?.enDirect ? "En direct" : "Prochain live"} lien={{ href: "/admin/evenements", libelle: "Lives" }} />
@@ -403,45 +456,28 @@ function ContenuLive({ live, maintenant }: { live: ProchainLive; maintenant: Dat
 async function BlocSemaine() {
   await exigerAdmin();
   await connection();
-  const [kpis, activite] = await Promise.all([indicateurs(), activiteQuotidienne(30)]);
-  const jours = activite.jours;
-  const total = jours.reduce((n, j) => n + j.actifs, 0);
-  const pic: JourActivite | null = total ? jours.reduce((a, b) => (b.actifs > a.actifs ? b : a), jours[0]) : null;
-  const moyenne = (total / Math.max(1, jours.length)).toLocaleString("fr-FR", { maximumFractionDigits: 1 });
+  const kpis = await indicateurs();
+  // Mêmes tuiles que la page Statistiques ; la base de comparaison est dite une fois, au-dessus.
   return (
-    <>
-      {/* Mêmes tuiles que la page Statistiques ; la base de comparaison est dite une fois, au-dessus. */}
-      <section aria-labelledby="titre-semaine" className="grid gap-2">
+    <section aria-labelledby="titre-semaine" className="grid gap-2">
+      <div className="flex items-baseline justify-between gap-4">
         <h2 id="titre-semaine" className="texte-meta text-ink-3">
           7 derniers jours, comparés aux 7{INSECABLE}jours d’avant
         </h2>
-        <Card className={GRILLE_INDICATEURS}>
-          {kpis.map((k) => (
-            <Tuile key={k.cle} k={k} />
-          ))}
-        </Card>
-      </section>
-
-      <Card variant="cadre" role="region" aria-labelledby="titre-activite" className={CARTE}>
-        <EnteteCarte id="titre-activite" titre="Élèves actifs par jour" lien={{ href: "/admin/statistiques", libelle: "Statistiques" }}>
-          <p className="texte-meta text-ink-3">
-            {pic ? (
-              <>
-                {/* Moyenne à virgule en Inter à chiffres tabulaires (la virgule de JetBrains Mono se détache) */}
-                <span className="font-medium text-ink-2 tabular-nums">{moyenne}</span> par jour sur{" "}
-                {jours.length < 30 ? `${jours.length}${INSECABLE}jours` : `30${INSECABLE}jours`},{" "}
-              </>
-            ) : (
-              "Aucune leçon ouverte, "
-            )}
-            <span className="donnee text-ink-2">{formaterNombre(activite.aujourdhui)}</span> aujourd’hui
-          </p>
-        </EnteteCarte>
-        <div className="px-carte pb-carte">
-          <CourbeActiviteDifferee donnees={jours} pic={pic} moyenne={pic ? total / jours.length : null} />
-        </div>
+        <Link
+          href="/admin/statistiques"
+          className="cible-tactile texte-meta relative inline-flex flex-none items-center gap-1 rounded-sm text-ink-2 transition-colors hover:text-ink"
+        >
+          Statistiques
+          <ChevronRight className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+        </Link>
+      </div>
+      <Card className={GRILLE_INDICATEURS}>
+        {kpis.map((k) => (
+          <Tuile key={k.cle} k={k} />
+        ))}
       </Card>
-    </>
+    </section>
   );
 }
 
@@ -452,23 +488,16 @@ async function BlocOffres() {
   await connection();
   const maintenant = new Date();
   const offres = await offresEnVente(maintenant);
+  if (!offres.length) return null;
   const venteDisponible = clientStripe() !== null || creemActif();
   return (
     <Card variant="cadre" role="region" aria-labelledby="titre-offres" className={CARTE}>
       <EnteteCarte id="titre-offres" titre="Offres en vente" lien={{ href: "/admin/offres", libelle: "Offres" }} />
-      {offres.length ? (
-        <ul className="grid">
-          {offres.slice(0, 5).map((o) => (
-            <LigneOffre key={o.id} offre={o} venteDisponible={venteDisponible} />
-          ))}
-        </ul>
-      ) : (
-        <div className="border-t border-line">
-          <EtatVide Icone={ShoppingBag} titre="Aucune offre en vente" className="py-8">
-            Une offre se vend dès sa première formule
-          </EtatVide>
-        </div>
-      )}
+      <ul className="grid">
+        {offres.slice(0, 5).map((o) => (
+          <LigneOffre key={o.id} offre={o} venteDisponible={venteDisponible} />
+        ))}
+      </ul>
     </Card>
   );
 }
@@ -566,9 +595,7 @@ function LigneArrivee({ arrivee, maintenant }: { arrivee: Arrivee; maintenant: D
         <Link href={`/admin/eleves/${arrivee.eleve.id}`} className={cn("min-w-0 truncate text-sm font-medium text-ink", LIEN_ETENDU)}>
           {arrivee.eleve.nom}
         </Link>
-        <p className="texte-meta min-w-0 truncate text-ink-3">
-          {arrivee.origine === "ACHAT" ? "A acheté" : "Accès donné"} : {quoi}
-        </p>
+        <p className="texte-meta min-w-0 truncate text-ink-3">{arrivee.origine === "ACHAT" ? `A acheté ${quoi}` : quoi}</p>
       </div>
       <span className="texte-meta whitespace-nowrap text-ink-3">{ilYa(arrivee.le, maintenant)}</span>
     </li>
@@ -614,7 +641,7 @@ function SqueletteSemaine() {
       <p className="sr-only" role="status">
         Chargement de l’activité…
       </p>
-      <Skeleton className="-mb-4 h-3.5 w-64 max-w-full" />
+      <Skeleton className="h-3.5 w-64 max-w-full" />
       <Card className={GRILLE_INDICATEURS} aria-busy="true">
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className="grid gap-2 fond-matiere p-4 @min-[600px]:p-6">
@@ -624,11 +651,6 @@ function SqueletteSemaine() {
             <Skeleton className="mt-2 h-3 w-36" />
           </div>
         ))}
-      </Card>
-      <Card variant="cadre" className={cn(CARTE, "gap-3 p-carte")} aria-busy="true">
-        <Skeleton className="h-4 w-48" />
-        <Skeleton className="h-3 w-64 max-w-full" />
-        <Skeleton className="h-[240px] w-full rounded-lg" />
       </Card>
     </>
   );

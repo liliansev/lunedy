@@ -7,7 +7,8 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "@ui-sdk/react/toast";
 import type { z } from "zod";
 import { enregistrerOrganisme } from "@/app/(admin)/admin/reglages/qualiopi-actions";
-import { Button, Input, Textarea } from "@/components/admin/controles";
+import { Input, Textarea } from "@/components/admin/controles";
+import { PiedEnregistrer } from "@/components/pied-enregistrer";
 import { Alert } from "@/components/ui/alert";
 import { Field, FieldDescription, FieldError, FieldExemple, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -98,7 +99,7 @@ export function IdentiteOrganisme({ organisme }: { organisme: Organisme }) {
       <FieldSet className="grid gap-4 border-t border-line pt-5">
         <FieldLegend className="titre-carte float-left mb-1 w-full">Adresse</FieldLegend>
         {champ("adresse", "Rue")}
-        <div className="grid gap-4 @min-[640px]:grid-cols-[minmax(0,9rem)_minmax(0,1fr)]">
+        <div className="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)] gap-4 @min-[640px]:grid-cols-[minmax(0,9rem)_minmax(0,1fr)]">
           {champ("codePostal", "Code postal", { inputMode: "numeric" })}
           {champ("ville", "Ville")}
         </div>
@@ -176,12 +177,7 @@ export function IdentiteOrganisme({ organisme }: { organisme: Organisme }) {
       </FieldSet>
 
       {erreurServeur ? <Alert variant="erreur">{erreurServeur}</Alert> : null}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4">
-        <Button type="submit" chargement={isSubmitting} disabled={!isDirty}>
-          Enregistrer
-        </Button>
-        {isDirty ? <p className="texte-meta text-ink-3">Non enregistré</p> : null}
-      </div>
+      <PiedEnregistrer enCours={isSubmitting} modifie={isDirty} />
     </form>
   );
 }

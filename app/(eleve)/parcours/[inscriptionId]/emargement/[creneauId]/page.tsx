@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { RafraichirAuxMoments } from "@/components/evenements/rafraichir";
 import { LienContact, SiContact } from "@/components/contact";
-import { dateLongue, heure } from "@/components/eleve/format";
+import { dateLongue, heure, jusqua } from "@/components/eleve/format";
 import { Etat } from "@/components/etat";
 import { EtatVide } from "@/components/etat-vide";
 import { ApercuSignature } from "@/components/qualiopi/apercu-signature";
@@ -59,7 +59,7 @@ export default async function PageEmargement({ params }: PageProps<"/parcours/[i
             {creneau.intitule ? <h2 className="titre-carte">{typographie(creneau.intitule)}</h2> : null}
             {creneau.etat === "a_signer" ? (
               <p className="texte-meta text-ink-3">
-                Signature ouverte jusqu’à <span className="donnee text-ink-2">{heure(creneau.ferme)}</span>
+                Signature ouverte <span className="font-medium text-ink-2 tabular-nums">{jusqua(creneau.ferme)}</span>
               </p>
             ) : null}
           </div>

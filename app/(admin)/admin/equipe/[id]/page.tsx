@@ -41,14 +41,16 @@ const reponses = (n: number) => `${formaterNombre(n)}${INSECABLE}réponse${n > 1
 // puis son développement (indicateur 22). Un point signale un profil à compléter ou une action de développement attendue. Comptes ADMIN et FORMATEUR seulement ; un élève donne une page introuvable.
 export default function PageIntervenant({ params, searchParams }: PageProps<"/admin/equipe/[id]">) {
   return (
-    <main className="grid mx-auto w-full max-w-page-formulaire content-start gap-5 px-4 py-contenu sm:px-5">
-      <Link href="/admin/equipe" className="cible-tactile relative inline-flex w-fit items-center gap-2 text-sm text-ink-2 transition-colors hover:text-ink">
-        <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
-        Équipe
-      </Link>
-      <Suspense fallback={<Squelette />}>
-        <Fiche params={params} searchParams={searchParams} />
-      </Suspense>
+    <main className="mx-auto w-full max-w-page-fiche px-4 py-contenu sm:px-5">
+      <div className="grid max-w-page-formulaire content-start gap-5">
+        <Link href="/admin/equipe" className="cible-tactile relative inline-flex w-fit items-center gap-2 text-sm text-ink-2 transition-colors hover:text-ink">
+          <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
+          Équipe
+        </Link>
+        <Suspense fallback={<Squelette />}>
+          <Fiche params={params} searchParams={searchParams} />
+        </Suspense>
+      </div>
     </main>
   );
 }
@@ -105,7 +107,7 @@ async function Fiche({ params, searchParams }: Pick<PageProps<"/admin/equipe/[id
                     {p ? ` ·${INSECABLE}mis à jour le ${jourAvecAnnee(p.updatedAt)}` : null}
                   </p>
                 </div>
-                <Card variant="cadre" className="gap-0 py-0 dark:border-line-strong">
+                <Card variant="cadre" className="gap-0 overflow-clip py-0 dark:border-line-strong">
                   <ProfilIntervenant
                     userId={fiche.id}
                     profil={{

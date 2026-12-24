@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CircleAlert, PenLine, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, CircleAlert, PenLine, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -24,6 +24,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox";
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { DatePicker, DatePickerContent, DatePickerInput, DatePickerTrigger } from "@/components/ui/date-picker";
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldError, FieldExemple, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
@@ -137,6 +138,9 @@ function FormulaireSessionDialog({
     }
   }
 
+  const [details, setDetails] = useState(Boolean(valeurs.horaires || valeurs.lienVisio || valeurs.formateurNom || valeurs.notes));
+  const detailRefuse = Boolean(errors.horaires || errors.lienVisio || errors.formateurNom || errors.notes);
+
   const invalide = (nom: keyof FormulaireSession) => (errors[nom] ? true : undefined);
   const erreur = (nom: keyof FormulaireSession) => <FieldError match>{errors[nom]?.message}</FieldError>;
   const itemsFormations = formations.map((f) => ({ value: f.id, label: f.titre }));
@@ -146,7 +150,7 @@ function FormulaireSessionDialog({
     <form onSubmit={form.handleSubmit(envoyer)} noValidate className="contents">
       <DialogHeader>
         <DialogTitle>{id ? "Modifier la session" : "Nouvelle session"}</DialogTitle>
-        <DialogDescription>Les dates déclarées aux financeurs</DialogDescription>
+        <DialogDescription>Dates déclarées aux financeurs, heure de Paris</DialogDescription>
       </DialogHeader>
       <DialogBody>
         <Field invalid={invalide("formationId")} className="gap-1.5">
@@ -182,7 +186,6 @@ function FormulaireSessionDialog({
           <FieldLegend className="sr-only">Dates de la session</FieldLegend>
           <ChampDate control={form.control} nomJour="jourDebut" nomHeure="heureDebut" libelle="Début" />
           <ChampDate control={form.control} nomJour="jourFin" nomHeure="heureFin" libelle="Fin" />
-          <FieldDescription>Heure de Paris</FieldDescription>
         </FieldSet>
 
         <div className="grid grid-cols-2 gap-2.5 max-[420px]:grid-cols-1">
@@ -219,24 +222,6 @@ function FormulaireSessionDialog({
           <Input autoComplete="off" {...form.register("lieu")} />
           <FieldDescription>Adresse de la salle, ou la plateforme à distance</FieldDescription>
           {erreur("lieu")}
-        </Field>
-
-        <Field invalid={invalide("horaires")} className="gap-1.5">
-          <FieldLabel>Horaires</FieldLabel>
-          <Input autoComplete="off" {...form.register("horaires")} />
-          {horaires ? null : (
-            <FieldExemple>
-              9{INSECABLE}h{INSECABLE}30 à 12{INSECABLE}h{INSECABLE}30 et 14{INSECABLE}h à 17{INSECABLE}h
-            </FieldExemple>
-          )}
-          {erreur("horaires")}
-        </Field>
-
-        <Field invalid={invalide("lienVisio")} className="gap-1.5">
-          <FieldLabel>Lien de la classe virtuelle (facultatif)</FieldLabel>
-          <Input type="url" inputMode="url" autoComplete="off" spellCheck={false} {...form.register("lienVisio")} />
-          <FieldDescription>Envoyé aux inscrits avec la convocation</FieldDescription>
-          {erreur("lienVisio")}
         </Field>
 
         <Field invalid={invalide("formateursIds")} className="gap-1.5">
@@ -277,19 +262,50 @@ function FormulaireSessionDialog({
           </FieldSet>
         ) : null}
 
-        <Field invalid={invalide("formateurNom")} className="gap-1.5">
-          <FieldLabel>Nom affiché du formateur</FieldLabel>
-          <Input autoComplete="off" {...form.register("formateurNom")} />
-          <FieldDescription>Sur les documents, si aucun compte ne signe</FieldDescription>
-          {erreur("formateurNom")}
-        </Field>
+        {/* Facultatif, rangé à la création ; ouvert d'emblée si la session en porte déjà ou si l'un d'eux est refusé */}
+        <Collapsible open={details || detailRefuse} onOpenChange={setDetails} className="border-t border-line">
+          <CollapsibleTrigger className="flex min-h-11 w-full items-center justify-between gap-3 text-left text-sm font-medium text-ink">
+            <span>
+              Horaires, visio, notes <span className="font-normal text-ink-3">(facultatif)</span>
+            </span>
+            <ChevronDown data-chevron className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
+          </CollapsibleTrigger>
+          <CollapsiblePanel>
+            <div className="grid gap-4 pt-1 pb-2">
+              <Field invalid={invalide("horaires")} className="gap-1.5">
+                <FieldLabel>Horaires</FieldLabel>
+                <Input autoComplete="off" {...form.register("horaires")} />
+                {horaires ? null : (
+                  <FieldExemple>
+                    9{INSECABLE}h{INSECABLE}30 à 12{INSECABLE}h{INSECABLE}30 et 14{INSECABLE}h à 17{INSECABLE}h
+                  </FieldExemple>
+                )}
+                {erreur("horaires")}
+              </Field>
 
-        <Field invalid={invalide("notes")} className="gap-1.5">
-          <FieldLabel>Notes</FieldLabel>
-          <Textarea rows={3} className="min-h-20" {...form.register("notes")} />
-          <FieldDescription>Visibles de l’équipe seulement</FieldDescription>
-          {erreur("notes")}
-        </Field>
+              <Field invalid={invalide("lienVisio")} className="gap-1.5">
+                <FieldLabel>Lien de la classe virtuelle</FieldLabel>
+                <Input type="url" inputMode="url" autoComplete="off" spellCheck={false} {...form.register("lienVisio")} />
+                <FieldDescription>Envoyé aux inscrits avec la convocation</FieldDescription>
+                {erreur("lienVisio")}
+              </Field>
+
+              <Field invalid={invalide("formateurNom")} className="gap-1.5">
+                <FieldLabel>Nom affiché du formateur</FieldLabel>
+                <Input autoComplete="off" {...form.register("formateurNom")} />
+                <FieldDescription>Sur les documents, si aucun compte ne signe</FieldDescription>
+                {erreur("formateurNom")}
+              </Field>
+
+              <Field invalid={invalide("notes")} className="gap-1.5">
+                <FieldLabel>Notes</FieldLabel>
+                <Textarea rows={3} className="min-h-20" {...form.register("notes")} />
+                <FieldDescription>Visibles de l’équipe seulement</FieldDescription>
+                {erreur("notes")}
+              </Field>
+            </div>
+          </CollapsiblePanel>
+        </Collapsible>
 
         {erreurServeur ? (
           <Alert variant="erreur">
@@ -313,20 +329,19 @@ export function BoutonNouvelleSession({
   formations,
   formateurs,
   entete = false,
-  jourParDefaut,
 }: {
   formations: FormationChoix[];
   formateurs: FormateurChoix[];
   entete?: boolean;
-  jourParDefaut: string;
 }) {
   const [ouvert, setOuvert] = useState(false);
   const valeurs: FormulaireSession = {
     formationId: formations.length === 1 ? formations[0]!.id : "",
     nom: "",
-    jourDebut: jourParDefaut,
+    // Dates laissées vides : déclarées aux financeurs, elles se choisissent, une date proposée passerait inaperçue
+    jourDebut: "",
     heureDebut: "09:00",
-    jourFin: jourParDefaut,
+    jourFin: "",
     heureFin: "17:00",
     modalite: "DISTANCIEL",
     lieu: "",

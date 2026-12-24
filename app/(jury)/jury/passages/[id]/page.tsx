@@ -1,4 +1,4 @@
-import { ArrowLeft, Download } from "lucide-react";
+import { ArrowLeft, ChevronDown, Download, Video } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -42,14 +42,6 @@ export default function PagePassageJury({ params }: PageProps<"/jury/passages/[i
       </Suspense>
     </main>
   );
-}
-
-function hote(lien: string) {
-  try {
-    return new URL(lien).host;
-  } catch {
-    return lien;
-  }
 }
 
 async function Passage({ params }: Pick<PageProps<"/jury/passages/[id]">, "params">) {
@@ -110,65 +102,51 @@ async function Passage({ params }: Pick<PageProps<"/jury/passages/[id]">, "param
   );
 }
 
-// Détails sous le titre
+// Sous le titre : ce qui sert le jour même (horaire, lieu ou visio, durées), le bouton de la visio, puis le reste au clic
 function EnTetePassage({ p }: { p: PassageNotation }) {
   const bloc = [p.grille.bloc.code, p.grille.bloc.intitule].filter(Boolean).join(" · ");
+  const visio = p.epreuve.modalite === "VISIO";
+  const details = [
+    ["Certification", p.certification],
+    ["Bloc", bloc],
+    ["Session", p.session.nom],
+  ].filter((d): d is [string, string] => Boolean(d[1]));
   return (
-    <dl className="texte-meta -mt-2 flex flex-wrap gap-x-5 gap-y-1 text-ink-3">
-      <div className="flex min-w-0 gap-1.5">
-        <dt>Épreuve</dt>
-        <dd className="min-w-0 text-ink-2">{typographie(p.epreuve.intitule)}</dd>
+    <div className="-mt-2 grid gap-3">
+      <div className="grid gap-0.5 text-sm">
+        <p className="text-pretty text-ink">{typographie(p.epreuve.intitule)}</p>
+        <p className="texte-meta text-pretty text-ink-3">
+          {[
+            p.debut ? `${jourSemaine(p.debut)}${p.fin ? `, ${plageHoraire(p.debut, p.fin)}` : ""}` : "Date à venir",
+            visio ? (p.epreuve.lienVisio ? null : "En visio, lien à venir") : p.epreuve.lieu ? typographie(p.epreuve.lieu) : null,
+            durees(p.epreuve.dureePresentationMin, p.epreuve.dureeQuestionsMin),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
       </div>
-      <div className="flex min-w-0 gap-1.5">
-        <dt>Certification</dt>
-        <dd className="min-w-0 text-ink-2">{typographie(p.certification)}</dd>
+      <div className="flex flex-wrap items-start gap-x-4 gap-y-1">
+        {visio && p.epreuve.lienVisio && !p.figeLe ? (
+          <a href={p.epreuve.lienVisio} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline" })}>
+            <Video strokeWidth={1.75} aria-hidden="true" />
+            Rejoindre la visio
+          </a>
+        ) : null}
+        <details className="group/details texte-meta min-w-0 flex-[1_1_12rem]">
+          <summary className="anneau-dedans relative cible-tactile flex min-h-9 w-fit cursor-pointer list-none items-center gap-1.5 rounded-md text-ink-2 hover:text-ink [&::-webkit-details-marker]:hidden">
+            Certification et session
+            <ChevronDown className="size-4 text-ink-3 transition-transform duration-150 group-open/details:rotate-180" strokeWidth={1.75} aria-hidden="true" />
+          </summary>
+          <dl className="grid gap-1 pb-1">
+            {details.map(([nom, valeur]) => (
+              <div key={nom} className="flex min-w-0 gap-1.5">
+                <dt className="text-ink-3">{nom}</dt>
+                <dd className="min-w-0 text-ink-2">{typographie(valeur)}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
       </div>
-      {bloc ? (
-        <div className="flex min-w-0 gap-1.5">
-          <dt>Bloc</dt>
-          <dd className="min-w-0 text-ink-2">{typographie(bloc)}</dd>
-        </div>
-      ) : null}
-      <div className="flex min-w-0 gap-1.5">
-        <dt>Session</dt>
-        <dd className="min-w-0 text-ink-2">{typographie(p.session.nom)}</dd>
-      </div>
-      <div className="flex gap-1.5">
-        <dt>Horaire</dt>
-        <dd className="text-ink-2">
-          {p.debut ? (
-            <span className="donnee">
-              {jourSemaine(p.debut)}
-              {p.fin ? `, ${plageHoraire(p.debut, p.fin)}` : ""}
-            </span>
-          ) : (
-            "Date à venir"
-          )}
-        </dd>
-      </div>
-      {p.epreuve.modalite === "VISIO" ? (
-        <div className="flex min-w-0 gap-1.5">
-          <dt>Visio</dt>
-          <dd className="min-w-0 truncate pointer-coarse:-my-3.5 pointer-coarse:py-3.5">
-            {p.epreuve.lienVisio ? (
-              <a href={p.epreuve.lienVisio} target="_blank" rel="noopener noreferrer" className="relative cible-tactile text-accent-text hover:underline">
-                {hote(p.epreuve.lienVisio)}
-              </a>
-            ) : (
-              <span className="text-ink-2">Lien à venir</span>
-            )}
-          </dd>
-        </div>
-      ) : p.epreuve.lieu ? (
-        <div className="flex min-w-0 gap-1.5">
-          <dt>Lieu</dt>
-          <dd className="min-w-0 text-ink-2">{typographie(p.epreuve.lieu)}</dd>
-        </div>
-      ) : null}
-      <div className="flex gap-1.5">
-        <dt>Durées</dt>
-        <dd className="text-ink-2">{durees(p.epreuve.dureePresentationMin, p.epreuve.dureeQuestionsMin)}</dd>
-      </div>
-    </dl>
+    </div>
   );
 }

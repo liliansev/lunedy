@@ -49,6 +49,7 @@ async function Journal({ searchParams }: Pick<PageProps<"/admin/veille">, "searc
   return (
     <>
       <EntetePage
+        dansOnglet
         titre="Veille"
         description={
           typeFiltre ? (
