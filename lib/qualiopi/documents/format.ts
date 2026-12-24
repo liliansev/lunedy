@@ -152,3 +152,8 @@ const EUROS = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR
 export function euros(centimes: number) {
   return EUROS.format(centimes / 100).replace(/[  ]/g, NBSP);
 }
+
+// « mardi 5 janvier 2027, 09:00 à 12:30 », heure de Paris
+export function plageJour(debut: Date, fin: Date) {
+  return `${format(midiParis(debut), "EEEE", { locale: fr })} ${jourLong(debut)}, ${partiesParis(debut).heure} à ${partiesParis(fin).heure}`;
+}

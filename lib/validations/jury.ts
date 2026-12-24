@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { NOTE_MAX, type ValeurNote } from "@/lib/qualiopi/jury/calcul";
+import { BAREME_DEFAUT, NIVEAUX_MAX, NIVEAUX_MIN, NOTE_PLAFOND, noteMax, type ValeurNote } from "@/lib/qualiopi/jury/calcul";
 import { FINE } from "@/lib/typographie";
 import { siretSchema, texteFacultatif } from "@/lib/validations/qualiopi";
 
@@ -30,12 +30,42 @@ export const LIBELLES_STATUT_PASSAGE: Record<(typeof STATUTS_PASSAGE)[number], s
   ABSENT: "Absent",
   REPORTE: "Reporté",
 };
-export const LIBELLES_DECISION_JURY: Record<(typeof DECISIONS_JURY)[number], string> = {
-  VALIDE: "Bloc validé",
-  NON_VALIDE: "Bloc non validé",
-};
 
-export const valeurNoteSchema = z.union([z.literal(0), z.literal(1), z.literal(2)]) satisfies z.ZodType<ValeurNote>;
+// Une note de critère. Sa présence dans l'échelle de la grille se vérifie à l'écriture, sur l'instantané de l'épreuve.
+export const valeurNoteSchema = z.number().int().min(0).max(NOTE_PLAFOND) satisfies z.ZodType<ValeurNote>;
+
+// ---------- Barème (échelle de notes, règle de décision, mot employé) ----------
+
+export const OBJETS_EVALUES = ["BLOC", "CERTIFICATION", "EPREUVE"] as const;
+
+const niveauSchema = z.object({
+  valeur: z
+    .number({ error: "Un nombre entier de points." })
+    .int("Un nombre entier de points.")
+    .min(0, "0 point au moins.")
+    .max(NOTE_PLAFOND, `${NOTE_PLAFOND} points au plus.`),
+  libelle: z.string().trim().min(1, "Nommez ce niveau.").max(40, "40 caractères au plus."),
+});
+
+const minimumSchema = z.number({ error: "Un nombre entier." }).int("Un nombre entier.").min(1, "Au moins 1.");
+export const regleDecisionSchema = z.discriminatedUnion("regle", [
+  z.object({ regle: z.literal("TOUTES") }),
+  z.object({ regle: z.literal("NOMBRE"), minimum: minimumSchema }),
+  z.object({ regle: z.literal("TOTAL"), minimum: minimumSchema }),
+]);
+
+// Niveaux du plus bas au plus haut : la note la plus haute est la dernière, les points ne se répètent pas
+export const echelleSchema = z
+  .array(niveauSchema)
+  .min(NIVEAUX_MIN, `${NIVEAUX_MIN} niveaux au moins.`)
+  .max(NIVEAUX_MAX, `${NIVEAUX_MAX} niveaux au plus.`)
+  .superRefine((niveaux, ctx) => {
+    niveaux.forEach((n, i) => {
+      if (i > 0 && n.valeur <= niveaux[i - 1].valeur) ctx.addIssue({ code: "custom", path: [i, "valeur"], message: "Plus de points que le niveau précédent." });
+    });
+  });
+
+export const baremeSchema = z.object({ echelle: echelleSchema, decision: regleDecisionSchema, objet: z.enum(OBJETS_EVALUES) });
 
 const idSchema = z.string().min(1).max(40);
 
@@ -50,7 +80,7 @@ export const competenceGrilleSchema = z.object({
   id: idSchema.optional(),
   code: z.string().trim().min(1, `Donnez un code à la compétence (ex.${FINE}: C1).`).max(12, "12 caractères au plus."),
   intitule: z.string().trim().min(3, "Écrivez l’intitulé de la compétence.").max(300, "300 caractères au plus."),
-  // Points requis ; vide : la moitié des points plus un (seuilParDefaut)
+  // Points requis ; vide : plus de la moitié des points (seuilParDefaut)
   seuil: z.number().int("Un nombre entier de points.").min(1, "Au moins 1 point.").nullable().optional(),
   criteres: z.array(critereGrilleSchema).min(1, "Au moins un critère par compétence.").max(12, "12 critères au plus par compétence."),
 });
@@ -82,20 +112,34 @@ export const grilleSchema = z
     certificateurNom: texteFacultatif(200),
     certificateurSiret: siretSchema,
     mentionPied: texteFacultatif(1000),
+    // Absent : barème par défaut (0, 1, 2, toutes les compétences validées)
+    bareme: baremeSchema.optional(),
     competences: z.array(competenceGrilleSchema).min(1, "Au moins une compétence.").max(30, "30 compétences au plus."),
   })
   .superRefine((g, ctx) => {
     if ((g.certificationType === "RNCP" || g.certificationType === "RS") && g.certificationCode && !/^\d{1,10}$/.test(g.certificationCode))
       ctx.addIssue({ code: "custom", path: ["certificationCode"], message: `Le numéro compte des chiffres seulement (ex.${FINE}: 12345).` });
+    const bareme = g.bareme ?? BAREME_DEFAUT;
+    const plafond = noteMax(bareme.echelle);
     const vus = new Map<string, number>();
     g.competences.forEach((c, i) => {
       const cle = c.code.toLocaleLowerCase("fr");
       if (vus.has(cle)) ctx.addIssue({ code: "custom", path: ["competences", i, "code"], message: "Ce code est déjà pris par une autre compétence." });
       else vus.set(cle, i);
-      const max = NOTE_MAX * c.criteres.length;
+      const max = plafond * c.criteres.length;
       if (c.seuil != null && c.seuil > max)
         ctx.addIssue({ code: "custom", path: ["competences", i, "seuil"], message: `Le seuil dépasse le maximum de ${max} points.` });
     });
+    const d = bareme.decision;
+    if (d.regle === "NOMBRE" && d.minimum > g.competences.length)
+      ctx.addIssue({
+        code: "custom",
+        path: ["bareme", "decision", "minimum"],
+        message: `La grille compte ${g.competences.length} ${g.competences.length > 1 ? "compétences" : "compétence"}.`,
+      });
+    const total = plafond * g.competences.reduce((n, c) => n + c.criteres.length, 0);
+    if (d.regle === "TOTAL" && d.minimum > total)
+      ctx.addIssue({ code: "custom", path: ["bareme", "decision", "minimum"], message: `La grille compte ${total} points au plus.` });
   });
 
 export type EntreeGrille = z.input<typeof grilleSchema>;
@@ -114,7 +158,11 @@ export const instantaneGrilleSchema = z.object({
   certification: z.object({ type: z.enum(TYPES_CERTIFICATION), code: z.string().nullable(), intitule: z.string() }),
   bloc: z.object({ code: z.string().nullable(), intitule: z.string().nullable() }),
   certificateur: z.object({ nom: z.string().nullable(), siret: z.string().nullable(), mentionPied: z.string().nullable() }),
-  echelle: z.array(z.object({ valeur: valeurNoteSchema, libelle: z.string() })),
+  echelle: z.array(z.object({ valeur: valeurNoteSchema, libelle: z.string() })).min(1),
+  // Absents des copies d'avant le barème réglable (baremeInstantane, lib/qualiopi/jury/instantane.ts). Facultatifs et sans
+  // valeur par défaut : la copie relue garde l'empreinte de la copie signée.
+  decision: regleDecisionSchema.optional(),
+  objet: z.enum(OBJETS_EVALUES).optional(),
   competences: z.array(
     z.object({
       id: z.string(),
@@ -131,6 +179,6 @@ export type InstantaneGrille = z.infer<typeof instantaneGrilleSchema>;
 
 // ---------- Notes ----------
 
-// Auto-évaluation du candidat (PassageEpreuve.autoEvaluation) : { <id de critère>: 0 | 1 | 2 }, notes seulement
+// Auto-évaluation du candidat (PassageEpreuve.autoEvaluation) : { <id de critère>: note de l'échelle }
 export const autoEvaluationSchema = z.record(z.string().min(1).max(40), valeurNoteSchema);
 export type AutoEvaluation = z.infer<typeof autoEvaluationSchema>;

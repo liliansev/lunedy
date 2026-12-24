@@ -23,6 +23,7 @@ import {
   AlertDialogMedia,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox";
 import { DatePicker, DatePickerContent, DatePickerInput, DatePickerTrigger } from "@/components/ui/date-picker";
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldError, FieldExemple, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
@@ -104,6 +105,7 @@ function FormulaireSessionDialog({
   const { errors, isSubmitting } = form.formState;
   // L'exemple des horaires ne s'affiche que sous un champ vide
   const horaires = useWatch({ control: form.control, name: "horaires" });
+  const choisis = useWatch({ control: form.control, name: "formateursIds" });
 
   async function envoyer(v: FormulaireSession) {
     setErreurServeur(null);
@@ -119,6 +121,7 @@ function FormulaireSessionDialog({
         dureeHeures: nombreOuNull(v.dureeHeures),
         formateurNom: v.formateurNom,
         formateursIds: v.formateursIds,
+        referentsIds: v.referentsIds.filter((f) => v.formateursIds.includes(f)),
         horaires: v.horaires,
         lienVisio: v.lienVisio,
         notes: v.notes,
@@ -251,6 +254,29 @@ function FormulaireSessionDialog({
           {erreur("formateursIds")}
         </Field>
 
+        {choisis.length ? (
+          <FieldSet className="gap-2">
+            <FieldLegend variant="label">Référents</FieldLegend>
+            <Controller
+              control={form.control}
+              name="referentsIds"
+              render={({ field }) => (
+                <CheckboxGroup value={field.value} onValueChange={(v) => field.onChange(v)}>
+                  {formateurs
+                    .filter((f) => choisis.includes(f.id))
+                    .map((f) => (
+                      <label key={f.id} className="flex min-h-8 cursor-pointer items-center gap-2.5 text-sm text-ink pointer-coarse:min-h-11">
+                        <Checkbox value={f.id} />
+                        <span className="min-w-0 truncate">{f.nom}</span>
+                      </label>
+                    ))}
+                </CheckboxGroup>
+              )}
+            />
+            <FieldDescription>Ils gèrent aussi créneaux et salles</FieldDescription>
+          </FieldSet>
+        ) : null}
+
         <Field invalid={invalide("formateurNom")} className="gap-1.5">
           <FieldLabel>Nom affiché du formateur</FieldLabel>
           <Input autoComplete="off" {...form.register("formateurNom")} />
@@ -307,6 +333,7 @@ export function BoutonNouvelleSession({
     dureeHeures: "",
     formateurNom: "",
     formateursIds: [],
+    referentsIds: [],
     horaires: "",
     lienVisio: "",
     notes: "",

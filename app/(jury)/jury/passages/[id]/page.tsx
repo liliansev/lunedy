@@ -14,6 +14,7 @@ import type { NoteClient } from "@/components/jury/use-note-optimiste";
 import { prisma } from "@/lib/db";
 import { partiesParis } from "@/lib/heure-paris";
 import { passagePourJure } from "@/lib/qualiopi/jury/acces";
+import { baremeInstantane } from "@/lib/qualiopi/jury/instantane";
 import { passagePourNotation, type PassageNotation } from "@/lib/qualiopi/jury/mes-passages";
 import { exigerJure, utilisateurReel } from "@/lib/session";
 import { typographie } from "@/lib/typographie";
@@ -97,6 +98,7 @@ async function Passage({ params }: Pick<PageProps<"/jury/passages/[id]">, "param
         aujourdhui={partiesParis(maintenant).jour}
         miseEnSituation={p.grille.description}
         competences={p.grille.competences}
+        bareme={baremeInstantane(p.grille)}
         notes={notes}
         autoEvaluation={p.autoEvaluation}
         synthese={{ texte: p.synthese.texte ?? "", version: p.synthese.version }}

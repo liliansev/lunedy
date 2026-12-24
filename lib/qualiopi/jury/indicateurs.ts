@@ -4,7 +4,7 @@ import { lireFiche } from "@/lib/validations/qualiopi";
 
 // Indicateur 3 du Référentiel national qualité (taux d'obtention des certifications et des blocs) tel que la plateforme
 // le mesure : les passages des épreuves de certification jugés par un jury (grille gelée à la première signature d'un
-// juré, `PassageEpreuve.decision`). Le taux publié est celui des blocs validés : toutes les compétences du bloc validées.
+// juré, `PassageEpreuve.decision`). Le taux publié est celui des décisions favorables, selon la règle de chaque grille.
 // Les absents ne comptent pas dans le taux (aucune décision) : ils sont comptés à part. Le taux d'obtention de la
 // certification entière reste du ressort du certificateur (dit dans lib/qualiopi/couverture.ts).
 

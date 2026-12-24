@@ -1,9 +1,9 @@
 "use server";
 
-import { headers } from "next/headers";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
+import { origineRequete } from "@/lib/origine-requete";
 import { signer } from "@/lib/qualiopi/emargement";
 import { QUESTION_ADAPTATION } from "@/lib/qualiopi/modeles";
 import { cleEtapeQuestionnaire, parcoursInscription } from "@/lib/qualiopi/parcours";
@@ -130,14 +130,6 @@ export async function repondreQuestionnaire(entree: z.input<typeof repondreSchem
   }
 }
 
-// Adresse IP du navigateur : X-Real-IP, posée par le proxy de Coolify (Traefik), sinon la dernière de X-Forwarded-For,
-// ajoutée par le proxy (les premières peuvent venir du navigateur et se falsifier)
-async function origine() {
-  const h = await headers();
-  const ip = h.get("x-real-ip")?.trim() || h.get("x-forwarded-for")?.split(",").at(-1)?.trim() || null;
-  return { ip, userAgent: h.get("user-agent") };
-}
-
 export async function signerEmargement(entree: z.input<typeof emargerSchema>): Promise<Resultat<{ signeLe: string }>> {
   const utilisateur = await exigerUtilisateur();
   const v = emargerSchema.safeParse(entree);
@@ -145,7 +137,7 @@ export async function signerEmargement(entree: z.input<typeof emargerSchema>): P
   try {
     const inscription = await prisma.inscription.findFirst({ where: { id: v.data.inscriptionId, userId: utilisateur.id }, select: { id: true } });
     if (!inscription) return { ok: false, erreur: INTROUVABLE };
-    const r = await signer({ creneauId: v.data.creneauId, inscriptionId: inscription.id, trace: v.data.trace, ...(await origine()) });
+    const r = await signer({ creneauId: v.data.creneauId, inscriptionId: inscription.id, trace: v.data.trace, ...(await origineRequete()) });
     return r.ok ? { ok: true, donnees: { signeLe: r.signeLe.toISOString() } } : r;
   } catch (erreur) {
     console.error(`[parcours] émargement non enregistré (${utilisateur.id}, ${v.data.creneauId})`, erreur);

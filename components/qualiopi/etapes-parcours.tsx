@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Etat } from "@/components/etat";
 import { actionEtape, detailEtape, detailPassage, horaireCreneau, metaSession, STATUTS, TITRES_ETAPE } from "@/components/qualiopi/textes-parcours";
+import { RejoindreCreneau } from "@/components/qualiopi/rejoindre-creneau";
 import { buttonVariants } from "@/components/ui/button";
 import { cardVariants } from "@/components/ui/card";
 import type { CreneauParcours, Etape, EtatEtape, EtatPassage, ParcoursInscription } from "@/lib/qualiopi/parcours";
@@ -153,6 +154,7 @@ function EtapeParcours({ etape, statut }: { etape: Etape; statut: ParcoursInscri
                 href={c.etat === "a_venir" ? null : c.href}
                 lu={LU_CRENEAU[c.etat]}
               />
+              <RejoindreCreneau creneau={c} className="pb-3 pl-9" />
             </li>
           ))}
         </ul>

@@ -32,8 +32,6 @@ import { cn } from "@/lib/utils";
 // auto-évaluation du candidat, score par compétence, décision), la synthèse, les signatures, et « Rouvrir la grille »
 // (motif obligatoire) quand elle est signée. Textes écrits par le serveur (app/(admin)/admin/jury/passages/[id]/page.tsx).
 
-type Note = 0 | 1 | 2;
-
 export type CompetenceVue = {
   id: string;
   code: string;
@@ -42,7 +40,7 @@ export type CompetenceVue = {
   max: number;
   seuil: number;
   etat: { ton: TonEtat; texte: string };
-  criteres: { id: string; texte: string; valeur: Note | null; libelle: string | null; observation: string | null; auto: Note | null; par: string | null }[];
+  criteres: { id: string; texte: string; valeur: number | null; libelle: string | null; observation: string | null; auto: string | null; par: string | null }[];
 };
 
 export type SignatureVue = { qui: string; role: string; signeLe: string | null; empreinte: string | null };
@@ -58,15 +56,23 @@ export type PassageAdminVue = {
   grilleFigee: boolean;
   fige: boolean;
   competences: CompetenceVue[];
-  total: { score: number; max: number; validees: number; total: number; complet: boolean; decision: "VALIDE" | "NON_VALIDE" | null; libelle: string; notes: number; criteres: number };
+  total: {
+    score: number;
+    max: number;
+    validees: number;
+    total: number;
+    complet: boolean;
+    decision: "VALIDE" | "NON_VALIDE" | null;
+    libelle: string;
+    notes: number;
+    criteres: number;
+  };
   synthese: string | null;
   signatures: SignatureVue[];
   contenuEmpreinte: string | null;
   reouvertures: { le: string; motif: string; par: string | null }[];
   details: { libelle: string; valeur: string }[];
 };
-
-const LIBELLE_AUTO: Record<Note, string> = { 0: "Non acquis", 1: "Partiellement acquis", 2: "Acquis" };
 
 export function VuePassage({ passage: p }: { passage: PassageAdminVue }) {
   const [rouvrir, setRouvrir] = useState(false);
@@ -168,7 +174,10 @@ export function VuePassage({ passage: p }: { passage: PassageAdminVue }) {
           </header>
           <ol className="grid">
             {c.criteres.map((cr) => (
-              <li key={cr.id} className="grid gap-1.5 border-t border-line px-ligne py-3 first:border-t-0 @min-[640px]:grid-cols-[minmax(0,1fr)_15rem] @min-[640px]:gap-x-6">
+              <li
+                key={cr.id}
+                className="grid gap-1.5 border-t border-line px-ligne py-3 first:border-t-0 @min-[640px]:grid-cols-[minmax(0,1fr)_15rem] @min-[640px]:gap-x-6"
+              >
                 <div className="grid min-w-0 gap-1">
                   <p className="text-sm text-ink">{typographie(cr.texte)}</p>
                   {cr.observation ? <p className="text-sm whitespace-pre-line text-ink-2">{typographie(cr.observation)}</p> : null}
@@ -182,7 +191,11 @@ export function VuePassage({ passage: p }: { passage: PassageAdminVue }) {
                     <Etat ton="creux">Pas noté</Etat>
                   )}
                   {cr.par ? <span className="texte-meta text-ink-3">par {cr.par}</span> : null}
-                  {cr.auto !== null ? <span className="texte-meta text-ink-3">Auto-évaluation{FINE}: {LIBELLE_AUTO[cr.auto]}</span> : null}
+                  {cr.auto !== null ? (
+                    <span className="texte-meta text-ink-3">
+                      Auto-évaluation{FINE}: {cr.auto}
+                    </span>
+                  ) : null}
                 </div>
               </li>
             ))}
@@ -194,7 +207,11 @@ export function VuePassage({ passage: p }: { passage: PassageAdminVue }) {
         <h2 id="synthese" className="titre-carte text-ink">
           Synthèse du jury
         </h2>
-        {p.synthese ? <p className="text-sm whitespace-pre-line text-ink-2">{typographie(p.synthese)}</p> : <p className="texte-meta text-ink-3">Pas encore écrite.</p>}
+        {p.synthese ? (
+          <p className="text-sm whitespace-pre-line text-ink-2">{typographie(p.synthese)}</p>
+        ) : (
+          <p className="texte-meta text-ink-3">Pas encore écrite.</p>
+        )}
       </section>
 
       <section aria-labelledby="signatures" className={cn(cardVariants({ variant: "cadre" }), "dark:border-line-strong")}>
@@ -202,11 +219,18 @@ export function VuePassage({ passage: p }: { passage: PassageAdminVue }) {
           <h2 id="signatures" className="titre-carte text-ink">
             Signatures
           </h2>
-          {p.contenuEmpreinte ? <span className="texte-meta text-ink-3">Contenu scellé · <span className="donnee">{p.contenuEmpreinte}</span></span> : null}
+          {p.contenuEmpreinte ? (
+            <span className="texte-meta text-ink-3">
+              Contenu scellé · <span className="donnee">{p.contenuEmpreinte}</span>
+            </span>
+          ) : null}
         </header>
         <ul className="grid">
           {p.signatures.map((s) => (
-            <li key={`${s.role}-${s.qui}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line px-ligne py-3 first:border-t-0">
+            <li
+              key={`${s.role}-${s.qui}`}
+              className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line px-ligne py-3 first:border-t-0"
+            >
               <span className="grid min-w-0 gap-0.5">
                 <span className="truncate text-sm font-medium text-ink">{s.qui}</span>
                 <span className="texte-meta text-ink-3">{s.role}</span>
@@ -276,7 +300,9 @@ function RouvrirGrille({
       if (!r.ok) return setErreurServeur(r.erreur);
       setOuvert(false);
       form.reset();
-      toast.success(`Grille rouverte${FINE}: ${r.donnees.signaturesEffacees > 1 ? `${r.donnees.signaturesEffacees} signatures effacées` : "signature effacée"}.`);
+      toast.success(
+        `Grille rouverte${FINE}: ${r.donnees.signaturesEffacees > 1 ? `${r.donnees.signaturesEffacees} signatures effacées` : "signature effacée"}.`,
+      );
       router.refresh();
     } catch (e) {
       console.error(e);
@@ -305,8 +331,8 @@ function RouvrirGrille({
           </AlertDialogHeader>
           <AlertDialogBody>
             <AlertDialogDescription>
-              {signees > 1 ? `Les ${signees} signatures sont effacées` : "La signature est effacée"} et le résultat redevient provisoire{FINE}: jurés et candidat
-              devront signer de nouveau. Les notes restent. Le motif et les anciennes empreintes sont gardés au journal du candidat.
+              {signees > 1 ? `Les ${signees} signatures sont effacées` : "La signature est effacée"} et le résultat redevient provisoire{FINE}: jurés et
+              candidat devront signer de nouveau. Les notes restent. Le motif et les anciennes empreintes sont gardés au journal du candidat.
             </AlertDialogDescription>
             <Field invalid={errors.motif ? true : undefined} className="gap-1.5">
               <FieldLabel>Motif</FieldLabel>
@@ -369,4 +395,3 @@ export function SquelettePassage() {
     </>
   );
 }
-

@@ -3,13 +3,15 @@ import { Document, renderToBuffer, View } from "@react-pdf/renderer";
 import { LIBELLES_MODALITE, type Organisme } from "@/lib/validations/qualiopi";
 import { Champ, PageDocument, Puce, styles, T } from "./commun";
 import type { ContexteInscription } from "./donnees";
-import { aujourdhuiIso, blocsMarkdown, heures, jourLong, nomFichier } from "./format";
+import type { ReunionStagiaire } from "@/lib/qualiopi/salles";
+import { aujourdhuiIso, blocsMarkdown, heures, jourLong, nomFichier, plageJour } from "./format";
 
 // Convocation à une session (pack Qualiopi, indicateur 9 : information du stagiaire sur les conditions de déroulement) :
 // dates, horaires, lieu ou lien de connexion, programme résumé (modules publiés), matériel, contacts des référents dont le
 // référent handicap, livret d'accueil et règlement intérieur à lire, accessibilité.
 
-export type InfosConvocation = { espace: string; accueil: boolean };
+// `reunions` : créneaux qui ont leurs propres salles de réunion (lib/qualiopi/salles.ts)
+export type InfosConvocation = { espace: string; accueil: boolean; reunions: ReunionStagiaire[] };
 
 // « Référent handicap : Nom (adresse) » pour chaque référent renseigné
 export function contactsReferents(o: Organisme) {
@@ -60,6 +62,19 @@ function Convocation({ ctx, infos, maintenant }: { ctx: ContexteInscription; inf
             valeur={session.formation.modules.length ? session.formation.modules.map((m) => m.titre).join(" ; ") : "détaillé dans votre espace de formation"}
           />
         </View>
+
+        {infos.reunions.length ? (
+          <View style={styles.section}>
+            <T style={styles.sectionTitre}>Vos réunions en ligne</T>
+            {infos.reunions.flatMap((r) =>
+              r.salles.map((s) => (
+                <Puce
+                  key={`${r.debut.toISOString()}-${s.url}`}
+                >{`${[plageJour(r.debut, r.fin), r.intitule, s.libelle].filter(Boolean).join(", ")} : ${s.url}`}</Puce>
+              )),
+            )}
+          </View>
+        ) : null}
 
         <View style={styles.section}>
           <T style={styles.sectionTitre}>Avant de commencer</T>

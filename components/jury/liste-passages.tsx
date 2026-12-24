@@ -80,7 +80,7 @@ function LignePassage({ p, horaireSeul }: { p: PassageJureListe; horaireSeul: bo
             <EtatPassage etat={p.etat} criteresNotes={p.criteresNotes} criteresTotal={p.criteresTotal} />
             {p.resultat ? (
               <span className="text-ink-2">
-                {libelleDecision({ decision: p.resultat.decision, aRetravailler: p.resultat.aRetravailler })} ·{" "}
+                {libelleDecision({ decision: p.resultat.decision, aRetravailler: p.resultat.aRetravailler }, p.resultat.objet)} ·{" "}
                 <span className="donnee">
                   {formaterNombre(p.resultat.scoreTotal)}/{formaterNombre(p.resultat.scoreMax)}
                 </span>

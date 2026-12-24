@@ -48,47 +48,51 @@ model User {
   sessions              Session[]
   accounts              Account[]
 
-  acces              Acces[]
-  progressions       Progression[]
-  notes              Note[]
-  commentaires       Commentaire[]
-  mentions           Mention[]
-  tentatives         TentativeQuiz[]
-  visites            VisiteJour[]
-  depots             DepotAtelier[]
-  activites          Activite[]
-  rappels            RappelEvenement[]
-  messagesFin        MessageFin[]
-  imagesCommentaires ImageCommentaire[]
-  suggestions        Suggestion[]
-  presencesLives     PresenceLive[]
-  sujetsProjet       SujetProjet[]
-  themesLives        ThemeLive[]
-  etiquettes         EtiquetteMembre[]
-  evenementsAuto     EvenementAutomatisation[]
-  alertesAuto        AlerteAutomatisation[]
-  executionsAuto     ExecutionAutomatisation[]
+  acces                Acces[]
+  progressions         Progression[]
+  notes                Note[]
+  commentaires         Commentaire[]
+  mentions             Mention[]
+  tentatives           TentativeQuiz[]
+  visites              VisiteJour[]
+  depots               DepotAtelier[]
+  activites            Activite[]
+  rappels              RappelEvenement[]
+  messagesFin          MessageFin[]
+  imagesCommentaires   ImageCommentaire[]
+  suggestions          Suggestion[]
+  presencesLives       PresenceLive[]
+  sujetsProjet         SujetProjet[]
+  themesLives          ThemeLive[]
+  etiquettes           EtiquetteMembre[]
+  evenementsAuto       EvenementAutomatisation[]
+  alertesAuto          AlerteAutomatisation[]
+  executionsAuto       ExecutionAutomatisation[]
   // Notes internes de la fiche élève (écrites sur lui, ou par lui quand il est administrateur) et modules ouverts pour lui
-  notesFiche         NoteFiche[]               @relation("NotesFicheEleve")
-  notesFicheEcrites  NoteFiche[]               @relation("NotesFicheAuteur")
-  ouverturesModules  OuvertureModule[]
+  notesFiche           NoteFiche[]                 @relation("NotesFicheEleve")
+  notesFicheEcrites    NoteFiche[]                 @relation("NotesFicheAuteur")
+  ouverturesModules    OuvertureModule[]
   // Qualiopi : inscriptions aux sessions, temps passé sur les leçons, réclamations déposées
-  inscriptions       Inscription[]
+  inscriptions         Inscription[]
   // Formateur : sessions qui lui sont confiées et créneaux qu'il a signés
-  sessionsAnimees    SessionFormation[]        @relation("SessionFormateurs")
-  creneauxSignes     CreneauEmargement[]       @relation("CreneauFormateur")
-  tempsLecons        TempsLecon[]
-  reclamations       Reclamation[]
+  sessionsAnimees      FormateurSession[]
+  creneauxAnimes       CreneauFormateur[]
+  sallesAnimees        LienReunion[]
+  signaturesFormateur  SignatureFormateurCreneau[] @relation("SignatureFormateur")
+  signaturesSaisies    SignatureFormateurCreneau[] @relation("SaisieSignatureFormateur")
+  absencesNotees       AbsenceCreneau[]
+  tempsLecons          TempsLecon[]
+  reclamations         Reclamation[]
   // Intervenant (indicateur 21) : profil de compétences et évaluations reçues ; journal de veille (indicateurs 23 à 25)
-  profilIntervenant  ProfilIntervenant?
-  evaluationsRecues  EvaluationIntervenant[]   @relation("EvaluationIntervenant")
-  actionsDeveloppement ActionDeveloppement[] @relation("DeveloppementPersonne")
-  entreesVeille      EntreeVeille[]
+  profilIntervenant    ProfilIntervenant?
+  evaluationsRecues    EvaluationIntervenant[]     @relation("EvaluationIntervenant")
+  actionsDeveloppement ActionDeveloppement[]       @relation("DeveloppementPersonne")
+  entreesVeille        EntreeVeille[]
   // Épreuves de certification : passages où il est juré, notes de critères qu'il a écrites
-  passagesJures      PassageJure[]
-  notesPassages      NotePassage[]
+  passagesJures        PassageJure[]
+  notesPassages        NotePassage[]
   // Attestations d'inscription et de fin de formation que l'élève a produites (« Factures et attestations »)
-  attestations       AttestationEleve[]
+  attestations         AttestationEleve[]
 
   @@map("user")
 }
@@ -403,37 +407,37 @@ enum FournisseurPaiement {
 }
 
 model Formule {
-  id           String    @id @default(cuid())
-  offreId      String
-  offre        Offre     @relation(fields: [offreId], references: [id], onDelete: Restrict)
+  id             String              @id @default(cuid())
+  offreId        String
+  offre          Offre               @relation(fields: [offreId], references: [id], onDelete: Restrict)
   // « ECHEANCES-29700-3 », « MENSUEL-1500-0-E7 » : mode, prix en centimes, nombre d'échéances (0 hors paiement en
   // plusieurs fois) et jours d'essai s'il y en a. Une même formule n'existe qu'une fois par offre.
-  formule      String
-  mode         ModeVente
+  formule        String
+  mode           ModeVente
   // Prix TTC en centimes d'euro ; en plusieurs fois, le prix total
-  prixCentimes Int
+  prixCentimes   Int
   // Mode ECHEANCES : nombre de paiements mensuels (2 à 12)
-  nbEcheances  Int?
+  nbEcheances    Int?
   // Abonnement mensuel ou annuel : jours d'essai offerts avant le premier prélèvement (1 à 90), accès ouvert pendant
   // l'essai (subscription_data.trial_period_days du lien)
-  essaiJours   Int?
+  essaiJours     Int?
   // Prestataire qui encaisse : Stripe (formules d'avant le 2026-12-05) ou Creem (lib/creem.ts)
-  fournisseur  FournisseurPaiement @default(STRIPE)
-  stripePrixId String?   @unique
+  fournisseur    FournisseurPaiement @default(STRIPE)
+  stripePrixId   String?             @unique
   // Lien de paiement (Payment Link) : le webhook retrouve la formule payée par lui (session.payment_link)
-  stripeLienId String?   @unique
+  stripeLienId   String?             @unique
   // Produit Creem de la formule (un produit par formule : chez Creem, le prix et la périodicité sont portés par le
   // produit) ; le webhook Creem retrouve la formule payée par lui
-  creemProduitId String? @unique
+  creemProduitId String?             @unique
   // Stripe : l'adresse du lien de paiement ; Creem : la page produit (paiement express, sans compte désigné)
-  lienPaiement String
+  lienPaiement   String
   // Faux après « Retirer » : le lien est désactivé, les identifiants restent pour les abonnements en cours
-  enVente      Boolean   @default(true)
+  enVente        Boolean             @default(true)
   // État du lien chez Stripe tel que le LMS l'a lu ou écrit en dernier (synchroniserLiens, chaque écriture de `active`) ;
   // null tant qu'il n'a pas été relu. La page de l'offre montre l'écart avec l'état voulu (Réaligner).
-  lienActif    Boolean?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  lienActif      Boolean?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
 
   @@unique([offreId, formule])
 }
@@ -1082,6 +1086,8 @@ model Evenement {
   etapesAuto         EtapeAutomatisation[]
   // Qualiopi : créneaux d'émargement liés à ce live (classe virtuelle)
   creneaux           CreneauEmargement[]
+  // Plusieurs salles pour un même live ; sans salle, lienMeet sert
+  salles             LienReunion[]
   createdAt          DateTime              @default(now())
   updatedAt          DateTime              @updatedAt
 
@@ -1244,6 +1250,8 @@ model Reglages {
   livretMd           String?
   reglementMd        String?
   indicateursPublics Boolean  @default(false)
+  // Fenêtre de signature des créneaux : { avance, marge } en minutes (lib/qualiopi/emargement-regles.ts). Vide : 15 et 30.
+  emargement         Json?
   // Fonctions allumées ou coupées depuis l'admin (/admin/reglages/fonctions, lib/fonctions-base.ts) : { lives, qualiopi }.
   // Vide ou clé absente : la valeur par défaut de la fonction.
   fonctions          Json?
@@ -1380,19 +1388,20 @@ enum StatutAmelioration {
 
 // Une session (cohorte) d'une formation, avec ses dates : ce que déclarent les financeurs (entrée et sortie, durée)
 model SessionFormation {
-  id           String              @id @default(cuid())
+  id           String                 @id @default(cuid())
   formationId  String
-  formation    Formation           @relation(fields: [formationId], references: [id], onDelete: Cascade)
+  formation    Formation              @relation(fields: [formationId], references: [id], onDelete: Cascade)
   nom          String
   debut        DateTime
   fin          DateTime
-  modalite     ModaliteSession     @default(DISTANCIEL)
+  modalite     ModaliteSession        @default(DISTANCIEL)
   lieu         String?
   // Durée prévue de la formation pour cette session, en heures (certificat de réalisation)
   dureeHeures  Float?
   formateurNom String?
-  // Comptes formateurs (rôle FORMATEUR ou ADMIN) à qui la session est confiée ; formateurNom reste le nom affiché par défaut
-  formateurs   User[]              @relation("SessionFormateurs")
+  // Comptes formateurs (rôle FORMATEUR ou ADMIN) à qui la session est confiée, chacun avec son droit ; formateurNom reste
+  // le nom affiché par défaut
+  formateurs   FormateurSession[]
   // Horaires et lien de connexion annoncés dans la convocation (texte libre ; le lien de la visio n'est envoyé qu'aux inscrits)
   horaires     String?
   lienVisio    String?
@@ -1402,10 +1411,62 @@ model SessionFormation {
   reclamations Reclamation[]
   // Épreuves de certification avec jury
   epreuves     EpreuveCertification[]
-  createdAt    DateTime            @default(now())
-  updatedAt    DateTime            @updatedAt
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
 
   @@index([formationId, debut])
+}
+
+// Droit d'un formateur sur une session. INTERVENANT : il la voit et signe les créneaux qui lui reviennent. REFERENT : il
+// organise aussi les créneaux, répartit les formateurs et règle les salles de réunion (lib/qualiopi/affectations.ts).
+enum DroitFormateur {
+  REFERENT
+  INTERVENANT
+}
+
+model FormateurSession {
+  sessionId String
+  session   SessionFormation @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  droit     DroitFormateur   @default(INTERVENANT)
+  createdAt DateTime         @default(now())
+
+  @@id([sessionId, userId])
+  @@index([userId])
+}
+
+// Formateurs affectés à un créneau. Aucune ligne : tous les formateurs de la session y sont attendus.
+model CreneauFormateur {
+  creneauId String
+  creneau   CreneauEmargement @relation(fields: [creneauId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([creneauId, userId])
+  @@index([userId])
+}
+
+// Salle de réunion en ligne d'un créneau d'émargement ou d'un live : l'un des deux, jamais les deux (contrainte CHECK
+// de la migration). Plusieurs salles par créneau ou par live. Sans salle, le lien de la session ou du live sert.
+model LienReunion {
+  id           String             @id @default(cuid())
+  creneauId    String?
+  creneau      CreneauEmargement? @relation(fields: [creneauId], references: [id], onDelete: Cascade)
+  evenementId  String?
+  evenement    Evenement?         @relation(fields: [evenementId], references: [id], onDelete: Cascade)
+  libelle      String
+  url          String
+  position     Int                @default(0)
+  // Formateur qui anime la salle
+  formateurId  String?
+  formateur    User?              @relation(fields: [formateurId], references: [id], onDelete: SetNull)
+  // Stagiaires attendus dans la salle (créneau seulement). Aucun : ouverte à tous.
+  inscriptions Inscription[]
+  createdAt    DateTime           @default(now())
+
+  @@index([creneauId, position])
+  @@index([evenementId, position])
 }
 
 // Un stagiaire inscrit à une session. Son accès aux contenus reste l'Acces (groupe d'accès qui ouvre la formation).
@@ -1442,7 +1503,10 @@ model Inscription {
   // E-mail du questionnaire de satisfaction à froid parti
   froidEnvoyeLe        DateTime?
   reponses             ReponseQuestionnaire[]
+  // Salles de réunion où le stagiaire est attendu
+  salles               LienReunion[]
   signatures           SignatureEmargement[]
+  absences             AbsenceCreneau[]
   // Passages aux épreuves de certification
   passages             PassageEpreuve[]
   createdAt            DateTime               @default(now())
@@ -1488,26 +1552,70 @@ model ReponseQuestionnaire {
   @@unique([questionnaireId, inscriptionId, moment])
 }
 
-// Créneau à émarger (demi-journée en salle ou classe virtuelle), signé par chaque stagiaire puis par le formateur
+// Créneau à émarger (demi-journée en salle ou classe virtuelle), signé par chaque stagiaire et par chaque formateur présent
 model CreneauEmargement {
-  id                  String                @id @default(cuid())
+  id                  String                      @id @default(cuid())
   sessionId           String
-  session             SessionFormation      @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  session             SessionFormation            @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   debut               DateTime
   fin                 DateTime
   intitule            String?
   evenementId         String?
-  evenement           Evenement?            @relation(fields: [evenementId], references: [id], onDelete: SetNull)
-  formateurNom        String?
-  formateurTrace      String?
-  formateurSigneLe    DateTime?
-  // Compte qui a signé pour le formateur (admin ou formateur de la session)
-  formateurSigneParId String?
-  formateurSignePar   User?                 @relation("CreneauFormateur", fields: [formateurSigneParId], references: [id], onDelete: SetNull)
+  evenement           Evenement?                  @relation(fields: [evenementId], references: [id], onDelete: SetNull)
   signatures          SignatureEmargement[]
-  createdAt           DateTime              @default(now())
+  signaturesFormateur SignatureFormateurCreneau[]
+  absences            AbsenceCreneau[]
+  formateurs          CreneauFormateur[]
+  salles              LienReunion[]
+  createdAt           DateTime                    @default(now())
 
   @@index([sessionId, debut])
+}
+
+// Signature d'un formateur sur un créneau, une par formateur. `userId` vide : intervenant sans compte, dont l'administration
+// a saisi le nom. `saisieParId` : compte d'administration qui a recueilli la signature. `empreinte` vide : signature
+// reprise d'avant cette table.
+model SignatureFormateurCreneau {
+  id          String            @id @default(cuid())
+  creneauId   String
+  creneau     CreneauEmargement @relation(fields: [creneauId], references: [id], onDelete: Cascade)
+  userId      String?
+  user        User?             @relation("SignatureFormateur", fields: [userId], references: [id], onDelete: SetNull)
+  nomSigne    String
+  trace       String
+  ip          String?
+  userAgent   String?
+  empreinte   String?
+  signeLe     DateTime          @default(now())
+  saisieParId String?
+  saisiePar   User?             @relation("SaisieSignatureFormateur", fields: [saisieParId], references: [id], onDelete: SetNull)
+
+  @@unique([creneauId, userId])
+  @@index([userId])
+  @@index([saisieParId])
+}
+
+// Absence notée d'un stagiaire à un créneau (motif, justifiée ou non). Effacée si le stagiaire signe ensuite.
+model AbsenceCreneau {
+  creneauId     String
+  creneau       CreneauEmargement @relation(fields: [creneauId], references: [id], onDelete: Cascade)
+  inscriptionId String
+  inscription   Inscription       @relation(fields: [inscriptionId], references: [id], onDelete: Cascade)
+  justifiee     Boolean
+  motif         String?
+  noteParId     String?
+  notePar       User?             @relation(fields: [noteParId], references: [id], onDelete: SetNull)
+  noteLe        DateTime          @default(now())
+
+  @@id([creneauId, inscriptionId])
+  @@index([inscriptionId])
+  @@index([noteParId])
+}
+
+// Signé depuis l'espace du stagiaire (COMPTE) ou par le lien ou le QR code du créneau, sans compte (LIEN)
+enum ModeSignature {
+  COMPTE
+  LIEN
 }
 
 // Signature électronique simple : tracé (chemin SVG), date, adresse IP et navigateur, empreinte SHA-256 de ces données
@@ -1520,6 +1628,7 @@ model SignatureEmargement {
   ip            String?
   userAgent     String?
   empreinte     String
+  mode          ModeSignature     @default(COMPTE)
   signeLe       DateTime          @default(now())
 
   @@id([creneauId, inscriptionId])
@@ -1583,8 +1692,8 @@ model ActionAmelioration {
 // Profil de compétences d'un intervenant, compte ADMIN ou FORMATEUR (indicateur 21 : compétences déterminées, mobilisées
 // et évaluées). Texte libre : l'auditeur lit ce que l'organisme a déterminé ; le CV reste un lien (aucun fichier stocké).
 model ProfilIntervenant {
-  userId     String   @id
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     String           @id
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   // Domaines d'intervention : ce qu'il est habilité à animer
   domaines   String?
   diplomes   String?
@@ -1598,8 +1707,8 @@ model ProfilIntervenant {
   // Date d'embauche d'un salarié : point de départ du premier entretien de parcours professionnel (dans l'année) et de
   // l'état des lieux (8 ans)
   embaucheLe DateTime?
-  updatedAt  DateTime @updatedAt
-  createdAt  DateTime @default(now())
+  updatedAt  DateTime         @updatedAt
+  createdAt  DateTime         @default(now())
 }
 
 enum StatutPersonnel {
@@ -1706,7 +1815,8 @@ enum DecisionJury {
   NON_VALIDE
 }
 
-// Grille d'évaluation réutilisable. Échelle fixe 0 / 1 / 2 en V1 (non stockée : lib/qualiopi/jury/calcul.ts).
+// Grille d'évaluation réutilisable. `bareme` : échelle de notes, règle de décision et mot employé (baremeSchema,
+// lib/validations/jury.ts) ; vide : barème par défaut (0 / 1 / 2, toutes les compétences validées).
 // `version` : contrôle de version de l'éditeur (même principe que lib/version-contenu.ts).
 model GrilleEvaluation {
   id                    String                 @id @default(cuid())
@@ -1714,7 +1824,7 @@ model GrilleEvaluation {
   // Mise en situation professionnelle
   description           String?
   certificationType     TypeCertification      @default(RNCP)
-  // Chiffres seuls pour RNCP et RS (« 41143 ») ; affiché « RNCP41143 »
+  // Chiffres seuls pour RNCP et RS (« 12345 ») ; affiché « RNCP12345 »
   certificationCode     String?
   certificationIntitule String
   blocCode              String?
@@ -1723,6 +1833,7 @@ model GrilleEvaluation {
   certificateurSiret    String?
   // Mention de pied de la pièce justificative (certificateur, SIRET, titre enregistré jusqu'au…)
   mentionPied           String?
+  bareme                Json?
   version               Int                    @default(1)
   archiveeLe            DateTime?
   competences           CompetenceGrille[]
@@ -1739,7 +1850,7 @@ model CompetenceGrille {
   // « C1 »
   code     String
   intitule String
-  // Points requis ; vide : moitié des points + 1 (lib/qualiopi/jury/calcul.ts, seuilParDefaut)
+  // Points requis ; vide : plus de la moitié des points (lib/qualiopi/jury/calcul.ts, seuilParDefaut)
   seuil    Int?
   criteres CritereGrille[]
 
@@ -1803,7 +1914,7 @@ model PassageEpreuve {
   livrableRecuLe      DateTime?
   synthese            String?
   syntheseVersion     Int                  @default(0)
-  // { <id de critère>: 0 | 1 | 2 }, écrit par le seul candidat (notes seulement)
+  // { <id de critère>: note de l'échelle }, écrit par le seul candidat (notes seulement)
   autoEvaluation      Json?
   autoEvaluationLe    DateTime?
   // Gel (première signature d'un juré) et résultat calculé à ce moment
@@ -1851,8 +1962,9 @@ model PassageJure {
 }
 
 // Une note de critère. `critereId` désigne un critère de l'instantané (pas une clé étrangère : la grille vivante peut
-// changer). `version` : compare-and-swap par critère, pour deux jurés sur la même grille. Valeur 0, 1 ou 2 (contrainte
-// CHECK posée par la migration 20261119120000_qualiopi_jury).
+// changer). `version` : compare-and-swap par critère, pour deux jurés sur la même grille. Valeur prise dans
+// l'échelle de l'instantané, vérifiée à l'écriture ; bornée de 0 à 20 en base (contrainte CHECK, migration
+// 20261224130000_bareme_grilles).
 model NotePassage {
   passageId   String
   passage     PassageEpreuve @relation(fields: [passageId], references: [id], onDelete: Cascade)

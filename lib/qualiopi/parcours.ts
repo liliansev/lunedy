@@ -3,9 +3,12 @@ import { cache } from "react";
 import type { MomentReponse, StatutInscription, TypeQuestionnaire } from "@/generated/prisma/enums";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
+import { BAREME_DEFAUT, type ObjetEvalue } from "@/lib/qualiopi/jury/calcul";
+import { baremeInstantane, lireInstantane } from "@/lib/qualiopi/jury/instantane";
 import { leconsComptees } from "@/lib/lecons-comptees";
 import { fonctionActive } from "@/lib/fonctions";
-import { type EtatCreneau, etatCreneau, fenetreSignature } from "@/lib/qualiopi/emargement";
+import { creneauOuvert, type EtatCreneau, etatCreneau, fenetreReunion, fenetreSignature } from "@/lib/qualiopi/emargement-regles";
+import { SELECTION_LIVE_SALLES, SELECTION_SALLES, sallesDuCreneau, sallesDuStagiaire } from "@/lib/qualiopi/salles";
 import { lireReglagesQualiopi, manquesOrganisme, type ReglagesQualiopi } from "@/lib/qualiopi/organisme";
 import { modeleConvention } from "@/lib/validations/qualiopi";
 import { questionnairePour } from "@/lib/qualiopi/questionnaires";
@@ -51,6 +54,8 @@ export type PassageParcours = {
   debut: Date | null;
   etat: EtatPassage;
   decision: "VALIDE" | "NON_VALIDE" | null;
+  // Mot de la grille : bloc, certification ou épreuve
+  objet: ObjetEvalue;
   signeLe: Date | null;
   href: string;
 };
@@ -62,8 +67,14 @@ export type CreneauParcours = {
   intitule: string | null;
   etat: EtatCreneau;
   ouvre: Date;
+  ferme: Date;
   signeLe: Date | null;
   href: string;
+  // Ouverture de « Rejoindre », tant qu'elle est à venir
+  reunionOuvre: Date | null;
+  // Salles de réunion du stagiaire. `rejoindre` : l'adresse de « Rejoindre », seulement de 15 min avant le début à 30 min
+  // après la fin ; le lien de la réunion lui-même n'est jamais envoyé à la page.
+  salles: { id: string; libelle: string; formateur: string | null; rejoindre: string | null }[];
 };
 
 export type Etape = {
@@ -142,8 +153,12 @@ const selectionInscription = {
       fin: true,
       modalite: true,
       lieu: true,
+      lienVisio: true,
       formation: { select: { id: true, slug: true, titre: true } },
-      creneaux: { orderBy: { debut: "asc" }, select: { id: true, debut: true, fin: true, intitule: true } },
+      creneaux: {
+        orderBy: { debut: "asc" },
+        select: { id: true, debut: true, fin: true, intitule: true, salles: SELECTION_SALLES, evenement: SELECTION_LIVE_SALLES },
+      },
     },
   },
   reponses: { select: { moment: true, score: true, createdAt: true, questionnaire: { select: { type: true } } } },
@@ -158,7 +173,7 @@ const selectionInscription = {
       figeLe: true,
       decision: true,
       candidatSigneLe: true,
-      epreuve: { select: { intitule: true, grille: { select: { titre: true } } } },
+      epreuve: { select: { intitule: true, instantane: true, grille: { select: { titre: true } } } },
     },
   },
 } satisfies Prisma.InscriptionSelect;
@@ -198,6 +213,11 @@ function etatPassage(p: InscriptionLue["passages"][number], maintenant: Date): E
   return p.debut > maintenant ? "a_venir" : "resultat_attendu";
 }
 
+const objetDe = (json: unknown): ObjetEvalue => {
+  const instantane = lireInstantane(json);
+  return instantane ? baremeInstantane(instantane).objet : BAREME_DEFAUT.objet;
+};
+
 // Étape « Épreuve de certification » : une ligne par passage. À faire quand un résultat attend la signature du candidat ;
 // pas encore ouverte tant qu'un passage est à planifier, à venir ou en attente du jury (son lien reste ouvert : la page
 // du passage montre la convocation et l'auto-évaluation) ; faite quand tout est signé ou que le candidat était absent.
@@ -210,6 +230,7 @@ function etapeJury(inscription: InscriptionLue, maintenant: Date): Etape | null 
     debut: p.debut,
     etat: etatPassage(p, maintenant),
     decision: p.figeLe ? p.decision : null,
+    objet: objetDe(p.epreuve.instantane),
     signeLe: p.candidatSigneLe,
     href: lienPassage(inscription.id, p.id),
   }));
@@ -296,9 +317,22 @@ async function construire(inscription: InscriptionLue, reglages: ReglagesQualiop
   if (session.creneaux.length) {
     const signes = new Map(inscription.signatures.map((s) => [s.creneauId, s.signeLe]));
     const creneaux: CreneauParcours[] = session.creneaux.map((c) => ({
-      ...c,
-      etat: etatCreneau(c, signes.has(c.id), maintenant),
-      ouvre: fenetreSignature(c).ouvre,
+      id: c.id,
+      debut: c.debut,
+      fin: c.fin,
+      intitule: c.intitule,
+      salles: sallesDuStagiaire(sallesDuCreneau(c, session).salles, inscription.id).map((s) => ({
+        id: s.id,
+        libelle: s.libelle,
+        formateur: s.formateur,
+        rejoindre:
+          inscription.statut !== "ABANDON" && creneauOuvert(c, maintenant)
+            ? `/parcours/${inscription.id}/emargement/${c.id}/rejoindre?salle=${encodeURIComponent(s.id)}`
+            : null,
+      })),
+      etat: etatCreneau(c, signes.has(c.id), reglages.fenetre, maintenant),
+      ...fenetreSignature(c, reglages.fenetre),
+      reunionOuvre: inscription.statut !== "ABANDON" && maintenant < fenetreReunion(c).ouvre ? fenetreReunion(c).ouvre : null,
       signeLe: signes.get(c.id) ?? null,
       href: `/parcours/${inscription.id}/emargement/${c.id}`,
     }));

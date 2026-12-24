@@ -1,4 +1,5 @@
 import "server-only";
+import { reunionsDuStagiaire } from "@/lib/qualiopi/salles";
 import { strToU8, type Zippable, zipSync } from "fflate";
 import { prisma } from "@/lib/db";
 import { pdfAttestation } from "@/lib/qualiopi/documents/attestation";
@@ -8,7 +9,7 @@ import { pdfConvocation } from "@/lib/qualiopi/documents/convocation";
 import { lireReglagesQualiopi } from "@/lib/qualiopi/organisme";
 import { type Cellule, csv } from "@/lib/qualiopi/documents/csv";
 import { activiteParJour, contexteInscription, contexteSession, evaluationAcquis } from "@/lib/qualiopi/documents/donnees";
-import { etatAbsence, pdfEmargement } from "@/lib/qualiopi/documents/emargement";
+import { etatAbsence, formateursDuCreneau, pdfEmargement } from "@/lib/qualiopi/documents/emargement";
 import { aujourdhuiIso, dureeTableur, euros, heure, jourCourt, jourCourtDate, jourLong, nomFichier } from "@/lib/qualiopi/documents/format";
 import { partiesParis } from "@/lib/heure-paris";
 import { pdfReleve } from "@/lib/qualiopi/documents/releve";
@@ -101,7 +102,7 @@ export async function dossierAudit(sessionId: string, maintenant = new Date()) {
       }
     }
     if (organisme.raisonSociale) {
-      const convocation = await pdfConvocation(ctx, infosConvocation, maintenant);
+      const convocation = await pdfConvocation(ctx, { ...infosConvocation, reunions: await reunionsDuStagiaire(ctx.inscription.id, new Date(0)) }, maintenant);
       pdf(`stagiaires/${dossier}/${convocation.fichier}`, convocation.buffer);
       pieces.push("convocation");
     }
@@ -203,6 +204,8 @@ export async function dossierAudit(sessionId: string, maintenant = new Date()) {
   const lignesEmargement: Cellule[][] = [];
   for (const c of session.creneaux) {
     const signatures = new Map(c.signatures.map((s) => [s.inscriptionId, s]));
+    const absences = new Map(c.absences.map((a) => [a.inscriptionId, a]));
+    const { signes, restants } = formateursDuCreneau(ctxSession, c);
     for (const i of session.inscriptions) {
       const s = signatures.get(i.id);
       lignesEmargement.push([
@@ -211,17 +214,35 @@ export async function dossierAudit(sessionId: string, maintenant = new Date()) {
         heureCsv(c.fin),
         c.intitule ?? c.evenement?.titre ?? "",
         i.user.name,
-        s ? "Présent" : etatAbsence(i, c, maintenant),
+        s ? "Présent" : etatAbsence(i, c, absences.get(i.id), maintenant),
+        s ? "" : absences.get(i.id)?.motif,
         dateHeure(s?.signeLe),
+        s ? (s.mode === "LIEN" ? "Lien ou QR code" : "Espace du stagiaire") : "",
         s?.empreinte,
-        c.formateurNom ?? session.formateurNom,
-        dateHeure(c.formateurSigneLe),
+        signes.map((f) => `${f.nomSigne} (${dateHeure(f.signeLe)})`).join(" ; "),
+        restants.join(" ; "),
       ]);
     }
   }
   texte(
     "emargement.csv",
-    csv(["Date", "Début", "Fin", "Intitulé", "Stagiaire", "Présence", "Signé le", "Empreinte SHA-256", "Formateur", "Formateur signé le"], lignesEmargement),
+    csv(
+      [
+        "Date",
+        "Début",
+        "Fin",
+        "Intitulé",
+        "Stagiaire",
+        "Présence",
+        "Motif de l’absence",
+        "Signé le",
+        "Signé depuis",
+        "Empreinte SHA-256",
+        "Signatures des formateurs",
+        "Formateurs sans signature",
+      ],
+      lignesEmargement,
+    ),
   );
 
   // ---------- Questionnaires ----------
@@ -319,7 +340,7 @@ export async function dossierAudit(sessionId: string, maintenant = new Date()) {
 
   // ---------- Intervenants de la session (indicateur 21) ----------
   const intervenants = await prisma.user.findMany({
-    where: { sessionsAnimees: { some: { id: sessionId } } },
+    where: { sessionsAnimees: { some: { sessionId } } },
     orderBy: { name: "asc" },
     select: {
       id: true,
@@ -335,7 +356,7 @@ export async function dossierAudit(sessionId: string, maintenant = new Date()) {
       prisma.reponseQuestionnaire.aggregate({
         _avg: { note: true },
         _count: { note: true },
-        where: { note: { not: null }, questionnaire: { type: "SATISFACTION_CHAUD" }, inscription: { session: { formateurs: { some: { id: i.id } } } } },
+        where: { note: { not: null }, questionnaire: { type: "SATISFACTION_CHAUD" }, inscription: { session: { formateurs: { some: { userId: i.id } } } } },
       }),
     ),
   );

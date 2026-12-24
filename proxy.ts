@@ -21,7 +21,7 @@ function cheminLisible(chemin: string) {
 
 // Pages publiques (app/(public)) : programme d'une formation et indicateurs de résultats (Qualiopi), vérification d'une
 // attestation éditée par un élève (numéro imprimé sur le PDF), lisibles sans session.
-const PUBLIQUES = /^\/(?:programme\/[^/]+|indicateurs|attestations\/[^/]+)\/?$/;
+const PUBLIQUES = /^\/(?:programme\/[^/]+|indicateurs|attestations\/[^/]+|emargement\/[^/]+)\/?$/;
 
 // Vérification optimiste : sans cookie de session, direction la connexion. La vraie vérification (session valide, rôle)
 // se fait côté serveur, près des données. Plusieurs organismes : avant tout, l'hôte doit être celui d'un organisme

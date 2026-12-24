@@ -15,11 +15,11 @@ import { TexteEnregistre } from "@/components/jury/texte-enregistre";
 import { CLE_SYNTHESE, type NoteClient, useNotesOptimistes } from "@/components/jury/use-note-optimiste";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { cardVariants } from "@/components/ui/card";
-import { calculerGrille, ECHELLE_JURY, type ValeurNote } from "@/lib/qualiopi/jury/calcul";
+import { type Bareme, calculerGrille, type ValeurNote } from "@/lib/qualiopi/jury/calcul";
 import { FINE } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
 
-// Grille de notation d'un passage (espace /jury) : les compétences et leurs critères (contrôle 0 / 1 / 2, observation,
+// Grille de notation d'un passage (espace /jury) : les compétences et leurs critères (note sur l'échelle de la grille, observation,
 // auto-évaluation du candidat en discret), la synthèse du jury, puis le résultat calculé en direct (calculerGrille, le
 // même calcul que le gel), la signature et l'absence du candidat. Tout s'enregistre aussitôt (use-note-optimiste.ts).
 // Dès 1 000 px de conteneur, le résultat vit dans une colonne de droite collée ; en dessous, il suit la synthèse et une
@@ -37,6 +37,7 @@ export function GrilleNotation({
   aujourdhui,
   miseEnSituation,
   competences,
+  bareme,
   notes: notesInitiales,
   autoEvaluation,
   synthese,
@@ -50,6 +51,7 @@ export function GrilleNotation({
   aujourdhui: string;
   miseEnSituation: string | null;
   competences: CompetenceAffichee[];
+  bareme: Bareme;
   notes: Record<string, NoteClient>;
   autoEvaluation: Partial<Record<string, ValeurNote>>;
   synthese: { texte: string; version: number };
@@ -74,7 +76,10 @@ export function GrilleNotation({
     moi,
     surFige,
   });
-  const resultat = useMemo(() => calculerGrille(competences, Object.fromEntries(Object.entries(notes).map(([id, n]) => [id, n.valeur]))), [competences, notes]);
+  const resultat = useMemo(
+    () => calculerGrille(competences, Object.fromEntries(Object.entries(notes).map(([id, n]) => [id, n.valeur])), bareme),
+    [bareme, competences, notes],
+  );
   const parCompetence = useMemo(() => new Map(resultat.competences.map((c) => [c.id, c])), [resultat]);
   const monSigneLe = jures.find((j) => j.userId === moi.id)?.signeLe ?? null;
   const premiereSignature = jures
@@ -85,7 +90,7 @@ export function GrilleNotation({
   return (
     <div className="grid gap-6 @min-[1000px]:grid-cols-[minmax(0,1fr)_320px] @min-[1000px]:items-start">
       <div className="grid min-w-0 gap-5">
-        <AnnonceTotaux r={resultat} />
+        <AnnonceTotaux r={resultat} objet={bareme.objet} />
 
         {figeeAilleurs ? (
           <Alert variant="attention" role="alert">
@@ -128,7 +133,7 @@ export function GrilleNotation({
 
         {lectureSeule ? null : (
           <p className="texte-meta flex flex-wrap gap-x-3.5 gap-y-1 text-ink-3">
-            {ECHELLE_JURY.map((e) => (
+            {bareme.echelle.map((e) => (
               <span key={e.valeur}>
                 <span className="donnee text-ink-2">{e.valeur}</span> {e.libelle}
               </span>
@@ -140,6 +145,7 @@ export function GrilleNotation({
           <CompetenceBloc
             key={c.id}
             competence={c}
+            echelle={bareme.echelle}
             resultat={parCompetence.get(c.id)}
             notes={notes}
             autoEvaluation={autoEvaluation}
@@ -175,7 +181,7 @@ export function GrilleNotation({
           />
         </section>
 
-        {lectureSeule ? null : <BarreCollante r={resultat} />}
+        {lectureSeule ? null : <BarreCollante r={resultat} objet={bareme.objet} />}
       </div>
 
       <aside className="grid gap-4 @min-[1000px]:sticky @min-[1000px]:top-4 @min-[1000px]:max-h-[calc(100dvh-2rem)] @min-[1000px]:overflow-y-auto">
@@ -183,13 +189,14 @@ export function GrilleNotation({
           <h2 id="resultat-titre" className="titre-carte text-ink">
             Résultat
           </h2>
-          <Totaux r={resultat} fige={fige} />
+          <Totaux r={resultat} objet={bareme.objet} fige={fige} />
           {absent ? null : (
             <SignerGrille
               passageId={passageId}
               candidat={candidat}
               moiNom={moi.nom}
               resultat={resultat}
+              objet={bareme.objet}
               statut={statut}
               fige={fige}
               monSigneLe={monSigneLe}

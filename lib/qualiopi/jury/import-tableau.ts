@@ -262,7 +262,7 @@ export const nouvelleGrilleSchema = z
   })
   .superRefine((g, ctx) => {
     if ((g.certificationType === "RNCP" || g.certificationType === "RS") && g.certificationCode && !/^\d{1,10}$/.test(g.certificationCode))
-      ctx.addIssue({ code: "custom", path: ["certificationCode"], message: `Le numéro compte des chiffres seulement (ex.${FINE}: 41143).` });
+      ctx.addIssue({ code: "custom", path: ["certificationCode"], message: `Le numéro compte des chiffres seulement (ex.${FINE}: 12345).` });
   });
 
 export type EntreeNouvelleGrille = z.input<typeof nouvelleGrilleSchema>;

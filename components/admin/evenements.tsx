@@ -12,6 +12,7 @@ import type { TagAcces } from "@/components/admin/donner-acces";
 import { BoutonEntete } from "@/components/admin/entete-page";
 import { AvecRaccourci } from "@/components/raccourcis/avec-raccourci";
 import { useRaccourci } from "@/components/raccourcis/registre";
+import { allerALaSalleInvalide, EditeurSalles } from "@/components/admin/salles-reunion";
 import { SelecteurTags } from "@/components/selecteur-tags";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
@@ -113,6 +114,7 @@ export function BoutonNouvelEvenement({
               debut: "18:30",
               fin: "19:30",
               lienMeet: "",
+              salles: [],
               tags: tagInitial ? [tagInitial] : [],
               rediffusionLeconId: "",
             }}
@@ -453,7 +455,7 @@ function FormulaireEvenement({
   const erreur = (nom: keyof EvenementInput) => <FieldError match>{errors[nom]?.message}</FieldError>;
 
   return (
-    <form onSubmit={form.handleSubmit(envoyer)} noValidate className="contents">
+    <form onSubmit={form.handleSubmit(envoyer, allerALaSalleInvalide)} noValidate className="contents">
       <DialogHeader>
         <DialogTitle>{id ? "Modifier le live" : "Nouveau live"}</DialogTitle>
         <DialogDescription>{id ? "Les élèves voient le changement aussitôt" : "Il apparaît tout de suite chez les élèves"}</DialogDescription>
@@ -537,6 +539,20 @@ function FormulaireEvenement({
           <FieldDescription>Montré aux élèves 15{INSECABLE}min avant le début</FieldDescription>
           {erreur("lienMeet")}
         </Field>
+
+        <Controller
+          control={form.control}
+          name="salles"
+          render={({ field }) => (
+            <EditeurSalles
+              salles={field.value}
+              onChange={field.onChange}
+              nouvelle={(n) => ({ libelle: `Salle ${n + 1}`, url: "" })}
+              erreurs={errors.salles}
+              aide="Pour des groupes en parallèle"
+            />
+          )}
+        />
 
         <Field invalid={invalide("description")} className="gap-1.5">
           <FieldLabel>Description</FieldLabel>
