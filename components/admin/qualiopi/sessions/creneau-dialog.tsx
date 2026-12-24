@@ -19,7 +19,7 @@ import { InputGroup } from "@/components/ui/input-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TimeInput } from "@/components/ui/time-input";
 import { dateParis } from "@/lib/heure-paris";
-import { FINE, formaterNombre, INSECABLE } from "@/lib/typographie";
+import { FINE } from "@/lib/typographie";
 import type { creneauSchema } from "@/lib/validations/qualiopi";
 
 const ERREUR_RESEAU = "L’action n’a pas abouti. Vérifiez votre connexion puis réessayez.";
@@ -37,6 +37,7 @@ export function FormulaireCreneauDialog({
   stagiaires,
   valeurs,
   signatures = 0,
+  formateurASigne = false,
   horairesFiges = false,
   enregistrer,
   supprimer,
@@ -50,6 +51,7 @@ export function FormulaireCreneauDialog({
   stagiaires: PersonneChoix[];
   valeurs: FormulaireCreneau;
   signatures?: number;
+  formateurASigne?: boolean;
   // Créneau déjà signé, vu par un formateur référent : ses heures ne changent plus
   horairesFiges?: boolean;
   enregistrer: (creneau: z.input<typeof creneauSchema>) => Promise<{ ok: true } | { ok: false; erreur: string }>;
@@ -65,6 +67,25 @@ export function FormulaireCreneauDialog({
   const { errors, isSubmitting } = form.formState;
   const intitule = useWatch({ control: form.control, name: "intitule" });
   const choixLives = [{ value: SANS_LIVE, label: "Aucun live" }, ...(lives ?? []).map((l) => ({ value: l.id, label: l.libelle }))];
+
+  // Qui anime une salle anime le créneau (même règle au serveur, ecrireCreneau) : il s'ajoute à la liste dès qu'une salle
+  // le désigne, en sort si seule cette salle l'y avait mis, et ne s'en retire pas à la main.
+  const [ajoutes, setAjoutes] = useState<string[]>([]);
+  const [retenu, setRetenu] = useState<string | null>(null);
+  function suivreAnimateurs(animateurs: string[]) {
+    setRetenu(null);
+    const affectes = form.getValues("formateursIds").filter((f) => animateurs.includes(f) || !ajoutes.includes(f));
+    if (!affectes.length) return form.setValue("formateursIds", affectes);
+    const nouveaux = animateurs.filter((f) => !affectes.includes(f));
+    setAjoutes([...ajoutes, ...nouveaux]);
+    form.setValue("formateursIds", [...new Set([...affectes, ...nouveaux])]);
+  }
+  function garderAnimateurs(ids: string[]) {
+    const animateurs = form.getValues("salles").map((s) => s.formateurId);
+    const retire = ids.length ? form.getValues("formateursIds").find((f) => !ids.includes(f) && animateurs.includes(f)) : undefined;
+    setRetenu(retire ? (formateurs.find((f) => f.id === retire)?.nom ?? null) : null);
+    return retire ? [...ids, retire] : ids;
+  }
 
   async function envoyer(v: FormulaireCreneau) {
     setErreurServeur(null);
@@ -113,14 +134,12 @@ export function FormulaireCreneauDialog({
         <DialogDescription>Heure de Paris</DialogDescription>
       </DialogHeader>
       <DialogBody>
-        {signatures ? (
+        {signatures || formateurASigne ? (
           <Alert variant="attention">
             <CircleAlert strokeWidth={1.75} aria-hidden="true" />
             <AlertDescription>
-              {formaterNombre(signatures)}
-              {INSECABLE}
-              {signatures > 1 ? "stagiaires ont" : "stagiaire a"} déjà signé ce créneau{FINE}:{" "}
-              {horairesFiges ? "seule l’administration peut changer ses heures." : "ne changez ses heures que pour corriger une erreur de saisie."}
+              Ce créneau est déjà signé{FINE}:{" "}
+              {horairesFiges ? "seule l’administration peut changer sa date et ses heures." : "ne changez ses heures que pour corriger une erreur de saisie."}
             </AlertDescription>
           </Alert>
         ) : null}
@@ -131,7 +150,12 @@ export function FormulaireCreneauDialog({
               control={form.control}
               name="jour"
               render={({ field }) => (
-                <DatePicker timeZone="Europe/Paris" value={field.value || null} onValueChange={(v) => field.onChange(typeof v === "string" ? v : "")}>
+                <DatePicker
+                  disabled={horairesFiges}
+                  timeZone="Europe/Paris"
+                  value={field.value || null}
+                  onValueChange={(v) => field.onChange(typeof v === "string" ? v : "")}
+                >
                   <InputGroup className="pr-1">
                     <DatePickerInput onBlur={field.onBlur} />
                     <DatePickerTrigger />
@@ -147,7 +171,9 @@ export function FormulaireCreneauDialog({
             <Controller
               control={form.control}
               name="debut"
-              render={({ field }) => <TimeInput value={field.value || null} onValueChange={(v) => field.onChange(v ?? "")} onBlur={field.onBlur} />}
+              render={({ field }) => (
+                <TimeInput disabled={horairesFiges} value={field.value || null} onValueChange={(v) => field.onChange(v ?? "")} onBlur={field.onBlur} />
+              )}
             />
             <FieldError match>{errors.debut?.message}</FieldError>
           </Field>
@@ -156,7 +182,9 @@ export function FormulaireCreneauDialog({
             <Controller
               control={form.control}
               name="fin"
-              render={({ field }) => <TimeInput value={field.value || null} onValueChange={(v) => field.onChange(v ?? "")} onBlur={field.onBlur} />}
+              render={({ field }) => (
+                <TimeInput disabled={horairesFiges} value={field.value || null} onValueChange={(v) => field.onChange(v ?? "")} onBlur={field.onBlur} />
+              )}
             />
             <FieldError match>{errors.fin?.message}</FieldError>
           </Field>
@@ -173,9 +201,17 @@ export function FormulaireCreneauDialog({
             <Controller
               control={form.control}
               name="formateursIds"
-              render={({ field }) => <SelecteurFormateurs formateurs={formateurs} valeur={field.value} onChange={field.onChange} />}
+              render={({ field }) => (
+                <SelecteurFormateurs formateurs={formateurs} valeur={field.value} onChange={(ids) => field.onChange(garderAnimateurs(ids))} />
+              )}
             />
-            <FieldDescription>Sans choix{FINE}: tous ceux de la session</FieldDescription>
+            {retenu ? (
+              <p role="status" className="texte-meta font-medium text-warn-text">
+                {retenu} anime une salle{FINE}: changez d’abord la salle.
+              </p>
+            ) : (
+              <FieldDescription>Sans choix{FINE}: tous ceux de la session</FieldDescription>
+            )}
           </Field>
         ) : null}
         {lives ? (
@@ -208,7 +244,10 @@ export function FormulaireCreneauDialog({
           render={({ field }) => (
             <EditeurSalles
               salles={field.value}
-              onChange={field.onChange}
+              onChange={(salles) => {
+                field.onChange(salles);
+                suivreAnimateurs(salles.map((s) => s.formateurId).filter(Boolean));
+              }}
               nouvelle={(n) => ({ libelle: `Salle ${n}`, url: "", formateurId: "", inscriptions: [] })}
               erreurs={errors.salles}
               aide="Sans salle, le lien de la session sert"

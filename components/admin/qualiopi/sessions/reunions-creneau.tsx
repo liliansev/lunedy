@@ -1,5 +1,5 @@
 import { TriangleAlert, UserRound, Video } from "lucide-react";
-import { typographie } from "@/lib/typographie";
+import { FINE, INSECABLE, typographie } from "@/lib/typographie";
 
 // Salle d'un créneau, telle que la ligne la montre. `hote` : « meet.google.com » ; `qui` : formateur et stagiaires.
 export type SalleLigne = { id: string; libelle: string; url: string; hote: string; qui: string | null };
@@ -19,14 +19,14 @@ export function ReunionsCreneau({ animateurs, salles, alertes = [] }: { animateu
       {salles.length ? (
         <ul className="grid min-w-0 grid-cols-1 gap-1" aria-label="Salles de réunion">
           {salles.map((s) => (
-            <li key={s.id} className="flex min-w-0 items-start gap-1.5">
-              <Video className="mt-0.5 size-3.5 flex-none" strokeWidth={1.75} aria-hidden="true" />
+            <li key={s.id} className="flex min-w-0 items-start gap-1.5 pointer-coarse:min-h-11 pointer-coarse:items-center">
+              <Video className="mt-0.5 size-3.5 flex-none pointer-coarse:mt-0" strokeWidth={1.75} aria-hidden="true" />
               <span className="min-w-0 [overflow-wrap:anywhere]">
                 <a
                   href={s.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="relative inline-block cible-tactile font-medium text-accent-text hover:underline"
+                  className="inline-block font-medium text-accent-text hover:underline pointer-coarse:py-3"
                 >
                   {typographie(s.libelle)}
                   <span className="sr-only">, {s.hote} (nouvel onglet)</span>
@@ -47,11 +47,17 @@ export function ReunionsCreneau({ animateurs, salles, alertes = [] }: { animateu
   );
 }
 
+// « Inès Belkacem, Paul Fontaine et 3 autres »
+const listeCourte = (noms: string[], max = 4) => {
+  const reste = noms.length - max;
+  return reste > 1 ? `${noms.slice(0, max).join(", ")} et ${reste}${INSECABLE}autres` : noms.join(", ");
+};
+
 // Toutes les salles ont leurs stagiaires et certains inscrits n'y sont pas : ils ne verraient aucun lien
-export function alerteSansSalle(salles: { stagiaires: string[] }[], inscriptions: string[]) {
+export function alerteSansSalle(salles: { stagiaires: string[] }[], inscrits: { id: string; nom: string }[]) {
   if (!salles.length || salles.some((s) => !s.stagiaires.length)) return [];
-  const sans = inscriptions.filter((i) => !salles.some((s) => s.stagiaires.includes(i))).length;
-  return sans ? [`${sans} stagiaire${sans > 1 ? "s" : ""} sans salle de réunion`] : [];
+  const sans = inscrits.filter((i) => !salles.some((s) => s.stagiaires.includes(i.id))).map((i) => i.nom);
+  return sans.length ? [`Sans salle${FINE}: ${listeCourte(sans)}`] : [];
 }
 
 const hote = (url: string) => {
