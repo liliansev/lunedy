@@ -102,7 +102,7 @@ async function ListeTags({ searchParams }: { searchParams: ParamsTags }) {
                 <LigneTag
                   key={t.id}
                   cle={t.cle}
-                  className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b border-line px-4 py-3 transition-colors duration-150 ease-fil last:border-b-0 hover:bg-hover has-[a:focus-visible]:bg-hover @min-[560px]:grid-cols-[minmax(0,1fr)_auto_auto]"
+                  className="relative grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-1 border-b border-line px-4 py-3 transition-colors duration-150 ease-fil last:border-b-0 hover:bg-hover has-[a:focus-visible]:bg-hover @min-[560px]:gap-x-4"
                 >
                   <div className="col-start-1 row-start-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
                     <Link
@@ -115,19 +115,19 @@ async function ListeTags({ searchParams }: { searchParams: ParamsTags }) {
                     {t.archiveLe ? <Etat ton="neutre">{`Archivé le ${dateInsecable(JOUR.format(t.archiveLe))}`}</Etat> : null}
                   </div>
                   {/* Les élèves actifs (même compte que la page du groupe : élèves seulement, ni administrateur ni aperçu) */}
-                  <p className="texte-meta col-span-2 row-start-3 whitespace-nowrap text-ink-3 @min-[560px]:col-span-1 @min-[560px]:col-start-2 @min-[560px]:row-start-1 @min-[560px]:justify-self-end">
+                  <p className="texte-meta col-start-2 row-start-1 justify-self-end whitespace-nowrap text-ink-3">
                     <Link href={adresseEleves({ tag: t.cle, filtre: "actifs" })} className="cible-tactile relative underline-offset-3 hover:underline">
                       <span className="donnee text-ink-2">{formaterNombre(t.elevesActifs)}</span> élève{t.elevesActifs > 1 ? "s" : ""}
                     </Link>
                   </p>
-                  <div className="texte-meta col-span-2 row-start-2 flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 text-ink-3">
+                  <div className="texte-meta col-span-3 row-start-2 flex @min-[560px]:col-span-2 min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 text-ink-3">
                     <Ouvre
                       tag={t}
                       bouton={t.formations.length || t.evenements ? null : <BoutonFormationsTag tag={modifiable} formations={formations} autres={autres} />}
                     />
                     <Offres tag={t} />
                   </div>
-                  <div className="col-start-2 row-start-1 self-start @min-[560px]:col-start-3 @min-[560px]:row-span-2">
+                  <div className="col-start-3 row-start-1 self-start @min-[560px]:row-span-2">
                     <ActionsTag
                       tag={modifiable}
                       formations={formations}
