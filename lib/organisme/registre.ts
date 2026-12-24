@@ -20,6 +20,8 @@ export type Organisme = {
   nom: string;
   statut: StatutOrganisme;
   plan: string;
+  // Inscrits actifs du dernier mois compté (lib/inscrits-actifs.ts), sa taille pour la répartition entre processus
+  actifs: number;
   // URL de connexion à sa base, déchiffrée
   urlBase: string;
   hotes: string[];
@@ -54,11 +56,12 @@ const g = globalThis as unknown as { __registreOrganismes?: Etat };
 const etat: Etat = (g.__registreOrganismes ??= { parHote: new Map(), parId: new Map(), luLe: null });
 
 import { normaliserHote } from "@/lib/organisme/hotes";
+import { annoncerOrganismes } from "@/lib/organisme/repartition";
 
 export { normaliserHote };
 
 const estLocal = (hote: string) => hote === "localhost" || hote.endsWith(".localhost");
-export const urlDe = (hote: string) => (estLocal(hote) ? `http://${hote}:${process.env.PORT ?? "3000"}` : `https://${hote}`);
+export const urlDe = (hote: string) => (estLocal(hote) ? `http://${hote}:${process.env.PORT_PUBLIC ?? process.env.PORT ?? "3000"}` : `https://${hote}`);
 
 function pool() {
   etat.pool ??= new Pool({ connectionString: process.env.REGISTRE_DATABASE_URL, max: 2, idleTimeoutMillis: 30_000 });
@@ -71,6 +74,7 @@ type Ligne = {
   nom: string;
   statut: StatutOrganisme;
   plan: string;
+  actifs: number;
   url_base: string;
   marque: Record<string, unknown> | null;
   config: string | null;
@@ -79,7 +83,7 @@ type Ligne = {
 
 export async function lireRegistre() {
   const { rows } = await pool().query<Ligne>(`
-    select o.id, o.slug, o.nom, o.statut, o.plan, o.url_base, o.marque, o.config,
+    select o.id, o.slug, o.nom, o.statut, o.plan, o.actifs, o.url_base, o.marque, o.config,
            coalesce(json_agg(json_build_object('hote', h.hote, 'principal', h.principal)) filter (where h.hote is not null), '[]') as hotes
     from organisme o left join organisme_hote h on h.organisme_id = o.id
     group by o.id`);
@@ -113,6 +117,7 @@ export async function lireRegistre() {
       nom: l.nom,
       statut: l.statut,
       plan: l.plan,
+      actifs: l.actifs,
       urlBase,
       hotes: hotes.map((h) => h.hote),
       hotePrincipal: principal,
@@ -128,6 +133,7 @@ export async function lireRegistre() {
   etat.parHote = parHote;
   etat.parId = parId;
   etat.luLe = Date.now();
+  await annoncerOrganismes([...parId.values()].map(({ id, hotes, actifs }) => ({ id, hotes, actifs })));
   return parId.size;
 }
 
@@ -160,6 +166,13 @@ export const organismesActifs = () => [...etat.parId.values()].filter((o) => o.s
 
 // Organisme dont le compte Stripe relié par Connect est `compte` (webhook Connect)
 export const organismeParCompteStripe = (compte: string) => [...etat.parId.values()].find((o) => o.services.stripe?.compte === compte) ?? null;
+
+// Inscrits actifs de l'organisme courant (lib/inscrits-actifs.ts), écrits au registre s'ils ont changé : total de la
+// plateforme (scripts/orgs/offre.ts) et taille pour la répartition. Sans registre, rien à écrire.
+export async function ecrireActifs(organismeId: string, actifs: number) {
+  if (!modeMulti()) return;
+  await pool().query("update organisme set actifs = $1 where id = $2 and actifs <> $1", [actifs, organismeId]);
+}
 
 // Écrit des services d'un organisme (fusion clé par clé, `null` retire), sous verrou de ligne, puis relit le registre
 // pour que la requête suivante les voie. Sert à relier un compte Stripe depuis /admin/reglages.

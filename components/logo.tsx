@@ -28,19 +28,26 @@ export function GlypheLogo({ className }: { className?: string }) {
 
 // Logo : signe et nom de la marque (Inter 700, 19 px). `href` : l'accueil de l'espace (« / » pour l'élève, « /admin »
 // pour l'administration). `compact` : sous 520 px, le signe seul (barre haute) ; le nom reste lu par les lecteurs
-// d'écran.
-export function Logo({ className, avecMot = true, compact = false, href = "/" }: { className?: string; avecMot?: boolean; compact?: boolean; href?: string }) {
+// d'écran. Un nom plus long que la place se coupe ; `deuxLignes` (barre latérale) lui en laisse une seconde.
+type ProprietesLogo = { className?: string; avecMot?: boolean; compact?: boolean; deuxLignes?: boolean; href?: string };
+
+export function Logo({ className, avecMot = true, compact = false, deuxLignes = false, href = "/" }: ProprietesLogo) {
   const marque = useMarque();
   return (
     <Link
       href={href}
+      title={avecMot && !compact ? marque.nomCourt : undefined}
       className={cn(
-        "relative cible-tactile inline-flex items-center gap-2.5 rounded-md text-[1.1875rem] leading-none font-bold tracking-[-0.02em] whitespace-nowrap text-ink",
+        "relative cible-tactile inline-flex max-w-full min-w-0 items-center gap-2.5 rounded-md text-[1.1875rem] leading-tight font-bold tracking-[-0.02em] text-ink",
         className,
       )}
     >
       <GlypheLogo />
-      <span className={cn(!avecMot && "sr-only", avecMot && compact && "max-[519px]:sr-only")}>{marque.nomCourt}</span>
+      <span
+        className={cn("min-w-0", deuxLignes ? "line-clamp-2 wrap-break-word" : "truncate", !avecMot && "sr-only", avecMot && compact && "max-[519px]:sr-only")}
+      >
+        {marque.nomCourt}
+      </span>
     </Link>
   );
 }

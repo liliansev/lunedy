@@ -7,6 +7,8 @@ import { prisma } from "@/lib/db";
 import { envoiConfigure, envoyerEssaiExpediteur, ErreurEnvoi } from "@/lib/email";
 import { FONCTIONS, lireFonctionsJson } from "@/lib/fonctions-base";
 import { domaineEnvoi } from "@/lib/liens";
+import { organismeCourant } from "@/lib/organisme/contexte";
+import { horsOffre } from "@/lib/organisme/offre-hebergee";
 import { etiquetteReglages, lireReglagesEnBase } from "@/lib/reglages";
 import { utilisateurCourant } from "@/lib/session";
 import { FINE } from "@/lib/typographie";
@@ -251,6 +253,7 @@ export async function modifierFonction(entree: FonctionEntree): Promise<Resultat
   if (!admin) return REFUS;
   const { cle, active } = v.data;
   const libelle = FONCTIONS.find((f) => f.cle === cle)?.libelle ?? cle;
+  if (horsOffre(organismeCourant()).includes(cle)) return { ok: false, erreur: `La fonction ${libelle} n’est pas comprise dans votre offre.` };
   try {
     await prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('reglages:fonctions'))`;

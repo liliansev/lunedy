@@ -8,6 +8,7 @@ import { FormulaireSuggestion } from "@/components/eleve/aide/formulaire-suggest
 import { ContenuMarkdown } from "@/components/lecon/contenu-markdown";
 import { Card } from "@/components/ui/card";
 import { espacesDeLAccueil } from "@/lib/espace-offre";
+import { lireFonctions } from "@/lib/fonctions";
 import { lireReglages } from "@/lib/reglages";
 import { exigerUtilisateur } from "@/lib/session";
 
@@ -22,8 +23,9 @@ export const metadata: Metadata = { title: "Aide" };
 // phrase sous les titres : le titre suffit, l'aide du champ dit quoi proposer.
 export default async function PageAide() {
   const utilisateur = await exigerUtilisateur();
-  const [reglages, espaces] = await Promise.all([
+  const [reglages, fonctions, espaces] = await Promise.all([
     lireReglages(),
+    lireFonctions(),
     // En cas d'échec, le texte complet (la section de l'espace en plus) plutôt qu'une page qui ne s'affiche pas.
     espacesDeLAccueil(utilisateur.id).catch((erreur: unknown) => {
       console.error("[aide] espaces non lus", erreur);
@@ -39,9 +41,7 @@ export default async function PageAide() {
           puis le formulaire. */}
       <div className="grid items-start gap-carte @min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,19rem)]">
         <div className="min-w-0 [&_h2:first-child]:mt-0 @min-[900px]:col-start-1 @min-[900px]:row-start-1">
-          <ContenuMarkdown
-            source={reglages.aideMd ?? aideParDefaut(undefined, { espace: espaces === null || espaces.length > 0, lives: reglages.fonctions.lives })}
-          />
+          <ContenuMarkdown source={reglages.aideMd ?? aideParDefaut(undefined, { espace: espaces === null || espaces.length > 0, lives: fonctions.lives })} />
         </div>
 
         <aside aria-label="Contact" className="grid gap-4 @min-[900px]:col-start-2 @min-[900px]:row-span-2 @min-[900px]:row-start-1">
@@ -55,7 +55,7 @@ export default async function PageAide() {
           </Card>
           {/* Réclamation ou difficulté pendant la formation (indicateur 31 de Qualiopi, /reclamation), quand Qualiopi est
               allumé dans les réglages (Fonctions) */}
-          {reglages.fonctions.qualiopi ? (
+          {fonctions.qualiopi ? (
             <Card className="gap-2 px-5 py-4">
               <h2 className="titre-carte">Un souci pendant la formation</h2>
               <p className="texte-meta text-pretty text-ink-3">Une réclamation, une difficulté</p>
