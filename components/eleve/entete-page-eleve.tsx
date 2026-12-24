@@ -15,6 +15,7 @@ export function EntetePageEleve({
   chapo,
   meta,
   action,
+  compacte = false,
   titreId,
   className,
   children,
@@ -23,6 +24,8 @@ export function EntetePageEleve({
   chapo?: ReactNode;
   meta?: ReactNode;
   action?: ReactNode;
+  // Action réduite à son icône au téléphone : elle reste à droite du titre au lieu de prendre une ligne
+  compacte?: boolean;
   // Identifiant du h1 (aria-labelledby d'une section, focus après une action)
   titreId?: string;
   className?: string;
@@ -30,7 +33,7 @@ export function EntetePageEleve({
 }) {
   return (
     <header className={cn("grid gap-4", className)}>
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <div className={cn("flex items-end justify-between gap-x-6 gap-y-3", compacte ? "@max-[559px]:items-start" : "flex-wrap")}>
         <div className="grid min-w-0 flex-[1_1_20rem] justify-items-start gap-2 max-sm:gap-0.5">
           <h1 id={titreId} className="titre-page max-w-full text-balance break-words">
             {titre}
@@ -38,7 +41,7 @@ export function EntetePageEleve({
           {chapo ? <p className="max-w-texte text-pretty text-ink-2">{chapo}</p> : null}
           {meta ? <p className="texte-meta text-pretty text-ink-3">{meta}</p> : null}
         </div>
-        {action ? <div className="flex flex-wrap items-center gap-2">{action}</div> : null}
+        {action ? <div className={cn("flex flex-wrap items-center gap-2", compacte && "flex-none")}>{action}</div> : null}
       </div>
       {children}
     </header>

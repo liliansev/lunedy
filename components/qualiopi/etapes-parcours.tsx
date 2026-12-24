@@ -1,14 +1,24 @@
-import { ArrowRight, Check, Clock, Download } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Clock, Download, Video } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { heure } from "@/components/eleve/format";
 import { Etat } from "@/components/etat";
 import { Signature } from "@/components/icones";
-import { actionEtape, detailEtape, detailPassage, horaireCreneau, metaSession, STATUTS, TITRES_ETAPE } from "@/components/qualiopi/textes-parcours";
+import {
+  actionEtape,
+  detailEtape,
+  detailPassage,
+  horaireCourt,
+  horaireCreneau,
+  metaSession,
+  STATUTS,
+  TITRES_ETAPE,
+} from "@/components/qualiopi/textes-parcours";
 import { RejoindreCreneau } from "@/components/qualiopi/rejoindre-creneau";
 import { buttonVariants } from "@/components/ui/button";
 import { cardVariants } from "@/components/ui/card";
 import type { CreneauParcours, Etape, EtatEtape, EtatPassage, ParcoursInscription } from "@/lib/qualiopi/parcours";
-import { FINE, typographie } from "@/lib/typographie";
+import { FINE, INSECABLE, typographie } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
 
 // Parcours d'une inscription (page /parcours) : une carte par session, l'en-tête (formation, session, état), le bouton
@@ -45,7 +55,7 @@ function Repere({ etat }: { etat: EtatEtape | CreneauParcours["etat"] }) {
   return <span className="size-6 flex-none rounded-full border-[1.5px] border-control-line bg-surface" aria-hidden="true" />;
 }
 
-const LIGNE = "grid grid-cols-[24px_minmax(0,1fr)_auto] items-center gap-3 py-3";
+const LIGNE = "grid min-h-12 grid-cols-[24px_minmax(0,1fr)_auto] items-center gap-3 py-2";
 const LIGNE_LIEN = "anneau-dedans -mx-2 rounded-[10px] px-2 transition-colors duration-150 hover:bg-hover active:bg-hover";
 
 function Ligne({
@@ -104,13 +114,45 @@ const LU_PASSAGE: Record<EtatPassage, string> = {
   absent: "Absent",
 };
 
-function detailCreneau(c: CreneauParcours) {
-  const quoi = c.intitule ? typographie(c.intitule) : null;
-  const etat = c.etat === "signe" ? "Signé" : c.etat === "a_signer" ? "À signer maintenant" : c.etat === "manque" ? "Non signé" : "À venir";
-  return [quoi, etat].filter(Boolean).join(" · ");
+// Créneaux de l'étape Émargement : ceux qui restent d'abord ; les signés se comptent déjà dans le détail de l'étape et
+// se retrouvent en dessous, repliés. `toutes` : émargement fini, tous montrés.
+function Creneaux({ creneaux, toutes, enCours }: { creneaux: CreneauParcours[]; toutes: boolean; enCours: string | null }) {
+  // Le créneau en cours est déjà en tête de carte, avec sa salle et sa signature
+  const signes = toutes ? [] : creneaux.filter((c) => c.etat === "signe");
+  const restants = toutes ? creneaux : creneaux.filter((c) => c.etat !== "signe" && c.id !== enCours);
+  const liste = (lignes: CreneauParcours[], nom: string) => (
+    <ul className="grid" aria-label={nom}>
+      {lignes.map((c) => (
+        <li key={c.id}>
+          <Ligne
+            etat={c.etat}
+            titre={<span className="font-medium">{c.intitule ? typographie(c.intitule) : horaireCreneau(c)}</span>}
+            detail={[c.intitule ? horaireCourt(c) : null, LU_CRENEAU[c.etat]].filter(Boolean).join(" · ")}
+            href={c.etat === "a_venir" ? null : c.href}
+            lu={LU_CRENEAU[c.etat]}
+          />
+          <RejoindreCreneau creneau={c} className="pb-2.5 pl-9" />
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <div className="pb-1.5 pl-9">
+      {restants.length ? liste(restants, "Créneaux à émarger") : null}
+      {signes.length ? (
+        <details className="group/signes">
+          <summary className="anneau-dedans -mx-2 inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-[10px] px-2 text-sm font-medium text-ink-2 hover:text-ink [&::-webkit-details-marker]:hidden">
+            {signes.length > 1 ? "Créneaux signés" : "Créneau signé"}
+            <ChevronDown className="size-4 text-ink-3 transition-transform duration-150 group-open/signes:rotate-180" strokeWidth={1.75} aria-hidden="true" />
+          </summary>
+          {liste(signes, "Créneaux signés")}
+        </details>
+      ) : null}
+    </div>
+  );
 }
 
-function EtapeParcours({ etape, statut }: { etape: Etape; statut: ParcoursInscription["statut"] }) {
+function EtapeParcours({ etape, statut, enCours = null }: { etape: Etape; statut: ParcoursInscription["statut"]; enCours?: string | null }) {
   const titre =
     etape.cle === "documents" && statut === "ABANDON"
       ? "Certificat de réalisation"
@@ -145,22 +187,7 @@ function EtapeParcours({ etape, statut }: { etape: Etape; statut: ParcoursInscri
           ))}
         </ul>
       ) : null}
-      {etape.creneaux?.length ? (
-        <ul className="grid pb-2 pl-9" aria-label="Créneaux à émarger">
-          {etape.creneaux.map((c) => (
-            <li key={c.id}>
-              <Ligne
-                etat={c.etat}
-                titre={<span className="font-medium">{horaireCreneau(c)}</span>}
-                detail={detailCreneau(c)}
-                href={c.etat === "a_venir" ? null : c.href}
-                lu={LU_CRENEAU[c.etat]}
-              />
-              <RejoindreCreneau creneau={c} className="pb-3 pl-9" />
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      {etape.creneaux?.length ? <Creneaux creneaux={etape.creneaux} toutes={etape.etat === "faite"} enCours={enCours} /> : null}
       {etape.documents?.length ? (
         <div className="flex flex-wrap gap-2 pb-3 pl-9">
           {etape.documents.map((d) => (
@@ -199,33 +226,98 @@ export function ProchaineEtape({ parcours, principale = false, className }: { pa
   );
 }
 
+// Ce qui se passe maintenant : le créneau en cours, sa salle et sa signature, au même endroit
+function Maintenant({ creneau, principale }: { creneau: CreneauParcours; principale: boolean }) {
+  const salles = creneau.salles.filter((s) => s.rejoindre);
+  const seule = salles.length === 1 ? salles[0]! : null;
+  return (
+    <div className="grid gap-3 rounded-lg border border-line bg-surface-2 p-3.5">
+      <div className="grid gap-0.5">
+        <p className="text-[0.9375rem] leading-snug font-semibold text-ink">{creneau.intitule ? typographie(creneau.intitule) : "Votre créneau du jour"}</p>
+        <p className="texte-meta text-pretty text-ink-3">
+          {heure(creneau.debut)} à {heure(creneau.fin)}
+          {seule ? `, ${typographie(seule.libelle)}${seule.formateur ? ` avec ${seule.formateur}` : ""}` : null}
+        </p>
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        {salles.map((s) => (
+          <a
+            key={s.id}
+            href={s.rejoindre!}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(buttonVariants({ variant: principale ? "jaune" : "default" }), "min-w-0 px-3 last:odd:col-span-2")}
+          >
+            <Video data-icon="inline-start" strokeWidth={1.75} aria-hidden="true" />
+            <span className="min-w-0 truncate">{seule ? "Rejoindre" : typographie(s.libelle)}</span>
+            <span className="sr-only">{seule ? ` ${typographie(seule.libelle)}` : ", rejoindre"} (nouvel onglet)</span>
+          </a>
+        ))}
+        {creneau.etat === "a_signer" ? (
+          <Link href={creneau.href} className={cn(buttonVariants({ variant: "outline" }), "min-w-0 px-3 last:odd:col-span-2")}>
+            Signer
+          </Link>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+// Une formation : où elle en est, ce qui se passe maintenant ou la prochaine action, ce qui reste, et ce qui est fait,
+// replié. Le stagiaire ouvre cette page pour agir : ce qu'il a déjà fait ne prend pas la place.
 export function CarteParcours({ parcours, principale = false }: { parcours: ParcoursInscription; principale?: boolean }) {
   const statut = STATUTS[parcours.statut];
   const idTitre = `parcours-${parcours.id}`;
   const { enCours } = parcours;
+  const faites = parcours.etapes.filter((e) => e.etat === "faite");
+  const restantes = parcours.etapes.filter((e) => e.etat !== "faite");
+  // Tout est fait : rien à replier, la carte montre les étapes et leurs documents
+  const replier = restantes.length > 0 && faites.length > 1;
+  const visibles = replier ? restantes : parcours.etapes;
   return (
-    <section aria-labelledby={idTitre} className={cn(cardVariants(), "gap-0 px-5 pt-5 pb-4 sm:px-6")}>
-      <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
-        <div className="grid min-w-0 gap-1">
-          <h2 id={idTitre} className="titre-section text-balance">
+    <section aria-labelledby={idTitre} className={cn(cardVariants(), "gap-0 px-4 pt-4 pb-2 sm:px-6 sm:pt-5 sm:pb-3")}>
+      <header className="grid gap-1.5">
+        <div className="flex items-start justify-between gap-4">
+          <h2 id={idTitre} className="titre-carte min-w-0 text-pretty">
             {typographie(parcours.formation.titre)}
           </h2>
-          <p className="texte-meta text-pretty text-ink-3">
-            {typographie(parcours.session.nom)} · {metaSession(parcours.session)}
-          </p>
+          <Etat ton={statut.ton} className="flex-none pt-0.5">
+            {statut.texte}
+          </Etat>
         </div>
-        <Etat ton={statut.ton}>{statut.texte}</Etat>
+        <p className="texte-meta text-pretty text-ink-3">
+          {typographie(parcours.session.nom)} · {metaSession(parcours.session)}
+        </p>
       </header>
-      <div className="flex flex-wrap items-center gap-3 pt-4 pb-4">
-        <ProchaineEtape parcours={parcours} principale={principale} />
-        {/* Pendant le cours, rejoindre sa salle passe avant tout : l'action est aussi en tête de carte */}
-        {enCours ? <RejoindreCreneau creneau={enCours} principale /> : null}
+      <div className="grid gap-3 py-3.5">
+        {enCours ? (
+          <Maintenant creneau={enCours} principale={principale} />
+        ) : (
+          <ProchaineEtape parcours={parcours} principale={principale} className="justify-self-start" />
+        )}
       </div>
-      <ol className="grid border-t border-line" aria-label="Étapes du parcours">
-        {parcours.etapes.map((e) => (
-          <EtapeParcours key={e.cle} etape={e} statut={parcours.statut} />
+      <ol className="grid border-t border-line" aria-label={replier ? "Étapes qui restent" : "Étapes du parcours"}>
+        {visibles.map((e) => (
+          <EtapeParcours key={e.cle} etape={e} statut={parcours.statut} enCours={enCours?.id} />
         ))}
       </ol>
+      {replier ? (
+        <details className="group/faites border-t border-line">
+          <summary className="anneau-dedans -mx-2 flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-[10px] px-2 text-sm font-medium text-ink-2 hover:text-ink [&::-webkit-details-marker]:hidden">
+            <Repere etat="faite" />
+            <span className="flex-1">
+              {faites.length}
+              {INSECABLE}étapes faites
+            </span>
+            <ChevronDown className="size-4 text-ink-3 transition-transform duration-150 group-open/faites:rotate-180" strokeWidth={1.75} aria-hidden="true" />
+          </summary>
+          <ol className="grid border-t border-line" aria-label="Étapes faites">
+            {faites.map((e) => (
+              <EtapeParcours key={e.cle} etape={e} statut={parcours.statut} />
+            ))}
+          </ol>
+        </details>
+      ) : null}
     </section>
   );
 }

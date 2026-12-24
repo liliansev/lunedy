@@ -135,3 +135,9 @@ export function horaireCreneau(c: { debut: Date; fin: Date }) {
   const jour = dateLongue(c.debut);
   return `${jour.charAt(0).toUpperCase()}${jour.slice(1)}, ${heure(c.debut)} à ${heure(c.fin)}`;
 }
+
+// « jeu. 24 déc., 14:00 à 17:00 », sous l'intitulé d'un créneau : une ligne à 393 px avec son état
+export function horaireCourt(c: { debut: Date; fin: Date }) {
+  const jour = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", weekday: "short", day: "numeric", month: "short" }).format(c.debut);
+  return `${jour}, ${heure(c.debut)} à ${heure(c.fin)}`;
+}

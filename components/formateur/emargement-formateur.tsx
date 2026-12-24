@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, MonitorPlay, MoreHorizontal, PenLine, Plus, QrCode, Signature, UserX } from "lucide-react";
+import { ChevronRight, MoreHorizontal, PenLine, Plus, QrCode, Signature, UserX } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { enregistrerCreneauFormateur, lienSeance, noterAbsencesSeance, signerCreneau, supprimerCreneauFormateur } from "@/app/(formateur)/formateur/actions";
@@ -9,18 +9,17 @@ import { CellulePresence } from "@/components/admin/qualiopi/sessions/cellule-pr
 import { FormulaireCreneauDialog } from "@/components/admin/qualiopi/sessions/creneau-dialog";
 import { FenetreAbsences } from "@/components/admin/qualiopi/sessions/fenetre-absences";
 import { FenetreQr } from "@/components/admin/qualiopi/sessions/fenetre-qr";
-import { ReunionsCreneau, type SalleLigne } from "@/components/admin/qualiopi/sessions/reunions-creneau";
+import { LigneCreneau, ListeCreneaux, type MomentCreneau, PLACE_MENU, PLACE_SIGNER } from "@/components/admin/qualiopi/sessions/ligne-creneau";
+import type { SalleLigne } from "@/components/admin/qualiopi/sessions/reunions-creneau";
 import type { FormulaireCreneau } from "@/components/admin/qualiopi/sessions/schemas";
 import type { PersonneChoix } from "@/components/admin/qualiopi/sessions/selecteur-formateurs";
 import { SignatureFormateur } from "@/components/admin/qualiopi/sessions/signature-formateur";
-import { Etat } from "@/components/etat";
 import { EtatVide } from "@/components/etat-vide";
 import { cardVariants } from "@/components/ui/card";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Menu, MenuContent, MenuItem, MenuItemIcon, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import type { EtatAbsence } from "@/lib/qualiopi/emargement-regles";
-import { formaterNombre, typographie } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
 
 // Créneau tel que l'écrit le serveur (heure de Paris) pour l'espace formateur
@@ -46,8 +45,7 @@ export type CreneauFormateurLigne = {
   signatures: number;
   // Le créneau revient au compte connecté : il peut le signer
   aMoi: boolean;
-  // Formateurs affectés (vide : tous ceux de la session) et salles, liens toujours ouverts
-  animateurs: string[];
+  moment: MomentCreneau;
   salles: SalleLigne[];
   alertes: string[];
   valeurs: FormulaireCreneau;
@@ -102,57 +100,29 @@ export function EmargementFormateur({
           </Button>
         ) : null}
       </div>
-      <section aria-label="Créneaux" className={cn(cardVariants({ variant: "cadre" }), "dark:border-line-strong")}>
-        {creneaux.length ? (
-          <ul>
-            {creneaux.map((c) => (
-              <li key={c.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2 border-t border-line px-ligne py-3.5 first:border-t-0">
-                <div className="grid min-w-0 gap-1">
-                  <span className="text-sm font-semibold text-ink">
-                    <span className="donnee">{c.jour}</span> · <span className="donnee">{c.plage}</span>
-                    {c.intitule ? <span className="font-normal text-ink-2"> · {typographie(c.intitule)}</span> : null}
-                  </span>
-                  <span className="texte-meta flex flex-wrap items-center gap-x-3.5 gap-y-1 text-ink-3">
-                    <span>
-                      <span className="donnee text-ink-2">
-                        {formaterNombre(c.signatures)}/{formaterNombre(attendus(c))}
-                      </span>{" "}
-                      {attendus(c) > 1 ? "stagiaires ont signé" : "stagiaire a signé"}
-                    </span>
-                    {c.formateurs.map((f) => (
-                      <Etat key={f.id} ton="succes" detail={f.le}>
-                        Signé par {f.nom}
-                      </Etat>
-                    ))}
-                    {c.etat === "signe" ? (
-                      c.restants.length && (c.formateurs.length || (!c.aMoi && c.ouvert)) ? (
-                        <Etat ton="creux">Attend {c.restants.join(", ")}</Etat>
-                      ) : null
-                    ) : c.etat === "a_signer" ? (
-                      <Etat ton="attention">À signer maintenant</Etat>
-                    ) : c.etat === "a_venir" ? (
-                      <Etat ton="creux" detail={`dès ${c.ouvre}`}>
-                        Signature pas encore ouverte
-                      </Etat>
-                    ) : (
-                      // Même ton que la liste des sessions : un manque passé, que l'administration régularise
-                      <Etat ton="creux">Vous n’avez pas signé</Etat>
-                    )}
-                    {c.live ? (
-                      <span className="inline-flex min-w-0 items-center gap-1.5">
-                        <MonitorPlay className="size-3.5 flex-none" strokeWidth={1.75} aria-hidden="true" />
-                        <span className="min-w-0 truncate">{typographie(c.live)}</span>
-                      </span>
-                    ) : null}
-                  </span>
-                  <ReunionsCreneau animateurs={c.animateurs} salles={c.salles} alertes={c.alertes} />
-                </div>
-                {/* Au téléphone, « Signer » passe sous le créneau et le menu reste en haut à droite */}
-                <div className="flex items-center gap-1.5 max-[480px]:contents">
+      {creneaux.length ? (
+        <ListeCreneaux
+          creneaux={creneaux}
+          ligne={(c) => (
+            <LigneCreneau
+              jour={c.jour}
+              debut={c.valeurs.debut}
+              fin={c.valeurs.fin}
+              intitule={c.intitule}
+              live={c.live}
+              moment={c.moment}
+              animateurs={[...c.formateurs, ...c.restants.map((nomRestant) => ({ id: nomRestant, nom: nomRestant, le: null }))]}
+              signatures={c.signatures}
+              attendus={attendus(c)}
+              salles={c.salles}
+              alertes={c.alertes}
+              onModifier={organise ? () => setEdite(c) : undefined}
+              actions={
+                <>
                   {c.peutSigner ? (
                     <Button
                       size="sm"
-                      className="max-[480px]:col-span-full max-[480px]:row-start-2 max-[480px]:justify-self-start"
+                      className={PLACE_SIGNER}
                       variant={c.etat === "a_signer" ? undefined : "outline"}
                       onClick={() => setFenetre({ type: "signer", creneau: c })}
                       aria-label={`Signer le créneau du ${c.jour}, ${c.plage}`}
@@ -163,14 +133,7 @@ export function EmargementFormateur({
                   ) : null}
                   <Menu>
                     <MenuTrigger
-                      render={
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          className="max-[480px]:col-start-2 max-[480px]:row-start-1"
-                          aria-label={`Actions pour le créneau du ${c.jour}, ${c.plage}`}
-                        />
-                      }
+                      render={<Button variant="ghost" size="icon-sm" className={PLACE_MENU} aria-label={`Actions pour le créneau du ${c.jour}, ${c.plage}`} />}
                     >
                       <MoreHorizontal strokeWidth={1.75} aria-hidden="true" />
                     </MenuTrigger>
@@ -202,32 +165,35 @@ export function EmargementFormateur({
                       ) : null}
                     </MenuContent>
                   </Menu>
-                </div>
-                {stagiaires.length && c.ouvert ? (
-                  <details className="group/signes col-span-full @min-[640px]:hidden">
-                    <summary className="anneau-dedans -mx-2 inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-md px-2 text-sm font-medium text-ink-2 hover:text-ink [&::-webkit-details-marker]:hidden">
-                      <ChevronRight className="size-4 transition-transform duration-150 group-open/signes:rotate-90" strokeWidth={1.75} aria-hidden="true" />
-                      Qui a signé
-                    </summary>
-                    <ul className="mt-1 grid rounded-lg border border-line" aria-label={`Signatures du ${c.jour}, ${c.plage}`}>
-                      {stagiaires.map((st) => (
-                        <li key={st.id} className="flex items-center justify-between gap-3 border-t border-line px-3 py-2.5 first:border-t-0">
-                          <span className="min-w-0 truncate text-sm">{st.nom}</span>
-                          <Cellule stagiaire={st} creneau={c} />
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        ) : (
+                </>
+              }
+            >
+              {stagiaires.length && c.ouvert ? (
+                <details className="group/signes mt-3 @min-[640px]:hidden">
+                  <summary className="anneau-dedans -mx-2 inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-md px-2 text-sm font-medium text-ink-2 hover:text-ink [&::-webkit-details-marker]:hidden">
+                    <ChevronRight className="size-4 transition-transform duration-150 group-open/signes:rotate-90" strokeWidth={1.75} aria-hidden="true" />
+                    Qui a signé
+                  </summary>
+                  <ul className="mt-1 grid rounded-lg border border-line" aria-label={`Signatures du ${c.jour}, ${c.plage}`}>
+                    {stagiaires.map((st) => (
+                      <li key={st.id} className="flex items-center justify-between gap-3 border-t border-line px-3 py-2.5 first:border-t-0">
+                        <span className="min-w-0 truncate text-sm">{st.nom}</span>
+                        <Cellule stagiaire={st} creneau={c} />
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ) : null}
+            </LigneCreneau>
+          )}
+        />
+      ) : (
+        <section aria-label="Créneaux" className={cn(cardVariants({ variant: "cadre" }), "dark:border-line-strong")}>
           <EtatVide Icone={Signature} titre="Aucun créneau à émarger" className="py-8">
             {organise ? "Ajoutez le premier créneau" : "L’organisme les ajoute à la session"}
           </EtatVide>
-        )}
-      </section>
+        </section>
+      )}
 
       {creneaux.length && stagiaires.length ? <Grille creneaux={creneaux} stagiaires={stagiaires} /> : null}
 

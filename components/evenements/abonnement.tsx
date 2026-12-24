@@ -196,9 +196,9 @@ export function BoutonAbonnement({ adresse }: { adresse: string }) {
   const [ouvert, setOuvert] = useState(false);
   return (
     <>
-      <Button variant="outline" onClick={() => setOuvert(true)}>
+      <Button variant="outline" className="@max-[559px]:size-11 @max-[559px]:p-0" onClick={() => setOuvert(true)}>
         <CalendarSync strokeWidth={1.75} aria-hidden="true" />
-        Ajouter à mon agenda
+        <span className="@max-[559px]:sr-only">Ajouter à mon agenda</span>
       </Button>
       <FenetreAbonnement adresse={adresse} ouvert={ouvert} onOuvertChange={setOuvert} />
     </>
