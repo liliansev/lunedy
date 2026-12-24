@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { abby } from "../../lib/facturation/abby";
 import { type Acces, type Adaptateur, type Brouillon, EchecOutil, type NatureEchec } from "../../lib/facturation/appel";
 import { type InscriptionAFacturer, lireAdresse, repartirPayeurs } from "../../lib/facturation/payeurs";
-import { FICHES, type Outil } from "../../lib/facturation/outils";
+import { FICHES, type Outil, OUTILS_PROPOSES } from "../../lib/facturation/outils";
 import { pennylane } from "../../lib/facturation/pennylane";
 import { qonto } from "../../lib/facturation/qonto";
 import { choisirTaxe, sellsy } from "../../lib/facturation/sellsy";
@@ -120,6 +120,9 @@ async function lancer() {
     assert.deepEqual(payeurs[0]!.manques, ["tarif", "raison sociale", "SIRET", "adresse avec code postal"]);
     assert.deepEqual(payeurs[2]!.manques, ["nom de famille"]);
   });
+
+  // Un outil de plus à l'écran : l'essayer d'abord sur un compte de test chez lui, puis changer cette ligne
+  await cas("outils proposés : seulement ceux essayés chez l'éditeur", () => assert.deepEqual([...OUTILS_PROPOSES], ["QONTO"]));
 
   await cas("clé : espace refusé, Qonto et Sellsy demandent un identifiant et une clé secrète", () => {
     const valide = (outil: string, identifiant: string, cle: string) => relierSchema.safeParse({ outil, identifiant, cle }).success;

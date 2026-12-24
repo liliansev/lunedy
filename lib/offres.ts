@@ -64,7 +64,7 @@ function retourApresPaiement() {
 // Refus à montrer tel quel sur la page de l'offre.
 export class ErreurVente extends Error {}
 
-const SANS_CLE = `Vente indisponible${FINE}: aucune clé Stripe n’est configurée sur ce serveur (STRIPE_SECRET_KEY).`;
+const SANS_CLE = `Vente indisponible${FINE}: aucune clé de paiement n’est configurée sur ce serveur (CREEM_API_KEY ou STRIPE_SECRET_KEY).`;
 const SANS_CLE_CREEM = `Vente indisponible${FINE}: aucune clé Creem n’est configurée sur ce serveur (CREEM_API_KEY).`;
 const SANS_CLE_CREEM_TEST = `Vente de test indisponible${FINE}: aucune clé du mode test de Creem n’est configurée sur ce serveur (CREEM_API_KEY_TEST).`;
 // Offre de test : la clé du mode test ; sinon, celle du mode réel (lib/creem.ts).

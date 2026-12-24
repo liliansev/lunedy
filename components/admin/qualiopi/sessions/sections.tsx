@@ -5,7 +5,7 @@ import { BoutonRelancer } from "@/components/admin/qualiopi/sessions/suivi";
 import { EtatVide } from "@/components/etat-vide";
 import { Badge } from "@/components/ui/badge";
 import { cardVariants } from "@/components/ui/card";
-import { ilYa } from "@/lib/date-relative";
+import { auJourPres, ilYa } from "@/lib/date-relative";
 import type { BlocSatisfaction, RelanceLue, StagiaireSession } from "@/lib/qualiopi/sessions";
 import { evaluationsDe } from "@/lib/qualiopi/sessions";
 import { JOURS_SANS_ACTIVITE, type StagiaireARelancer } from "@/lib/qualiopi/suivi";
@@ -66,7 +66,9 @@ export function SectionSuivi({
                           {s.nom}
                         </Link>
                         <span className="texte-meta text-ink-3">
-                          {s.derniereActivite ? `Dernière activité ${ilYa(s.derniereActivite, maintenant)}` : "Aucune activité"}
+                          {s.derniereActivite
+                            ? `Dernière activité ${ilYa(s.derniereActivite, maintenant, { precise: !auJourPres(s.derniereActivite) })}`
+                            : "Aucune activité"}
                           {s.derniereRelance ? ` · relancé ${ilYa(s.derniereRelance, maintenant)}` : ""}
                           {s.adresseFictive ? " · adresse fictive, aucun envoi possible" : ""}
                         </span>

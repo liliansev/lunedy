@@ -170,6 +170,8 @@ export function ModuleConstructeur({
   ouvert,
   onOuvertChange,
   onDeplacer,
+  nouveau,
+  onNomme,
 }: {
   formationId: string;
   module: ModuleConstruit;
@@ -182,6 +184,9 @@ export function ModuleConstructeur({
   ouvert: boolean;
   onOuvertChange: (ouvert: boolean) => void;
   onDeplacer: (sens: -1 | 1) => void;
+  // Module tout juste ajouté : son titre prend le focus
+  nouveau: boolean;
+  onNomme: () => void;
 }) {
   const { suivre } = useEnregistrement();
   const programme = useProgramme();
@@ -204,7 +209,8 @@ export function ModuleConstructeur({
   const [masquees, setMasquees] = useState<ReadonlySet<string>>(new Set());
   // Leçons en cours d'ajout : une ligne en attente, puis le titre de la nouvelle leçon prend le focus
   const [ajouts, setAjouts] = useState<{ cle: string; type: TypeLecon; id?: string }[]>([]);
-  const aFocaliser = useRef<string | null>(null);
+  const aRetirer = useRef<string | null>(null);
+  const [aRenommer, setARenommer] = useState<string | null>(null);
   const lecons = affiches.filter((l) => !masquees.has(l.id));
   const ids = module.lecons.map((l) => l.id);
   const listeIds = ids.join();
@@ -213,17 +219,12 @@ export function ModuleConstructeur({
   const aPreparer = lecons.filter((l) => l.aFaire).length;
   const pretes = lecons.filter(prete).length;
 
-  // La page rechargée montre la leçon ajoutée : sa ligne en attente s'efface, son titre prend le focus.
+  // La page rechargée montre la leçon ajoutée : sa ligne en attente s'efface, son titre s'ouvre à la saisie (`aRenommer`).
   useEffect(() => {
-    const id = aFocaliser.current;
+    const id = aRetirer.current;
     if (!id || !listeIds.split(",").includes(id)) return;
-    aFocaliser.current = null;
+    aRetirer.current = null;
     setAjouts((a) => a.filter((x) => x.id !== id));
-    const champ = document.getElementById(`titre-lecon-${id}`);
-    if (champ instanceof HTMLTextAreaElement) {
-      champ.focus();
-      champ.select();
-    }
   }, [listeIds]);
 
   async function ajouter(type: TypeLecon) {
@@ -232,7 +233,8 @@ export function ModuleConstructeur({
     onOuvertChange(true);
     const r = await suivre(() => ajouterLecon({ moduleId: module.id, type }));
     if (r?.ok) {
-      aFocaliser.current = r.donnees.id;
+      aRetirer.current = r.donnees.id;
+      setARenommer(r.donnees.id);
       setAjouts((a) => a.map((x) => (x.cle === cle ? { ...x, id: r.donnees.id } : x)));
     } else setAjouts((a) => a.filter((x) => x.cle !== cle));
   }
@@ -390,8 +392,11 @@ export function ModuleConstructeur({
                 libelle={`Titre du ${designation}`}
                 cle={`module:${module.id}`}
                 enregistrer={(titre) => renommerModule({ id: module.id, titre })}
-                autoFocus={renommage}
-                onFin={() => setRenommage(false)}
+                autoFocus={renommage || nouveau}
+                onFin={() => {
+                  setRenommage(false);
+                  if (nouveau) onNomme();
+                }}
                 className="titre-module min-h-0 py-0.5 focus:relative focus:z-20 pointer-coarse:pointer-events-none focus:pointer-events-auto @min-[760px]:max-w-[560px]"
               />
             </div>
@@ -597,6 +602,8 @@ export function ModuleConstructeur({
                       derniere={i === nb - 1}
                       onDeplacer={(sens) => deplacerLeconOptimiste(lecon.id, sens)}
                       onSupprimer={() => supprimer(lecon.id)}
+                      nouvelle={aRenommer === lecon.id}
+                      onNommee={() => setARenommer(null)}
                     />
                   ) : null;
                 }),
@@ -725,6 +732,8 @@ function LigneLecon({
   derniere,
   onDeplacer,
   onSupprimer,
+  nouvelle,
+  onNommee,
 }: {
   formationId: string;
   moduleId: string;
@@ -734,6 +743,9 @@ function LigneLecon({
   derniere: boolean;
   onDeplacer: (sens: -1 | 1) => void;
   onSupprimer: () => void;
+  // Leçon tout juste ajoutée : son titre s'ouvre à la saisie, sans passer par « Renommer »
+  nouvelle: boolean;
+  onNommee: () => void;
 }) {
   const router = useRouter();
   const { suivre } = useEnregistrement();
@@ -815,7 +827,7 @@ function LigneLecon({
       </span>
       <IconeType type={lecon.type} className="hidden @min-[600px]:grid" />
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5">
-        {renommage ? (
+        {renommage || nouvelle ? (
           <TitreSurPlace
             id={`titre-lecon-${lecon.id}`}
             valeur={lecon.titre}
@@ -823,7 +835,10 @@ function LigneLecon({
             cle={`lecon:${lecon.id}`}
             enregistrer={(titre) => renommerLecon({ id: lecon.id, titre })}
             autoFocus
-            onFin={() => setRenommage(false)}
+            onFin={() => {
+              setRenommage(false);
+              if (nouvelle) onNommee();
+            }}
             className="relative z-10 min-w-0 flex-1 text-sm pointer-coarse:text-[0.9375rem]"
           />
         ) : (
