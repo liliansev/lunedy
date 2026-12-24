@@ -1,0 +1,251 @@
+---
+import { euros, PREMIER_PRIX } from "@/donnees/offres";
+import { ACTION, LIEN_DEMO } from "@/donnees/site";
+
+const jours = [
+  { nom: "mardi", couleur: "bleu" },
+  { nom: "mercredi", couleur: "vert" },
+  { nom: "jeudi", couleur: "rose" },
+  { nom: "vendredi", couleur: "lilas" },
+];
+const journee = [
+  ["9 h", "Émargement"],
+  ["9 h 15", "Cadrer le besoin"],
+  ["11 h", "Atelier en groupe"],
+  ["14 h", "Émargement"],
+  ["14 h 15", "Passer à la pratique"],
+  ["17 h", "Feuilles complètes"],
+];
+---
+
+<section class="appel sur-violet" id="demo" aria-labelledby="titre-appel">
+  <div class="cadre dedans">
+    <div class="propos">
+      <h2 id="titre-appel">Lundi, votre formation commence ici</h2>
+      <p class="chapo">Montrez-nous une de vos formations. Nous la regardons ensemble dans Lunedy, et vous repartez avec votre prix.</p>
+      <a class="bouton bouton-jaune" href={LIEN_DEMO} data-action>{ACTION}</a>
+      <p class="frein">Dès {euros(PREMIER_PRIX)} HT par mois, sans engagement.</p>
+    </div>
+    <div class="semaine" aria-hidden="true" data-semaine>
+      <div class="lundi">
+        <p class="jour" data-prochain-lundi>Lundi</p>
+        <ul>
+          {
+            journee.map(([heure, quoi]) => (
+              <li>
+                <span>{heure}</span>
+                {quoi}
+              </li>
+            ))
+          }
+        </ul>
+        <div class="paraphe">
+          <svg data-paraphe></svg>
+          <p>Votre signature, tracée plus haut</p>
+        </div>
+      </div>
+      {
+        jours.map((j) => (
+          <div class="autre" style={`--couleur:var(--${j.couleur})`}>
+            <span>{j.nom}</span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .appel {
+    overflow: hidden;
+  }
+
+  .dedans {
+    display: grid;
+    gap: 48px;
+    padding-top: var(--section);
+  }
+
+  h2 {
+    font-size: clamp(1.5rem, 1.1rem + 2.4vw, 3.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+
+  .chapo {
+    max-width: 32rem;
+    color: var(--sur-violet-2);
+  }
+
+  .bouton {
+    margin-top: 28px;
+  }
+
+  .frein {
+    margin-top: 12px;
+    color: var(--sur-violet-2);
+    font-size: var(--t-petit);
+  }
+
+  /* Cinq cahiers, un par jour : celui de lundi est ouvert */
+  .semaine {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(4, clamp(18px, 6%, 64px));
+    align-items: end;
+    gap: clamp(8px, 1.4vw, 18px);
+    height: 368px;
+  }
+
+  .lundi {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 20px 20px 16px;
+    border-radius: var(--coin) var(--coin) 0 0;
+    background: var(--jaune);
+    color: var(--encre);
+  }
+
+  .jour {
+    margin-bottom: 12px;
+    font: 700 1.4375rem / 1.2 var(--titres);
+    letter-spacing: -0.01em;
+  }
+
+  .jour:first-letter {
+    text-transform: uppercase;
+  }
+
+  /* Les lignes se partagent la hauteur du cahier */
+  .lundi ul {
+    display: grid;
+    flex: 1;
+    grid-auto-rows: 1fr;
+  }
+
+  .lundi li {
+    display: grid;
+    grid-template-columns: 3.75rem 1fr;
+    align-items: center;
+    padding-block: 4px;
+    border-top: 1px solid rgb(35 25 66 / 0.2);
+    font-size: var(--t-petit);
+    line-height: 1.4;
+  }
+
+  .lundi li span {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* La fin de journée laisse la place à la signature, si le visiteur a signé la feuille du haut */
+  .semaine:not([data-signee]) .paraphe,
+  .semaine[data-signee] li:nth-child(n + 5) {
+    display: none;
+  }
+
+  .paraphe svg {
+    width: 100%;
+    height: 72px;
+    overflow: visible;
+  }
+
+  .paraphe :global(path) {
+    fill: none;
+    stroke: var(--violet);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .paraphe p {
+    padding-top: 8px;
+    border-top: 1px solid var(--encre);
+    font-size: var(--t-petit);
+  }
+
+  .autre {
+    display: flex;
+    align-items: center;
+    height: 72%;
+    padding-top: 16px;
+    border-radius: clamp(9px, 1.3vw, 16px) clamp(9px, 1.3vw, 16px) 0 0;
+    background: var(--couleur);
+    color: var(--encre);
+    font-weight: 600;
+    font-size: clamp(0.8125rem, 0.7rem + 0.5vw, 1rem);
+    line-height: 1;
+    writing-mode: vertical-rl;
+  }
+
+  .autre span {
+    display: block;
+  }
+
+  .autre span:first-letter {
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 479px) {
+    .lundi {
+      padding-inline: 16px 14px;
+    }
+
+    .jour {
+      font-size: 1.3125rem;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .dedans {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: 64px;
+    }
+
+    .propos {
+      padding-bottom: var(--section);
+    }
+
+    .semaine {
+      align-self: end;
+      height: 440px;
+    }
+
+    .lundi {
+      padding: 26px 28px 28px;
+    }
+
+    .lundi li {
+      grid-template-columns: 4.75rem 1fr;
+      font-size: 1rem;
+    }
+
+    .paraphe svg {
+      height: 112px;
+    }
+  }
+</style>
+
+<script>
+  import { lireTrace } from "@/scripts/signature";
+  import { prochainLundi } from "@/lib/lundi";
+
+  document.querySelector("[data-prochain-lundi]")!.textContent = prochainLundi();
+
+  // La signature tracée en haut de page revient ici, sur la case de lundi
+  const dessin = document.querySelector<SVGSVGElement>("[data-paraphe]")!;
+  const semaine = document.querySelector("[data-semaine]")!;
+  document.addEventListener("signature", () => {
+    const trace = lireTrace();
+    semaine.toggleAttribute("data-signee", !!trace);
+    dessin.replaceChildren(
+      ...(trace?.traits ?? []).map((d) => {
+        const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        p.setAttribute("d", d);
+        return p;
+      }),
+    );
+    if (trace) dessin.setAttribute("viewBox", `0 0 ${trace.l} ${trace.h}`);
+  });
+</script>

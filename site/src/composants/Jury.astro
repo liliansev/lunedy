@@ -1,0 +1,410 @@
+---
+import { Image } from "astro:assets";
+import { GRILLE } from "@/donnees/jury";
+import { PERSONNAGES } from "@/donnees/personnages";
+import { bilanCompetence, decisionBloc, LIBELLES_NOTES } from "@/lib/jury";
+import Signature from "./Signature.astro";
+
+const { yanis, odile } = PERSONNAGES;
+const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
+---
+
+<section class="section jury" id="jury" aria-labelledby="titre-jury">
+  <div class="cadre deux">
+    <header>
+      <h2 id="titre-jury"><span>Le jury note,</span> <span>la décision se calcule</span></h2>
+      <p class="chapo">
+        Il reste deux critères à {odile.prenom}. Notez-les à sa place : le total et la décision se calculent sous vos yeux.
+      </p>
+    </header>
+
+    <div class="feuille" data-grille>
+      <div class="tete-grille">
+        <Image src={yanis.portrait} alt="" width={112} height={112} loading="lazy" />
+        <div>
+          <p class="titre">Grille d'évaluation</p>
+          <p class="candidat">{yanis.nom}, candidat</p>
+        </div>
+        <ol class="aide" start="0">
+          {
+            LIBELLES_NOTES.map((l, n) => (
+              <li>
+                <strong>{n}</strong> <span class="entier">{l.toLowerCase()}</span>
+                <span class="bref">{l.toLowerCase().replace("partiellement acquis", "en partie")}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      {
+        GRILLE.map((c, i) => {
+          const b = bilanCompetence(c.criteres.map((k) => k.note));
+          return (
+            <section class="competence" data-competence>
+              <header>
+                <h3>{c.competence}</h3>
+                <p data-bilan>
+                  {b.score} sur {b.max}, seuil {b.seuil}
+                </p>
+              </header>
+              {c.criteres.map((k, j) => (
+                <fieldset class:list={["critere", k.note === null && "a-noter"]}>
+                  <legend>{k.texte}</legend>
+                  <div class="notes">
+                    {LIBELLES_NOTES.map((l, n) => (
+                      <label>
+                        <input type="radio" name={`critere-${i}-${j}`} value={n} checked={k.note === n} aria-label={`${n}, ${l}`} />
+                        <span aria-hidden="true">{n}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              ))}
+            </section>
+          );
+        })
+      }
+
+      <div class="decision" data-decision data-etat={depart.etat}>
+        <p role="status" data-verdict>{depart.texte}</p>
+        <div class="signe">
+          <Signature de="odile" />
+          <span>{odile.nom}, {odile.role.toLowerCase()}</span>
+        </div>
+      </div>
+    </div>
+
+    <ul>
+      <li>Plusieurs jurés par épreuve, chacun avec sa grille</li>
+      <li>Échelle de notes, seuils et règle de décision : chaque grille se règle</li>
+      <li>La grille signée sort en PDF</li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .jury {
+    background: var(--bleu);
+  }
+
+  .deux {
+    display: grid;
+    gap: 40px;
+  }
+
+  h2 span {
+    display: inline-block;
+  }
+
+  .chapo {
+    color: var(--encre-2);
+  }
+
+  ul {
+    align-self: start;
+    border-top: 1px solid rgb(35 25 66 / 0.24);
+  }
+
+  ul li {
+    padding-block: 12px;
+    border-bottom: 1px solid rgb(35 25 66 / 0.24);
+  }
+
+  .feuille {
+    overflow: hidden;
+    background: var(--papier);
+    border-radius: var(--coin);
+    box-shadow:
+      0 1px 1px rgb(35 25 66 / 0.1),
+      0 16px 32px -20px rgb(35 25 66 / 0.45);
+  }
+
+  .tete-grille {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 14px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--filet-appui);
+  }
+
+  .tete-grille img {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--coin-tuile);
+    background: var(--rose);
+  }
+
+  .titre {
+    font: 700 1.4375rem / 1.2 var(--titres);
+    letter-spacing: -0.01em;
+  }
+
+  .candidat {
+    color: var(--encre-2);
+    font-size: var(--t-petit);
+  }
+
+  .competence header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 16px;
+    padding: 16px 20px 8px;
+  }
+
+  h3 {
+    font-size: 1.1875rem;
+  }
+
+  .competence header p {
+    flex: none;
+    font-size: var(--t-petit);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .critere {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 16px;
+    padding: 6px 20px;
+    border-bottom: 1px solid var(--filet);
+  }
+
+  .critere legend {
+    float: left;
+    padding: 0;
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  .a-noter {
+    background: var(--lavande);
+  }
+
+  .a-noter legend {
+    font-weight: 600;
+  }
+
+  .notes {
+    display: flex;
+  }
+
+  .notes label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-left: -1.5px;
+    border: 1.5px solid var(--contour);
+    background: var(--papier);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .notes label:first-child {
+    border-radius: var(--coin-champ) 0 0 var(--coin-champ);
+  }
+
+  .notes label:last-child {
+    border-radius: 0 var(--coin-champ) var(--coin-champ) 0;
+  }
+
+  .notes input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .a-noter .notes label {
+    border-color: var(--violet-trait);
+  }
+
+  .notes label:hover {
+    background: var(--voile);
+  }
+
+  /* La note est entourée au stylo violet, comme sur une grille papier */
+  .notes label:has(:checked)::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border: 2.5px solid var(--violet-trait);
+    border-radius: 50%;
+    transform: rotate(-12deg) scaleX(1.06);
+  }
+
+  .notes label:has(:checked) {
+    color: var(--violet-trait);
+  }
+
+  .notes label:has(:focus-visible) {
+    z-index: 1;
+    outline: 3px solid var(--violet-trait);
+    outline-offset: 2px;
+  }
+
+  .decision {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 16px;
+    min-height: 104px;
+    padding: 16px 20px;
+    background: var(--lavande-2);
+    transition: background-color 200ms ease;
+  }
+
+  .decision > p {
+    font: 700 1.375rem / 1.25 var(--titres);
+    letter-spacing: -0.01em;
+  }
+
+  .decision[data-etat="validee"] {
+    background: var(--vert);
+  }
+
+  .decision[data-etat="non-validee"] {
+    background: var(--orange);
+  }
+
+  .signe {
+    display: grid;
+    justify-items: center;
+    width: 148px;
+    padding: 8px 10px;
+    border-radius: var(--coin-tuile);
+    background: var(--papier);
+    color: var(--encre-2);
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .signe :global(svg) {
+    width: 120px;
+    height: 44px;
+  }
+
+  .decision[data-etat="en-cours"] .signe {
+    visibility: hidden;
+  }
+
+  .decision[data-etat="en-cours"] :global(path) {
+    animation: none;
+  }
+
+  .aide {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 16px;
+    margin-left: auto;
+    color: var(--encre-2);
+    font-size: 0.875rem;
+  }
+
+  .bref {
+    display: none;
+  }
+
+  .aide strong {
+    color: var(--violet-trait);
+  }
+
+  @media (max-width: 479px) {
+    .critere,
+    .competence header,
+    .tete-grille,
+    .decision {
+      padding-inline: 16px;
+    }
+
+    .aide {
+      margin-left: 0;
+      gap: 4px 8px;
+      white-space: nowrap;
+    }
+
+    .critere {
+      gap: 12px;
+    }
+
+    .decision {
+      grid-template-columns: 1fr;
+    }
+
+    .decision[data-etat="en-cours"] {
+      min-height: 0;
+    }
+
+    .decision[data-etat="en-cours"] .signe {
+      display: none;
+    }
+  }
+
+  @media (max-width: 359px) {
+    h3 {
+      font-size: 1.0625rem;
+    }
+
+    .competence header {
+      gap: 0 8px;
+    }
+
+    .entier {
+      display: none;
+    }
+
+    .bref {
+      display: inline;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .deux {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      grid-template-rows: 1fr auto auto 1fr;
+      gap: 0 72px;
+    }
+
+    .deux > header {
+      grid-row: 2;
+    }
+
+    .deux > ul {
+      grid-area: 3 / 1;
+      margin-top: 32px;
+    }
+
+    .feuille {
+      grid-area: 1 / 2 / 5 / 3;
+    }
+  }
+</style>
+
+<script>
+  import { bilanCompetence, decisionBloc, type Note } from "@/lib/jury";
+  import { typo } from "@/lib/typo";
+
+  const grille = document.querySelector<HTMLElement>("[data-grille]");
+  grille?.addEventListener("change", () => {
+    const competences = [...grille.querySelectorAll<HTMLElement>("[data-competence]")];
+    const notes = competences.map((c) =>
+      [...c.querySelectorAll("fieldset")].map((f) => {
+        const choisie = f.querySelector<HTMLInputElement>(":checked");
+        return choisie ? (Number(choisie.value) as Note) : null;
+      }),
+    );
+    competences.forEach((c, i) => {
+      const b = bilanCompetence(notes[i]!);
+      c.querySelector("[data-bilan]")!.textContent = `${b.score} sur ${b.max}, seuil ${b.seuil}`;
+    });
+    const verdict = decisionBloc(notes);
+    grille.querySelector<HTMLElement>("[data-decision]")!.dataset.etat = verdict.etat;
+    grille.querySelector("[data-verdict]")!.textContent = typo(verdict.texte);
+  });
+</script>

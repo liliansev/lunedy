@@ -1,0 +1,115 @@
+---
+import lecon from "@/assets/ecrans/lecon.webp";
+import leconMobile from "@/assets/ecrans/lecon-mobile.webp";
+import suivi from "@/assets/ecrans/suivi.webp";
+import suiviMobile from "@/assets/ecrans/suivi-mobile.webp";
+import vitrine from "@/assets/ecrans/vitrine.webp";
+import vitrineMobile from "@/assets/ecrans/vitrine-mobile.webp";
+import Ecran from "./Ecran.astro";
+---
+
+<section class="section" id="cours" aria-labelledby="titre-cours">
+  <div class="cadre">
+    <header class="tete">
+      <h2 id="titre-cours">Vos cours, de la page de vente à l'attestation</h2>
+      <p class="chapo">Certifié ou non, c'est la même base : vous vendez, vous enseignez, vous suivez.</p>
+    </header>
+
+    <div class="grille">
+      <article class="vendre">
+        <div class="texte">
+          <h3>Vendez votre formation</h3>
+          <p>Chaque offre a sa page, avec son programme, son prix et ses places restantes.</p>
+          <p>Vos stagiaires paient en une ou plusieurs fois, avec Stripe ou Creem. Leur accès s'ouvre tout seul.</p>
+        </div>
+        <Ecran
+          couleur="lilas"
+          image={vitrine}
+          mobile={vitrineMobile}
+          telephone={1023}
+          alt="Page de vente d'une formation dans Lunedy : ce qu'elle contient, son prix en une ou trois fois, à qui elle s'adresse."
+          tailles="(min-width: 1280px) 584px, 46vw"
+        />
+      </article>
+      <article>
+        <div class="texte">
+          <h3>Enseignez comme vous voulez</h3>
+          <p>Vidéo, texte, quiz corrigé, check-list, livrable que vous corrigez. Dans l'ordre que vous fixez, ou au choix de chacun.</p>
+        </div>
+        <Ecran
+          couleur="rose"
+          image={lecon}
+          mobile={leconMobile}
+          telephone={1023}
+          alt="Une leçon écrite dans Lunedy : le titre, la consigne et les points à retenir, sans rien autour."
+          tailles="(min-width: 1280px) 580px, 46vw"
+        />
+      </article>
+      <article>
+        <div class="texte">
+          <h3>Voyez où ça décroche</h3>
+          <p>Chaque leçon montre combien la terminent. Une automatisation écrit à ceux qui ne sont pas revenus.</p>
+        </div>
+        <Ecran
+          couleur="rose"
+          image={suivi}
+          mobile={suiviMobile}
+          telephone={1023}
+          alt="Statistiques d'une formation dans Lunedy : la part des élèves qui terminent chaque leçon, et celle où ils décrochent le plus."
+          tailles="(min-width: 1280px) 580px, 46vw"
+        />
+      </article>
+    </div>
+
+    <p class="fin">Une fois tout terminé, chacun télécharge son attestation de fin, à votre nom.</p>
+  </div>
+</section>
+
+<style>
+  .grille {
+    display: grid;
+    gap: 56px 32px;
+  }
+
+  h3 {
+    margin-bottom: 10px;
+  }
+
+  article p {
+    max-width: 34rem;
+    color: var(--encre-2);
+  }
+
+  article p + p {
+    margin-top: 10px;
+  }
+
+  article {
+    display: grid;
+    align-content: start;
+    gap: 22px;
+  }
+
+  .fin {
+    margin-top: 56px;
+    padding-top: 24px;
+    border-top: 1px solid var(--filet-appui);
+    font-size: var(--t-chapo);
+    line-height: 1.5;
+  }
+
+  /* La page de vente, plus haute, fait face aux deux autres écrans */
+  @media (min-width: 640px) {
+    .grille {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    article > :global(.couverture) {
+      order: -1;
+    }
+
+    .vendre {
+      grid-row: 1 / 3;
+    }
+  }
+</style>

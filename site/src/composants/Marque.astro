@@ -1,0 +1,25 @@
+---
+// La même marque que dans l'application : l'initiale à l'encre sur un carré jaune. À refaire si le nom change.
+---
+
+<span class="marque">
+  <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+    <rect width="32" height="32" rx="9.5" fill="var(--soleil)"></rect>
+    <path fill="var(--encre)" d="M20.440 22.800H12.160V9.200H15.080V21.080L14.340 19.990H20.440Z"></path>
+  </svg>
+  Lunedy
+</span>
+
+<style>
+  .marque {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font: 700 1.5rem / 1 var(--titres);
+    letter-spacing: -0.01em;
+  }
+
+  svg {
+    flex: none;
+  }
+</style>

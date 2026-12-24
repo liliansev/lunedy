@@ -1,0 +1,134 @@
+---
+import documents from "@/assets/ecrans/documents.webp";
+import { ETAPES } from "@/donnees/session";
+import Ecran from "./Ecran.astro";
+---
+
+<section class="section section-fond" id="session" aria-labelledby="titre-session">
+  <div class="cadre">
+    <header class="tete tete-double">
+      <h2 id="titre-session">Avec Qualiopi, chaque session garde ses preuves au fil des jours</h2>
+      <p class="chapo">Vous formez. Lunedy range ce que l'auditeur demandera, à la date où cela se passe.</p>
+    </header>
+
+    <div class="deux">
+      <ol class="cahier">
+        {
+          ETAPES.map((e) => (
+            <li>
+              <p class="quand">{e.quand}</p>
+              <div class="quoi">
+                <h3>{e.titre}</h3>
+                <p>{e.texte}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="piece">
+        <Ecran
+          couleur="menthe"
+          image={documents}
+          mobile={documents}
+          alt="Documents d'une session dans Lunedy : la feuille d'émargement, le dossier d'audit, puis les documents de chaque stagiaire à télécharger."
+          tailles="(min-width: 1280px) 520px, (min-width: 1024px) 43vw, 480px"
+        />
+        <p>L'écran Documents d'une session.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .deux {
+    display: grid;
+    gap: 40px;
+  }
+
+  /* Un cahier ouvert : la couverture dépasse, la date dans la marge, la ligne rose, le reste à droite */
+  .cahier {
+    border: 10px solid var(--menthe);
+    border-radius: var(--coin-panneau);
+    background: var(--papier);
+  }
+
+  li {
+    position: relative;
+    padding: 18px 20px 20px 24px;
+  }
+
+  li + li {
+    border-top: 1px solid var(--filet);
+  }
+
+  li::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 8px;
+    width: 2px;
+    background: var(--rose);
+  }
+
+  .quand {
+    color: var(--violet);
+    font-weight: 600;
+    font-size: var(--t-petit);
+  }
+
+  h3 {
+    font-size: 1.25rem;
+  }
+
+  .quoi p {
+    margin-top: 4px;
+    color: var(--encre-2);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  /* Une capture de téléphone : agrandie au-delà, elle écraserait le cahier */
+  .piece {
+    width: 100%;
+    max-width: 480px;
+    margin-inline: auto;
+  }
+
+  .piece p {
+    margin-top: 12px;
+    color: var(--encre-2);
+    font-size: var(--t-petit);
+  }
+
+  @media (min-width: 640px) {
+    li {
+      display: grid;
+      grid-template-columns: 116px 1fr;
+      gap: 44px;
+      padding: 22px 28px 24px 24px;
+    }
+
+    li::before {
+      left: 162px;
+    }
+
+    .quand {
+      padding-top: 2px;
+      text-align: right;
+      line-height: 1.35;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .deux {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 56px;
+      align-items: start;
+    }
+
+    .piece {
+      max-width: none;
+      position: sticky;
+      top: 96px;
+    }
+  }
+</style>
