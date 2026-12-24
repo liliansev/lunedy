@@ -1,0 +1,63 @@
+# Types, lint, puis un achat rejoué de bout en bout (compilation, migrations, paiement, accès, e-mail, première leçon).
+# Tout est fictif : base jetable, faux services, aucun secret du dépôt.
+name: Vérifications
+
+on:
+  pull_request:
+    paths-ignore: ["**.md", "docs/**", "site/**"]
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**", "site/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verifications-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  application:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # prisma.config.ts lit DATABASE_URL dès l'installation : une valeur factice suffit (comme dans le Dockerfile).
+      DATABASE_URL: postgresql://construction:construction@127.0.0.1:1/construction
+      SKIP_ENV_VALIDATION: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: essai
+        ports: ["127.0.0.1:5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Version de pnpm : champ packageManager de package.json.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Les types de routes (PageProps, RouteContext) n'existent pas dans un dépôt neuf : Next les écrit d'abord.
+      - name: Types
+        run: pnpm next typegen && pnpm typecheck
+
+      - run: pnpm lint
+
+      - name: Calculs du jury
+        run: pnpm exec tsx scripts/qa/jury-calcul.ts && pnpm exec tsx scripts/qa/jury-creneaux.ts
+
+      - name: Achat de bout en bout
+        run: pnpm test:achat
+        env:
+          ESSAI_POSTGRES_URL: postgresql://postgres:essai@127.0.0.1:5432/postgres

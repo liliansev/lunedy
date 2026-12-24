@@ -1,0 +1,369 @@
+import { ArrowLeft } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { EntetePage } from "@/components/admin/entete-page";
+import { type EpreuveVue, OngletJury, type PassageVue } from "@/components/admin/qualiopi/jury/onglet-jury";
+import { type CreneauLigne, Emargement } from "@/components/admin/qualiopi/sessions/emargement";
+import { MenuSession } from "@/components/admin/qualiopi/sessions/fenetre-session";
+import { heure, heures as ecrireHeures, jourAvecAnnee, jourCourt, jourSemaine, periode, plageHoraire } from "@/components/admin/qualiopi/sessions/format";
+import { OngletsSession } from "@/components/admin/qualiopi/sessions/onglets";
+import { SectionDocuments, SectionEvaluations, SectionSatisfaction, SectionSuivi } from "@/components/admin/qualiopi/sessions/sections";
+import { SqueletteSession } from "@/components/admin/qualiopi/sessions/squelettes";
+import { type LigneStagiaire, ListeStagiaires } from "@/components/admin/qualiopi/sessions/stagiaires";
+import { ilYa } from "@/lib/date-relative";
+import { prisma } from "@/lib/db";
+import { adresseSansEnvoi } from "@/lib/email";
+import { partiesParis } from "@/lib/heure-paris";
+import { type EpreuveSession, epreuvesDeSession, grillesProposees, juresChoix, type PassageAdmin } from "@/lib/qualiopi/jury/epreuves";
+import { detailSession, formateursChoix, formationsChoix, livesChoix, satisfactionDe } from "@/lib/qualiopi/sessions";
+import { stagiairesSansActivite } from "@/lib/qualiopi/suivi";
+import { exigerAdmin, utilisateurCourant } from "@/lib/session";
+import { typographie } from "@/lib/typographie";
+import { premier } from "@/lib/validations/eleves";
+import { LIBELLES_MODALITE, modeleConvention } from "@/lib/validations/qualiopi";
+
+export async function generateMetadata({ params }: PageProps<"/admin/sessions/[id]">): Promise<Metadata> {
+  const utilisateur = await utilisateurCourant();
+  if (utilisateur?.role !== "ADMIN") return { title: "Session" };
+  const { id } = await params;
+  const session = await prisma.sessionFormation.findUnique({ where: { id }, select: { nom: true } });
+  if (!session) notFound();
+  return { title: `${session.nom} · Session` };
+}
+
+// Pastilles des questionnaires d'un stagiaire : un mot par questionnaire attendu
+const PASTILLE = {
+  BESOINS: "Besoins",
+  EVALUATION: { ENTREE: "Entrée", SORTIE: "Sortie" },
+  SATISFACTION_CHAUD: "À chaud",
+  SATISFACTION_FROID: "À froid",
+} as const;
+
+// Valeur de l'en-tête qui porte un lien : la ligne tronque, et rognerait la zone de toucher du lien ; elle est rembourrée au doigt.
+const DD_LIEN = "min-w-0 truncate pointer-coarse:-my-3.5 pointer-coarse:py-3.5";
+const ONGLETS = ["stagiaires", "emargement", "jury", "suivi", "evaluations", "satisfaction", "documents"] as const;
+
+// Une ligne du planning du jury, textes écrits ici en heure de Paris ; `aVenir` lu après connection()
+function vuePassage(p: PassageAdmin, maintenant: Date): PassageVue {
+  const debut = p.debut ? partiesParis(p.debut) : null;
+  return {
+    id: p.id,
+    nom: p.nom,
+    email: p.email,
+    fictif: adresseSansEnvoi(p.email),
+    abandon: p.abandon,
+    rang: p.rang,
+    jour: debut?.jour ?? null,
+    jourLibelle: p.debut ? jourSemaine(p.debut) : null,
+    debut: debut?.heure ?? null,
+    fin: p.fin ? partiesParis(p.fin).heure : null,
+    statut: p.statut,
+    reporteDepuis: p.reporteDepuis ? `${jourAvecAnnee(p.reporteDepuis)} à ${heure(p.reporteDepuis)}` : null,
+    invitation: p.invitationEnvoyeeLe ? `le ${jourCourt(p.invitationEnvoyeeLe)}` : null,
+    livrable: p.livrableRecuLe !== null,
+    livrableLe: p.livrableRecuLe ? `Reçu le ${jourCourt(p.livrableRecuLe)}` : null,
+    fige: p.figeLe !== null,
+    figeLe: p.figeLe ? `le ${jourCourt(p.figeLe)}` : null,
+    resultat: p.resultat
+      ? {
+          score: `${p.resultat.scoreTotal}/${p.resultat.scoreMax}`,
+          competences: `${p.resultat.competencesValidees}/${p.resultat.competencesTotal}`,
+          decision: p.resultat.decision,
+        }
+      : null,
+    candidatSigne: p.candidatSigneLe !== null,
+    notesSaisies: p.notesSaisies,
+    aVenir: p.debut !== null && p.debut > maintenant,
+    jures: p.jures.map((j) => ({ userId: j.userId, nom: j.nom, role: j.role, signe: j.signeLe !== null })),
+  };
+}
+
+function vueEpreuve(e: EpreuveSession, inscrits: string[], maintenant: Date): EpreuveVue {
+  const dans = new Set(e.passages.map((p) => p.inscriptionId));
+  return {
+    id: e.id,
+    titre: e.titre,
+    grille: e.grille,
+    modalite: e.modalite,
+    lieu: e.lieu,
+    lienVisio: e.lienVisio,
+    dureePresentationMin: e.dureePresentationMin,
+    dureeQuestionsMin: e.dureeQuestionsMin,
+    dureeCreneauMin: e.dureeCreneauMin,
+    transitionMin: e.transitionMin,
+    figee: e.figee,
+    passages: e.passages.map((p) => vuePassage(p, maintenant)),
+    manquants: inscrits.filter((id) => !dans.has(id)).length,
+    invitations: Object.fromEntries(e.invitations.map((i) => [i.userId, `le ${jourCourt(i.le)}`])),
+    valeurs: {
+      grilleId: e.grille.id,
+      intitule: e.intitule ?? "",
+      modalite: e.modalite,
+      lieu: e.lieu ?? "",
+      lienVisio: e.lienVisio ?? "",
+      dureePresentationMin: e.dureePresentationMin,
+      dureeQuestionsMin: e.dureeQuestionsMin,
+    },
+  };
+}
+
+export default function PageSession({ params, searchParams }: PageProps<"/admin/sessions/[id]">) {
+  return (
+    <main className="grid mx-auto w-full max-w-page-fiche content-start gap-5 px-4 py-contenu sm:px-5">
+      <Link href="/admin/sessions" className="cible-tactile relative inline-flex w-fit items-center gap-2 text-sm text-ink-2 transition-colors hover:text-ink">
+        <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
+        Sessions
+      </Link>
+      <Suspense fallback={<SqueletteSession />}>
+        <Session params={params} searchParams={searchParams} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]">) {
+  await exigerAdmin();
+  await connection();
+  const [{ id }, recherche] = await Promise.all([params, searchParams]);
+  const [s, formations, lives, aRelancer, comptes, epreuves, grilles, jures] = await Promise.all([
+    detailSession(id),
+    formationsChoix(),
+    livesChoix(),
+    stagiairesSansActivite(id),
+    formateursChoix(),
+    epreuvesDeSession(id),
+    grillesProposees(id),
+    juresChoix(),
+  ]);
+  if (!s) notFound();
+  // Choix des formateurs : les comptes FORMATEUR et ADMIN, plus ceux déjà confiés (même s'ils ont perdu ce rôle, pour les retirer)
+  const formateurs = [
+    ...comptes.map((c) => ({ id: c.id, nom: c.name, email: c.email, admin: c.role === "ADMIN" })),
+    ...s.formateurs.filter((f) => !comptes.some((c) => c.id === f.id)),
+  ];
+  const maintenant = new Date();
+  const jour = (d: Date | null) => (d ? partiesParis(d).jour : null);
+
+  const lignes: LigneStagiaire[] = s.stagiaires.map((st) => ({
+    id: st.id,
+    userId: st.user.id,
+    nom: st.user.name,
+    email: st.user.email,
+    statut: st.statut,
+    financement: st.financement,
+    numeroDossier: st.numeroDossier,
+    entreprise: st.entreprise,
+    entreeLe: jour(st.entreeLe),
+    sortieLe: jour(st.sortieLe),
+    motifSortie: st.motifSortie,
+    besoinsAdaptation: st.besoinsAdaptation,
+    heuresSaisies: st.heuresSaisies,
+    heuresCalculees: st.heures ? Math.round((st.heures.distanceSecondes + st.heures.creneauxSecondes) / 900) / 4 : null,
+    heures: st.heures?.heures ?? null,
+    saisie: st.heures?.saisie ?? false,
+    progression: st.progression,
+    derniereActivite: st.derniereActivite ? `Activité ${ilYa(st.derniereActivite, maintenant)}` : null,
+    accesActif: st.accesActif,
+    questionnaires: st.questionnaires.map((q) => ({
+      cle: `${q.type}-${q.moment}`,
+      libelle: q.type === "EVALUATION" ? PASTILLE.EVALUATION[q.moment === "SORTIE" ? "SORTIE" : "ENTREE"] : PASTILLE[q.type],
+      rempli: q.rempli,
+    })),
+    typeStagiaire: st.typeStagiaire,
+    tarifCentimes: st.tarifCentimes,
+    entrepriseSiret: st.entrepriseSiret,
+    entrepriseAdresse: st.entrepriseAdresse,
+    entrepriseContact: st.entrepriseContact,
+    modele: modeleConvention(st),
+    conventionEditeeLe: st.conventionEditeeLe ? `le ${jourAvecAnnee(st.conventionEditeeLe)}` : null,
+    convocationEnvoyeeLe: st.convocationEnvoyeeLe ? `le ${jourAvecAnnee(st.convocationEnvoyeeLe)}` : null,
+  }));
+
+  const creneaux: CreneauLigne[] = s.creneaux.map((c) => {
+    const p = partiesParis(c.debut);
+    return {
+      id: c.id,
+      jour: jourSemaine(c.debut),
+      plage: plageHoraire(c.debut, c.fin),
+      intitule: c.intitule,
+      live: c.evenement?.titre ?? null,
+      formateurNom: c.formateurNom,
+      formateurSigneLe: c.formateurSigneLe ? `${jourAvecAnnee(c.formateurSigneLe)} à ${heure(c.formateurSigneLe)}` : null,
+      commence: c.debut <= maintenant,
+      signatures: c.signatures,
+      valeurs: { jour: p.jour, debut: p.heure, fin: partiesParis(c.fin).heure, intitule: c.intitule ?? "", evenementId: c.evenement?.id ?? "" },
+    };
+  });
+
+  const debut = partiesParis(s.debut);
+  const fin = partiesParis(s.fin);
+  const valeursSession = {
+    formationId: s.formation.id,
+    nom: s.nom,
+    jourDebut: debut.jour,
+    heureDebut: debut.heure,
+    jourFin: fin.jour,
+    heureFin: fin.heure,
+    modalite: s.modalite,
+    lieu: s.lieu ?? "",
+    dureeHeures: s.dureeHeures === null ? "" : String(s.dureeHeures).replace(".", ","),
+    formateurNom: s.formateurNom ?? "",
+    formateursIds: s.formateurs.map((f) => f.id),
+    horaires: s.horaires ?? "",
+    lienVisio: s.lienVisio ?? "",
+    notes: s.notes ?? "",
+  };
+
+  const demande = premier(recherche.onglet);
+  const initial = ONGLETS.find((o) => o === demande) ?? "stagiaires";
+  const satisfaction = satisfactionDe(s.stagiaires);
+  // Compteur d'Émargement : ce qui attend (créneau commencé que le formateur n'a pas signé), comme Suivi
+  const aSigner = s.creneaux.filter((c) => !c.formateurSigneLe && c.debut <= maintenant).length;
+  // Jury : les inscrits (sans les abandons) que chaque épreuve n'a pas encore, et les passages qui attendent un horaire
+  const inscritsActifs = s.stagiaires.filter((st) => st.statut !== "ABANDON").map((st) => st.id);
+  const vuesEpreuves = epreuves.map((e) => vueEpreuve(e, inscritsActifs, maintenant));
+  const sansHoraire = epreuves.reduce((n, e) => n + e.passages.filter((p) => !p.debut && !p.figeLe && !p.abandon && p.statut !== "ABSENT").length, 0);
+
+  return (
+    <>
+      <EntetePage
+        titre={typographie(s.nom)}
+        description={`${periode(s.debut, s.fin)} · ${LIBELLES_MODALITE[s.modalite]}`}
+        menu={<MenuSession id={s.id} nom={s.nom} valeurs={valeursSession} formations={formations} formateurs={formateurs} />}
+      />
+      <dl className="texte-meta -mt-2 flex flex-wrap gap-x-5 gap-y-1 text-ink-3">
+        <div className="flex min-w-0 gap-1.5">
+          <dt>Formation</dt>
+          <dd className={DD_LIEN}>
+            <Link href={`/admin/formations/${s.formation.id}`} className="relative cible-tactile text-ink-2 transition-colors hover:text-ink hover:underline">
+              {typographie(s.formation.titre)}
+            </Link>
+          </dd>
+        </div>
+        {s.dureeHeures !== null ? (
+          <div className="flex gap-1.5">
+            <dt>Durée prévue</dt>
+            <dd className="text-ink-2">{ecrireHeures(s.dureeHeures)}</dd>
+          </div>
+        ) : null}
+        {s.lieu ? (
+          <div className="flex gap-1.5 @max-[559px]:hidden">
+            <dt>Lieu</dt>
+            <dd className="text-ink-2">{typographie(s.lieu)}</dd>
+          </div>
+        ) : null}
+        {s.horaires ? (
+          <div className="flex gap-1.5 @max-[559px]:hidden">
+            <dt>Horaires</dt>
+            <dd className="text-ink-2">{typographie(s.horaires)}</dd>
+          </div>
+        ) : null}
+        {s.formateurs.length ? (
+          <div className="flex min-w-0 gap-1.5">
+            <dt>{s.formateurs.length > 1 ? "Formateurs" : "Formateur"}</dt>
+            <dd className="min-w-0 text-ink-2">{s.formateurs.map((f) => f.nom).join(", ")}</dd>
+          </div>
+        ) : s.formateurNom ? (
+          <div className="flex gap-1.5">
+            <dt>Formateur</dt>
+            <dd className="text-ink-2">{s.formateurNom}</dd>
+          </div>
+        ) : null}
+        {s.lienVisio ? (
+          <div className="flex min-w-0 gap-1.5">
+            <dt>Classe virtuelle</dt>
+            <dd className={DD_LIEN}>
+              <a href={s.lienVisio} target="_blank" rel="noopener noreferrer" className="relative cible-tactile text-accent-text hover:underline">
+                {new URL(s.lienVisio).host}
+                <span className="sr-only"> (nouvel onglet)</span>
+              </a>
+            </dd>
+          </div>
+        ) : null}
+        {s.notes ? (
+          <div className="flex min-w-0 basis-full gap-1.5">
+            <dt>Notes</dt>
+            <dd className="min-w-0 whitespace-pre-line text-ink-2">{typographie(s.notes)}</dd>
+          </div>
+        ) : null}
+      </dl>
+
+      <OngletsSession
+        initial={initial}
+        onglets={[
+          {
+            cle: "stagiaires",
+            libelle: "Stagiaires",
+            compteur: lignes.length,
+            contenu: <ListeStagiaires sessionId={s.id} lignes={lignes} ouvrir={premier(recherche.inscription) ?? null} />,
+          },
+          {
+            cle: "emargement",
+            libelle: "Émargement",
+            compteur: aSigner,
+            contenu: (
+              <Emargement
+                sessionId={s.id}
+                creneaux={creneaux}
+                stagiaires={s.stagiaires.map((st) => ({
+                  id: st.id,
+                  nom: st.user.name,
+                  signatures: Object.fromEntries(Object.entries(st.signatures).map(([c, d]) => [c, heure(d)])),
+                }))}
+                lives={lives.map((l) => ({ id: l.id, libelle: `${jourAvecAnnee(l.debut)} · ${l.titre}` }))}
+                formateurParDefaut={s.formateurNom ?? ""}
+                jourParDefaut={partiesParis(s.debut > maintenant ? s.debut : maintenant).jour}
+              />
+            ),
+          },
+          {
+            cle: "jury",
+            libelle: "Jury",
+            compteur: sansHoraire,
+            contenu: (
+              <OngletJury
+                sessionId={s.id}
+                epreuves={vuesEpreuves}
+                grilles={grilles}
+                jures={jures}
+                jourParDefaut={partiesParis(s.fin > maintenant ? s.fin : maintenant).jour}
+              />
+            ),
+          },
+          {
+            cle: "suivi",
+            libelle: "Suivi",
+            compteur: aRelancer.length,
+            contenu: <SectionSuivi aRelancer={aRelancer} relances={s.relances} maintenant={maintenant} terminee={s.fin < maintenant} />,
+          },
+          { cle: "evaluations", libelle: "Évaluations", contenu: <SectionEvaluations stagiaires={s.stagiaires} /> },
+          {
+            cle: "satisfaction",
+            libelle: "Satisfaction",
+            contenu: <SectionSatisfaction blocs={satisfaction} />,
+          },
+          {
+            cle: "documents",
+            libelle: "Documents",
+            contenu: (
+              <SectionDocuments
+                sessionId={s.id}
+                stagiaires={s.stagiaires.map((st) => ({
+                  id: st.id,
+                  nom: st.user.name,
+                  modele: modeleConvention(st),
+                  tarifCentimes: st.tarifCentimes,
+                  entreprise: st.entreprise,
+                  financement: st.financement,
+                }))}
+              />
+            ),
+          },
+        ]}
+      />
+    </>
+  );
+}

@@ -2,4 +2,56 @@
 
 Plateforme de gestion et de formation pour les organismes de formation : cours en ligne, sessions, émargement, jurys et suivi Qualiopi.
 
-Projet en construction. Le code de l'application arrive par une première pull request.
+Projet en construction : première base de l'application, pas encore une version à mettre en production.
+
+## Ce que fait l'application
+
+- **Cours en ligne** : modules et leçons (vidéo, texte, quiz, check-list, atelier corrigé, jalon), progression, notes, questions sous les leçons.
+- **Sessions de formation** : inscriptions, un ou plusieurs formateurs, émargement signé par créneau, conventions, contrats, convocations et attestations en PDF.
+- **Qualité** : questionnaires, réclamations, actions d'amélioration, veille, tableau des indicateurs Qualiopi, dossier d'audit, bilan pédagogique et financier.
+- **Jurys** : épreuves, passages, grilles d'évaluation, notes et signatures des jurés.
+- **Accès et ventes** : groupes d'accès, offres, paiement par Stripe ou Creem, automatisations.
+- **Quatre espaces** : administration, élève, formateur, jury. Nom, logo et couleur réglables par organisme.
+
+Les modèles de documents et le tableau Qualiopi aident à préparer un audit ; ils sont à faire relire et ne garantissent pas une certification.
+
+## Lancer en local
+
+Il faut Node 22, pnpm (`corepack enable`) et PostgreSQL.
+
+```sh
+createdb lms_dev
+cp .env.example .env.local   # DATABASE_URL, ADMIN_EMAIL, BETTER_AUTH_SECRET et AUTOMATION_API_KEY (openssl rand -base64 32)
+pnpm install
+pnpm prisma migrate deploy
+pnpm db:seed
+pnpm dev
+```
+
+Ouvrez http://localhost:3000 et demandez un lien de connexion avec l'adresse de `ADMIN_EMAIL`. Sans clé Resend, le lien s'écrit dans la console du serveur.
+
+Données fictives, sur une base nommée `lms_dev` seulement :
+
+```sh
+pnpm exec tsx prisma/seed-demo.ts           # une formation d'exemple
+pnpm exec tsx prisma/seed-eleves-demo.ts    # 130 élèves fictifs
+pnpm exec tsx prisma/seed-qualiopi.ts       # sessions, émargement, questionnaires, jury
+```
+
+## Vérifier
+
+```sh
+pnpm next typegen && pnpm typecheck
+pnpm lint
+ESSAI_POSTGRES_URL=postgresql://postgres:postgres@127.0.0.1:5432/postgres pnpm test:achat
+```
+
+Le dernier rejoue un achat fictif de bout en bout dans une base jetable.
+
+## Mettre en ligne
+
+Le `Dockerfile` construit une image qui applique les migrations puis sert l'application. Un serveur de production demande PostgreSQL, un espace de fichiers compatible Cloudflare R2 et une clé Resend. Toutes les variables sont décrites dans `.env.example`.
+
+## Licence
+
+La licence n'est pas encore choisie. En attendant, le code est visible, sans autorisation de réutilisation.

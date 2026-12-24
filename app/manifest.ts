@@ -1,0 +1,25 @@
+import type { MetadataRoute } from "next";
+import { connection } from "next/server";
+import { marqueCourante } from "@/lib/marque";
+import { multiConstruit } from "@/lib/organisme/construction";
+
+// Appli web installable (« Sur l'écran d'accueil ») : remplace les applis iOS et Android de Circle. Icônes de la marque
+// générées depuis public/icon.svg (public/icones) ; pour une autre marque, MARQUE_ICONES_DIR, à défaut le logo, à
+// défaut le monogramme (lib/marque-base.ts).
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  // Plusieurs organismes : la marque de l'hôte, lue à la requête
+  if (multiConstruit()) await connection();
+  const marque = marqueCourante();
+  return {
+    name: marque.titre,
+    short_name: marque.nomCourt,
+    description: marque.description,
+    lang: "fr",
+    start_url: "/",
+    scope: "/",
+    display: "standalone",
+    background_color: "#fcfcfc",
+    theme_color: "#18181b",
+    icons: marque.icones.manifeste,
+  };
+}
