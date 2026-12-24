@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { RafraichirAuxMoments } from "@/components/evenements/rafraichir";
-import { LienContact } from "@/components/contact";
+import { LienContact, SiContact } from "@/components/contact";
 import { dateLongue, heure } from "@/components/eleve/format";
 import { Etat } from "@/components/etat";
 import { EtatVide } from "@/components/etat-vide";
@@ -88,8 +88,10 @@ export default async function PageEmargement({ params }: PageProps<"/parcours/[i
 
         {creneau.etat === "manque" ? (
           <EtatVide Icone={CalendarX2} titre="Ce créneau n’a pas été signé" alignement="gauche" className="py-1">
-            {`Vous l’avez suivi${FINE}? `}
-            <LienContact className="lien font-semibold text-ink">Écrivez-nous</LienContact>
+            <SiContact>
+              {`Vous l’avez suivi${FINE}? `}
+              <LienContact className="lien font-semibold text-ink">Écrivez-nous</LienContact>
+            </SiContact>
           </EtatVide>
         ) : null}
 

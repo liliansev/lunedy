@@ -1,4 +1,4 @@
-import { bloc, echapper, enveloppe, fr, piedTexte } from "@/emails/enveloppe";
+import { bloc, COULEURS, echapper, enveloppe, fr, piedTexte } from "@/emails/enveloppe";
 import { rendreMessage } from "@/emails/fin";
 import { marque } from "@/lib/marque";
 import { DUREE_LIEN, type DureeLien } from "@/lib/validations/connexion";
@@ -6,9 +6,8 @@ import { DUREE_LIEN, type DureeLien } from "@/lib/validations/connexion";
 // Lien du bouton « après l'achat », sous le message : un lien appuyé dans le style d'un paragraphe (le bouton noir reste
 // « Me connecter »). Styles repris des blocs de l'enveloppe, sans recopier les couleurs.
 const styleDe = (html: string) => /style="([^"]*)"/.exec(html)?.[1] ?? "";
-const ENCRE = /color:([^;"]+)/.exec(styleDe(bloc.salut("")))?.[1] ?? "inherit";
 const lienMerci = (libelle: string, url: string) =>
-  `<p style="${styleDe(bloc.paragraphe("", 20))}"><a href="${echapper(url)}" style="color:${ENCRE};font-weight:600;text-decoration:underline">${echapper(fr(libelle))}</a>&nbsp;→</p>`;
+  `<p style="${styleDe(bloc.paragraphe("", 20))}"><a href="${echapper(url)}" style="color:${COULEURS.encre};font-weight:600;text-decoration:underline">${echapper(fr(libelle))}</a>&nbsp;→</p>`;
 
 // Après l'achat d'une offre (lib/boutique.ts, merciDeLOffre) : message en Markdown réduit ({{prenom}} remplacé) et bouton
 // à l'adresse absolue.

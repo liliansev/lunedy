@@ -22,7 +22,7 @@ export function EnteteOffre({ offre, aside, ouverte }: { offre: OffreBoutique; a
   return (
     <header
       className={cn(
-        sceneClasses({ coins: "affiche", lueur: ouverte, filet: true }),
+        sceneClasses({ coins: "affiche", reliure: true }),
         "grid min-h-[300px]",
         aside && "@min-[860px]/espace:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]",
         aside && ouverte && "@min-[1000px]/espace:grid-cols-1",

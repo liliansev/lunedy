@@ -19,7 +19,7 @@ export function SqueletteGrilles() {
           <Skeleton className="h-8 w-60 max-w-full" />
           <Skeleton className="h-4 w-72 max-w-full" />
         </div>
-        <Skeleton className="h-10 w-40 @max-[560px]:size-11" />
+        <Skeleton className="h-10 w-40 @max-[560px]:size-9" />
       </div>
       <div className={CADRE} aria-hidden="true">
         {[0, 1, 2].map((i) => (
@@ -47,7 +47,7 @@ export function SqueletteGrille() {
         <Skeleton className="h-4 w-36" />
         <div className="flex items-start justify-between gap-4">
           <Skeleton className="h-8 w-72 max-w-full" />
-          <Skeleton className="size-10 @max-[560px]:size-11" />
+          <Skeleton className="size-10 @max-[560px]:size-9" />
         </div>
       </div>
       <div className="grid w-full max-w-page-formulaire gap-6" aria-hidden="true">

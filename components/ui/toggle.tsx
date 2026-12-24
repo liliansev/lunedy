@@ -24,7 +24,7 @@ const toggleVariants = cva(
           "anneau-dedans rounded-full text-ink-2 hover:bg-hover hover:text-ink active:bg-hover data-pressed:bg-cta data-pressed:text-on-cta data-pressed:hover:bg-cta-survol data-pressed:hover:text-on-cta",
       },
       size: {
-        default: "h-10 min-w-10 px-4 text-sm has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
+        default: "h-10 min-w-10 px-4 text-sm max-sm:h-9 max-sm:min-w-9 max-sm:px-3.5 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
         sm: "h-8 min-w-8 gap-1.5 px-3 text-[0.8125rem] has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
         lg: "h-12 min-w-12 px-5 text-sm has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4",
         icone: "size-8 text-[0.8125rem]",

@@ -22,17 +22,17 @@ import { utilisateurNavigation } from "@/lib/session";
 // (lib/public-lives.ts, voitLesLives), et « Catalogue » (/catalogue) dès qu'une offre publiée est en vente. Avec la
 // vitrine de la boutique Creem (2026-12-19, lib/creem.ts), « Nos autres formations » l'ouvre à la place, dans un nouvel
 // onglet.
-const ACCUEIL: LienBarre = { href: "/", libelle: "Accueil", exact: true, icone: <Accueil /> };
-const LIVES: LienBarre = { href: "/evenements", libelle: "Lives", icone: <Calendrier /> };
-const CATALOGUE: LienBarre = { href: "/catalogue", libelle: "Catalogue", icone: <Panier /> };
+const ACCUEIL: LienBarre = { href: "/", libelle: "Accueil", exact: true, matiere: "jaune", icone: <Accueil /> };
+const LIVES: LienBarre = { href: "/evenements", libelle: "Lives", matiere: "bleu", icone: <Calendrier /> };
+const CATALOGUE: LienBarre = { href: "/catalogue", libelle: "Catalogue", matiere: "violet", icone: <Panier /> };
 const AIDE: LienBarre = { href: "/aide", libelle: "Aide", icone: <Bouee /> };
 // 2026-12-06 : les fichiers de toutes ses leçons, et ses notes, marque-pages et questions réunis ; pour qui suit au
 // moins une formation.
-const RESSOURCES: LienBarre = { href: "/ressources", libelle: "Ressources", icone: <Dossier /> };
-const NOTES: LienBarre = { href: "/carnet", libelle: "Mes notes", icone: <Carnet /> };
+const RESSOURCES: LienBarre = { href: "/ressources", libelle: "Ressources", matiere: "vert", icone: <Dossier /> };
+const NOTES: LienBarre = { href: "/carnet", libelle: "Mes notes", matiere: "rose", icone: <Carnet /> };
 // « Mes documents » (2026-12-10) est devenu l'onglet « Attestations » de Mon compte le 2026-12-11. Qualiopi : seulement
 // pour un élève inscrit à au moins une session (lib/qualiopi/parcours.ts)
-const PARCOURS: LienBarre = { href: "/parcours", libelle: "Mon parcours", icone: <Sceau /> };
+const PARCOURS: LienBarre = { href: "/parcours", libelle: "Mon parcours", matiere: "menthe", icone: <Sceau /> };
 
 // En attendant la lecture de l'élève (et sans session) : ce que tout le monde a.
 const PRINCIPAL: GroupeLiens = { liens: [ACCUEIL] };
@@ -85,7 +85,9 @@ async function NavigationEleve() {
             ACCUEIL,
             ...(inscrit ? [PARCOURS] : []),
             ...(lives ? [{ ...LIVES, live }] : []),
-            ...(vitrine ? [{ href: vitrine, libelle: "Nos autres formations", externe: true, nouvelOnglet: true, icone: <Panier /> }] : []),
+            ...(vitrine
+              ? [{ href: vitrine, libelle: "Nos autres formations", externe: true, nouvelOnglet: true, matiere: "violet" as const, icone: <Panier /> }]
+              : []),
             ...(catalogue ? [CATALOGUE] : []),
           ],
         },
@@ -104,7 +106,7 @@ async function NavigationEleve() {
         {
           titre: "Mes espaces",
           // Une icône d'espace (celle de « Mon espace » après un achat) : ce ne sont pas des formations, qui ont leur carré
-          liens: espaces?.map((e) => ({ href: `/espaces/${e.cle}`, libelle: e.nom, icone: <Espace /> })) ?? [],
+          liens: espaces?.map((e) => ({ href: `/espaces/${e.cle}`, libelle: e.nom, matiere: "orange", icone: <Espace /> })) ?? [],
           indisponible: espaces ? undefined : "Espaces indisponibles, rechargez la page",
         },
         // Ce que l'élève retrouve de toutes ses leçons : fichiers, notes et questions

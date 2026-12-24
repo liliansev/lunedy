@@ -4,7 +4,7 @@ import { ArrowLeft, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef } from "react";
 import { PiedCarte } from "@/components/auth/pied-carte";
-import { LienContact } from "@/components/contact";
+import { LienContact, SiContact } from "@/components/contact";
 import { Scene } from "@/components/scene";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -64,6 +64,7 @@ export function CarteEtat({
   actions,
   aide,
   iconeAide,
+  aideContact = false,
 }: {
   variante: "coupe" | "arret";
   titre: string;
@@ -72,6 +73,8 @@ export function CarteEtat({
   aide?: ReactNode;
   // Icône du pied (l'enveloppe par défaut) ; seulement depuis un composant client (une fonction ne passe pas du serveur)
   iconeAide?: LucideIcon;
+  // L'aide dit à qui écrire : le pied disparaît tant qu'aucune adresse de contact n'est réglée
+  aideContact?: boolean;
 }) {
   const titreRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -90,7 +93,15 @@ export function CarteEtat({
         <div className="max-w-[40ch] text-pretty text-ink-2">{children}</div>
         <div className="mt-3 flex flex-wrap justify-center gap-2">{actions}</div>
       </div>
-      {aide ? <PiedCarte Icone={iconeAide}>{aide}</PiedCarte> : null}
+      {aide ? (
+        aideContact ? (
+          <SiContact>
+            <PiedCarte Icone={iconeAide}>{aide}</PiedCarte>
+          </SiContact>
+        ) : (
+          <PiedCarte Icone={iconeAide}>{aide}</PiedCarte>
+        )
+      ) : null}
     </Card>
   );
 }
@@ -107,9 +118,10 @@ export type ProprietesIntrouvable = {
   texte?: ReactNode;
   actions?: ReactNode;
   aide?: ReactNode;
+  aideContact?: boolean;
 };
 
-export function CarteIntrouvable({ titre = "Page introuvable", texte = "Cette page n’existe pas ou plus", actions, aide }: ProprietesIntrouvable) {
+export function CarteIntrouvable({ titre = "Page introuvable", texte = "Cette page n’existe pas ou plus", actions, aide, aideContact }: ProprietesIntrouvable) {
   return (
     <CarteEtat
       variante="coupe"
@@ -122,6 +134,7 @@ export function CarteIntrouvable({ titre = "Page introuvable", texte = "Cette pa
           </Link>
         )
       }
+      aideContact={aideContact ?? !aide}
       aide={
         aide ?? (
           <>

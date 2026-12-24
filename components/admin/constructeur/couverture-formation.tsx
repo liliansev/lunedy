@@ -1,13 +1,12 @@
 import { Scene, SceneSurtitre, SceneTitre } from "@/components/scene";
 import { cn } from "@/lib/utils";
 
-// Couverture d'une formation sur la scène noire : le fil de nœuds de module en haut, plein en jaune quand le module a
-// au moins une leçon publiée, le mot-titre en Inter 700 en bas, surtitre en mono. - "mini" : vignette de 112 px de la
+// Couverture d'une formation, violette comme une couverture de cahier : le fil de nœuds de module en haut, plein en jaune
+// quand le module a au moins une leçon publiée, le mot-titre en bas, surtitre dessous. - "mini" : vignette de 112 px de la
 // liste des formations et du constructeur (10 nœuds au plus puis « +n »). Le titre est écrit juste à côté : la vignette
 // ne porte que le mot-titre court réglé (24 caractères au plus), jamais le titre entier qu'elle couperait ; - "apercu"
 // : taille d'une carte élève, dans les réglages (fil des trois premiers modules, mot-titre et surtitre). Sans
-// mot-titre, l'aperçu prend le titre de la formation. En sombre, la vignette porte un filet appuyé : sa scène (#16140f)
-// se fondait dans la carte (#1a1916).
+// mot-titre, l'aperçu prend le titre de la formation.
 export type ModuleCouverture = { titre: string; publie: boolean };
 
 const NOEUDS_MINI = 10;
@@ -36,8 +35,9 @@ export function CouvertureFormation({
     return (
       <Scene
         coins="tuile"
+        reliure
         filet
-        className={cn("flex aspect-video w-28 flex-none flex-col justify-between gap-1 px-2 pt-2 pb-1.5 dark:ring-1 dark:ring-line-strong", className)}
+        className={cn("flex aspect-video w-28 flex-none flex-col justify-between gap-1 px-2 pt-2 pb-1.5", className)}
         aria-hidden="true"
       >
         <span className="flex items-center">
@@ -66,7 +66,7 @@ export function CouvertureFormation({
   // Fil de nœuds sans libellé, comme sur la carte de l'élève : des noms de module coupés à 120 px ne disaient rien.
   const etapes = modules.slice(0, 3);
   return (
-    <Scene className={cn("flex aspect-video flex-col justify-between gap-2.5 px-4 py-3.5", className)}>
+    <Scene reliure className={cn("flex aspect-video flex-col justify-between gap-2.5 px-4 py-3.5", className)}>
       <ol className="flex items-center" aria-hidden="true">
         {etapes.map((m, i) => (
           <li key={i} className="flex flex-1 items-center last:flex-none">

@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { CadrePublic } from "@/components/auth/cadre-public";
 import { EnTeteConnexion } from "@/components/auth/entete-connexion";
 import { PiedCarte } from "@/components/auth/pied-carte";
-import { LienContact } from "@/components/contact";
+import { LienContact, SiContact } from "@/components/contact";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -29,9 +29,11 @@ export default function PageAuRevoir({ searchParams }: PageProps<"/connexion/au-
         <Suspense fallback={<Skeleton className="m-6 h-40 sm:m-8" />}>
           <Suite searchParams={searchParams} />
         </Suspense>
-        <PiedCarte>
-          Une erreur, ou envie de revenir{FINE}? Écrivez à <LienContact className="lien" />.
-        </PiedCarte>
+        <SiContact>
+          <PiedCarte>
+            Une erreur, ou envie de revenir{FINE}? Écrivez à <LienContact className="lien" />.
+          </PiedCarte>
+        </SiContact>
       </Card>
     </CadrePublic>
   );

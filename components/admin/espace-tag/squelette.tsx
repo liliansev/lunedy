@@ -16,8 +16,8 @@ export function SqueletteEspaceTag() {
           <Skeleton className="h-4 w-48" />
         </div>
         <div className="flex gap-2">
-          <Skeleton className="h-10 w-28 @max-[560px]:h-11" />
-          <Skeleton className="size-10 @max-[560px]:size-11" />
+          <Skeleton className="h-10 w-28 @max-[560px]:h-9" />
+          <Skeleton className="size-10 @max-[560px]:size-9" />
         </div>
       </div>
       {/* Rangée des volets (Contenu, Bootcamp, Élèves), puis le volet Contenu */}

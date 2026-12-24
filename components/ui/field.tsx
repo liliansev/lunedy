@@ -15,7 +15,7 @@ type Chaine<P> = Omit<P, "className"> & { className?: string };
 
 // `min-w-0` : dans une grille ou une rangée, un champ ne s'élargit pas à la mesure de son contenu (un menu dont le choix
 // ne passe pas à la ligne poussait toute la colonne hors de sa carte au téléphone) ; c'est le contrôle qui tronque.
-const fieldVariants = cva("group/field flex w-full min-w-0 gap-2", {
+const fieldVariants = cva("group/field flex w-full min-w-0 gap-2 max-sm:gap-1.5", {
   variants: {
     orientation: {
       vertical: "flex-col",
@@ -125,7 +125,15 @@ function FieldLegend({ className, variant = "legend", ...props }: Chaine<React.C
 
 // Pile de champs, sans rôle : le FieldSet est ce qui nomme et désactive un groupe.
 function FieldGroup({ className, ...props }: Chaine<React.ComponentProps<typeof Base.FieldGroup>>) {
-  return <Base.FieldGroup className={cn("@container/field-group flex w-full flex-col gap-5 *:data-[slot=field-group]:gap-4", className)} {...props} />;
+  return (
+    <Base.FieldGroup
+      className={cn(
+        "@container/field-group flex w-full flex-col gap-5 max-sm:gap-3.5 *:data-[slot=field-group]:gap-4 max-sm:*:data-[slot=field-group]:gap-3",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 // Libellé et description empilés à côté d'une case ou d'un interrupteur (Field orientation="horizontal").

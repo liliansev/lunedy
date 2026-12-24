@@ -47,10 +47,10 @@ enregistrerPolices();
 // la taille. Aucune couleur de marque (marque blanche : le document est celui de l'organisme, pas de la plateforme) ;
 // l'alerte ne sert qu'à « Absent », toujours écrit.
 export const COULEURS = {
-  encre: "#1c1a17",
-  doux: "#5d5850",
-  filet: "#d9d4cc",
-  fond: "#f5f2ec",
+  encre: "#1b1a1f",
+  doux: "#57555e",
+  filet: "#d7d5dc",
+  fond: "#f4f3f6",
   alerte: "#9a3412",
 };
 
@@ -68,7 +68,7 @@ export const styles = StyleSheet.create({
   enteteNom: { fontSize: 11, fontWeight: 700 },
   enteteLigne: { fontSize: 8.5, color: COULEURS.doux },
   enteteDroite: { fontSize: 8.5, color: COULEURS.doux, textAlign: "right", maxWidth: 220 },
-  titre: { fontSize: 17, fontWeight: 700, textAlign: "center", marginTop: 6, marginBottom: 4, letterSpacing: 0.3 },
+  titre: { fontSize: 17, fontWeight: 700, textAlign: "center", marginTop: 6, marginBottom: 9, letterSpacing: 0.3 },
   sousTitre: { fontSize: 9.5, color: COULEURS.doux, textAlign: "center", marginBottom: 22 },
   section: { marginTop: 14 },
   sectionTitre: { fontSize: 10.5, fontWeight: 700, marginBottom: 6 },

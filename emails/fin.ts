@@ -1,4 +1,4 @@
-import { bloc, echapper, enveloppe, fr, piedTexte } from "@/emails/enveloppe";
+import { bloc, COULEURS, echapper, enveloppe, fr, piedTexte } from "@/emails/enveloppe";
 import { guillemets } from "@/lib/typographie";
 
 // Message de fin d'un module ou d'une formation, écrit par l'administration dans le constructeur (Markdown,
@@ -6,10 +6,10 @@ import { guillemets } from "@/lib/typographie";
 
 // Styles repris des blocs de l'enveloppe (paragraphe en encre 2, encre du salut) : mêmes couleurs, sans les recopier.
 const styleDe = (html: string) => /style="([^"]*)"/.exec(html)?.[1] ?? "";
-const PARAGRAPHE = styleDe(bloc.paragraphe(""));
-const ENCRE = /color:([^;"]+)/.exec(styleDe(bloc.salut("")))?.[1] ?? "inherit";
-const GRAS = `font-weight:600;color:${ENCRE}`;
-const LIEN = `color:${ENCRE};text-decoration:underline`;
+// Lus à chaque usage, comme les couleurs : la marque est celle de l'organisme courant
+const paragraphe = () => styleDe(bloc.paragraphe(""));
+const styleGras = () => `font-weight:600;color:${COULEURS.encre}`;
+const styleLien = () => `color:${COULEURS.encre};text-decoration:underline`;
 
 // Le prénom entre après le rendu, à la place de ce signet (caractère d'usage privé) : un prénom qui contient des
 // astérisques ou des crochets reste du texte, jamais de la mise en forme.
@@ -47,18 +47,18 @@ function enLigne(source: string, profondeur = 0): Rendu {
     const dedans = (contenu: string) => (profondeur < 2 ? enLigne(contenu, profondeur + 1) : { html: echapper(contenu), texte: contenu });
     if (url) {
       const l = dedans(libelle);
-      html += `<a href="${echapper(url)}" style="${LIEN}">${l.html}</a>`;
+      html += `<a href="${echapper(url)}" style="${styleLien()}">${l.html}</a>`;
       texte += `${l.texte} (${url})`;
     } else if (gras ?? gras2) {
       const g = dedans(gras ?? gras2);
-      html += `<strong style="${GRAS}">${g.html}</strong>`;
+      html += `<strong style="${styleGras()}">${g.html}</strong>`;
       texte += g.texte;
     } else if (italique ?? italique2) {
       const i = dedans(italique ?? italique2);
       html += `<em>${i.html}</em>`;
       texte += i.texte;
     } else if (nue) {
-      html += `<a href="${echapper(nue)}" style="${LIEN}">${echapper(nue)}</a>`;
+      html += `<a href="${echapper(nue)}" style="${styleLien()}">${echapper(nue)}</a>`;
       texte += nue;
     } else {
       html += echapper(brut);
@@ -116,12 +116,12 @@ export function rendreMessage(markdown: string, prenom?: string): Rendu {
     if ("liste" in b) {
       const elements = b.elements.map(ligne);
       html.push(
-        `<${b.liste} style="${PARAGRAPHE};padding:0 0 0 22px">${elements.map((e) => `<li style="margin:0 0 6px">${e.html}</li>`).join("")}</${b.liste}>`,
+        `<${b.liste} style="${paragraphe()};padding:0 0 0 22px">${elements.map((e) => `<li style="margin:0 0 6px">${e.html}</li>`).join("")}</${b.liste}>`,
       );
       texte.push(elements.map((e, i) => `${b.liste === "ol" ? `${i + 1}.` : "-"} ${e.texte}`).join("\n"));
     } else {
       const lignes = b.paragraphe.map(ligne);
-      html.push(`<p style="${b.titre ? `${PARAGRAPHE};${GRAS}` : PARAGRAPHE}">${lignes.map((l) => l.html).join("<br>")}</p>`);
+      html.push(`<p style="${b.titre ? `${paragraphe()};${styleGras()}` : paragraphe()}">${lignes.map((l) => l.html).join("<br>")}</p>`);
       texte.push(lignes.map((l) => l.texte).join("\n"));
     }
   }
@@ -152,7 +152,11 @@ export function emailFin({
       : "Vous recevez ce message parce que vous avez terminé une formation sur votre espace de formation.";
   const rendu = rendreMessage(message, prenom);
   // Aperçu dans la boîte de réception : la première ligne du message (le salut, en général).
-  const apercu = rendu.texte.split("\n").find((l) => l.trim())?.slice(0, 140) ?? sujet;
+  const apercu =
+    rendu.texte
+      .split("\n")
+      .find((l) => l.trim())
+      ?.slice(0, 140) ?? sujet;
   const corps = [rendu.html, bloc.bouton(suite.libelle, suite.url)].join("\n");
   const html = enveloppe({ sujet, apercu, corps, raison: pourquoi });
   const texte = [rendu.texte, `${fr(`${suite.libelle} :`)}\n${suite.url}`, piedTexte(pourquoi)].join("\n\n");

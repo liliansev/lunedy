@@ -18,7 +18,13 @@ export function PaginationLiens({ page, pages, modele }: { page: number; pages: 
   return (
     <>
       <Liens page={page} pages={pages} adresse={adresse} siblings={1} className="@max-[560px]:hidden" />
-      <Liens page={page} pages={pages} adresse={adresse} siblings={0} className="@min-[560px]:hidden" />
+      <Liens
+        page={page}
+        pages={pages}
+        adresse={adresse}
+        siblings={0}
+        className="@min-[560px]:hidden @max-[340px]:[&_a]:w-9 @max-[340px]:[&_a]:min-w-0 @max-[340px]:[&_a]:px-0"
+      />
     </>
   );
 }

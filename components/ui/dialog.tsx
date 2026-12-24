@@ -42,7 +42,7 @@ export const PLACEMENT_FENETRE =
 
 // Pied commun : papier gris, filet au-dessus ; au téléphone, au-dessus de la barre d'accueil, sauf clavier ouvert.
 export const PIED_FENETRE =
-  "flex flex-wrap justify-end gap-2 border-t border-line bg-surface-2 px-6 py-3.5 max-sm:pb-[max(0.875rem,env(safe-area-inset-bottom))] max-sm:in-data-[keyboard]:pb-3.5";
+  "flex flex-wrap justify-end gap-2 border-t border-line bg-surface-2 px-6 py-3.5 max-sm:px-4 max-sm:pt-2.5 max-sm:pb-[max(0.625rem,env(safe-area-inset-bottom))] max-sm:in-data-[keyboard]:pb-2.5";
 
 // Croix de fermeture : bouton fantôme, en haut à droite de la fenêtre ou du tiroir.
 export const CROIX_FERMETURE = cn(buttonVariants({ variant: "ghost", size: "icon-sm" }), "absolute top-3.5 right-3.5");
@@ -93,11 +93,17 @@ function DialogContent({ className, ref, ...props }: SansClasseFonction<React.Co
 }
 
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="dialog-header" className={cn("grid gap-1.5 px-6 pt-5 pb-1 pr-14", className)} {...props} />;
+  return <div data-slot="dialog-header" className={cn("grid gap-1.5 px-6 pt-5 pb-1 pr-14 max-sm:gap-0.5 max-sm:pt-4 max-sm:pl-4", className)} {...props} />;
 }
 
 function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="dialog-body" className={cn("grid min-h-0 content-start gap-5 overflow-y-auto px-6 pt-4 pb-5", className)} {...props} />;
+  return (
+    <div
+      data-slot="dialog-body"
+      className={cn("grid min-h-0 content-start gap-5 overflow-y-auto px-6 pt-4 pb-5 max-sm:gap-3.5 max-sm:px-4 max-sm:pt-3 max-sm:pb-4", className)}
+      {...props}
+    />
+  );
 }
 
 function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {

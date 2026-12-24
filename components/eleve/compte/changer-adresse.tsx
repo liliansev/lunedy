@@ -100,7 +100,7 @@ export function ChangerAdresse({ email }: { email: string }) {
           <AlertTitle>Lien envoyé à {vue.email}</AlertTitle>
           <AlertDescription>
             Ouvrez-le dans l’heure pour confirmer. Rien reçu{FINE}? Regardez dans les indésirables. Si cette adresse sert déjà à un autre compte, aucun lien ne
-            part{FINE}: écrivez à {contact}.
+            part{contact ? `${FINE}: écrivez à ${contact}` : ""}.
           </AlertDescription>
         </Alert>
       ) : null}

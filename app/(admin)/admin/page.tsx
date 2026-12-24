@@ -68,7 +68,7 @@ const LIEN_ETENDU =
 export default async function PageAccueilAdmin() {
   const { lives } = await lireFonctions();
   return (
-    <main className="grid mx-auto w-full max-w-page-fiche content-start gap-5 px-4 py-contenu sm:px-5">
+    <main className="grid mx-auto w-full max-w-page-fiche content-start gap-5 px-4 py-contenu max-sm:gap-3 sm:px-5">
       <div className="grid items-center gap-3 @min-[660px]:grid-cols-[1fr_21rem]">
         <EntetePage
           titre="Accueil"
@@ -88,11 +88,11 @@ export default async function PageAccueilAdmin() {
             autoComplete="off"
             aria-label="Nom ou e-mail de l’élève"
             placeholder="Trouver un élève"
-            className="h-11 pr-12 pl-10"
+            className="h-11 pr-12 pl-10 max-sm:h-9"
           />
           <button
             type="submit"
-            className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "absolute top-0 right-0 size-11")}
+            className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "absolute top-0 right-0 size-11 max-sm:size-9")}
             aria-label="Rechercher dans les élèves"
           >
             <ArrowRight strokeWidth={1.75} aria-hidden="true" />
@@ -100,11 +100,11 @@ export default async function PageAccueilAdmin() {
         </Form>
       </div>
 
-      <div className="grid items-start gap-4 @min-[840px]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] @min-[840px]:gap-5">
+      <div className="grid items-start gap-4 max-sm:gap-3 @min-[840px]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] @min-[840px]:gap-5">
         <Suspense fallback={<SqueletteCarte titre="À traiter" lignes={4} />}>
           <BlocATraiter />
         </Suspense>
-        <div className="grid min-w-0 gap-4">
+        <div className="grid min-w-0 gap-4 max-sm:gap-3">
           <Suspense fallback={<SqueletteCarte titre="Suivi des accès" lignes={1} />}>
             <BlocAcces />
           </Suspense>
@@ -120,7 +120,7 @@ export default async function PageAccueilAdmin() {
         <BlocSemaine />
       </Suspense>
 
-      <div className="grid items-start gap-6 @min-[960px]:grid-cols-2">
+      <div className="grid items-start gap-6 max-sm:gap-3 @min-[960px]:grid-cols-2">
         <Suspense fallback={<SqueletteCarte titre="Offres en vente" lignes={2} />}>
           <BlocOffres />
         </Suspense>
@@ -142,7 +142,7 @@ async function DateDuJour() {
 // 2026-12-16).
 function EnteteCarte({ id, titre, lien, children }: { id: string; titre: string; lien?: { href: string; libelle: string }; children?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-carte pt-5 pb-4">
+    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-carte pt-5 pb-4 max-sm:pt-3 max-sm:pb-2.5">
       <div className="grid min-w-0 gap-1">
         <h2 id={id} className="titre-carte">
           {titre}
@@ -152,7 +152,7 @@ function EnteteCarte({ id, titre, lien, children }: { id: string; titre: string;
       {lien ? (
         <Link
           href={lien.href}
-          className="cible-tactile texte-meta relative inline-flex items-center gap-1 rounded-sm text-ink-2 transition-colors hover:text-ink"
+          className="cible-tactile texte-meta relative z-[1] inline-flex items-center gap-1 rounded-sm text-ink-2 transition-colors hover:text-ink"
         >
           {lien.libelle}
           <ChevronRight className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -225,7 +225,7 @@ async function BlocATraiter() {
       {taches.length ? (
         <ul className="grid">
           {taches.map(({ cle, Icone, libelle, nombre, detail, href }) => (
-            <li key={cle} className={cn(LIGNE, "min-h-14 gap-2.5 @min-[840px]:min-h-[78px]")}>
+            <li key={cle} className={cn(LIGNE, "min-h-12 gap-2.5 @min-[840px]:min-h-[78px]")}>
               <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-surface-2 text-ink-2">
                 <Icone className="size-4" strokeWidth={1.75} aria-hidden="true" />
               </span>
@@ -235,7 +235,9 @@ async function BlocATraiter() {
                 </Link>
                 {detail ? <p className="texte-meta text-ink-3">{detail}</p> : null}
               </div>
-              <span className="donnee min-w-7 rounded-md bg-marque-voile px-2 py-1 text-center text-sm font-semibold text-marque-texte">{formaterNombre(nombre)}</span>
+              <span className="donnee min-w-7 rounded-md bg-marque-voile px-2 py-1 text-center text-sm font-semibold text-marque-texte">
+                {formaterNombre(nombre)}
+              </span>
               <ChevronRight className="size-4 flex-none text-ink-3" strokeWidth={1.75} aria-hidden="true" />
             </li>
           ))}
@@ -264,7 +266,10 @@ async function BlocAcces() {
       <ul className="grid grid-cols-2 divide-x divide-line border-t border-line">
         {suivis.map(({ filtre, nombre, libelle, detail, Icone }) => (
           <li key={filtre}>
-            <Link href={adresseEleves({ filtre })} className="anneau-dedans group grid h-full content-start gap-1 py-3 pr-3 pl-carte hover:bg-hover @min-[560px]:pr-carte">
+            <Link
+              href={adresseEleves({ filtre })}
+              className="anneau-dedans group grid h-full content-start gap-1 py-3 pr-3 pl-carte max-sm:gap-0.5 max-sm:py-2 hover:bg-hover @min-[560px]:pr-carte"
+            >
               <span className="flex items-center gap-2 text-sm font-medium">
                 <Icone className="size-4 shrink-0 text-ink-3" strokeWidth={1.75} aria-hidden="true" />
                 {libelle}
@@ -309,7 +314,7 @@ function ContenuLive({ live, maintenant }: { live: ProchainLive; maintenant: Dat
   const jour = JOUR_LIVE.format(live.debut);
   const memeJour = jour === JOUR_LIVE.format(maintenant);
   return (
-    <div className="grid gap-3 border-t border-line px-carte py-4">
+    <div className="grid gap-3 border-t border-line px-carte py-4 max-sm:py-3">
       <div className="grid gap-1">
         <p className="text-[0.9375rem] font-semibold text-pretty text-ink">{live.titre}</p>
         <p className="texte-meta text-ink-2">
@@ -325,9 +330,7 @@ function ContenuLive({ live, maintenant }: { live: ProchainLive; maintenant: Dat
       <dl className="grid gap-2 text-sm">
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <dt className="text-ink-3">Public</dt>
-          <dd className="min-w-0">
-            {live.tags.length ? <GroupeTags tags={live.tags} /> : <span className="text-ink-2">Accès aux lives</span>}
-          </dd>
+          <dd className="min-w-0">{live.tags.length ? <GroupeTags tags={live.tags} /> : <span className="text-ink-2">Accès aux lives</span>}</dd>
         </div>
         <div className="flex items-center justify-between gap-3">
           <dt className="text-ink-3">Rappels demandés</dt>
@@ -363,7 +366,7 @@ async function BlocSemaine() {
         <h2 id="titre-semaine" className="texte-meta text-ink-3">
           7 derniers jours, comparés aux 7{INSECABLE}jours d’avant
         </h2>
-        <Card className={cn(GRILLE_INDICATEURS, "gap-px bg-line py-0 dark:border-line-strong")}>
+        <Card className={GRILLE_INDICATEURS}>
           {kpis.map((k) => (
             <Tuile key={k.cle} k={k} />
           ))}
@@ -376,7 +379,8 @@ async function BlocSemaine() {
             {pic ? (
               <>
                 {/* Moyenne à virgule en Inter à chiffres tabulaires (la virgule de JetBrains Mono se détache) */}
-                <span className="font-medium text-ink-2 tabular-nums">{moyenne}</span> par jour sur {jours.length < 30 ? `${jours.length}${INSECABLE}jours` : `30${INSECABLE}jours`},{" "}
+                <span className="font-medium text-ink-2 tabular-nums">{moyenne}</span> par jour sur{" "}
+                {jours.length < 30 ? `${jours.length}${INSECABLE}jours` : `30${INSECABLE}jours`},{" "}
               </>
             ) : (
               "Aucune leçon ouverte, "
@@ -524,7 +528,7 @@ function LigneArrivee({ arrivee, maintenant }: { arrivee: Arrivee; maintenant: D
 function SqueletteCarte({ titre, lignes }: { titre: string; lignes: number }) {
   return (
     <Card variant="cadre" className={CARTE} aria-busy="true">
-      <div className="px-carte pt-5 pb-4">
+      <div className="px-carte pt-5 pb-4 max-sm:pt-3 max-sm:pb-2.5">
         <p className="titre-carte">{titre}</p>
       </div>
       {Array.from({ length: lignes }, (_, i) => (
@@ -547,9 +551,9 @@ function SqueletteSemaine() {
         Chargement de l’activité…
       </p>
       <Skeleton className="-mb-4 h-3.5 w-64 max-w-full" />
-      <Card className={cn(GRILLE_INDICATEURS, "gap-px bg-line py-0 dark:border-line-strong")} aria-busy="true">
+      <Card className={GRILLE_INDICATEURS} aria-busy="true">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="grid gap-2 bg-surface p-4 @min-[600px]:p-6">
+          <div key={i} className="grid gap-2 fond-matiere p-4 @min-[600px]:p-6">
             <Skeleton className="h-4 w-32" />
             <Skeleton className="mt-2 h-8 w-16" />
             <Skeleton className="h-3 w-10" />

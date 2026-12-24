@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: PageProps<"/programme/[slug]"
 
 export default function PageProgramme({ params }: PageProps<"/programme/[slug]">) {
   return (
-    <CadrePublic className="max-w-page-formulaire">
+    <CadrePublic fond="papier" className="max-w-page-formulaire">
       <Suspense fallback={<Squelette />}>
         <Programme params={params} />
       </Suspense>

@@ -36,12 +36,13 @@ const groupes = (compteurs: CompteursAdmin = {}, fonctions: Fonctions = FONCTION
   return [
     {
       liens: [
-        { href: "/admin", libelle: "Accueil", exact: true, aussi: ["/admin/statistiques"], icone: <Accueil /> },
+        { href: "/admin", libelle: "Accueil", exact: true, aussi: ["/admin/statistiques"], matiere: "jaune", icone: <Accueil /> },
         {
           href: premier.href,
           cle: "a-traiter",
           libelle: "À traiter",
           icone: <Boite />,
+          matiere: "bleu",
           aussi: adressesSection("aTraiter"),
           compteur: total,
           compteurEtiquette: "à traiter",
@@ -51,11 +52,11 @@ const groupes = (compteurs: CompteursAdmin = {}, fonctions: Fonctions = FONCTION
     {
       titre: "Gestion",
       liens: [
-        { href: "/admin/eleves", libelle: "Membres", aussi: adressesSection("membres"), icone: <Membres /> },
-        { href: "/admin/formations", libelle: "Formations", icone: <Bibliotheque /> },
-        ...(fonctions.lives ? [{ href: "/admin/evenements", libelle: "Lives", icone: <Calendrier /> }] : []),
-        { href: "/admin/offres", libelle: "Offres", icone: <Panier /> },
-        { href: "/admin/automatisations", libelle: "Automatisations", icone: <Automatisation /> },
+        { href: "/admin/eleves", libelle: "Membres", aussi: adressesSection("membres"), matiere: "vert", icone: <Membres /> },
+        { href: "/admin/formations", libelle: "Formations", matiere: "rose", icone: <Bibliotheque /> },
+        ...(fonctions.lives ? [{ href: "/admin/evenements", libelle: "Lives", matiere: "bleu" as const, icone: <Calendrier /> }] : []),
+        { href: "/admin/offres", libelle: "Offres", matiere: "violet", icone: <Panier /> },
+        { href: "/admin/automatisations", libelle: "Automatisations", matiere: "orange", icone: <Automatisation /> },
       ],
     },
     {
@@ -63,8 +64,10 @@ const groupes = (compteurs: CompteursAdmin = {}, fonctions: Fonctions = FONCTION
       // (équipe comprise)
       titre: "Organisme",
       liens: [
-        ...(fonctions.qualiopi ? [{ href: "/admin/qualiopi", libelle: "Qualiopi", aussi: adressesSection("qualiopi"), icone: <Sceau /> }] : []),
-        { href: "/admin/reglages", libelle: "Réglages", aussi: adressesSection("reglages"), icone: <Reglages /> },
+        ...(fonctions.qualiopi
+          ? [{ href: "/admin/qualiopi", libelle: "Qualiopi", aussi: adressesSection("qualiopi"), matiere: "menthe" as const, icone: <Sceau /> }]
+          : []),
+        { href: "/admin/reglages", libelle: "Réglages", aussi: adressesSection("reglages"), matiere: "jaune", icone: <Reglages /> },
       ],
     },
   ];
@@ -89,7 +92,7 @@ const BARRE: ProprietesBarre = {
 // position d'une liste au retour arrière.
 const COQUE = "espace-admin min-h-dvh bg-background min-[880px]:grid min-[880px]:grid-cols-[232px_minmax(0,1fr)] min-[880px]:bg-barre-admin";
 const PANNEAU =
-  "min-[880px]:my-2 min-[880px]:mr-2 min-[880px]:min-h-[calc(100dvh-16px)] min-[880px]:overflow-clip min-[880px]:rounded-[12px] min-[880px]:border min-[880px]:border-line min-[880px]:bg-background";
+  "min-[880px]:my-2 min-[880px]:mr-2 min-[880px]:min-h-[calc(100dvh-16px)] min-[880px]:overflow-clip min-[880px]:rounded-[20px] min-[880px]:border min-[880px]:border-line min-[880px]:bg-background";
 
 export default function LayoutAdmin({ children }: LayoutProps<"/admin">) {
   return (

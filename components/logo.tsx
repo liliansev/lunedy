@@ -17,7 +17,7 @@ export function GlypheLogo({ className }: { className?: string }) {
     <span
       aria-hidden="true"
       className={cn(
-        "grid size-7 flex-none place-items-center rounded-md bg-jaune text-[1.0625rem] leading-none font-bold tracking-normal text-on-jaune ring-1 ring-ink/10 ring-inset",
+        "grid size-7 flex-none place-items-center rounded-segment bg-jaune font-heading text-[1.1875rem] leading-none font-bold tracking-normal text-on-jaune ring-1 ring-ink/10 ring-inset",
         className,
       )}
     >
@@ -26,7 +26,7 @@ export function GlypheLogo({ className }: { className?: string }) {
   );
 }
 
-// Logo : signe et nom de la marque (Inter 700, 19 px). `href` : l'accueil de l'espace (« / » pour l'élève, « /admin »
+// Logo : signe et nom de la marque (Gabarito 700, 20 px). `href` : l'accueil de l'espace (« / » pour l'élève, « /admin »
 // pour l'administration). `compact` : sous 520 px, le signe seul (barre haute) ; le nom reste lu par les lecteurs
 // d'écran. Un nom plus long que la place se coupe ; `deuxLignes` (barre latérale) lui en laisse une seconde.
 type ProprietesLogo = { className?: string; avecMot?: boolean; compact?: boolean; deuxLignes?: boolean; href?: string };
@@ -38,7 +38,7 @@ export function Logo({ className, avecMot = true, compact = false, deuxLignes = 
       href={href}
       title={avecMot && !compact ? marque.nomCourt : undefined}
       className={cn(
-        "relative cible-tactile inline-flex max-w-full min-w-0 items-center gap-2.5 rounded-md text-[1.1875rem] leading-tight font-bold tracking-[-0.02em] text-ink",
+        "relative cible-tactile inline-flex max-w-full min-w-0 items-center gap-2.5 rounded-md font-heading text-[1.25rem] leading-tight font-bold tracking-[-0.01em] text-ink",
         className,
       )}
     >

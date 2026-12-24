@@ -107,7 +107,7 @@ export default function PageEvenements({ searchParams }: PageProps<"/evenements"
       <Suspense
         fallback={
           <>
-            <Entete action={<Skeleton className="h-10 w-[212px] rounded-full" />} />
+            <Entete action={<Skeleton className="size-11 rounded-full @min-[560px]:h-10 @min-[560px]:w-[212px]" />} />
             <Squelette />
           </>
         }
@@ -122,7 +122,7 @@ export default function PageEvenements({ searchParams }: PageProps<"/evenements"
 // live, en une ligne au téléphone. À droite, le seul bouton de la page hors des lives : « Ajouter à mon agenda », nommé
 // (2026-11-13 : plus de bouton icône à deviner).
 function Entete({ action }: { action?: ReactNode }) {
-  return <EntetePageEleve titre="Lives" chapo={<>Heures de Paris, visio ouverte 15{INSECABLE}min avant</>} action={action} />;
+  return <EntetePageEleve titre="Lives" chapo={<>Visio ouverte 15{INSECABLE}min avant</>} action={action} compacte />;
 }
 
 type TagDuFiltre = Awaited<ReturnType<typeof tagsDesLives>>[number];
@@ -290,8 +290,8 @@ async function Contenu({ searchParams }: { searchParams: PageProps<"/evenements"
               <h2 id="en-direct" className="sr-only">
                 En direct
               </h2>
-              {/* .dark : les jetons sombres sous la scène (tags, badge), la scène elle-même est la même dans les deux thèmes */}
-              <Scene coins="panneau" lueur filet className="dark grid">
+              {/* Couverture violette, comme l’action du moment de Mon parcours */}
+              <Scene coins="panneau" reliure className="grid">
                 {enDirect.map((e) => (
                   <LigneDirect key={e.id} e={e} masquerTag={filtre?.nom} />
                 ))}
@@ -380,6 +380,8 @@ function AvisRejoindre({
       </a>
     ) : null;
   const salles = e?.salles ?? [];
+  // La carte du live, juste en dessous, propose déjà ses salles
+  if (raison === "choisir" && salles.length && vue === "a-venir") return null;
   const textes: Record<RetourRejoindre, { titre: string; texte: ReactNode; action?: ReactNode }> = {
     "pas-encore": {
       titre: "Le lien de la visio n’est pas encore ouvert",
@@ -475,22 +477,28 @@ function AvisRejoindre({
 }
 
 // Live à plusieurs salles : un bouton par salle à la place de « Rejoindre le live », qui ne saurait pas laquelle ouvrir
-function SallesLive({ e, variante }: { e: EvenementAffiche; variante: "jaune" | "outline" }) {
+function SallesLive({ e, scene = false }: { e: EvenementAffiche; scene?: boolean }) {
+  const id = `salles-${e.id}`;
   return (
-    <div role="group" aria-label={`Salles de ${guillemets(e.titre)}`} className="flex flex-wrap gap-2">
-      {e.salles.map((s) => (
-        <a
-          key={s.id}
-          href={lienRejoindre(e.id, s.id)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={cn(buttonVariants({ variant: variante }), "max-w-full")}
-        >
-          <Radio strokeWidth={1.75} aria-hidden="true" />
-          <span className="min-w-0 truncate">{typographie(s.libelle)}</span>
-          <span className="sr-only"> (nouvel onglet)</span>
-        </a>
-      ))}
+    <div role="group" aria-labelledby={id} className="grid w-full min-w-0 gap-2">
+      <p id={id} className={cn("text-xs font-medium", scene ? "text-on-canvas-2" : "text-ink-3")}>
+        Choisissez votre salle
+        <span className="sr-only"> pour {guillemets(e.titre)}</span>
+      </p>
+      <div className="grid grid-cols-2 gap-2 @min-[560px]:flex @min-[560px]:flex-wrap">
+        {e.salles.map((s) => (
+          <a
+            key={s.id}
+            href={lienRejoindre(e.id, s.id)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(buttonVariants({ variant: scene ? "jaune" : "outline" }), "min-w-0 px-3 last:odd:col-span-2")}
+          >
+            <span className="min-w-0 truncate">{typographie(s.libelle)}</span>
+            <span className="sr-only"> (nouvel onglet)</span>
+          </a>
+        ))}
+      </div>
     </div>
   );
 }
@@ -556,9 +564,10 @@ function LigneDirect({ e, masquerTag }: { e: EvenementAffiche; masquerTag?: stri
   return (
     <article
       id={`evenement-${e.id}`}
-      className="grid scroll-mt-20 grid-cols-[60px_minmax(0,1fr)] items-center gap-x-5 gap-y-4 border-t border-canvas-line px-[clamp(18px,3.5cqi,32px)] py-[clamp(20px,3.5cqi,30px)] first:border-t-0 @min-[720px]/scene:grid-cols-[60px_minmax(0,1fr)_auto]"
+      className="grid scroll-mt-20 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3.5 gap-y-3.5 border-t border-canvas-line px-[clamp(16px,3.5cqi,32px)] py-[clamp(16px,3.5cqi,30px)] first:border-t-0 @min-[720px]/scene:grid-cols-[60px_minmax(0,1fr)_auto] @min-[720px]/scene:items-center @min-[720px]/scene:gap-x-5"
     >
-      <TuileDate date={e.debut} direct />
+      <TuileDate date={e.debut} direct taille="compacte" className="@min-[720px]/scene:hidden" />
+      <TuileDate date={e.debut} direct className="hidden @min-[720px]/scene:grid" />
       <div className="grid min-w-0 gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <BadgeDirect />
@@ -568,11 +577,11 @@ function LigneDirect({ e, masquerTag }: { e: EvenementAffiche; masquerTag?: stri
               <Tag key={t.nom} nom={t.nom} couleur={t.couleur} />
             ))}
         </div>
-        <h3 className="titre-section text-2xl text-balance text-on-canvas">{e.titre}</h3>
+        <h3 className="text-lg leading-snug font-semibold text-pretty text-on-canvas @min-[720px]/scene:text-2xl">{e.titre}</h3>
         <Meta e={e} scene />
-        {e.description ? <p className="max-w-texte text-sm text-on-canvas-2">{e.description}</p> : null}
+        {e.description ? <p className="line-clamp-2 max-w-texte text-sm text-on-canvas-2 @min-[720px]/scene:line-clamp-none">{e.description}</p> : null}
       </div>
-      <div className="col-start-2 grid justify-items-start gap-2 @min-[720px]/scene:col-start-3 @min-[720px]/scene:justify-items-end">
+      <div className="col-span-2 grid gap-2 @min-[720px]/scene:col-span-1 @min-[720px]/scene:justify-items-end">
         {e.rejoindre ? (
           <>
             <span role="status" className="sr-only">
@@ -580,21 +589,23 @@ function LigneDirect({ e, masquerTag }: { e: EvenementAffiche; masquerTag?: stri
             </span>
             {/* Un <a> et pas un <Link> : la route note la présence, elle ne doit jamais être préchargée. */}
             {e.salles.length ? (
-              <SallesLive e={e} variante="jaune" />
+              <SallesLive e={e} scene />
             ) : (
-              <a href={e.rejoindre} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "jaune", size: "lg" })}>
+              <a
+                href={e.rejoindre}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(buttonVariants({ variant: "jaune" }), "w-full @min-[720px]/scene:w-auto")}
+              >
                 <Radio className="icone-arcs size-[18px]" strokeWidth={1.75} aria-hidden="true" />
                 Rejoindre le live
                 <span className="sr-only"> (nouvel onglet)</span>
               </a>
             )}
-            <span className="text-xs text-on-canvas-2">
-              Commencé à <span className="font-medium text-on-canvas tabular-nums">{heure(e.debut)}</span>
-            </span>
           </>
         ) : (
           <>
-            <button type="button" disabled className={buttonVariants({ variant: "jaune", size: "lg" })}>
+            <button type="button" disabled className={cn(buttonVariants({ variant: "jaune" }), "w-full @min-[720px]/scene:w-auto")}>
               <Radio className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
               Rejoindre le live
             </button>
@@ -616,9 +627,10 @@ function Ligne({ e, adresse, masquerTag }: { e: EvenementAffiche; adresse: strin
   return (
     <article
       id={`evenement-${e.id}`}
-      className="grid scroll-mt-20 grid-cols-[60px_minmax(0,1fr)] items-center gap-x-5 gap-y-3.5 border-t border-line px-ligne py-[18px] first:border-t-0 @min-[880px]:grid-cols-[60px_minmax(0,1fr)_auto]"
+      className="grid scroll-mt-20 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3.5 gap-y-3 border-t border-line px-ligne py-3.5 first:border-t-0 @min-[880px]:grid-cols-[60px_minmax(0,1fr)_auto] @min-[880px]:items-center @min-[880px]:gap-x-5 @min-[880px]:py-[18px]"
     >
-      <TuileDate date={e.debut} passe={passe} />
+      <TuileDate date={e.debut} passe={passe} taille="compacte" className="@min-[880px]:hidden" />
+      <TuileDate date={e.debut} passe={passe} className="hidden @min-[880px]:grid" />
 
       <div className="grid min-w-0 gap-1.5">
         {!passe || tags.length ? (
@@ -631,7 +643,7 @@ function Ligne({ e, adresse, masquerTag }: { e: EvenementAffiche; adresse: strin
         ) : null}
         <h3 className={cn("titre-carte", passe ? "text-ink-2" : "text-ink")}>{e.titre}</h3>
         <Meta e={e} />
-        {e.description && !passe ? <p className="mt-0.5 max-w-texte text-sm text-ink-2">{e.description}</p> : null}
+        {e.description && !passe ? <p className="mt-0.5 line-clamp-2 max-w-texte text-sm text-ink-2 @min-[880px]:line-clamp-none">{e.description}</p> : null}
         {/* Tag qui recueille des thèmes pour ses lives : la proposition se fait dans l'espace du tag, sous ce live. */}
         {e.proposerTheme ? (
           <Link href={e.proposerTheme} className="lien relative cible-tactile mt-0.5 inline-flex items-center gap-1.5 justify-self-start text-sm font-medium">
@@ -652,7 +664,7 @@ function Ligne({ e, adresse, masquerTag }: { e: EvenementAffiche; adresse: strin
                 Le lien de la visio de {guillemets(e.titre)} est disponible.
               </span>
               {e.salles.length ? (
-                <SallesLive e={e} variante="outline" />
+                <SallesLive e={e} />
               ) : (
                 <a href={e.rejoindre} target="_blank" rel="noopener noreferrer" className={buttonVariants()}>
                   <Radio strokeWidth={1.75} aria-hidden="true" />

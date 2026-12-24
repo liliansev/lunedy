@@ -14,8 +14,8 @@ import { cn } from "@/lib/utils";
 // Navigation de l'espace jury (app/(jury)/jury/layout.tsx) : « Mes passages » (compteur : grilles à noter ou à signer),
 // « Mes sessions » pour un formateur juré, puis les passages du jour pour y aller d'un clic pendant une journée
 // d'épreuves. Mêmes composants que l'espace formateur (barre claire), sans recherche.
-const MES_PASSAGES: LienBarre = { href: "/jury", libelle: "Mes passages", exact: true, icone: <Sceau /> };
-const MES_SESSIONS: LienBarre = { href: "/formateur", libelle: "Mes sessions", exact: true, icone: <Formateur /> };
+const MES_PASSAGES: LienBarre = { href: "/jury", libelle: "Mes passages", exact: true, matiere: "menthe", icone: <Sceau /> };
+const MES_SESSIONS: LienBarre = { href: "/formateur", libelle: "Mes sessions", exact: true, matiere: "jaune", icone: <Formateur /> };
 export const GROUPES_ATTENTE_JURY: GroupeLiens[] = [{ liens: [MES_PASSAGES] }];
 
 // Lus une fois par requête pour la barre latérale et le tiroir

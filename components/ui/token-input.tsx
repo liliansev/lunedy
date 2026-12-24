@@ -14,7 +14,7 @@ function TokenInputEditor({ className, ...props }: AvecClasse<React.ComponentPro
   return (
     <Base.TokenInputEditor
       className={cn(
-        "block min-h-10 w-full min-w-0 rounded-controle border border-control-line bg-surface px-3 py-2 text-base leading-[1.6] break-words whitespace-pre-wrap text-ink shadow-pose transition-[border-color,box-shadow] duration-150 ease-fil outline-none hover:border-ink-3 focus:border-primary focus:shadow-[0_0_0_3px_var(--focus-ring)] focus-visible:outline-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[empty]:before:pointer-events-none data-[empty]:before:text-indicatif data-[empty]:before:content-[attr(aria-placeholder)]",
+        "block min-h-(--h-controle) w-full min-w-0 rounded-controle border border-control-line bg-surface px-3 py-2 text-base leading-[1.6] max-sm:py-[5px] break-words whitespace-pre-wrap text-ink shadow-pose transition-[border-color,box-shadow] duration-150 ease-fil outline-none hover:border-ink-3 focus:border-primary focus:shadow-[0_0_0_3px_var(--focus-ring)] focus-visible:outline-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[empty]:before:pointer-events-none data-[empty]:before:text-indicatif data-[empty]:before:content-[attr(aria-placeholder)]",
         className,
       )}
       {...props}

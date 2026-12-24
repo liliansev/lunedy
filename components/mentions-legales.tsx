@@ -1,7 +1,7 @@
 "use client";
 
 import { ExternalLink } from "lucide-react";
-import { Contact, LienContact } from "@/components/contact";
+import { Contact, LienContact, useContact } from "@/components/contact";
 import { useMarque } from "@/components/marque";
 import { cn } from "@/lib/utils";
 
@@ -19,11 +19,12 @@ const LIEN_PIED =
 // n'est pas redit 200 px plus bas (2026-11-13).
 export function PiedLegal({ sansAide = false, className }: { sansAide?: boolean; className?: string }) {
   const { liensLegaux } = useMarque();
+  const contact = useContact();
   return (
     <footer className={cn("grid justify-items-center gap-2.5 text-center text-xs leading-normal text-ink-3", className)}>
       {/* Au doigt, 14 px entre deux rangées : la zone de 44 px d'un lien ne recouvre plus le texte du lien du dessus (revue du 2026-12-04, C1) */}
       <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1 pointer-coarse:gap-y-3.5">
-        {sansAide ? null : (
+        {sansAide || !contact ? null : (
           <li className="max-sm:basis-full">
             <LienContact className={LIEN_PIED}>
               Aide{" "}: <Contact />

@@ -28,7 +28,7 @@ export function BarreEleves({
         {recherche}
         <Button
           variant="outline"
-          className="h-11 gap-1.5 @min-[560px]:hidden"
+          className="h-9 gap-1.5 @min-[560px]:hidden"
           aria-expanded={ouvert}
           aria-controls="filtres-eleves"
           onClick={() => setOuvert(!ouvert)}
@@ -38,10 +38,7 @@ export function BarreEleves({
           {nombreFiltres > 0 ? <span className="text-accent-text tabular-nums">{nombreFiltres}</span> : null}
         </Button>
       </div>
-      <div
-        id="filtres-eleves"
-        className={cn("flex w-full min-w-0 flex-wrap items-center gap-2 @min-[560px]:contents", !ouvert && "@max-[560px]:hidden")}
-      >
+      <div id="filtres-eleves" className={cn("flex w-full min-w-0 flex-wrap items-center gap-2 @min-[560px]:contents", !ouvert && "@max-[560px]:hidden")}>
         {children}
         <div className="flex w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           {acces}

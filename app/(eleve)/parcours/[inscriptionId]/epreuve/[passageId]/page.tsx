@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { LienContact } from "@/components/contact";
+import { LienContact, SiContact } from "@/components/contact";
 import { dateCourte, dateLongue, heure } from "@/components/eleve/format";
 import { Etat } from "@/components/etat";
 import { EtatVide } from "@/components/etat-vide";
@@ -70,8 +70,10 @@ export default async function PageEpreuve({ params }: PageProps<"/parcours/[insc
       {absent ? (
         <Card className="px-5 py-5 sm:px-6">
           <EtatVide Icone={CalendarX2} titre="Vous étiez absent à l’épreuve" alignement="gauche" className="py-1">
-            {`Une question${FINE}? `}
-            <LienContact className="lien font-semibold text-ink">Écrivez-nous</LienContact>
+            <SiContact>
+              {`Une question${FINE}? `}
+              <LienContact className="lien font-semibold text-ink">Écrivez-nous</LienContact>
+            </SiContact>
           </EtatVide>
         </Card>
       ) : null}

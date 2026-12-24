@@ -96,7 +96,7 @@ export function FinDeModule({ actions, suivante, programme }: { actions: Proprie
       <Scene
         trame={14}
         coins="carte"
-        filet
+        reliure
         role="status"
         className="motion-safe:animate-entree grid justify-items-start gap-4 px-6 py-6 @min-[640px]/lecon:px-8 @min-[640px]/lecon:py-7"
       >

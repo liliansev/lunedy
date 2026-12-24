@@ -4,12 +4,13 @@ import type { ComponentProps, ReactNode } from "react";
 import type { ContenuAttestation } from "@/lib/attestations/contenu";
 import { TEXTE } from "@/lib/attestations/polices";
 import { marque } from "@/lib/marque";
+import { COULEURS_LUNEDY } from "@/lib/marque-base";
 import { adresseOrganisme, mentionDeclaration } from "@/lib/qualiopi/documents/commun";
 import { aujourdhuiIso, duree, jourLong, nomFichier, textePdf } from "@/lib/qualiopi/documents/format";
 
 // Attestation que l'élève édite lui-même (page « Mes documents »), en A4 : un seul modèle pour l'inscription et la fin
 // de formation. Document imprimé classique : fond blanc, Instrument Sans seule, ni grille, ni filets, ni cadre, ni
-// étiquettes en mono ; la couleur de la marque (pêche) ne marque que le type dans le titre, les numéros des modules et
+// étiquettes en mono ; la couleur de la marque ne marque que le type dans le titre, les numéros des modules et
 // « terminé ». Remplace le dessin « page du site » (fond #fafafa, colonnes à filets, cadre de sélection) du même jour.
 // Le type ne change que le titre, la phrase d'attestation, les dates et la marque « terminé » des modules. Le programme
 // imprimé est celui qui était en ligne le jour de l'édition (contenu.ts), sans rien « à venir ». Rien n'y dit «
@@ -23,11 +24,10 @@ const C = {
   encre: "#0b0b0c",
   intro: "#2e2e31",
   doux: "#6b6b6e",
-  // Pêche de la marque : aplat (filigrane de l'aperçu), trait (titre et numéros, gras ou grands) et texte (petits mots,
-  // contraste suffisant sur blanc), mêmes valeurs que --marque dans app/globals.css
-  peche: "#f07d4e",
-  pecheTrait: "#d86738",
-  pecheTexte: "#b04308",
+  // Accent : titre, numéros, « terminé », filigrane de l'aperçu ; celui de l'organisme, sinon le violet de Lunedy
+  get accent() {
+    return marque.accent?.texte ?? COULEURS_LUNEDY.violet;
+  },
 };
 
 const MARGE = 20 * MM;
@@ -144,7 +144,7 @@ function Attestation({ contenu, code, emiseLe, origine, densite = DENSITES[0], a
               fontSize: 96,
               fontWeight: 600,
               letterSpacing: -2,
-              color: C.peche,
+              color: C.accent,
               opacity: 0.13,
               transform: "rotate(-28deg)",
             }}
@@ -156,13 +156,13 @@ function Attestation({ contenu, code, emiseLe, origine, densite = DENSITES[0], a
         {/* En-tête : la marque à gauche, le numéro à droite */}
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>
           <T style={{ fontSize: 13, fontWeight: 600, letterSpacing: -0.26 }}>{motMarque()}</T>
-          <T style={[petit, { color: apercu ? C.pecheTexte : C.doux }]}>{apercu ? "Aperçu, sans numéro ni valeur" : `Attestation n° ${code}`}</T>
+          <T style={[petit, { color: apercu ? C.accent : C.doux }]}>{apercu ? "Aperçu, sans numéro ni valeur" : `Attestation n° ${code}`}</T>
         </View>
 
         {/* Titre : le type en couleur */}
         <Text style={{ marginTop: (densite.tassee ? 10 : 15) * MM, fontSize: 24, fontWeight: 500, letterSpacing: -0.7, lineHeight: 1.15 }}>
           <T>Attestation </T>
-          <T style={{ color: C.pecheTrait }}>{nomType}</T>
+          <T style={{ color: C.accent }}>{nomType}</T>
         </Text>
 
         <Text style={{ marginTop: 5 * MM, fontSize: 10.2, lineHeight: 1.55, color: C.intro }}>
@@ -254,15 +254,13 @@ function Attestation({ contenu, code, emiseLe, origine, densite = DENSITES[0], a
             const lecons = densite.budget > 0 && m.lecons.length ? lignesDuModule(m.lecons, densite.budget) : null;
             return (
               <View key={i} wrap={false} style={{ flexDirection: "row", alignItems: "flex-start", marginBottom: (densite.serre ? 1.1 : 2) * MM * ecart }}>
-                <T style={{ width: 7 * MM, fontSize: 8.8, fontWeight: 600, lineHeight: 1.35, color: C.pecheTrait }}>
-                  {m.numero ? String(Number(m.numero)) : ""}
-                </T>
+                <T style={{ width: 7 * MM, fontSize: 8.8, fontWeight: 600, lineHeight: 1.35, color: C.accent }}>{m.numero ? String(Number(m.numero)) : ""}</T>
                 <View style={{ flex: 1, marginRight: 4 * MM }}>
                   <T style={{ fontSize: 8.8, fontWeight: 600, lineHeight: 1.35 }}>{m.titre}</T>
                   {lecons ? <T style={{ fontSize: 8, lineHeight: 1.4, color: C.doux }}>{lecons}</T> : null}
                 </View>
                 <Text style={{ fontSize: 8, lineHeight: 1.5, textAlign: "right", color: C.doux }}>
-                  {inscription ? null : <T style={{ color: C.pecheTexte, fontWeight: 500 }}>{`terminé${NBSP}· `}</T>}
+                  {inscription ? null : <T style={{ color: C.accent, fontWeight: 500 }}>{`terminé${NBSP}· `}</T>}
                   <T>{chiffres}</T>
                 </Text>
               </View>
