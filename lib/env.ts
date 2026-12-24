@@ -104,6 +104,12 @@ const envSchema = z.object({
   // Clé de l'assistant du chat (agent n8n) pour /api/v1/assistant : lecture seule des formations d'un élève, distincte
   // d'AUTOMATION_API_KEY (qui ouvre des accès). Sans elle, ces routes refusent tout appel.
   ASSISTANT_API_KEY: z.string().min(32).optional(),
+  // Essais seulement : fausse API de facturation (lib/facturation/), sur la machine et nulle part ailleurs, car les clés
+  // des organismes y partiraient
+  FACTURATION_API_ESSAI: z
+    .string()
+    .regex(/^http:\/\/(127\.0\.0\.1|localhost):\d+$/, "Adresse locale seulement, par exemple http://127.0.0.1:3212")
+    .optional(),
 });
 
 // Plusieurs organismes : la base, l'adresse, la clé de l'API d'accès et l'envoi d'e-mails sont ceux de chaque
