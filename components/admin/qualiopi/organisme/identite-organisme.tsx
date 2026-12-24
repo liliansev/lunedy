@@ -75,7 +75,7 @@ export function IdentiteOrganisme({ organisme }: { organisme: Organisme }) {
     }
   }
 
-  const champ = (nom: Champ, libelle: string, options: { exemple?: string; description?: string; inputMode?: "numeric" } = {}) => (
+  const champ = (nom: Champ, libelle: string, options: { exemple?: string; description?: string; inputMode?: "numeric" | "tel" | "email" } = {}) => (
     <Field invalid={errors[nom] ? true : undefined} className="gap-1.5">
       <FieldLabel>{libelle}</FieldLabel>
       <Input autoComplete="off" inputMode={options.inputMode} spellCheck={options.inputMode ? false : undefined} {...form.register(nom)} />
@@ -160,8 +160,8 @@ export function IdentiteOrganisme({ organisme }: { organisme: Organisme }) {
 
       <LignePliable id="organisme-contact" titre="Contact" resume={resume(valeurs.telephone, valeurs.email)} force={enErreur("telephone", "email")}>
         <div className="grid gap-4 @min-[640px]:grid-cols-2">
-          {champ("telephone", "Téléphone")}
-          {champ("email", `Adresse ${EMAIL}`)}
+          {champ("telephone", "Téléphone", { inputMode: "tel" })}
+          {champ("email", `Adresse ${EMAIL}`, { inputMode: "email" })}
         </div>
       </LignePliable>
 

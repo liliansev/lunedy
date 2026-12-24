@@ -205,13 +205,14 @@ export function LigneCreneau({
         />
 
         {!passe && salles.length ? (
+          // Sa marge de droite passe au-dessus de « Signer » : seuls les liens prennent le toucher
           <ul
             data-salles=""
-            className="relative col-start-2 col-end-[-1] row-start-2 flex flex-wrap gap-2 justify-self-start @max-[759px]:group-has-[.signer]/creneau:pr-26 @max-[759px]:group-has-[.avec-qr]/creneau:pr-36"
+            className="pointer-events-none relative col-start-2 col-end-[-1] row-start-2 flex flex-wrap gap-2 justify-self-start @max-[759px]:group-has-[.signer]/creneau:pr-26 @max-[759px]:group-has-[.avec-qr]/creneau:pr-36"
             aria-label="Salles de réunion"
           >
             {salles.map((s) => (
-              <li key={s.id} className="max-w-full">
+              <li key={s.id} className="pointer-events-auto max-w-full">
                 <a
                   href={s.url}
                   target="_blank"

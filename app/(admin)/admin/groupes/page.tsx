@@ -164,7 +164,7 @@ function Offres({ tag }: { tag: TagAdmin }) {
   return (
     <Link
       href={tag.offres.length > 1 ? "/admin/offres" : `/admin/offres/${seule.id}`}
-      className="relative min-w-0 truncate text-ink-2 underline-offset-3 hover:underline pointer-coarse:-my-3.5 pointer-coarse:py-3.5"
+      className="relative min-w-0 truncate text-ink-2 underline-offset-3 hover:underline pointer-coarse:-mt-1 pointer-coarse:-mb-5.5 pointer-coarse:pt-1 pointer-coarse:pb-5.5"
     >
       {tag.offres.length > 1 ? (
         <>
