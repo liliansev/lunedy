@@ -1,4 +1,5 @@
 import "server-only";
+import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { dateParis, partiesParis } from "@/lib/heure-paris";
 import { type EtatInscrit, type LigneInscrit, type MotifActif, MOTIFS_ACTIF, parametresDuMois, REQUETE_INSCRITS } from "@/lib/inscrits-actifs-regle";
@@ -115,50 +116,68 @@ export async function suiviActifs(maintenant = new Date()) {
 
 export const moisCourant = () => moisDe(new Date());
 
-export type ActifDuMois = { id: string; nom: string; email: string; motifs: MotifActif[]; premierLe: string };
-export type DetailMois = { mois: string; fige: boolean; comptes: Comptes; actifs: ActifDuMois[]; supprimes: number; page: number; pages: number };
+export type InscritDuMois = { id: string; nom: string; email: string; motifs: MotifActif[]; premierLe: string | null };
+export type DetailMois = {
+  mois: string;
+  fige: boolean;
+  comptes: Comptes;
+  etat: EtatInscrit;
+  inscrits: InscritDuMois[];
+  // Inscrits de cet état qui répondent à la recherche, comptes supprimés à part
+  total: number;
+  supprimes: number;
+  page: number;
+  pages: number;
+};
 
-// Un mois : les six états et une page de ses actifs, avec ce qui les rend actifs. Un mois figé se lit tel quel ; le mois en
-// cours se recompte à la demande. null : mois inconnu.
-export async function detailMois(mois: string, pageDemandee: number, parPage: number): Promise<DetailMois | null> {
+// Un mois : les six états et une page des inscrits de l'un d'eux, avec ce qui rend actifs les actifs. Le mois en cours se
+// recompte à la demande ; un mois figé se lit tel quel, et ne garde que la liste de ses actifs. null : mois inconnu.
+export async function detailMois(
+  mois: string,
+  { etat, q, page: pageDemandee, parPage }: { etat: EtatInscrit; q: string; page: number; parPage: number },
+): Promise<DetailMois | null> {
   const jour = jourDe(mois);
   const supprimes = await prisma.actifMois.count({ where: { mois: jour, userId: null } });
+  const cherche: Prisma.UserWhereInput = q ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { email: { contains: q, mode: "insensitive" } }] } : {};
   const paginer = (total: number) => {
     const pages = Math.max(1, Math.ceil(total / parPage));
-    return { pages, page: Math.min(pageDemandee, pages) };
+    const page = Math.min(pageDemandee, pages);
+    return { total, pages, page, skip: (page - 1) * parPage, take: parPage };
   };
   if (mois === moisDe(new Date())) {
     const lignes = await inscritsDuMois(mois);
     const comptes = compter(lignes);
-    const parId = new Map(lignes.filter((l) => l.etat === "ACTIF").map((l) => [l.userId, l]));
-    const { page, pages } = paginer(parId.size);
+    const parId = new Map(lignes.filter((l) => l.etat === etat).map((l) => [l.userId, l]));
+    const where: Prisma.UserWhereInput = { id: { in: [...parId.keys()] }, ...cherche };
+    const { skip, take, ...pagination } = paginer(q ? await prisma.user.count({ where }) : parId.size);
     const eleves = await prisma.user.findMany({
-      where: { id: { in: [...parId.keys()] } },
+      where,
       orderBy: [{ name: "asc" }, { id: "asc" }],
-      skip: (page - 1) * parPage,
-      take: parPage,
+      skip,
+      take,
       select: { id: true, name: true, email: true },
     });
-    const actifs = eleves.map((e) => {
+    const inscrits = eleves.map((e) => {
       const l = parId.get(e.id);
-      return { id: e.id, nom: e.name, email: e.email, motifs: l?.motifs ?? [], premierLe: l?.premierLe ?? `${mois}-01` };
+      return { id: e.id, nom: e.name, email: e.email, motifs: l?.motifs ?? [], premierLe: l?.premierLe ?? null };
     });
-    return { mois, fige: false, comptes: { ...comptes, ACTIF: comptes.ACTIF + supprimes }, actifs, supprimes, page, pages };
+    return { mois, fige: false, comptes: { ...comptes, ACTIF: comptes.ACTIF + supprimes }, etat, inscrits, supprimes, ...pagination };
   }
   const fige = await prisma.comptageMois.findUnique({ where: { mois: jour } });
   if (!fige) return null;
-  const { page, pages } = paginer(fige.actifs - supprimes);
+  const where: Prisma.ActifMoisWhereInput = { mois: jour, userId: { not: null }, ...(q ? { user: cherche } : {}) };
+  const { skip, take, ...pagination } = paginer(q ? await prisma.actifMois.count({ where }) : fige.actifs - supprimes);
   const lignes = await prisma.actifMois.findMany({
-    where: { mois: jour, userId: { not: null } },
+    where,
     orderBy: [{ user: { name: "asc" } }, { id: "asc" }],
-    skip: (page - 1) * parPage,
-    take: parPage,
+    skip,
+    take,
     select: { motifs: true, premierLe: true, user: { select: { id: true, name: true, email: true } } },
   });
-  const actifs = lignes.flatMap(({ user, motifs, premierLe }) =>
+  const inscrits = lignes.flatMap(({ user, motifs, premierLe }) =>
     user ? [{ id: user.id, nom: user.name, email: user.email, motifs: motifs.filter(estMotif), premierLe: premierLe.toISOString().slice(0, 10) }] : [],
   );
-  return { mois, fige: true, comptes: comptesFiges(fige), actifs, supprimes, page, pages };
+  return { mois, fige: true, comptes: comptesFiges(fige), etat: "ACTIF", inscrits, supprimes, ...pagination };
 }
 
 const globale = globalThis as unknown as { tourInscritsActifs?: ReturnType<typeof setInterval> };
