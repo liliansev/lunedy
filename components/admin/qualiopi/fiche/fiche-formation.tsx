@@ -2,15 +2,14 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ExternalLink, Info, TriangleAlert } from "lucide-react";
-import type { ReactNode } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
 import { enregistrerFiche } from "@/app/(admin)/admin/formations/qualiopi-actions";
 import { useEnregistrement } from "@/components/admin/constructeur/enregistrement";
 import { Input, Textarea } from "@/components/admin/controles";
 import { champsManquantsFiche } from "@/components/admin/qualiopi/fiche/champs";
+import { SectionPliable } from "@/components/admin/reglages/pliable";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Card } from "@/components/ui/card";
 import { Field, FieldContent, FieldDescription, FieldError, FieldExemple, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
 import { NumberInput, NumberInputControl, NumberInputGroup } from "@/components/ui/number-input";
 import { Radio, RadioGroup } from "@/components/ui/radio";
@@ -28,20 +27,6 @@ const LIBELLES_MODALITE: Record<(typeof MODALITES_PEDAGOGIQUES)[number], string>
   presentiel: "En présentiel",
   mixte: "Mixte",
 };
-
-// Une section au gabarit des réglages de la formation (titre à gauche dès 860 px, carte à droite)
-function Section({ id, titre, children }: { id: string; titre: string; children: ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="grid gap-3 @min-[860px]:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] @min-[860px]:gap-8">
-      <div className="grid content-start gap-1 @min-[860px]:pt-4">
-        <h2 id={id} className="titre-section">
-          {titre}
-        </h2>
-      </div>
-      <Card className="min-w-0 gap-0 py-0 dark:border-line-strong">{children}</Card>
-    </section>
-  );
-}
 
 const versFormulaire = (f: FicheFormation): Entree => ({
   publique: f.publique,
@@ -80,10 +65,17 @@ export function FicheFormationQualiopi({ formationId, slug, publiee, fiche }: { 
   };
   const enregistrerMaintenant = () => form.handleSubmit(envoyer)().catch(console.error);
 
-  const texte = (nom: ChampTexte, libelle: string, options: { exemple?: string; description?: string; lignes?: number } = {}) => (
+  // Bloc replié : ce qui manque encore pour l'indicateur 1, sinon complet
+  const resume = (...cles: (keyof FicheFormation)[]) => {
+    const vides = champsManquantsFiche(valeurs, cles);
+    return vides.length ? <span className="text-warn-text">{`À compléter${FINE}: ${vides.join(", ")}`}</span> : "Complet";
+  };
+  const erreur = (...cles: (keyof Entree)[]) => cles.some((c) => errors[c]);
+
+  const texte = (nom: ChampTexte, libelle: string, options: { exemple?: string; description?: string } = {}) => (
     <Field invalid={errors[nom] ? true : undefined} className="gap-1.5">
       <FieldLabel>{libelle}</FieldLabel>
-      <Textarea rows={options.lignes ?? 2} className="min-h-10" {...form.register(nom, { onBlur: enregistrerSiModifie })} />
+      <Textarea rows={1} {...form.register(nom, { onBlur: enregistrerSiModifie })} />
       {options.description ? <FieldDescription>{options.description}</FieldDescription> : null}
       {options.exemple && !valeurs[nom] ? <FieldExemple>{options.exemple}</FieldExemple> : null}
       <FieldError match>{errors[nom]?.message}</FieldError>
@@ -91,9 +83,9 @@ export function FicheFormationQualiopi({ formationId, slug, publiee, fiche }: { 
   );
 
   return (
-    <form onSubmit={form.handleSubmit(envoyer)} noValidate className="grid gap-carte">
-      <Section id="fiche-publication" titre="Fiche Qualiopi">
-        <div className="grid gap-3 px-5 py-4">
+    <form onSubmit={form.handleSubmit(envoyer)} noValidate className="grid gap-3 @min-[860px]:gap-carte">
+      <SectionPliable id="fiche-publication" titre="Page publique" ouvertInitial>
+        <div className="grid gap-3 px-4 py-4">
           <Controller
             control={form.control}
             name="publique"
@@ -138,26 +130,34 @@ export function FicheFormationQualiopi({ formationId, slug, publiee, fiche }: { 
             </Alert>
           ) : null}
         </div>
-      </Section>
+      </SectionPliable>
 
-      <Section id="fiche-objectifs" titre="Objectifs et public">
-        <div className="grid gap-5 px-5 py-5">
+      <SectionPliable
+        id="fiche-objectifs"
+        titre="Objectifs et public"
+        resume={resume("objectifs", "publicVise", "prerequis", "accessibilite")}
+        force={erreur("objectifs", "publicVise", "prerequis", "accessibilite")}
+      >
+        <div className="grid gap-5 px-4 py-5">
           {texte("objectifs", "Objectifs", {
-            lignes: 4,
             description: "Opérationnels et évaluables, en liste (Markdown accepté)",
             exemple: "Conduire un entretien de recrutement structuré",
           })}
           {texte("publicVise", "Public visé", { exemple: "Indépendants et salariés de TPE" })}
           {texte("prerequis", "Prérequis", { exemple: "Aucun, sinon savoir utiliser un tableur" })}
           {texte("accessibilite", "Accessibilité aux personnes en situation de handicap", {
-            lignes: 3,
             description: "Adaptations possibles et contact du référent handicap",
           })}
         </div>
-      </Section>
+      </SectionPliable>
 
-      <Section id="fiche-deroulement" titre="Déroulement">
-        <div className="grid gap-5 px-5 py-5">
+      <SectionPliable
+        id="fiche-deroulement"
+        titre="Déroulement"
+        resume={resume("dureeHeures", "modalite", "delaiAcces", "tarif", "methodes", "modalitesEvaluation")}
+        force={erreur("dureeHeures", "delaiAcces", "tarif", "methodes", "modalitesEvaluation")}
+      >
+        <div className="grid gap-5 px-4 py-5">
           <div className="grid gap-5 @min-[560px]:grid-cols-[minmax(0,12rem)_minmax(0,1fr)]">
             <Field invalid={errors.dureeHeures ? true : undefined} className="gap-1.5">
               <FieldLabel>Durée en heures</FieldLabel>
@@ -202,22 +202,27 @@ export function FicheFormationQualiopi({ formationId, slug, publiee, fiche }: { 
           </div>
           {texte("delaiAcces", "Délai d’accès", { exemple: `Accès aux contenus sous 48${INSECABLE}h après l’inscription` })}
           {texte("tarif", "Tarif", { exemple: `490${INSECABLE}€ TTC, finançable par le CPF` })}
-          {texte("methodes", "Méthodes mobilisées", { lignes: 3, exemple: "Vidéos, exercices pratiques, classes virtuelles" })}
-          {texte("modalitesEvaluation", "Modalités d’évaluation", { lignes: 3, exemple: "Quiz par module, projet final corrigé" })}
+          {texte("methodes", "Méthodes mobilisées", { exemple: "Vidéos, exercices pratiques, classes virtuelles" })}
+          {texte("modalitesEvaluation", "Modalités d’évaluation", { exemple: "Quiz par module, projet final corrigé" })}
         </div>
-      </Section>
+      </SectionPliable>
 
-      <Section id="fiche-certification" titre="Certification">
-        <div className="grid gap-5 px-5 py-5">
+      <SectionPliable
+        id="fiche-certification"
+        titre="Certification"
+        resume={valeurs.certification || "Facultatif"}
+        force={erreur("certification", "debouches")}
+      >
+        <div className="grid gap-5 px-4 py-5">
           <Field invalid={errors.certification ? true : undefined} className="gap-1.5">
             <FieldLabel>Certification visée</FieldLabel>
             <Input autoComplete="off" {...form.register("certification", { onBlur: enregistrerSiModifie })} />
             <FieldDescription>Formation certifiante seulement{FINE}: intitulé, code RNCP ou RS, certificateur</FieldDescription>
             <FieldError match>{errors.certification?.message}</FieldError>
           </Field>
-          {texte("debouches", "Débouchés et suites de parcours", { lignes: 3 })}
+          {texte("debouches", "Débouchés et suites de parcours", {})}
         </div>
-      </Section>
+      </SectionPliable>
     </form>
   );
 }

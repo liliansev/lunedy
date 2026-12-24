@@ -70,6 +70,7 @@ async function Reclamations({ searchParams }: Pick<PageProps<"/admin/reclamation
   return (
     <>
       <EntetePage
+        dansOnglet
         titre="Réclamations"
         description={
           <>

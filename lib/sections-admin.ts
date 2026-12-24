@@ -4,7 +4,7 @@
 // sur toutes les pages de la section) et pour les onglets. Partagé entre serveur et navigateur.
 
 // Compteurs de travail en attente, lus par le layout de l'administration (app/(admin)/admin/layout.tsx)
-export type CompteursAdmin = { commentaires?: number; ateliers?: number; suggestions?: number };
+export type CompteursAdmin = { commentaires?: number; ateliers?: number; suggestions?: number; sessions?: number; reclamations?: number };
 
 export type OngletSection = {
   href: string;
@@ -59,10 +59,20 @@ export const SECTIONS_ADMIN = {
     largeur: "fiche",
     onglets: [
       { href: "/admin/qualiopi", libelle: "Tableau de bord" },
-      { href: "/admin/sessions", libelle: "Sessions" },
+      {
+        href: "/admin/sessions",
+        libelle: "Sessions",
+        compteur: "sessions",
+        compteurEtiquette: (n) => (n > 1 ? "actions à faire dans les sessions" : "action à faire dans les sessions"),
+      },
       { href: "/admin/questionnaires", libelle: "Questionnaires" },
       { href: "/admin/grilles", libelle: "Grilles d’évaluation" },
-      { href: "/admin/reclamations", libelle: "Réclamations" },
+      {
+        href: "/admin/reclamations",
+        libelle: "Réclamations",
+        compteur: "reclamations",
+        compteurEtiquette: (n) => (n > 1 ? "réclamations à traiter" : "réclamation à traiter"),
+      },
       { href: "/admin/amelioration", libelle: "Amélioration" },
       { href: "/admin/veille", libelle: "Veille" },
     ],

@@ -214,7 +214,7 @@ async function main() {
       data: { id: randomUUID(), name, email, emailVerified: true, role: "FORMATEUR" },
       select: { id: true, name: true },
     });
-    await prisma.profilIntervenant.create({ data: { userId: user.id, domaines } });
+    await prisma.profilIntervenant.create({ data: { userId: user.id, domaines, statut: "EXTERIEUR" } });
     await prisma.formateurSession.create({ data: { sessionId: session.id, userId: user.id, droit: "INTERVENANT" } });
     return user;
   };

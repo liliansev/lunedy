@@ -612,7 +612,7 @@ export function EtapesOffre({
                           chargement={cle === vue && (enregistrement === "continuer" || enregistrement === "enregistrer") ? enregistrement : null}
                           occupe={occupe}
                           lectureSeule={lectureSeule}
-                          secondaire={etapes.find((e) => e.cle === cle)?.etat === "a-corriger"}
+                          secondaire={["a-corriger", ...(cle === "publication" ? ["a-faire"] : [])].includes(etapes.find((e) => e.cle === cle)?.etat ?? "")}
                           onPrecedent={(precedente) => navigation.aller(precedente)}
                           onContinuer={continuer}
                           onEnregistrer={() => void enregistrerEtape().catch((erreur: unknown) => console.error("[offres] enregistrement d'une étape", erreur))}
@@ -739,7 +739,7 @@ function PiedEtape({
               // Une action tourne encore (publication) : sa réponse s'affiche ici avant de partir.
               if (occupe) e.preventDefault();
             }}
-            className={buttonVariants({ variant: lectureSeule ? "outline" : "default" })}
+            className={buttonVariants({ variant: lectureSeule || secondaire ? "outline" : "default" })}
           >
             {lectureSeule ? "Retour aux offres" : "Terminer"}
             {lectureSeule ? null : <Check strokeWidth={1.75} aria-hidden="true" />}
@@ -813,7 +813,7 @@ function Navigation({ etapes, suivis, vue }: { etapes: InfoEtape[]; suivis: Info
               >
                 <IconeSuivi cle={suivi.cle} />
                 <span className="min-w-0 flex-1 truncate text-[0.90625rem] font-medium group-aria-[current]:font-semibold">{suivi.titre}</span>
-                <span className="font-mono text-xs font-medium text-ink-3 tabular-nums">
+                <span className="text-xs font-medium text-ink-3 tabular-nums">
                   <span className="sr-only">, </span>
                   {formaterNombre(suivi.compte)}
                 </span>
@@ -834,7 +834,7 @@ export function NoeudEtape({ etat, numero, courant = false }: { etat: EtatEtape;
     <span
       aria-hidden="true"
       className={cn(
-        "grid size-6 flex-none place-items-center rounded-[7px] border-[1.5px] font-mono text-xs leading-none font-semibold tabular-nums",
+        "grid size-6 flex-none place-items-center rounded-[7px] border-[1.5px] text-xs leading-none font-semibold tabular-nums",
         etat === "faite" && "border-primary bg-primary text-primary-foreground",
         etat === "a-faire" && "border-control-line bg-surface text-ink-2",
         etat === "a-corriger" && "border-warn bg-warn/15 text-warn-text",

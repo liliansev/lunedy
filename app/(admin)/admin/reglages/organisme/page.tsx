@@ -31,7 +31,7 @@ async function Organisme() {
 
   return (
     <>
-      <EntetePage titre="Organisme" />
+      <EntetePage dansOnglet titre="Organisme" />
 
       <SectionReglages id="reglages-qualiopi" titre="Identité">
         <IdentiteOrganisme organisme={qualiopi.organisme} />

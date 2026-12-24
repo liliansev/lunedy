@@ -9,6 +9,7 @@ import { toast } from "@ui-sdk/react/toast";
 import { z } from "zod";
 import { ajouterEvaluationAction, enregistrerProfilAction, supprimerEvaluationAction } from "@/app/(admin)/admin/equipe/actions";
 import { Button, Input, Textarea } from "@/components/admin/controles";
+import { PiedEnregistrer } from "@/components/pied-enregistrer";
 import { Alert } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -110,7 +111,7 @@ export function ProfilIntervenant({
       {CHAMPS.map((c) => (
         <Field key={c.nom} invalid={errors[c.nom] ? true : undefined} className="gap-1.5">
           <FieldLabel>{c.libelle}</FieldLabel>
-          <Textarea rows={c.lignes} className={c.lignes > 2 ? "min-h-24" : "min-h-16"} {...form.register(c.nom)} />
+          <Textarea rows={c.lignes} {...form.register(c.nom)} />
           <FieldDescription>{enregistrer === enregistrerProfilAction ? c.description : (c.vous ?? c.description)}</FieldDescription>
           {valeurs[c.nom] ? null : <FieldExemple>{c.exemple}</FieldExemple>}
           <FieldError match>{errors[c.nom]?.message}</FieldError>
@@ -123,12 +124,7 @@ export function ProfilIntervenant({
         <FieldError match>{errors.lienCv?.message}</FieldError>
       </Field>
       {erreur ? <Alert variant="erreur">{erreur}</Alert> : null}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4">
-        <Button type="submit" chargement={isSubmitting} disabled={!isDirty}>
-          Enregistrer
-        </Button>
-        {isDirty ? <p className="texte-meta text-ink-3">Non enregistré</p> : null}
-      </div>
+      <PiedEnregistrer enCours={isSubmitting} modifie={isDirty} />
     </form>
   );
 }

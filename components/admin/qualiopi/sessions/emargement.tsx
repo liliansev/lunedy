@@ -56,6 +56,8 @@ export type CreneauLigne = {
   nonAttendus: string[];
   absences: Record<string, { etat: EtatAbsence; motif: string }>;
   moment: MomentCreneau;
+  // Heure où la signature se ferme, tant qu'elle est ouverte
+  ferme: string | null;
   // Salles, et ce qui est à régler, déjà écrit
   salles: SalleLigne[];
   alertes: string[];
@@ -99,6 +101,7 @@ export function Emargement({
               formateurs={formateurs}
               stagiaires={inscrits}
               enregistrer={enregistrerCreneau}
+              existants={creneaux}
               valeurs={{ jour: jourParDefaut, debut: "09:00", fin: "12:30", intitule: "", evenementId: "", formateursIds: [], salles: [] }}
               fermer={() => setNouveau(false)}
             />
@@ -113,6 +116,7 @@ export function Emargement({
             <LigneAdmin
               sessionId={sessionId}
               creneau={c}
+              creneaux={creneaux}
               lives={lives}
               formateurs={formateurs}
               stagiaires={stagiaires}
@@ -139,6 +143,7 @@ const attendusDe = (c: CreneauLigne, stagiaires: StagiaireEmargement[]) => stagi
 type PropsLigne = {
   sessionId: string;
   creneau: CreneauLigne;
+  creneaux: CreneauLigne[];
   stagiaires: StagiaireEmargement[];
   lives: LiveChoix[];
   formateurs: PersonneChoix[];
@@ -156,6 +161,7 @@ function LigneAdmin(props: PropsLigne) {
       intitule={c.intitule}
       live={c.live}
       moment={c.moment}
+      ferme={c.ferme}
       animateurs={[...c.formateurs, ...(c.formateursComplet ? [] : c.formateursRestants.map((f) => ({ id: f.id, nom: f.nom, le: null })))]}
       signatures={c.signatures}
       attendus={attendusDe(c, stagiaires)}
@@ -273,6 +279,7 @@ function ActionsCreneau({
   lives,
   formateurs,
   formateurParDefaut,
+  creneaux,
   modifier,
   setModifier,
 }: PropsLigne & { modifier: boolean; setModifier: (ouvert: boolean) => void }) {
@@ -369,6 +376,7 @@ function ActionsCreneau({
               stagiaires={stagiaires.map((s) => ({ id: s.id, nom: s.nom }))}
               enregistrer={enregistrerCreneau}
               valeurs={creneau.valeurs}
+              existants={creneaux}
               signatures={creneau.signatures}
               formateurASigne={creneau.formateurs.length > 0}
               fermer={() => setModifier(false)}

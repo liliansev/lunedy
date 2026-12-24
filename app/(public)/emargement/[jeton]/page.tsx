@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { CadrePublic } from "@/components/auth/cadre-public";
 import { PiedCarte } from "@/components/auth/pied-carte";
-import { dateLongue, heure } from "@/components/eleve/format";
+import { dateLongue, heure, jusqua } from "@/components/eleve/format";
 import { SignerParLien } from "@/components/emargement/signer-par-lien";
 import { EtatVide } from "@/components/etat-vide";
 import { Card } from "@/components/ui/card";
@@ -72,7 +72,7 @@ async function Creneau({ params }: { params: PageProps<"/emargement/[jeton]">["p
         </div>
         {etat === "a_signer" ? (
           <PiedCarte Icone={KeyRound}>
-            Signature ouverte jusqu’à <span className="donnee text-ink">{heure(ferme)}</span>. Elle garde l’heure, l’adresse IP et le navigateur.
+            Signature ouverte <span className="font-medium text-ink tabular-nums">{jusqua(ferme)}</span>. Elle garde l’heure, l’adresse IP et le navigateur.
           </PiedCarte>
         ) : null}
       </Card>

@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useCallback, useOptimistic, useRef, useState } from "react";
+import { startTransition, useCallback, useEffect, useOptimistic, useRef, useState } from "react";
 import { toast } from "@ui-sdk/react/toast";
 import { enregistrerSyntheseAction, type IssueNote, noterCritereAction } from "@/app/(jury)/jury/actions";
 import { quand } from "@/components/jury/format-jury";
@@ -70,6 +70,16 @@ export function useNotesOptimistes({
   const generations = useRef(new Map<string, number>());
   const abonnements = useRef(new Map<string, Abonnement>());
 
+  // Page quittée alors qu'une note part encore : le navigateur demande confirmation
+  const enRoute = useRef(0);
+  useEffect(() => {
+    const retenir = (e: BeforeUnloadEvent) => {
+      if (enRoute.current > 0) e.preventDefault();
+    };
+    window.addEventListener("beforeunload", retenir);
+    return () => window.removeEventListener("beforeunload", retenir);
+  }, []);
+
   const versionDe = useCallback(
     (cle: string) => {
       versions.current ??= new Map([...Object.entries(initiales).map(([id, n]) => [id, n.version] as const), [CLE_SYNTHESE, versionSynthese]]);
@@ -116,9 +126,14 @@ export function useNotesOptimistes({
         }
         return { ok: false, raison: "erreur", message: r.erreur };
       });
+      enRoute.current += 1;
       files.current.set(
         cle,
-        envoi.catch(() => undefined),
+        envoi
+          .catch(() => undefined)
+          .finally(() => {
+            enRoute.current -= 1;
+          }),
       );
       return envoi;
     },

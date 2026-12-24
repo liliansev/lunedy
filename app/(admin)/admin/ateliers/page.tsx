@@ -62,6 +62,7 @@ async function Depots({ searchParams }: Pick<PageProps<"/admin/ateliers">, "sear
   return (
     <>
       <EntetePage
+        dansOnglet
         titre="Livrables"
         filtres={
           <ControleSegmente
@@ -198,7 +199,7 @@ function Squelette() {
                 <Skeleton className="h-3 w-64" />
               </div>
             </div>
-            <Skeleton className="h-[120px] w-full" />
+            <Skeleton className="h-8 w-28 rounded-full" />
           </div>
         ))}
       </Card>

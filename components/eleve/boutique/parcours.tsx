@@ -224,7 +224,7 @@ export function SectionParcours({
         {ateliers ? (
           <Ligne nature="livrable" appuye titre premier={!formations.length && !avecLives} dernier>
             <h3 className="titre-carte">{pluriel(ateliers, "livrable à rendre", "livrables à rendre")}</h3>
-            <p className="texte-meta mt-1 text-pretty text-ink-3">Corrigés par l’équipe, avec un retour</p>
+            <p className="texte-meta mt-1 text-pretty text-ink-3">Corrigé{ateliers > 1 ? "s" : ""} par l’équipe, avec un retour</p>
           </Ligne>
         ) : null}
       </ol>

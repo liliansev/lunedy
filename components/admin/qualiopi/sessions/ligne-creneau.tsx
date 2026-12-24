@@ -10,6 +10,7 @@ import { Progress, ProgressIndicator, ProgressTrack } from "@/components/ui/prog
 import { initiales } from "@/lib/initiales";
 import { styleMatiere } from "@/lib/matiere";
 import { formaterNombre, INSECABLE, typographie } from "@/lib/typographie";
+import { momentDuJour } from "@/lib/heure-paris";
 import { cn } from "@/lib/utils";
 
 // Moment d'un créneau, calculé par le serveur
@@ -20,16 +21,26 @@ export type AnimateurLigne = { id: string; nom: string; le: string | null };
 // Classes des deux boutons d'`actions` : au téléphone, ils se posent eux-mêmes dans la grille de la ligne. « Signer »
 // partage la ligne des salles, à leur droite ; sans salle, il s'aligne sur le titre.
 export const PLACE_SIGNER =
-  "signer relative @max-[759px]:col-span-3 @max-[759px]:col-start-2 @max-[759px]:row-start-2 @max-[759px]:self-start @max-[759px]:justify-self-start @max-[759px]:group-has-[[data-salles]]/creneau:justify-self-end";
+  "signer relative flex flex-none items-center gap-1.5 @max-[759px]:col-span-3 @max-[759px]:col-start-2 @max-[759px]:row-start-2 @max-[759px]:self-start @max-[759px]:justify-self-start @max-[759px]:group-has-[[data-salles]]/creneau:justify-self-end";
 export const PLACE_MENU = "relative @max-[759px]:col-start-3 @max-[759px]:row-start-1";
 
-const TITRES: Record<MomentCreneau, string> = { en_cours: "En cours", a_venir: "À venir", passe: "Passés" };
+const TITRES = { a_signer: "À signer", en_cours: "En cours", ouverte: "Signature encore ouverte", a_venir: "À venir", passe: "Passés" };
 
-// Créneaux rangés par moment : en cours, à venir (le plus proche d'abord), puis passés (le plus récent d'abord)
-export function ListeCreneaux<T extends { id: string; moment: MomentCreneau }>({ creneaux, ligne }: { creneaux: T[]; ligne: (creneau: T) => ReactNode }) {
+// Créneaux rangés par moment : ceux qui attendent une signature maintenant (`aSigner`), en cours, finis mais encore à
+// signer (`ferme`), à venir (le plus proche d'abord), puis passés (le plus récent d'abord)
+export function ListeCreneaux<T extends { id: string; moment: MomentCreneau; ferme: string | null }>({
+  creneaux,
+  ligne,
+  aSigner = () => false,
+}: {
+  creneaux: T[];
+  ligne: (creneau: T) => ReactNode;
+  aSigner?: (creneau: T) => boolean;
+}) {
   const base = useId();
-  return (["en_cours", "a_venir", "passe"] as const).map((moment) => {
-    const lignes = creneaux.filter((c) => c.moment === moment);
+  const rang = (c: T) => (aSigner(c) ? "a_signer" : c.moment === "passe" && c.ferme ? "ouverte" : c.moment);
+  return (["a_signer", "en_cours", "ouverte", "a_venir", "passe"] as const).map((moment) => {
+    const lignes = creneaux.filter((c) => rang(c) === moment);
     if (!lignes.length) return null;
     return (
       <section key={moment} aria-labelledby={`${base}-${moment}`} className="grid gap-2.5">
@@ -59,6 +70,7 @@ export function LigneCreneau({
   intitule,
   live,
   moment,
+  ferme,
   animateurs,
   signatures,
   attendus,
@@ -75,6 +87,8 @@ export function LigneCreneau({
   intitule: string | null;
   live: string | null;
   moment: MomentCreneau;
+  // Heure où la signature se ferme, tant qu'elle est ouverte
+  ferme: string | null;
   animateurs: AnimateurLigne[];
   signatures: number;
   attendus: number;
@@ -88,12 +102,15 @@ export function LigneCreneau({
   const [ouvert, setOuvert] = useState(false);
   const id = useId();
   const [semaine, numero, mois] = jour.split(/\s/).map((m) => m.replace(".", ""));
-  const passe = moment === "passe";
-  const titre = intitule ? typographie(intitule) : "Créneau";
+  // Fini, mais la signature court encore : la ligne garde sa teinte et dit jusqu'à quand
+  const ouverte = moment === "passe" && ferme !== null;
+  const passe = moment === "passe" && !ouverte;
+  const manque = ouverte && signatures < attendus;
+  const titre = intitule ? typographie(intitule) : momentDuJour(debut, fin);
   const personne = attendus === 0;
   return (
     <div>
-      <div className="group/creneau relative grid grid-cols-[40px_minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-2 px-ligne py-2 has-[[data-deplier]:hover]:bg-hover @min-[760px]:grid-cols-[40px_minmax(0,1fr)_172px_112px_132px_auto] @min-[760px]:gap-x-4">
+      <div className="group/creneau relative grid grid-cols-[40px_minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-2 px-ligne py-2 has-[[data-deplier]:hover]:bg-hover @min-[760px]:grid-cols-[40px_minmax(0,1fr)_172px_112px_132px_auto] @min-[760px]:gap-x-4 @min-[760px]:has-[.avec-qr]:grid-cols-[40px_minmax(0,1fr)_172px_112px_auto_auto]">
         <span
           aria-hidden="true"
           style={passe || moment === "en_cours" ? undefined : styleMatiere("bleu")}
@@ -129,13 +146,14 @@ export function LigneCreneau({
                 "Personne d’attendu"
               ) : (
                 <>
-                  <span className="font-medium text-ink-2 tabular-nums">
+                  <span className={cn("font-medium tabular-nums", manque ? "text-warn-text" : "text-ink-2")}>
                     {formaterNombre(signatures)}/{formaterNombre(attendus)}
                   </span>{" "}
                   signé{signatures > 1 ? "s" : ""}
                 </>
               )}
             </span>
+            {ouverte ? <span className="whitespace-nowrap">jusqu’à {ferme}</span> : null}
             {alertes.length ? (
               <span className="inline-flex items-center gap-1 font-medium whitespace-nowrap text-warn-text">
                 <TriangleAlert className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -155,7 +173,7 @@ export function LigneCreneau({
           ) : (
             <>
               <span className="text-xs whitespace-nowrap text-ink-3">
-                <span className="font-semibold text-ink tabular-nums">
+                <span className={cn("font-semibold tabular-nums", manque ? "text-warn-text" : "text-ink")}>
                   {formaterNombre(signatures)}/{formaterNombre(attendus)}
                 </span>{" "}
                 {signatures > 1 ? "signatures" : "signature"}
@@ -187,13 +205,14 @@ export function LigneCreneau({
         />
 
         {!passe && salles.length ? (
+          // Sa marge de droite passe au-dessus de « Signer » : seuls les liens prennent le toucher
           <ul
             data-salles=""
-            className="relative col-start-2 col-end-[-1] row-start-2 flex flex-wrap gap-2 justify-self-start @max-[759px]:group-has-[.signer]/creneau:pr-26"
+            className="pointer-events-none relative col-start-2 col-end-[-1] row-start-2 flex flex-wrap gap-2 justify-self-start @max-[759px]:group-has-[.signer]/creneau:pr-26 @max-[759px]:group-has-[.avec-qr]/creneau:pr-36"
             aria-label="Salles de réunion"
           >
             {salles.map((s) => (
-              <li key={s.id} className="max-w-full">
+              <li key={s.id} className="pointer-events-auto max-w-full">
                 <a
                   href={s.url}
                   target="_blank"

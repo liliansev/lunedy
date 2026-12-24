@@ -21,7 +21,8 @@ import {
   voirEnTantQueSchema,
 } from "@/lib/apercu";
 import { prisma } from "@/lib/db";
-import { plier, rechercherElevesAdmin } from "@/lib/recherche-admin";
+import { plier } from "@/lib/plier";
+import { rechercherElevesAdmin } from "@/lib/recherche-admin";
 import { apercuDemande, etatApercu, utilisateurReel } from "@/lib/session";
 import { listeTagsAdmin } from "@/lib/tags";
 import { LONGUEUR_MAX, LONGUEUR_MIN } from "@/lib/validations/recherche";

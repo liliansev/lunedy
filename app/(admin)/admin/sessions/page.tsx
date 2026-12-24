@@ -11,7 +11,6 @@ import { ControleSegmente } from "@/components/controle-segmente";
 import { EtatVide } from "@/components/etat-vide";
 import { Etat } from "@/components/etat";
 import { cardVariants } from "@/components/ui/card";
-import { partiesParis } from "@/lib/heure-paris";
 import { type EtatSession, formateursChoix, formationsChoix, listeSessions, type SessionListe } from "@/lib/qualiopi/sessions";
 import { exigerAdmin } from "@/lib/session";
 import { formaterNombre, typographie } from "@/lib/typographie";
@@ -50,15 +49,15 @@ async function Sessions({ searchParams }: Pick<PageProps<"/admin/sessions">, "se
   const vue = demandee ?? VUES.find((v) => parEtat(v.cle).length) ?? VUES[0]!;
   // Les sessions à venir dans l'ordre où elles arrivent ; les autres, les plus récentes d'abord
   const lignes = vue.cle === "a_venir" ? parEtat(vue.cle).toReversed() : parEtat(vue.cle);
-  const jourParDefaut = partiesParis(new Date()).jour;
   const vide = !sessions.length;
 
   return (
     <>
       <EntetePage
+        dansOnglet
         titre="Sessions"
         description={vide ? undefined : "Cohortes datées, stagiaires et preuves"}
-        action={vide ? null : <BoutonNouvelleSession entete formations={formations} formateurs={formateurs} jourParDefaut={jourParDefaut} />}
+        action={vide ? null : <BoutonNouvelleSession entete formations={formations} formateurs={formateurs} />}
         filtres={
           vide ? undefined : (
             <ControleSegmente
@@ -80,7 +79,7 @@ async function Sessions({ searchParams }: Pick<PageProps<"/admin/sessions">, "se
           <EtatVide
             Icone={CalendarCheck}
             titre="Aucune session pour l’instant"
-            action={formations.length ? <BoutonNouvelleSession formations={formations} formateurs={formateurs} jourParDefaut={jourParDefaut} /> : null}
+            action={formations.length ? <BoutonNouvelleSession formations={formations} formateurs={formateurs} /> : null}
           >
             {formations.length ? "Datez une cohorte de stagiaires" : "Créez d’abord une formation"}
           </EtatVide>

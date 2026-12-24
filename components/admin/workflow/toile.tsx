@@ -515,6 +515,7 @@ function ZoomEnCss({ cadre }: { cadre: RefObject<HTMLDivElement | null> }) {
   return null;
 }
 
+// Au doigt, le pincement zoome : restent « Recentrer » et « Ranger »
 function BarreZoom({ recentrer, ranger }: { recentrer: () => void; ranger: (() => void) | null }) {
   const rf = useReactFlow();
   const { zoom } = useViewport();
@@ -527,11 +528,11 @@ function BarreZoom({ recentrer, ranger }: { recentrer: () => void; ranger: (() =
         onClick={() => void rf.zoomOut({ duration: duree(160) })}
         disabled={zoom <= ZOOM_MIN + 0.001}
         aria-label="Dézoomer"
-        className={BOUTON_SCENE}
+        className={cn(BOUTON_SCENE, "pointer-coarse:hidden")}
       >
         <Minus strokeWidth={1.75} aria-hidden="true" />
       </Button>
-      <span className="donnee w-11 text-center text-xs text-on-canvas-2" aria-live="polite">
+      <span className="donnee w-11 text-center text-xs text-on-canvas-2 pointer-coarse:hidden" aria-live="polite">
         {Math.round(zoom * 100)}
         {FINE}%
       </span>
@@ -542,11 +543,11 @@ function BarreZoom({ recentrer, ranger }: { recentrer: () => void; ranger: (() =
         onClick={() => void rf.zoomIn({ duration: duree(160) })}
         disabled={zoom >= ZOOM_MAX - 0.001}
         aria-label="Zoomer"
-        className={BOUTON_SCENE}
+        className={cn(BOUTON_SCENE, "pointer-coarse:hidden")}
       >
         <Plus strokeWidth={1.75} aria-hidden="true" />
       </Button>
-      <span className="mx-0.5 h-5 w-px bg-on-canvas/10" aria-hidden="true" />
+      <span className="mx-0.5 h-5 w-px bg-on-canvas/10 pointer-coarse:hidden" aria-hidden="true" />
       <Button type="button" variant="ghost" size="sm" onClick={() => recentrer()} className={cn(BOUTON_SCENE, "gap-1.5 px-2")}>
         <LocateFixed strokeWidth={1.75} aria-hidden="true" />
         Recentrer

@@ -11,7 +11,7 @@ export function ProchaineEtape({ parcours, principale = false, className }: { pa
   const { prochaine } = parcours;
   if (prochaine?.href)
     return (
-      <Link href={prochaine.href} className={cn(buttonVariants({ variant: principale ? "jaune" : "default" }), className)}>
+      <Link href={prochaine.href} className={cn(buttonVariants({ variant: principale ? "jaune" : "outline" }), className)}>
         {actionEtape(prochaine)}
         <ArrowRight data-icon="inline-end" strokeWidth={1.75} aria-hidden="true" />
       </Link>

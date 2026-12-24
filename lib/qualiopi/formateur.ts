@@ -42,7 +42,7 @@ export type SessionFormateur = {
   // Créneaux qui attendent la signature de ce formateur maintenant (fenêtre ouverte)
   aSigner: number;
   // Le premier d'entre eux
-  creneauASigner: { intitule: string | null; debut: Date; fin: Date } | null;
+  creneauASigner: { id: string; intitule: string | null; debut: Date; fin: Date } | null;
   // Créneaux passés dont la fenêtre est close et qui attendaient encore sa signature
   manques: number;
 };
@@ -94,7 +94,7 @@ export async function mesSessions(userId: string, maintenant = new Date()): Prom
       etat: etatSession(s, maintenant),
       prochain: prochain ? { debut: prochain.debut, fin: prochain.fin } : null,
       aSigner: aSigner.length,
-      creneauASigner: aSigner[0] ? { intitule: aSigner[0].intitule, debut: aSigner[0].debut, fin: aSigner[0].fin } : null,
+      creneauASigner: aSigner[0] ? { id: aSigner[0].id, intitule: aSigner[0].intitule, debut: aSigner[0].debut, fin: aSigner[0].fin } : null,
       manques: etats.filter((e) => e.etat === "manque").length,
     };
   });

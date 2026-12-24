@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Pencil, Send } from "lucide-react";
+import { Check, Pencil, Reply, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "@ui-sdk/react/toast";
@@ -28,23 +28,23 @@ export function CorrectionAtelier({
   envoyeLe?: DateEnvoi | null;
 }) {
   const router = useRouter();
-  const [edition, setEdition] = useState(initiale === null);
+  const [edition, setEdition] = useState(false);
   const [texte, setTexte] = useState(initiale ?? "");
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
   const envoye = initiale !== null;
   const change = texte.trim() !== (initiale ?? "").trim();
-  // Passage de la lecture à l'édition et retour : le focus suit (le champ à la souris et au clavier, jamais au doigt,
-  // où il ouvrirait le clavier d'iOS ; « Modifier » au retour).
+  // Passage de la lecture à l'édition et retour : le focus suit. Au doigt, seul « Répondre » ouvre le clavier : c'est pour
+  // écrire qu'on l'a touché ; « Modifier » laisse d'abord relire.
   const champ = useRef<HTMLTextAreaElement>(null);
   const modifier = useRef<HTMLButtonElement>(null);
   const bascule = useRef(false);
   useEffect(() => {
     if (!bascule.current) return;
     bascule.current = false;
-    if (edition && window.matchMedia("(pointer: fine)").matches) champ.current?.focus();
+    if (edition && (!envoye || window.matchMedia("(pointer: fine)").matches)) champ.current?.focus();
     if (!edition) modifier.current?.focus();
-  }, [edition]);
+  }, [edition, envoye]);
   const basculer = (valeur: boolean) => {
     bascule.current = true;
     setEdition(valeur);
@@ -56,7 +56,7 @@ export function CorrectionAtelier({
         const r = await corrigerDepot({ depotId, correction: texte });
         if (!r.ok) return setErreur(r.erreur);
         setErreur(null);
-        if (envoye) basculer(false);
+        basculer(false);
         toast.success(
           envoye
             ? `Retour modifié${FINE}: aucun nouvel ${EMAIL} n’est parti.`
@@ -95,6 +95,16 @@ export function CorrectionAtelier({
     );
   }
 
+  // Un livrable se lit d'abord : la zone de réponse s'ouvre à la demande, la liste reste courte
+  if (!edition)
+    return (
+      <Button ref={modifier} variant="outline" size="sm" className="w-fit" onClick={() => basculer(true)}>
+        <Reply strokeWidth={1.75} aria-hidden="true" />
+        Répondre
+        <span className="sr-only">{` à ${eleve}`}</span>
+      </Button>
+    );
+
   return (
     <form
       noValidate
@@ -108,7 +118,7 @@ export function CorrectionAtelier({
         <FieldLabel>{envoye ? "Votre retour" : `Votre retour à ${eleve}`}</FieldLabel>
         <Textarea
           ref={champ}
-          rows={4}
+          rows={3}
           maxLength={5000}
           value={texte}
           onValueChange={(valeur) => {
@@ -141,10 +151,15 @@ export function CorrectionAtelier({
           </Button>
         </div>
       ) : (
-        <Button type="submit" size="sm" chargement={enCours} disabled={!texte.trim()} className="w-fit">
-          <Send strokeWidth={1.75} aria-hidden="true" />
-          Envoyer le retour
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="submit" size="sm" chargement={enCours} disabled={!texte.trim()}>
+            <Send strokeWidth={1.75} aria-hidden="true" />
+            Envoyer le retour
+          </Button>
+          <Button type="button" variant="ghost" size="sm" disabled={enCours} onClick={() => basculer(false)}>
+            Annuler
+          </Button>
+        </div>
       )}
     </form>
   );

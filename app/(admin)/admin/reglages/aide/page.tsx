@@ -29,7 +29,7 @@ async function Aide() {
   const [saisis, lives] = await Promise.all([reglagesSaisis(), fonctionActive("lives")]);
   return (
     <>
-      <EntetePage titre="Page d’aide" description="Ce que les élèves lisent dans Aide" />
+      <EntetePage dansOnglet titre="Page d’aide" description="Ce que les élèves lisent dans Aide" />
       <div id="reglages-aide" className={CADRE_REGLAGES}>
         <EditeurAide initial={saisis.aideMd} lives={lives} />
       </div>

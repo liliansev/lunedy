@@ -13,7 +13,7 @@ import { AutoEvaluation } from "@/components/qualiopi/jury/auto-evaluation";
 import { ConvocationEpreuve } from "@/components/qualiopi/jury/convocation-epreuve";
 import { ResultatEpreuve } from "@/components/qualiopi/jury/resultat-epreuve";
 import { SignerResultat } from "@/components/qualiopi/jury/signer-resultat";
-import { actionEtape, horaireCreneau } from "@/components/qualiopi/textes-parcours";
+import { suiteEtape, horaireCreneau } from "@/components/qualiopi/textes-parcours";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { autoEvaluationOuverte, passageDuCandidat } from "@/lib/qualiopi/jury/candidat";
@@ -105,7 +105,7 @@ export default async function PageEpreuve({ params }: PageProps<"/parcours/[insc
 
       {suite && (passage.signature || absent) ? (
         <Link href={suite.href!} className={cn(buttonVariants(), "self-start")}>
-          {actionEtape(suite)}
+          {suiteEtape(suite)}
           <ArrowRight data-icon="inline-end" strokeWidth={1.75} aria-hidden="true" />
         </Link>
       ) : null}

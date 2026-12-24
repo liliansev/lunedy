@@ -44,11 +44,7 @@ async function Reglages() {
 
   return (
     <>
-      <EntetePage titre="Réglages" />
-
-      <SectionReglages id="reglages-liens" titre="Liens de la barre">
-        <LiensBarre liens={liens} tags={tags} />
-      </SectionReglages>
+      <EntetePage dansOnglet titre="Réglages" />
 
       <SectionReglages id="reglages-contact" titre="Contact et expéditeur">
         <ContactExpediteur
@@ -56,6 +52,10 @@ async function Reglages() {
           domaine={domaineEnvoi()}
           defaut={envoiOrganisme().emailFrom ?? null}
         />
+      </SectionReglages>
+
+      <SectionReglages id="reglages-liens" titre="Liens de la barre">
+        <LiensBarre liens={liens} tags={tags} />
       </SectionReglages>
 
       {/* Organisme du registre : son compte Stripe relié par Connect (l'organisme unique garde sa clé) */}

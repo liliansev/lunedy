@@ -246,8 +246,8 @@ export const STATUTS_INSCRIPTION = ["INSCRIT", "EN_COURS", "TERMINEE", "ABANDON"
 export const LIBELLES_STATUT_INSCRIPTION: Record<(typeof STATUTS_INSCRIPTION)[number], string> = {
   INSCRIT: "Inscrit",
   EN_COURS: "En formation",
-  TERMINEE: "Terminée",
-  ABANDON: "Abandon",
+  TERMINEE: "A terminé",
+  ABANDON: "A abandonné",
 };
 export const MODALITES_SESSION = ["DISTANCIEL", "PRESENTIEL", "MIXTE"] as const;
 export const LIBELLES_MODALITE: Record<(typeof MODALITES_SESSION)[number], string> = {

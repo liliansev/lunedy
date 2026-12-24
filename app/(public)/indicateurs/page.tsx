@@ -41,6 +41,8 @@ async function Indicateurs() {
   const donnees = await indicateursPublies();
   if (!donnees) notFound();
   const { organisme, indicateurs, formations } = donnees;
+  // Une seule formation : ses chiffres sont ceux de l'organisme, une bande suffit
+  const seule = formations.length === 1 && formations[0]!.indicateurs.stagiaires === indicateurs.stagiaires ? formations[0]! : null;
 
   return (
     <>
@@ -51,13 +53,20 @@ async function Indicateurs() {
 
       <section aria-labelledby="titre-organisme" className="@container grid gap-3">
         <h2 id="titre-organisme" className="titre-section">
-          Toutes formations
+          {seule ? (
+            <Link href={`/programme/${seule.slug}`} className="relative inline-block cible-tactile hover:underline">
+              {seule.titre}
+              <ArrowRight className="ml-1.5 inline size-4 align-[-0.125em] text-ink-3" strokeWidth={1.75} aria-hidden="true" />
+            </Link>
+          ) : (
+            "Toutes formations"
+          )}
         </h2>
         <IndicateursResultatsBande publique indicateurs={indicateurs} titreId="titre-organisme" />
         <NoteIndicateurs indicateurs={indicateurs} />
       </section>
 
-      {formations.map((f) => (
+      {(seule ? [] : formations).map((f) => (
         <section key={f.slug} aria-labelledby={`titre-${f.slug}`} className="@container grid gap-3">
           <div className="grid gap-1">
             <h2 id={`titre-${f.slug}`} className="titre-section">

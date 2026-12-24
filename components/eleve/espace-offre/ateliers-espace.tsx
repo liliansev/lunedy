@@ -8,17 +8,18 @@ import { formaterMinutes } from "@/lib/duree";
 import type { AtelierEspace, EtatAtelier } from "@/lib/espace-offre";
 
 // État d'un exercice en un point et un mot : à rendre (l'élève agit), déposé et en attente du retour, corrigé (le retour
-// est dans la leçon), ou dans un module pas encore ouvert (« S'ouvre le 5 nov. »).
+// est dans la leçon), ou dans un module pas encore ouvert (« Pas encore ouvert, dès le 5 nov. »).
 const ETATS: Record<EtatAtelier, { ton: TonEtat; texte: string }> = {
   a_faire: { ton: "attention", texte: "À rendre" },
   depose: { ton: "creux", texte: "En correction" },
   corrige: { ton: "succes", texte: "Corrigé" },
-  ferme: { ton: "neutre", texte: "S’ouvre" },
+  ferme: { ton: "neutre", texte: "Pas encore ouvert" },
 };
 
 // Date en détail : dépôt (« déposé le 31 oct. »), correction ou ouverture du module (« le 5 nov. »).
 function detail(a: AtelierEspace) {
   if (!a.le) return null;
+  if (a.etat === "ferme") return `dès le ${dateCourte(a.le)}`;
   return a.etat === "depose" ? `déposé le ${dateCourte(a.le)}` : `le ${dateCourte(a.le)}`;
 }
 

@@ -46,7 +46,7 @@ async function Mentions() {
         <Ligne terme="Contact">
           <LienContact className="lien" />
         </Ligne>
-        <Ligne terme="Hébergement">{marque.hebergeur ? typographie(marque.hebergeur) : <span className="text-ink-3">Non renseigné</span>}</Ligne>
+        {marque.hebergeur ? <Ligne terme="Hébergement">{typographie(marque.hebergeur)}</Ligne> : null}
       </dl>
       <p className="texte-meta border-t border-line px-5 py-3.5 text-pretty text-ink-3">
         Vos données de compte servent à vous donner accès à vos formations{FINE}; vous pouvez les télécharger ou supprimer votre compte depuis{" "}

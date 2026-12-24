@@ -17,12 +17,13 @@ import { NAVIGATION_ADMIN, raccourcisActifs } from "@/lib/raccourcis-navigation"
 import { depotsACorriger } from "@/lib/atelier";
 import { questionsSansReponse } from "@/lib/commentaires";
 import { suggestionsATraiter } from "@/lib/liens";
+import { reclamationsATraiter, travailSessions } from "@/lib/qualiopi/a-traiter";
 import { adressesSection, type CleSection, type CompteursAdmin, SECTIONS_ADMIN } from "@/lib/sections-admin";
 import { exigerAdmin } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 // Navigation de l'administration : 9 entrées au lieu de 19. En tête, l'Accueil (tableau de bord) et « À traiter »
-// (questions, livrables, sujets proposés : un seul compteur, la somme) ; puis la gestion de tous les jours ; puis
+// (questions, livrables, sujets proposés : un seul compteur, la somme ; Qualiopi a le sien) ; puis la gestion de tous les jours ; puis
 // l'organisme. Membres, À traiter, Qualiopi et Réglages sont des sections à onglets (lib/sections-admin.ts, rangée
 // posée par OngletsSection) : chaque page garde son adresse, l'entrée reste allumée sur toutes. Les compteurs
 // s'ajoutent une fois lus, avec ce qu'ils comptent pour les lecteurs d'écran (F-37). Lives et Qualiopi n'y sont que
@@ -65,7 +66,17 @@ const groupes = (compteurs: CompteursAdmin = {}, fonctions: Fonctions = FONCTION
       titre: "Organisme",
       liens: [
         ...(fonctions.qualiopi
-          ? [{ href: "/admin/qualiopi", libelle: "Qualiopi", aussi: adressesSection("qualiopi"), matiere: "menthe" as const, icone: <Sceau /> }]
+          ? [
+              {
+                href: "/admin/qualiopi",
+                libelle: "Qualiopi",
+                aussi: adressesSection("qualiopi"),
+                matiere: "menthe" as const,
+                icone: <Sceau />,
+                compteur: (compteurs.sessions ?? 0) + (compteurs.reclamations ?? 0),
+                compteurEtiquette: "à traiter",
+              },
+            ]
           : []),
         { href: "/admin/reglages", libelle: "Réglages", aussi: adressesSection("reglages"), matiere: "jaune", icone: <Reglages /> },
       ],
@@ -73,17 +84,17 @@ const groupes = (compteurs: CompteursAdmin = {}, fonctions: Fonctions = FONCTION
   ];
 };
 // La même navigation dans la barre latérale et, sous 880 px, dans le tiroir de la barre haute. La recherche (⌘K :
-// élèves, formations, leçons, offres) sous le logo de la barre latérale, et en bouton icône dans la barre haute.
+// pages, sessions, élèves, formations, leçons, offres) sous le logo de la barre latérale, et en bouton icône dans la barre haute.
 // « Espace élève » ouvre l'espace comme le voit l'élève de test, en un clic (2026-12-10, ouvrirEspaceEleve) ; Ctrl ou ⌘ +
 // clic, sans l'action, l'ouvre comme avant (aperçu en cours, sinon le compte de l'admin) : ACCUEIL_ELEVE_ADMIN, puisque
 // l'accueil « / » renvoie l'admin lui-même ici.
-const BARRE: ProprietesBarre = {
+const barre = (fonctions: Fonctions): ProprietesBarre => ({
   variante: "admin",
-  attente: groupes(),
+  attente: groupes({}, fonctions),
   navigation: <NavigationAdmin />,
   pied: () => ({ href: ACCUEIL_ELEVE_ADMIN, libelle: "Espace élève", icone: <Diplome />, action: ouvrirEspaceEleve }),
-  recherche: <RechercheAdmin />,
-};
+  recherche: <RechercheAdmin fonctions={fonctions} />,
+});
 
 // Coque : dès 880 px, la page prend le fond de la barre noire et le contenu devient un panneau en retrait de 8 px
 // (coins de 12 px, filet, papier), sans filet entre la barre et lui ; sous 880 px, le papier et la barre haute comme
@@ -107,14 +118,19 @@ export default function LayoutAdmin({ children }: LayoutProps<"/admin">) {
 async function CadreAdmin({ children }: { children: ReactNode }) {
   await exigerAdmin();
   const fonctions = await lireFonctions();
+  const propsBarre = barre(fonctions);
   return (
     <div className={COQUE}>
       <AllerAuContenu />
       <RaccourcisEspace navigation={raccourcisActifs(NAVIGATION_ADMIN, fonctions)} />
-      <BarreLaterale {...BARRE} />
+      <BarreLaterale {...propsBarre} />
       <div className={cn("@container min-w-0 titres-denses", PANNEAU)}>
         {/* Le cadre n'existe que pour un admin (exigerAdmin) : « Voir en tant que » s'y pose sans autre vérification */}
-        <BarreHaute {...BARRE} rechercheTelephone={<RechercheAdmin apparence="icone" />} aDroite={<VoirEnTantQue apparence="icone" />} />
+        <BarreHaute
+          {...propsBarre}
+          rechercheTelephone={<RechercheAdmin apparence="icone" fonctions={fonctions} />}
+          aDroite={<VoirEnTantQue apparence="icone" />}
+        />
         {/* Onglets de la section (Membres, À traiter, Qualiopi, Réglages), au-dessus du titre de la page */}
         <Suspense fallback={<OngletsSection coupees={sectionsCoupees(fonctions)} />}>
           <OngletsAvecCompteurs coupees={sectionsCoupees(fonctions)} />
@@ -155,8 +171,14 @@ function CadreEnAttente() {
 // Les compteurs sont un confort : s'ils ne se lisent pas, la navigation s'affiche sans eux.
 // Lus une fois par requête pour la barre latérale et le tiroir.
 const compteursNavigation = cache((): Promise<CompteursAdmin> =>
-  Promise.all([questionsSansReponse(), depotsACorriger(), suggestionsATraiter()])
-    .then(([commentaires, ateliers, suggestions]) => ({ commentaires, ateliers, suggestions }))
+  Promise.all([questionsSansReponse(), depotsACorriger(), suggestionsATraiter(), travailSessions(), reclamationsATraiter()])
+    .then(([commentaires, ateliers, suggestions, { feuilles, conventions, factures }, reclamations]) => ({
+      commentaires,
+      ateliers,
+      suggestions,
+      sessions: feuilles.nombre + conventions.nombre + factures.nombre,
+      reclamations,
+    }))
     .catch((erreur) => {
       console.error("[navigation] compteurs non lus", erreur);
       return {};

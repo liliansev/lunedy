@@ -110,7 +110,7 @@ export function FormulaireReclamation({ sessions }: { sessions: SessionEleve[] }
       {errors.root?.message ? <Alert variant="erreur">{errors.root.message}</Alert> : null}
       <Button type="submit" chargement={isSubmitting} className="justify-self-start">
         <Send data-icon="inline-start" strokeWidth={1.75} aria-hidden="true" />
-        Envoyer la réclamation
+        Envoyer
       </Button>
     </form>
   );

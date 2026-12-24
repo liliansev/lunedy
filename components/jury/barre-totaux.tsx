@@ -1,30 +1,32 @@
-import { Etat, type TonEtat } from "@/components/etat";
+import { ArrowDown, Signature } from "lucide-react";
+import { Button } from "@/components/admin/controles";
+import type { TonEtat } from "@/components/etat";
 import { Progress, ProgressIndicator, ProgressTrack } from "@/components/ui/progress";
-import { type EtatCompetence, libelleDecision, libelleDecisionCourt, type ObjetEvalue, type ResultatGrille } from "@/lib/qualiopi/jury/calcul";
-import { FINE, formaterNombre } from "@/lib/typographie";
+import { type EtatCompetence, libelleDecisionCourt, libelleDecisionEcran, type ObjetEvalue, type ResultatGrille } from "@/lib/qualiopi/jury/calcul";
+import { FINE, formaterNombre, INSECABLE } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
 
 // Totaux de la grille, calculés en direct par calculerGrille à chaque note (rendus par grille-notation.tsx, client) :
 // - Totaux : panneau « Résultat » (score global sur le maximum, critères notés, compétences validées, décision prévue,
 //   une pastille par compétence qui mène à son bloc) ; colonne de droite collée dès 1 000 px de conteneur, sous la
 //   grille en dessous ;
-// - BarreCollante : sous 1 000 px, une ligne collée en bas de l'écran pendant la notation (score, compétences validées,
-//   décision prévue) ;
+// - BarreCollante : sous 1 000 px, une ligne collée en bas de l'écran pendant la notation : le score, la décision prévue
+//   et le geste d'après, « Critère suivant » (le premier sans note), puis « Signer » ;
 // - AnnonceTotaux : la même chose pour les lecteurs d'écran, annoncée à chaque changement (aria-live, une seule région
 //   pour ne pas l'annoncer deux fois).
-// Décision : définitive quand tout est noté (libelleDecision) ; avant, « prévue » : non validée dès que la règle
+// Décision : définitive quand tout est noté (libelleDecisionEcran) ; avant, « prévue » : non validée dès que la règle
 // de la grille ne peut plus être satisfaite, sinon en cours. Jamais la couleur seule : un point puis un mot.
 
 type Decision = { ton: TonEtat; court: string; long: string };
 
 export function decisionAffichee(r: ResultatGrille, objet: ObjetEvalue): Decision {
   if (r.decisionPrevue === "VALIDE")
-    return { ton: "succes", court: libelleDecisionCourt("VALIDE", objet), long: libelleDecision({ decision: "VALIDE", aRetravailler: 0 }, objet) };
+    return { ton: "succes", court: libelleDecisionCourt("VALIDE", objet), long: libelleDecisionEcran({ decision: "VALIDE", aRetravailler: 0 }, objet) };
   if (r.decisionPrevue === "NON_VALIDE")
     return {
       ton: "attention",
       court: libelleDecisionCourt("NON_VALIDE", objet),
-      long: libelleDecision({ decision: "NON_VALIDE", aRetravailler: r.aRetravailler }, objet),
+      long: libelleDecisionEcran({ decision: "NON_VALIDE", aRetravailler: r.aRetravailler }, objet),
     };
   return { ton: "creux", court: "Décision en cours", long: "Décision en cours" };
 }
@@ -77,7 +79,7 @@ export function Totaux({ r, objet, fige, className }: { r: ResultatGrille; objet
           <dt className="text-ink-2">{fige ? "Décision du jury" : r.complet ? "Décision à la signature" : "Décision prévue"}</dt>
           <dd className="flex items-start gap-2 font-medium text-pretty text-ink">
             <i className={cn("mt-[7px] size-[7px] flex-none rounded-full", POINT[d.ton])} aria-hidden="true" />
-            {d.long}
+            {r.decisionPrevue === "INDETERMINEE" ? `Après ${resteANoter(r)}` : d.long}
           </dd>
         </div>
       </dl>
@@ -102,25 +104,37 @@ export function Totaux({ r, objet, fige, className }: { r: ResultatGrille; objet
   );
 }
 
-export function BarreCollante({ r, objet }: { r: ResultatGrille; objet: ObjetEvalue }) {
+const resteANoter = (r: ResultatGrille) => {
+  const n = r.criteresTotal - r.criteresNotes;
+  return n > 1 ? `les ${formaterNombre(n)} critères restants` : "le dernier critère";
+};
+
+export function BarreCollante({ r, objet, suivant, signer }: { r: ResultatGrille; objet: ObjetEvalue; suivant: () => void; signer: () => void }) {
   const d = decisionAffichee(r, objet);
+  const reste = r.criteresTotal - r.criteresNotes;
   return (
-    <div
-      aria-hidden="true"
-      className="sticky bottom-0 z-20 -mx-4 border-t border-line bg-surface/95 px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] backdrop-blur-sm sm:-mx-5 sm:px-5 @min-[1000px]:hidden"
-    >
-      <div className="flex items-center gap-x-4 gap-y-1">
+    <div className="sticky bottom-0 z-20 -mx-4 flex items-center gap-x-4 border-t border-line bg-surface px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:-mx-5 sm:px-5 @min-[1000px]:hidden">
+      {/* Déjà dit aux lecteurs d'écran par AnnonceTotaux */}
+      <div aria-hidden="true" className="grid min-w-0 flex-1 leading-tight">
         <span className="whitespace-nowrap">
           <span className="donnee text-base font-semibold text-ink">{formaterNombre(r.scoreTotal)}</span>
           <span className="donnee text-ink-3">/{formaterNombre(r.scoreMax)}</span>
         </span>
-        <span className="texte-meta whitespace-nowrap text-ink-3">
-          <span className="donnee text-ink-2">{fraction(r.competencesValidees, r.competencesTotal)}</span> validées
+        <span className="texte-meta truncate text-ink-3">
+          {r.decisionPrevue === "INDETERMINEE" ? `${formaterNombre(reste)}${INSECABLE}${reste > 1 ? "critères restants" : "critère restant"}` : d.court}
         </span>
-        <Etat ton={d.ton} className="ml-auto">
-          {d.court}
-        </Etat>
       </div>
+      {reste ? (
+        <Button type="button" variant="outline" onClick={suivant}>
+          Critère suivant
+          <ArrowDown strokeWidth={1.75} aria-hidden="true" />
+        </Button>
+      ) : (
+        <Button type="button" onClick={signer}>
+          <Signature strokeWidth={1.75} aria-hidden="true" />
+          Signer
+        </Button>
+      )}
     </div>
   );
 }

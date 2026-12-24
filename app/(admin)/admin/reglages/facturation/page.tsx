@@ -26,7 +26,7 @@ async function Facturation() {
   const [connexion, fonctions] = await Promise.all([lireConnexion(), lireFonctions()]);
   return (
     <>
-      <EntetePage titre="Facturation" />
+      <EntetePage dansOnglet titre="Facturation" />
       <SectionReglages id="reglages-facturation" titre="Outil de facturation">
         {connexion ? (
           <CompteFacturation

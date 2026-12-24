@@ -79,9 +79,77 @@ export function CreerBrouillon({
       }
     >
       <FilePlus2 strokeWidth={1.75} aria-hidden="true" />
-      Créer le brouillon
+      <span>
+        Créer<span className="max-[560px]:sr-only"> le brouillon</span>
+      </span>
       <span className="sr-only">{` pour ${nom}`}</span>
     </Button>
+  );
+}
+
+// Un brouillon par payeur, à la suite, après une seule confirmation. Un refus n'arrête pas les autres ; le bilan nomme les
+// payeurs à reprendre.
+export function CreerBrouillons({
+  sessionId,
+  outil,
+  payeurs,
+  total,
+}: {
+  sessionId: string;
+  outil: string;
+  payeurs: { cle: string; nom: string; totalCentimes: number }[];
+  total: string;
+}) {
+  const router = useRouter();
+  const [ouvert, setOuvert] = useState(false);
+  const n = payeurs.length;
+
+  async function creer() {
+    const refus: string[] = [];
+    const ecarts: string[] = [];
+    for (const p of payeurs) {
+      const r = await creerBrouillon({ sessionId, payeur: p.cle, totalCentimes: p.totalCentimes }).catch((e: unknown) => ({
+        ok: false as const,
+        erreur: echecAction("session, brouillons de facture", e),
+      }));
+      if (!r.ok) refus.push(p.nom);
+      else if (r.donnees.ecart) ecarts.push(p.nom);
+    }
+    const crees = n - refus.length;
+    if (refus.length)
+      toast.error(`${crees} brouillon${crees > 1 ? "s" : ""} sur ${n} créé${crees > 1 ? "s" : ""} chez ${outil}.`, {
+        description: `À reprendre un par un${FINE}: ${refus.join(", ")}.`,
+      });
+    else if (ecarts.length) toast.warning(`${crees} brouillons créés chez ${outil}.`, { description: `Total à vérifier${FINE}: ${ecarts.join(", ")}.` });
+    else toast.success(`${crees} brouillons créés chez ${outil}.`);
+    router.refresh();
+  }
+
+  return (
+    <>
+      <Button size="sm" onClick={() => setOuvert(true)}>
+        <FilePlus2 strokeWidth={1.75} aria-hidden="true" />
+        {`Créer les ${n} brouillons`}
+      </Button>
+      <AlertDialog open={ouvert} onOpenChange={setOuvert}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{`Créer ${n} brouillons chez ${outil}${FINE}?`}</AlertDialogTitle>
+          </AlertDialogHeader>
+          <AlertDialogBody>
+            <AlertDialogDescription>
+              {`Un brouillon par payeur, ${total} en tout. Rien ne part au client${FINE}: vous relisez et validez chaque facture chez ${outil}.`}
+            </AlertDialogDescription>
+          </AlertDialogBody>
+          <AlertDialogFooter>
+            <AlertDialogClose render={<Button variant="ghost" />}>Annuler</AlertDialogClose>
+            <AlertDialogClose value="confirm" action={creer} render={<Button />}>
+              Créer les brouillons
+            </AlertDialogClose>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
 

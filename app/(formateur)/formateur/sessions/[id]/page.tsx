@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronDown, Download, UserCheck, Users } from "lucide-react";
+import { Accessibility, ArrowLeft, ChevronDown, Download, UserCheck, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,7 +6,16 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { buttonVariants } from "@/components/admin/controles";
 import { EntetePage } from "@/components/admin/entete-page";
-import { heure, heures as ecrireHeures, jourAvecAnnee, jourSemaine, periode, phraseOuverture, plageHoraire } from "@/components/admin/qualiopi/sessions/format";
+import {
+  heure,
+  heureFermeture,
+  heures as ecrireHeures,
+  jourAvecAnnee,
+  jourSemaine,
+  periode,
+  phraseOuverture,
+  plageHoraire,
+} from "@/components/admin/qualiopi/sessions/format";
 import { alerteSansSalle, momentCreneau, versSallesLigne } from "@/components/admin/qualiopi/sessions/reunions-creneau";
 import { OngletsSession } from "@/components/admin/qualiopi/sessions/onglets";
 import { Etat, type TonEtat } from "@/components/etat";
@@ -40,7 +49,7 @@ const TON_STATUT: Record<SessionPourFormateur["stagiaires"][number]["statut"], T
   EN_COURS: "succes",
   TERMINEE: "neutre",
   // Neutre, comme dans l'espace du stagiaire : le rouge reste aux erreurs
-  ABANDON: "neutre",
+  ABANDON: "erreur",
 };
 
 export default function PageSessionFormateur({ params, searchParams }: PageProps<"/formateur/sessions/[id]">) {
@@ -88,7 +97,7 @@ function Reperes({ s, moi, className }: { s: SessionPourFormateur; moi: string; 
           <dt className="flex-none">Classe virtuelle</dt>
           <dd className="min-w-0 truncate pointer-coarse:-my-3.5 pointer-coarse:py-3.5">
             <a href={s.lienVisio} target="_blank" rel="noopener noreferrer" className="relative cible-tactile text-accent-text hover:underline">
-              {new URL(s.lienVisio).host}
+              Rejoindre la classe virtuelle
             </a>
           </dd>
         </div>
@@ -137,6 +146,7 @@ async function Session({ params, searchParams }: PageProps<"/formateur/sessions/
     // Même règle que peutSignerCreneau (lib/qualiopi/affectations.ts), que l'action revérifie
     aMoi: utilisateur.role === "ADMIN" || c.attendus.some((f) => f.id === utilisateur.id),
     moment: momentCreneau(c, maintenant),
+    ferme: heureFermeture(c, s.fenetre, maintenant),
     salles: versSallesLigne(c.salles),
     alertes:
       organise && c.fin > maintenant
@@ -169,10 +179,13 @@ async function Session({ params, searchParams }: PageProps<"/formateur/sessions/
         action={
           <a
             href={`/api/qualiopi/sessions/${s.id}/emargement`}
-            className={cn(buttonVariants({ variant: "outline" }), "relative cible-tactile @max-[560px]:size-9 @max-[560px]:gap-0 @max-[560px]:px-0")}
+            aria-label="Feuille d’émargement"
+            className={cn(buttonVariants({ variant: "outline" }), "relative cible-tactile")}
           >
             <Download strokeWidth={1.75} aria-hidden="true" />
-            <span className="@max-[560px]:sr-only">Feuille d’émargement</span>
+            <span>
+              Feuille<span className="@max-[560px]:hidden"> d’émargement</span>
+            </span>
           </a>
         }
       />
@@ -199,6 +212,7 @@ async function Session({ params, searchParams }: PageProps<"/formateur/sessions/
                 sessionId={s.id}
                 nom={utilisateur.nom}
                 organise={organise}
+                ouvrir={premier(recherche.signer)}
                 formateurs={s.formateurs}
                 jourParDefaut={partiesParis(s.debut > maintenant ? s.debut : maintenant).jour}
                 creneaux={creneaux}
@@ -243,13 +257,16 @@ function Stagiaires({ s }: { s: SessionPourFormateur }) {
                         {attendus.length > 1 ? "créneaux signés" : "créneau signé"}
                       </span>
                     ) : (
-                      <span>Aucun créneau passé</span>
+                      <span>Aucun créneau à ce jour</span>
                     )}
                   </span>
                 </div>
                 {st.besoinsAdaptation ? (
-                  <p className="max-w-texte text-sm text-ink-2">
-                    <span className="font-medium text-ink">Besoins d’adaptation{FINE}:</span> {typographie(st.besoinsAdaptation)}
+                  <p className="flex max-w-texte items-start gap-2 rounded-md bg-surface-2 px-2.5 py-1.5 text-sm text-ink-2">
+                    <Accessibility className="mt-0.5 size-4 flex-none text-ink" strokeWidth={1.75} aria-hidden="true" />
+                    <span className="min-w-0">
+                      <span className="font-medium text-ink">Besoins d’adaptation{FINE}:</span> {typographie(st.besoinsAdaptation)}
+                    </span>
                   </p>
                 ) : null}
               </li>

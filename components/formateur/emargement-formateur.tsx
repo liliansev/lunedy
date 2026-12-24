@@ -46,6 +46,8 @@ export type CreneauFormateurLigne = {
   // Le créneau revient au compte connecté : il peut le signer
   aMoi: boolean;
   moment: MomentCreneau;
+  // Heure où la signature se ferme, tant qu'elle est ouverte
+  ferme: string | null;
   salles: SalleLigne[];
   alertes: string[];
   valeurs: FormulaireCreneau;
@@ -62,6 +64,7 @@ export function EmargementFormateur({
   sessionId,
   nom,
   organise,
+  ouvrir,
   formateurs,
   jourParDefaut,
   creneaux,
@@ -70,18 +73,28 @@ export function EmargementFormateur({
   sessionId: string;
   nom: string;
   organise: boolean;
+  // Créneau dont la feuille de signature s'ouvre à l'arrivée (« Signer l'émargement » de l'accueil, `?signer=`)
+  ouvrir?: string;
   formateurs: PersonneChoix[];
   jourParDefaut: string;
   creneaux: CreneauFormateurLigne[];
   stagiaires: StagiaireEmargementFormateur[];
 }) {
   const router = useRouter();
-  const [fenetre, setFenetre] = useState<{ type: "signer" | "qr" | "absences"; creneau: CreneauFormateurLigne } | null>(null);
+  const [fenetre, setFenetre] = useState<{ type: "signer" | "qr" | "absences"; creneau: CreneauFormateurLigne } | null>(() => {
+    const creneau = creneaux.find((c) => c.id === ouvrir && c.peutSigner);
+    return creneau ? { type: "signer", creneau } : null;
+  });
   const sansSignature = (c: CreneauFormateurLigne) => stagiaires.filter((s) => !s.signatures[c.id] && !c.nonAttendus.includes(s.id));
   const attendus = (c: CreneauFormateurLigne) => stagiaires.filter((s) => s.signatures[c.id] || !c.nonAttendus.includes(s.id)).length;
   // Des stagiaires ont pu signer pendant que la fenêtre était ouverte
   const fermer = () => {
     setFenetre(null);
+    const adresse = new URL(window.location.href);
+    if (adresse.searchParams.has("signer")) {
+      adresse.searchParams.delete("signer");
+      window.history.replaceState(null, "", `${adresse.pathname}${adresse.search}`);
+    }
     router.refresh();
   };
   const titre = fenetre ? `${fenetre.creneau.jour}, ${fenetre.creneau.plage}` : "";
@@ -103,6 +116,7 @@ export function EmargementFormateur({
       {creneaux.length ? (
         <ListeCreneaux
           creneaux={creneaux}
+          aSigner={(c) => c.etat === "a_signer"}
           ligne={(c) => (
             <LigneCreneau
               jour={c.jour}
@@ -111,6 +125,7 @@ export function EmargementFormateur({
               intitule={c.intitule}
               live={c.live}
               moment={c.moment}
+              ferme={c.ferme}
               animateurs={[...c.formateurs, ...c.restants.map((nomRestant) => ({ id: nomRestant, nom: nomRestant, le: null }))]}
               signatures={c.signatures}
               attendus={attendus(c)}
@@ -119,17 +134,31 @@ export function EmargementFormateur({
               onModifier={organise ? () => setEdite(c) : undefined}
               actions={
                 <>
-                  {c.peutSigner ? (
-                    <Button
-                      size="sm"
-                      className={PLACE_SIGNER}
-                      variant={c.etat === "a_signer" ? undefined : "outline"}
-                      onClick={() => setFenetre({ type: "signer", creneau: c })}
-                      aria-label={`Signer le créneau du ${c.jour}, ${c.plage}`}
-                    >
-                      <Signature strokeWidth={1.75} aria-hidden="true" />
-                      Signer
-                    </Button>
+                  {c.peutSigner || c.moment === "en_cours" ? (
+                    <span className={cn(PLACE_SIGNER, "avec-qr")}>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="relative cible-tactile"
+                        onClick={() => setFenetre({ type: "qr", creneau: c })}
+                        aria-label={`QR code de signature du créneau du ${c.jour}, ${c.plage}`}
+                      >
+                        <QrCode strokeWidth={1.75} aria-hidden="true" />
+                        <span className="@max-[759px]:group-has-[[data-salles]]/creneau:hidden">QR code</span>
+                      </Button>
+                      {c.peutSigner ? (
+                        <Button
+                          size="sm"
+                          className="relative cible-tactile"
+                          variant={c.etat === "a_signer" ? undefined : "outline"}
+                          onClick={() => setFenetre({ type: "signer", creneau: c })}
+                          aria-label={`Signer le créneau du ${c.jour}, ${c.plage}`}
+                        >
+                          <Signature strokeWidth={1.75} aria-hidden="true" />
+                          Signer
+                        </Button>
+                      ) : null}
+                    </span>
                   ) : null}
                   <Menu>
                     <MenuTrigger
@@ -210,6 +239,7 @@ export function EmargementFormateur({
                   ? { jour: jourParDefaut, debut: "09:00", fin: "12:30", intitule: "", evenementId: "", formateursIds: [], salles: [] }
                   : edite.valeurs
               }
+              existants={creneaux}
               signatures={edite === "nouveau" ? 0 : edite.signatures}
               formateurASigne={edite !== "nouveau" && edite.formateurs.length > 0}
               horairesFiges={edite !== "nouveau" && (edite.signatures > 0 || edite.formateurs.length > 0)}

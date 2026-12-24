@@ -78,8 +78,8 @@ export function BoutonTerminer({
   const libelle = affichee ? "Remettre à faire" : "Marquer comme terminée";
   useRaccourci(TOUCHES_LECON.terminee, () => poser(!affichee, true), { description: libelle, groupe: "Leçon", dansLecteur: true });
 
-  // Dernière leçon pas encore faite : l'action de l'écran, en toutes lettres. Sinon, un bouton icône : la coche, à
-  // contour à faire, pleine à l'encre une fois faite (règle « enfoncé = encre »), nom et infobulle disent l'action.
+  // Dernière leçon pas encore faite : l'action de l'écran. Une fois faite, un état calme et lisible (« Terminée ») que
+  // l'infobulle permet d'annuler ; la leçon suivante garde seule le bouton plein.
   const enToutesLettres = principal && !affichee;
   return (
     <AvecRaccourci libelle={libelle} touches={TOUCHES_LECON.terminee}>
@@ -92,11 +92,13 @@ export function BoutonTerminer({
         className={cn(
           enToutesLettres
             ? "not-data-pressed:border-cta-filet not-data-pressed:bg-cta not-data-pressed:text-on-cta not-data-pressed:shadow-(--cta-reflet) not-data-pressed:hover:bg-cta-survol"
-            : cn("px-0", size === "lg" ? "w-12" : "w-10"),
+            : affichee
+              ? "data-pressed:border-line-strong data-pressed:bg-transparent data-pressed:text-ink data-pressed:shadow-none data-pressed:hover:bg-hover"
+              : cn("px-0", size === "lg" ? "w-12" : "w-10"),
         )}
       >
-        <Check strokeWidth={affichee ? 2.25 : 1.75} aria-hidden="true" />
-        {enToutesLettres ? "Marquer comme terminée" : null}
+        <Check strokeWidth={affichee ? 2.25 : 1.75} className={affichee ? "text-success" : undefined} aria-hidden="true" />
+        {affichee ? "Terminée" : enToutesLettres ? "Marquer comme terminée" : null}
       </Toggle>
     </AvecRaccourci>
   );

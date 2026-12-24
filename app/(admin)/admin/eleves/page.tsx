@@ -76,7 +76,7 @@ const VIDE_FILTRE: Record<FiltreEleves, string> = {
 };
 // Les mêmes, quand la liste est limitée à un groupe d'accès
 const VIDE_FILTRE_TAG: Record<FiltreEleves, (tag: string) => string> = {
-  tous: (tag) => `Personne n’a encore reçu le groupe d’accès ${guillemets(tag)}. Donnez-le depuis ${guillemets("Inviter un membre")}.`,
+  tous: (tag) => `Personne n’a encore reçu le groupe d’accès ${guillemets(tag)}. Donnez-le depuis ${guillemets("Inviter un élève")}.`,
   actifs: (tag) => `Aucun élève n’a le groupe d’accès ${guillemets(tag)} en ce moment.`,
   bientot: (tag) => `Aucun accès au groupe ${guillemets(tag)} ne se termine dans les 30 prochains jours.`,
   invitations: (tag) => `Personne à relancer${FINE}: tous les élèves qui ont le groupe d’accès ${guillemets(tag)} se sont déjà connectés.`,
@@ -164,6 +164,7 @@ async function Eleves({ searchParams }: { searchParams: ParamsEleves }) {
       <FournisseurListeEleves>
         {/* Le compteur à côté du titre reste visible quand les filtres sont repliés. */}
         <EntetePage
+          dansOnglet
           titre="Élèves"
           total={total}
           unite={unite}
@@ -254,10 +255,10 @@ async function libelleConcerne(concerne: string) {
     if (!alerte) return null;
     const { nom: choisi, declencheur } = alerte.automatisation;
     const nom = choisi ? guillemets(choisi) : `${declencheur ? LIBELLE_DECLENCHEUR[declencheur] : "Automatisation"} ${guillemets(alerte.source)}`;
-    return `Membres de l’alerte de l’automatisation ${nom}`;
+    return `Élèves de l’alerte de l’automatisation ${nom}`;
   }
   const libelle = await libelleAutomatisationParId(id);
-  return libelle ? `Membres pour qui l’automatisation ${libelle} a abandonné ces 30 derniers jours` : null;
+  return libelle ? `Élèves pour qui l’automatisation ${libelle} a abandonné ces 30 derniers jours` : null;
 }
 
 type Ligne = Awaited<ReturnType<typeof listeEleves>>["eleves"][number];
@@ -348,7 +349,7 @@ async function TableauEleves({ recherche, tri, tags, nomTag }: { recherche: Para
       <ul className={cn(cardVariants({ variant: "cadre" }), "grid gap-px bg-line @min-[760px]:hidden dark:border-line-strong")} aria-label="Liste des élèves">
         {lignes.length ? (
           lignes.map(({ eleve, puces, echeance, activite }) => (
-            <CarteEleve key={eleve.id} id={eleve.id} className="relative flex min-h-16 items-center gap-2.5 bg-surface px-ligne py-2">
+            <CarteEleve key={eleve.id} id={eleve.id} className="relative flex min-h-14 items-center gap-2.5 bg-surface px-ligne py-1.5">
               <AvatarEleve nom={eleve.name} />
               <div className="grid min-w-0 flex-1 gap-1">
                 <div className="flex min-w-0 items-baseline justify-between gap-3">
@@ -614,7 +615,7 @@ function SqueletteTableau() {
       </p>
       <div className={cn(cardVariants({ variant: "cadre" }), "grid gap-px bg-line @min-[760px]:hidden dark:border-line-strong")}>
         {[0, 1, 2, 3, 4, 5].map((i) => (
-          <div key={i} className="flex min-h-16 items-center gap-2.5 bg-surface px-ligne py-2">
+          <div key={i} className="flex min-h-14 items-center gap-2.5 bg-surface px-ligne py-1.5">
             <Skeleton className="size-[30px] rounded-full" />
             <div className="grid flex-1 gap-1.5">
               <Skeleton className="h-4 w-36" />

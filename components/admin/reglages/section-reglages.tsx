@@ -23,7 +23,7 @@ export function SectionReglages({ id, titre, description, children }: { id: stri
         </h2>
         {description ? <p className="texte-meta max-w-texte text-pretty text-ink-3">{description}</p> : null}
       </div>
-      <div className={cn(CADRE_REGLAGES, "min-w-0")}>{children}</div>
+      <div className={cn(CADRE_REGLAGES, "min-w-0 overflow-clip")}>{children}</div>
     </section>
   );
 }

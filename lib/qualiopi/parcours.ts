@@ -102,6 +102,8 @@ export type ParcoursInscription = {
   session: { id: string; nom: string; debut: Date; fin: Date; modalite: string; lieu: string | null };
   formation: { id: string; slug: string; titre: string };
   etapes: Etape[];
+  // La session a commencé : ce qui devait se faire avant est en retard
+  commencee: boolean;
   // Créneau dont le stagiaire rejoint la salle maintenant
   enCours: CreneauParcours | null;
   // La prochaine chose à faire : un créneau à signer maintenant d'abord (il ne dure qu'une journée), sinon la première
@@ -405,6 +407,7 @@ async function construire(inscription: InscriptionLue, reglages: ReglagesQualiop
     session: { id: session.id, nom: session.nom, debut: session.debut, fin: session.fin, modalite: session.modalite, lieu: session.lieu },
     formation: session.formation,
     etapes: gardees,
+    commencee: session.debut <= maintenant,
     enCours,
     // Formation terminée : les leçons restent ouvertes, sans être une étape à faire
     prochaine:
@@ -426,6 +429,22 @@ export const parcoursDe = cache(async (userId: string): Promise<ParcoursInscript
   ]);
   return Promise.all(inscriptions.filter((i) => visible(i, maintenant)).map((i) => construire(i, reglages, maintenant)));
 });
+
+// Nombre de choses à signer ou à remplir maintenant (contrat, présences, questionnaires, résultat de jury)
+export const demarchesDues = (p: ParcoursInscription) =>
+  p.statut === "ABANDON"
+    ? 0
+    : p.etapes.reduce((n, e) => {
+        const contrat = e.documents?.some((d) => d.cle === "contrat_a_signer") ? 1 : 0;
+        if (e.etat !== "a_faire" || e.cle === "formation" || entreeDepassee(e, p.statut)) return n + contrat;
+        return n + contrat + (e.cle === "emargement" ? (e.creneaux?.filter((c) => c.etat === "a_signer").length ?? 0) : 1);
+      }, 0);
+
+// Étape que l'accueil met en avant : une salle ouverte ou une démarche due (signature, contrat, questionnaire). Les leçons
+// ont leur propre carte.
+export const aFaireHorsLecons = (p: ParcoursInscription) =>
+  (p.statut === "INSCRIT" || p.statut === "EN_COURS" || p.statut === "TERMINEE") &&
+  Boolean(p.enCours || (p.prochaine?.href && p.prochaine.cle !== "formation"));
 
 // Une inscription de l'élève, seulement si elle est à lui (sinon vide : l'appelant répond introuvable)
 export const parcoursInscription = cache(async (userId: string, inscriptionId: string): Promise<ParcoursInscription | null> => {

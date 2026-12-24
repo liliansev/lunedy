@@ -2,7 +2,7 @@ import { dateCourte, dateLongue, heure, pluriel } from "@/components/eleve/forma
 import type { TonEtat } from "@/components/etat";
 import type { StatutInscription } from "@/generated/prisma/enums";
 import type { CleEtape, Etape, ParcoursInscription, PassageParcours } from "@/lib/qualiopi/parcours";
-import { FINE, pourcentage } from "@/lib/typographie";
+import { pourcentage } from "@/lib/typographie";
 import { libelleDecisionCourt } from "@/lib/qualiopi/jury/calcul";
 
 // Textes du parcours du stagiaire (pages /parcours et carte de session de la page d'une formation).
@@ -32,7 +32,7 @@ export function actionEtape(etape: Etape): string {
     case "formation":
       return etape.progression?.terminees ? "Continuer la formation" : "Commencer la formation";
     case "emargement":
-      return "Signer le créneau du jour";
+      return "Signer ma présence";
     case "jury":
       return "Voir mon résultat";
     case "evaluation_sortie":
@@ -43,6 +43,12 @@ export function actionEtape(etape: Etape): string {
     case "documents":
       return "Télécharger";
   }
+}
+
+// Suite proposée depuis une page d'étape : le créneau à signer est nommé, pour ne pas le confondre avec celui de la page
+export function suiteEtape(etape: Etape): string {
+  const creneau = etape.cle === "emargement" ? etape.creneaux?.find((c) => c.etat === "a_signer") : null;
+  return creneau ? `Signer le ${dateCourte(creneau.debut)}, ${heure(creneau.debut)}` : actionEtape(etape);
 }
 
 const le = (date: Date) => `le ${dateCourte(date)}`;

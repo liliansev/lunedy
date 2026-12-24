@@ -1,9 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CircleAlert, Eye } from "lucide-react";
+import { Bold, CircleAlert, Eye, Italic, Link2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "@ui-sdk/react/toast";
 import type { z } from "zod";
@@ -12,7 +12,7 @@ import { Button, Input, Textarea } from "@/components/admin/controles";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
-import { EMAIL, FINE, nomCite } from "@/lib/typographie";
+import { EMAIL, FINE } from "@/lib/typographie";
 import { type EcrireEleveInput, ecrireEleveSchema, MESSAGE_EMAIL_MAX, OBJET_EMAIL_MAX } from "@/lib/validations/eleves";
 
 const ERREUR_RESEAU = "L’action n’a pas abouti. Vérifiez votre connexion puis réessayez.";
@@ -53,6 +53,21 @@ function FormulaireEcrire({ eleve, verrouiller, fermer }: { eleve: Eleve; verrou
   });
   const { errors } = form.formState;
   const effacerErreur = () => setErreurServeur(null);
+  const idMessage = useId();
+
+  // Mise en forme sans connaître la syntaxe : le texte choisi est entouré, la saisie reprend au même endroit
+  function entourer(avant: string, apres: string) {
+    const zone = document.getElementById(idMessage);
+    if (!(zone instanceof HTMLTextAreaElement)) return;
+    const { selectionStart: debut, selectionEnd: fin, value } = zone;
+    const choisi = value.slice(debut, fin);
+    form.setValue("message", `${value.slice(0, debut)}${avant}${choisi}${apres}${value.slice(fin)}`, { shouldDirty: true });
+    effacerErreur();
+    requestAnimationFrame(() => {
+      zone.focus();
+      zone.setSelectionRange(debut + avant.length, debut + avant.length + choisi.length);
+    });
+  }
 
   function montrerApercu() {
     const { objet, message } = form.getValues();
@@ -94,7 +109,7 @@ function FormulaireEcrire({ eleve, verrouiller, fermer }: { eleve: Eleve; verrou
   return (
     <form onSubmit={envoyer(false)} noValidate className="contents">
       <DialogHeader>
-        <DialogTitle>Écrire à {nomCite(eleve.nom)}</DialogTitle>
+        <DialogTitle>Écrire à {eleve.nom}</DialogTitle>
         <DialogDescription>Ses réponses arrivent à l’adresse de contact</DialogDescription>
       </DialogHeader>
       <DialogBody>
@@ -104,12 +119,26 @@ function FormulaireEcrire({ eleve, verrouiller, fermer }: { eleve: Eleve; verrou
           <FieldError match>{errors.objet?.message}</FieldError>
         </Field>
         <Field invalid={errors.message ? true : undefined} className="gap-1.5">
-          <FieldLabel>Message</FieldLabel>
-          <Textarea rows={9} maxLength={MESSAGE_EMAIL_MAX} {...form.register("message", { onChange: effacerErreur })} />
+          <div className="flex items-center justify-between gap-3">
+            <FieldLabel>Message</FieldLabel>
+            <div className="flex gap-1">
+              <Button type="button" variant="ghost" size="icon-sm" aria-label="Gras" onClick={() => entourer("**", "**")}>
+                <Bold strokeWidth={1.75} aria-hidden="true" />
+              </Button>
+              <Button type="button" variant="ghost" size="icon-sm" aria-label="Italique" onClick={() => entourer("*", "*")}>
+                <Italic strokeWidth={1.75} aria-hidden="true" />
+              </Button>
+              <Button type="button" variant="ghost" size="icon-sm" aria-label="Lien" onClick={() => entourer("[", "](https://)")}>
+                <Link2 strokeWidth={1.75} aria-hidden="true" />
+              </Button>
+              <Button type="button" variant="ghost" size="sm" onClick={() => entourer("{{prenom}}", "")}>
+                Prénom
+              </Button>
+            </div>
+          </div>
+          <Textarea rows={9} maxLength={MESSAGE_EMAIL_MAX} id={idMessage} {...form.register("message", { onChange: effacerErreur })} />
           <FieldDescription>
-            Markdown{FINE}: **gras**, *italique*, [lien](https://…), listes à puces. {"{{prenom}}"} devient «{FINE}
-            {prenom}
-            {FINE}».
+            L’aperçu montre l’{EMAIL} tel que {prenom} le recevra
           </FieldDescription>
           <FieldError match>{errors.message?.message}</FieldError>
         </Field>

@@ -19,7 +19,9 @@ import { BoutonCopier } from "@/components/admin/copier";
 import { type EffetEnregistrement, LienVersEtape, soumettre, useFormulaireEtape, useOccupationEtape } from "@/components/admin/offres/etapes";
 import { ControleSegmente } from "@/components/controle-segmente";
 import { Etat } from "@/components/etat";
+import { EtatVide } from "@/components/etat-vide";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { buttonVariants } from "@/components/ui/button";
 import {
   AlertDialog,
   AlertDialogBody,
@@ -266,6 +268,23 @@ export function FormulesOffre({
     });
   }
 
+  // Rien à vendre ni pour encaisser : une seule chose à faire, pas de formulaire éteint dessous
+  if (!disponible && !lectureSeule && !formules.length && !testReglable)
+    return (
+      <EtatVide
+        Icone={CreditCard}
+        titre="Aucun paiement relié"
+        className="py-8"
+        action={
+          <Link href="/admin/reglages#reglages-paiements" className={buttonVariants()}>
+            Relier un paiement
+          </Link>
+        }
+      >
+        Les formules s’ajoutent ensuite
+      </EtatVide>
+    );
+
   const ligne = (f: FormuleOffre) => (
     <LigneFormule
       key={f.id}
@@ -362,6 +381,7 @@ export function FormulesOffre({
         )
       ) : (
         <>
+          {formules.length ? null : <p className="texte-meta px-4 py-3.5 text-ink-3">Aucune formule{FINE}: ajoutez-en une pour vendre l’offre</p>}
           {enVente.length ? (
             <ul className="grid" aria-label={`Formules en vente de ${offre.nom}`}>
               {enVente.map(ligne)}

@@ -15,8 +15,9 @@ export const CHAMPS_FICHE: { cle: keyof FicheFormation; libelle: string }[] = [
   { cle: "accessibilite", libelle: "accessibilité" },
 ];
 
-export function champsManquantsFiche(fiche: Partial<Record<keyof FicheFormation, unknown>>): string[] {
+export function champsManquantsFiche(fiche: Partial<Record<keyof FicheFormation, unknown>>, parmi?: (keyof FicheFormation)[]): string[] {
   return CHAMPS_FICHE.filter(({ cle }) => {
+    if (parmi && !parmi.includes(cle)) return false;
     const v = fiche[cle];
     return v === null || v === undefined || (typeof v === "string" && !v.trim());
   }).map((c) => c.libelle);

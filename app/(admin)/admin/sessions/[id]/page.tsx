@@ -17,6 +17,7 @@ import {
   jourCourt,
   jourSemaine,
   periode,
+  heureFermeture,
   phraseOuverture,
   plageHoraire,
 } from "@/components/admin/qualiopi/sessions/format";
@@ -140,7 +141,7 @@ export default function PageSession({ params, searchParams }: PageProps<"/admin/
   );
 }
 
-// Repères de la session : en ligne sous le titre sur ordinateur, repliés sous la ligne de résumé au téléphone
+// Repères de la session, repliés sous la ligne de résumé
 function Reperes({ s, className }: { s: NonNullable<Awaited<ReturnType<typeof detailSession>>>; className: string }) {
   const lignes: { libelle: string; valeur: ReactNode; lien?: boolean }[] = [
     {
@@ -282,6 +283,7 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
       commence: c.debut <= maintenant,
       signatures: c.signatures,
       moment: momentCreneau(c, maintenant),
+      ferme: heureFermeture(c, fenetre, maintenant),
       salles: versSallesLigne(c.salles),
       alertes: [
         ...c.conflits.map(
@@ -341,12 +343,11 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
     <>
       <EntetePage
         titre={typographie(s.nom)}
-        description={<span className="@max-[559px]:hidden">{`${periode(s.debut, s.fin)} · ${LIBELLES_MODALITE[s.modalite]}`}</span>}
         menu={<MenuSession id={s.id} nom={s.nom} valeurs={valeursSession} formations={formations} formateurs={formateurs} />}
       />
-      {/* Au téléphone, l'essentiel sur une ligne ; toucher la ligne ouvre le reste */}
-      <details className="group/reperes -mt-4 @min-[560px]:hidden">
-        <summary className="texte-meta flex min-h-11 cursor-pointer list-none items-center gap-2 text-ink-2 [&::-webkit-details-marker]:hidden">
+      {/* L'essentiel sur une ligne ; toucher la ligne ouvre le reste (formation, lieu, classe virtuelle, notes) */}
+      <details className="group/reperes -mt-4 max-sm:-mt-3">
+        <summary className="texte-meta anneau-dedans flex min-h-9 w-fit max-w-full cursor-pointer list-none items-center gap-2 rounded-xs text-ink-2 pointer-coarse:min-h-11 [&::-webkit-details-marker]:hidden">
           <span className="min-w-0 truncate">
             {[periode(s.debut, s.fin), LIBELLES_MODALITE[s.modalite], s.dureeHeures === null ? null : ecrireHeures(s.dureeHeures), nomsFormateurs]
               .filter(Boolean)
@@ -355,9 +356,8 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
           <span className="sr-only">, détails de la session</span>
           <ChevronDown className="size-4 flex-none text-ink-3 transition-transform group-open/reperes:rotate-180" strokeWidth={1.75} aria-hidden="true" />
         </summary>
-        <Reperes s={s} className="grid gap-2 pb-2" />
+        <Reperes s={s} className="flex flex-wrap gap-x-5 gap-y-1.5 pb-2 @max-[559px]:grid" />
       </details>
-      <Reperes s={s} className="-mt-2 flex flex-wrap gap-x-5 gap-y-1 @max-[559px]:hidden" />
 
       <OngletsSession
         initial={initial}
@@ -441,6 +441,7 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
                       tarifCentimes: st.tarifCentimes,
                       entreprise: st.entreprise,
                       financement: st.financement,
+                      statut: st.statut,
                     }))}
                   />
                 ),

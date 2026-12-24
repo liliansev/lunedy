@@ -28,7 +28,7 @@ export function OngletsQuestionnaire({
     if (valeur === "questions") {
       url.searchParams.delete("onglet");
     } else url.searchParams.set("onglet", valeur);
-    window.history.replaceState(window.history.state, "", url);
+    window.history.replaceState(null, "", url);
   }
 
   return (

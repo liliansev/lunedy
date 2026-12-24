@@ -144,7 +144,7 @@ export function ListeStagiaires({
                 <button
                   type="button"
                   onClick={() => setOuverte(l.id)}
-                  className="grid w-full grid-cols-[minmax(0,1fr)] gap-0.5 px-ligne py-2.5 text-left anneau-dedans transition-colors hover:bg-hover focus-visible:bg-hover @min-[720px]:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)_minmax(0,1fr)] @min-[720px]:items-center @min-[720px]:gap-x-5 @min-[720px]:py-3.5"
+                  className="grid w-full grid-cols-[minmax(0,1fr)] gap-0.5 px-ligne py-2 text-left anneau-dedans transition-colors hover:bg-hover focus-visible:bg-hover @min-[720px]:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)_minmax(0,1fr)] @min-[720px]:items-center @min-[720px]:gap-x-5 @min-[720px]:py-3.5"
                   aria-label={`Modifier l’inscription ${deNom(l.nom)}`}
                 >
                   <span className="grid min-w-0 gap-0.5">
@@ -182,9 +182,9 @@ export function ListeStagiaires({
                       </span>
                     )}
                   </span>
-                  <span className="texte-meta flex min-w-0 flex-wrap items-center gap-x-3 text-ink-3 @min-[720px]:grid @min-[720px]:justify-items-end @min-[720px]:gap-0.5 @min-[720px]:text-right">
+                  <span className="texte-meta flex min-w-0 flex-wrap items-center gap-x-3 text-ink-3 @max-[719px]:hidden @min-[720px]:grid @min-[720px]:justify-items-end @min-[720px]:gap-0.5 @min-[720px]:text-right">
                     {l.questionnaires.length ? <Questionnaires questionnaires={l.questionnaires} /> : null}
-                    <span className="whitespace-nowrap @max-[719px]:hidden">{l.derniereActivite ?? "Jamais venu"}</span>
+                    <span className="whitespace-nowrap">{l.derniereActivite ?? "Jamais connecté"}</span>
                   </span>
                 </button>
               </li>
@@ -488,7 +488,12 @@ function PanneauInscription({
       <form onSubmit={form.handleSubmit(envoyer)} noValidate className="contents">
         <DialogHeader>
           <DialogTitle>{ligne.nom}</DialogTitle>
-          <DialogDescription>{ligne.email}</DialogDescription>
+          <DialogDescription className="flex flex-wrap items-baseline gap-x-3">
+            <span className="min-w-0 truncate">{ligne.email}</span>
+            <Link href={`/admin/eleves/${ligne.userId}`} className="lien relative cible-tactile flex-none">
+              Voir sa fiche
+            </Link>
+          </DialogDescription>
         </DialogHeader>
         <DialogBody>
           {ligne.accesActif ? null : (
@@ -503,6 +508,8 @@ function PanneauInscription({
               </AlertDescription>
             </Alert>
           )}
+
+          <DocumentsInscription ligne={ligne} representant={representant} />
 
           <div className="grid grid-cols-2 gap-2.5 max-[420px]:grid-cols-1">
             <Field className="gap-1.5">
@@ -665,8 +672,6 @@ function PanneauInscription({
             {erreur("heuresRealisees")}
           </Field>
 
-          <DocumentsInscription ligne={ligne} representant={representant} />
-
           {erreurServeur ? (
             <Alert variant="erreur">
               <CircleAlert strokeWidth={1.75} aria-hidden="true" />
@@ -733,7 +738,7 @@ function DocumentsInscription({ ligne, representant }: { ligne: LigneStagiaire; 
 
   // Sans `download` et dans un nouvel onglet : un succès part en téléchargement, un refus du serveur s'y lit en clair
   return (
-    <FieldSet className="grid gap-2 border-t border-line pt-4">
+    <FieldSet className="grid gap-2 border-b border-line pb-4">
       <FieldLegend className="titre-carte float-left mb-0.5 w-full">Documents</FieldLegend>
       <ul className="grid gap-1">
         <li className="flex flex-wrap items-center gap-x-2 gap-y-0.5">

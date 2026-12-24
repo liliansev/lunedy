@@ -10,9 +10,10 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import { RetourAchatEncart } from "@/components/eleve/boutique/retour-achat";
 import { CarteAttestationPrete } from "@/components/eleve/carte-attestation-prete";
 import { CarteProfil } from "@/components/eleve/carte-profil";
-import { CarteReprendre } from "@/components/eleve/carte-reprendre";
+import { CarteReprendre, RepriseSobre } from "@/components/eleve/carte-reprendre";
 import { LigneEspace, LigneFormation, LigneLab, LigneNouveaute } from "@/components/eleve/liste-accueil";
 import { LigneLien, Liste, TuileIcone } from "@/components/eleve/liste";
+import { CarteAFaire } from "@/components/qualiopi/carte-a-faire";
 import { EtatVide } from "@/components/etat-vide";
 import { Panier } from "@/components/icones";
 import { Contact, LienContact } from "@/components/contact";
@@ -29,6 +30,7 @@ import { finsSansAttestation } from "@/lib/documents-eleve";
 import { accesLabActif } from "@/lib/lab";
 import { type Nouveaute, nouveautesDeLEleve } from "@/lib/nouveautes";
 import { voitLesLives } from "@/lib/public-lives";
+import { aDesInscriptions, aFaireHorsLecons, parcoursDe } from "@/lib/qualiopi/parcours";
 import { exigerUtilisateur } from "@/lib/session";
 import { FINE } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
@@ -71,7 +73,7 @@ export default async function Accueil({ searchParams }: PageProps<"/">) {
           console.error("[accueil] attestations de fin non lues", erreur);
           return new Set<string>();
         });
-  const [formations, reprise, etapes, accesOuvert, voitLives, { direct, prochain, prochainProche }, labActif, offres, espaces, nouveautes, profil] =
+  const [formations, reprise, etapes, accesOuvert, voitLives, { direct, prochain, prochainProche }, labActif, offres, espaces, nouveautes, profil, parcours] =
     await Promise.all([
       lecture,
       lecture.then((f) => repriseDeLEleve(utilisateur, f)),
@@ -127,8 +129,19 @@ export default async function Accueil({ searchParams }: PageProps<"/">) {
         console.error("[accueil] profil non lu", erreur);
         return null;
       }),
+      // Sessions du stagiaire : ce qu'il doit signer ou remplir passe avant la leçon. L'accueil s'en passe en cas d'échec.
+      aDesInscriptions(utilisateur.id)
+        .then((inscrit) => (inscrit ? parcoursDe(utilisateur.id) : []))
+        .catch((erreur) => {
+          console.error("[accueil] parcours non lu", erreur);
+          return [];
+        }),
     ]);
   const sansAttestation = await lectureAttestations;
+
+  // Une seule couverture par écran : la salle ouverte ou la présence à signer d'abord, puis la première démarche due
+  const dus = parcours.filter(aFaireHorsLecons);
+  const demarche = dus.find((p) => p.enCours || p.prochaine?.cle === "emargement") ?? dus[0] ?? null;
 
   // La ligne « Le Lab » mène aux lives : sans lives à voir, elle n'a pas lieu d'être.
   const lab = voitLives ? labActif : null;
@@ -155,7 +168,11 @@ export default async function Accueil({ searchParams }: PageProps<"/">) {
 
       {direct ? <BandeLive evenement={direct} /> : null}
 
-      {reprise ? (
+      {demarche ? <CarteAFaire parcours={demarche} /> : null}
+
+      {reprise && demarche ? (
+        <RepriseSobre reprise={reprise} />
+      ) : reprise ? (
         <div className="grid gap-4">
           <CarteReprendre reprise={reprise} />
           {reprise.premiereFois ? <Reperes lives={voitLives} /> : null}
@@ -185,7 +202,7 @@ export default async function Accueil({ searchParams }: PageProps<"/">) {
           terminés, éteints, en bas. Une ligne par entrée, toute la ligne mène à sa page. */}
       <section aria-labelledby="titre-formations" className="grid gap-3 pt-2">
         <h2 id="titre-formations" className="titre-section">
-          Mes formations
+          {espaces?.length ? "Mes formations et espaces" : "Mes formations"}
         </h2>
         {nombre + terminees.length > 0 && !espaces ? <Indisponible quoi="Espaces indisponibles" /> : null}
         {nombre || terminees.length ? (

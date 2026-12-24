@@ -154,7 +154,7 @@ export function LiensBarre({ liens, tags }: { liens: LienReglage[]; tags: TagAcc
         </SortableList>
       ) : (
         <EtatVide Icone={Link2} titre="Aucun lien pour l’instant">
-          Discord, WhatsApp ou page de vente
+          Règlement intérieur, livret d’accueil, page d’aide
         </EtatVide>
       )}
       <div className="border-t border-line bg-surface-2 px-4 py-3">

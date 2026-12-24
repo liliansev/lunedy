@@ -108,7 +108,7 @@ async function Actifs({ searchParams }: { searchParams: PageProps<"/admin/actifs
 
   return (
     <>
-      <EntetePage titre="Inscrits actifs" action={<MoisActifs mois={listeMois} />} />
+      <EntetePage dansOnglet titre="Inscrits actifs" action={<MoisActifs mois={listeMois} />} />
 
       <section aria-label={`Inscrits en ${nomMois(mois)}`} className={cn(CADRE, "mt-4")}>
         {detail.fige ? (

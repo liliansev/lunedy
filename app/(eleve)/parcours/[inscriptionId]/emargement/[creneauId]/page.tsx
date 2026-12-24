@@ -5,14 +5,14 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { RafraichirAuxMoments } from "@/components/evenements/rafraichir";
 import { LienContact, SiContact } from "@/components/contact";
-import { dateLongue, heure } from "@/components/eleve/format";
+import { dateLongue, heure, jusqua } from "@/components/eleve/format";
 import { Etat } from "@/components/etat";
 import { EtatVide } from "@/components/etat-vide";
 import { ApercuSignature } from "@/components/qualiopi/apercu-signature";
 import { EnteteEtape } from "@/components/qualiopi/entete-etape";
 import { RejoindreCreneau } from "@/components/qualiopi/rejoindre-creneau";
 import { SignerCreneau } from "@/components/qualiopi/signer-creneau";
-import { actionEtape, horaireCreneau } from "@/components/qualiopi/textes-parcours";
+import { suiteEtape, horaireCreneau } from "@/components/qualiopi/textes-parcours";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { prisma } from "@/lib/db";
@@ -59,7 +59,7 @@ export default async function PageEmargement({ params }: PageProps<"/parcours/[i
             {creneau.intitule ? <h2 className="titre-carte">{typographie(creneau.intitule)}</h2> : null}
             {creneau.etat === "a_signer" ? (
               <p className="texte-meta text-ink-3">
-                Signature ouverte jusqu’à <span className="donnee text-ink-2">{heure(creneau.ferme)}</span>
+                Signature ouverte <span className="font-medium text-ink-2 tabular-nums">{jusqua(creneau.ferme)}</span>
               </p>
             ) : null}
           </div>
@@ -96,8 +96,8 @@ export default async function PageEmargement({ params }: PageProps<"/parcours/[i
         ) : null}
 
         {suite && creneau.etat !== "a_signer" ? (
-          <Link href={suite.href!} className={cn(buttonVariants(), "self-start")}>
-            {actionEtape(suite)}
+          <Link href={suite.href!} className={cn(buttonVariants({ variant: "outline" }), "self-start")}>
+            {suiteEtape(suite)}
             <ArrowRight data-icon="inline-end" strokeWidth={1.75} aria-hidden="true" />
           </Link>
         ) : null}

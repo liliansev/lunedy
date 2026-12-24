@@ -58,7 +58,7 @@ function resume(b: BilanDon) {
   return `${parties.join(", ") || "Rien n’a changé"}${qui}.${mail}${tags}${admins}`.replace(/^./, (c) => c.toUpperCase());
 }
 
-// Fenêtre « Inviter un membre » (maquette v5, s10) : une ou plusieurs adresses, le nom d'un nouvel élève, un ou
+// Fenêtre « Inviter un élève » (maquette v5, s10) : une ou plusieurs adresses, le nom d'un nouvel élève, un ou
 // plusieurs groupes d'accès, invitation par e-mail ; la durée (à vie par défaut) et les tags à poser attendent sous
 // « Plus d’options », fermé par défaut (passe distill du 2026-11-13 : une aide seulement si elle change une décision).
 // `emailInitial` : l'élève est connu (fiche, menu d'une ligne), la fenêtre devient « Donner un accès » et le nom ne se
@@ -181,7 +181,7 @@ function FormulaireDonnerAcces({
   return (
     <form onSubmit={form.handleSubmit(envoyer)} noValidate className="contents">
       <DialogHeader>
-        <DialogTitle>{emailInitial ? "Donner un accès" : "Inviter un membre"}</DialogTitle>
+        <DialogTitle>{emailInitial ? "Donner un accès" : "Inviter un élève"}</DialogTitle>
         {/* Une ligne : l'e-mail d'invitation se règle plus bas (« Envoyer l'e-mail d'invitation »). */}
         <DialogDescription>Les formations s’ouvrent tout de suite</DialogDescription>
       </DialogHeader>
@@ -403,12 +403,12 @@ function FormulaireDonnerAcces({
 // Touche N (« Nouveau » de la page des élèves).
 export function BoutonInviterMembre({ tags }: { tags: TagAcces[] }) {
   const [ouvert, setOuvert] = useState(false);
-  useShortcut("n", () => setOuvert(true), { description: "Inviter un membre" });
+  useShortcut("n", () => setOuvert(true), { description: "Inviter un élève" });
   return (
     <>
-      <AvecRaccourci libelle="Inviter un membre" touches="n">
+      <AvecRaccourci libelle="Inviter un élève" touches="n">
         <BoutonEntete icone={<UserPlus strokeWidth={1.75} aria-hidden="true" />} onClick={() => setOuvert(true)}>
-          Inviter un membre
+          Inviter un élève
         </BoutonEntete>
       </AvecRaccourci>
       <FenetreDonnerAcces tags={tags} ouvert={ouvert} onOuvertChange={setOuvert} />

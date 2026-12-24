@@ -11,11 +11,10 @@ import type { Organisme } from "@/lib/validations/qualiopi";
 export type Ligne = { terme: string; valeur: ReactNode };
 export type Section = { titre: string; paragraphes?: string[]; lignes?: Ligne[]; liste?: string[] };
 
-export function PageLegale({ surtitre, titre, miseAJour, sections }: { surtitre: string; titre: string; miseAJour: string; sections: Section[] }) {
+export function PageLegale({ titre, miseAJour, sections }: { titre: string; miseAJour: string; sections: Section[] }) {
   return (
     <CadrePublic fond="papier" className="max-w-page-formulaire" sansAide>
       <header className="grid gap-2">
-        <p className="surtitre text-ink-3">{surtitre}</p>
         <h1 className="titre-page text-balance">{titre}</h1>
         <p className="texte-meta text-ink-3">{typographie(`Dernière mise à jour : ${miseAJour}.`)}</p>
       </header>

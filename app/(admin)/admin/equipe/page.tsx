@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { type ReactNode, Suspense } from "react";
-import { BoutonAjouterMembre, MenuMembre } from "@/components/admin/equipe/equipe";
+import { AjouterMembre, BoutonAjouterMembre, MenuMembre } from "@/components/admin/equipe/equipe";
 import { SqueletteEquipe } from "@/components/admin/equipe/squelette";
 import { EntetePage } from "@/components/admin/entete-page";
 import { Etat } from "@/components/etat";
@@ -52,17 +52,7 @@ async function Equipe() {
     <>
       {/* Une liste vide porte son propre bouton, dans son état vide : l'en-tête ne le répète pas (équipe vide : quatre
           boutons pour deux actions, 2026-12-16). */}
-      <EntetePage
-        titre="Équipe"
-        action={
-          jures.length || formateurs.length ? (
-            <>
-              {jures.length ? <BoutonAjouterMembre role="JURY" entete /> : null}
-              {formateurs.length ? <BoutonAjouterMembre role="FORMATEUR" entete /> : null}
-            </>
-          ) : undefined
-        }
-      />
+      <EntetePage dansOnglet titre="Équipe" action={jures.length || formateurs.length ? <AjouterMembre /> : undefined} />
 
       <section aria-labelledby="titre-formateurs" className="grid gap-2.5">
         <h2 id="titre-formateurs" className="titre-carte text-ink">

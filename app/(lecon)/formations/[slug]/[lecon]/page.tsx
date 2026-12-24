@@ -62,7 +62,7 @@ import { meilleurScore, questionsPubliques, quizDeLecon, versionQuiz } from "@/l
 import { ressourcesDeLecon } from "@/lib/ressources";
 import { fonctionActive } from "@/lib/fonctions";
 import { exigerUtilisateur } from "@/lib/session";
-import { FINE, typographie } from "@/lib/typographie";
+import { FINE, guillemets, typographie } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
 import { chapitresDe } from "@/lib/validations/chapitres";
 import { competencesDe } from "@/lib/validations/jalon";
@@ -624,24 +624,14 @@ function LeconFermee({
         }
       >
         <div className="grid max-w-lecon min-w-0 grid-cols-1 gap-5">
-          <p className="text-ink-2">
-            {avant ? (
-              <>
-                Cette leçon s’ouvre quand vous aurez terminé «{FINE}
-                {typographie(avant.titre)}
-                {FINE}».
-              </>
-            ) : (
-              <>Ce module s’ouvre le {ouvreLe}.</>
-            )}
-          </p>
+          <p className="text-ink-2">{avant ? <>S’ouvre une fois la leçon {guillemets(avant.titre)} terminée.</> : <>Ce module s’ouvre le {ouvreLe}.</>}</p>
           <div className="flex flex-wrap items-center gap-2">
             {aSuivre ? (
               <Link href={`/formations/${formation.slug}/${aSuivre.slug}`} className={buttonVariants({ size: "lg", className: "max-w-full" })}>
                 <Play className="fill-current" strokeWidth={1.75} aria-hidden="true" />
                 <span className="truncate">
                   {avant ? (
-                    "Y aller"
+                    typographie(avant.titre)
                   ) : (
                     <>
                       Reprendre{FINE}: {typographie(aSuivre.titre)}

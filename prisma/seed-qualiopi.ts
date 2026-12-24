@@ -329,7 +329,7 @@ async function main() {
     where: { id: formation.id },
     data: {
       titre: "Accueillir et former un nouveau collègue",
-      sousTitre: "Formation à distance de 14 heures, avec deux classes virtuelles.",
+      sousTitre: "Leçons en ligne, puis mises en situation en groupe.",
       fiche: {
         publique: true,
         objectifs:

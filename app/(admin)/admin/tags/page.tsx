@@ -67,6 +67,7 @@ async function ListeTags({ searchParams }: { searchParams: Params }) {
   return (
     <>
       <EntetePage
+        dansOnglet
         titre="Tags"
         total={tous.length}
         className="max-w-page-formulaire"

@@ -8,7 +8,7 @@ import { Etat } from "@/components/etat";
 import { ContenuMarkdown } from "@/components/lecon/contenu-markdown";
 import { AccepterReglement } from "@/components/qualiopi/accepter-reglement";
 import { EnteteEtape } from "@/components/qualiopi/entete-etape";
-import { actionEtape } from "@/components/qualiopi/textes-parcours";
+import { suiteEtape } from "@/components/qualiopi/textes-parcours";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { lireReglagesQualiopi } from "@/lib/qualiopi/organisme";
@@ -76,8 +76,8 @@ export default async function PageAccueil({ params }: PageProps<"/parcours/[insc
           <>
             <Etat ton="succes">{`Accepté le ${dateLongue(etape.faiteLe)}`}</Etat>
             {suite?.href ? (
-              <Link href={suite.href} className={cn(buttonVariants(), "self-start")}>
-                {actionEtape(suite)}
+              <Link href={suite.href} className={cn(buttonVariants({ variant: "outline" }), "self-start")}>
+                {suiteEtape(suite)}
                 <ArrowRight data-icon="inline-end" strokeWidth={1.75} aria-hidden="true" />
               </Link>
             ) : null}

@@ -24,6 +24,7 @@ export function EntetePage({
   action,
   menu,
   filtres,
+  dansOnglet = false,
   className,
 }: {
   titre: ReactNode;
@@ -38,18 +39,35 @@ export function EntetePage({
   menu?: ReactNode;
   // Filtres d'état de la liste (contrôle segmenté), posés sous l'en-tête
   filtres?: ReactNode;
+  // Page qui est l'onglet d'une section (lib/sections-admin.ts) : au téléphone, l'onglet ouvert dit déjà son titre, qui
+  // ne reste que pour les lecteurs d'écran
+  dansOnglet?: boolean;
   className?: string;
 }) {
   const montrerTotal = total !== undefined && total > 0 && (!filtres || totalAvecFiltres);
   const actions = action || menu;
+  // Le titre s'efface s'il laisse une ligne utile, ou une rangée vide ; un bouton seul à droite garde son titre
+  const titreCache = dansOnglet && (montrerTotal || Boolean(description) || !actions);
+  const rangeeVide = titreCache && !montrerTotal && !description;
   return (
     <header className={cn("grid gap-y-5 max-sm:gap-y-3", className)}>
-      <div className={cn("flex flex-wrap justify-between gap-x-4 gap-y-3", description ? "items-end @max-[560px]:items-start" : "items-start")}>
+      <div
+        className={cn(
+          "flex flex-wrap justify-between gap-x-4 gap-y-3",
+          description ? "items-end @max-[560px]:items-start" : "items-start",
+          rangeeVide && "@max-[560px]:sr-only",
+        )}
+      >
         {/* Colonne bornée (minmax(0,1fr)) : une description longue se coupe au lieu d'élargir le bloc sous les boutons */}
         <div className="grid min-w-0 flex-[1_1_12rem] grid-cols-[minmax(0,1fr)] gap-1">
           {/* Au téléphone, la ligne du titre a la hauteur du bouton icône (36 px, zone tactile de 44) : titre et bouton sont centrés l'un sur l'autre */}
-          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5 @max-[560px]:min-h-9 @max-[560px]:content-center">
-            <h1 className="titre-page min-w-0 break-words">{titre}</h1>
+          <div
+            className={cn(
+              "flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5 @max-[560px]:content-center",
+              (!titreCache || montrerTotal) && "@max-[560px]:min-h-9",
+            )}
+          >
+            <h1 className={cn("titre-page min-w-0 break-words", titreCache && "@max-[560px]:sr-only")}>{titre}</h1>
             {montrerTotal ? (
               <p className="text-sm text-ink-3">
                 <span className="donnee text-sm text-ink-2">{formaterNombre(total)}</span> {unite}

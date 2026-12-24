@@ -1378,7 +1378,12 @@ function FormulaireAction({ workflow, etape, choix, fermer, onSecret }: Commun &
           <FieldLabel>
             Message <span className="font-normal text-ink-3">(facultatif)</span>
           </FieldLabel>
-          <Textarea rows={3} maxLength={ALERTE_MAX} placeholder="Appeler ce membre pour lui proposer le bootcamp." {...form.register("alerteMessage")} />
+          <Textarea
+            rows={3}
+            maxLength={ALERTE_MAX}
+            placeholder="Appeler ce membre pour lui proposer la suite du parcours."
+            {...form.register("alerteMessage")}
+          />
           <FieldDescription>
             Un e‑mail à l’adresse de contact des réglages, avec le membre (nom, adresse, lien vers sa fiche). Regroupé{FINE}: au plus un par minute pour cette
             étape, compté dans les e‑mails du jour.
@@ -1439,7 +1444,7 @@ function ChampsEmail({ form, objet, message }: { form: FormulaireAction; objet: 
     <>
       <Field invalid={errors.emailObjet ? true : undefined} className="gap-1.5 border-t border-line pt-4">
         <FieldLabel>Objet</FieldLabel>
-        <Input autoComplete="off" maxLength={OBJET_MAX} placeholder="Bienvenue dans le bootcamp, {{prenom}}" {...form.register("emailObjet")} />
+        <Input autoComplete="off" maxLength={OBJET_MAX} placeholder="Bienvenue dans la formation, {{prenom}}" {...form.register("emailObjet")} />
         <FieldError match>{errors.emailObjet?.message}</FieldError>
       </Field>
       <Field invalid={errors.emailMessage ? true : undefined} className="gap-1.5">
@@ -1447,7 +1452,7 @@ function ChampsEmail({ form, objet, message }: { form: FormulaireAction; objet: 
         <Textarea
           rows={8}
           maxLength={MESSAGE_MAX}
-          placeholder={"Bonjour {{prenom}},\n\nVotre accès au bootcamp est ouvert. **Premier live jeudi à 18 h.**"}
+          placeholder={"Bonjour {{prenom}},\n\nVotre accès à la formation est ouvert. **Premier live jeudi à 18 h.**"}
           {...form.register("emailMessage")}
         />
         <FieldDescription>

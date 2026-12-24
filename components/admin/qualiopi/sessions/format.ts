@@ -56,3 +56,10 @@ export function phraseOuverture(creneau: { debut: Date; fin: Date }, fenetre: Fe
   const autreJour = jourAvecAnnee(ouvre) !== jourAvecAnnee(ferme);
   return `Signature ouverte de ${heure(ouvre)} à ${heure(ferme)}${autreJour ? ` le ${jourAvecAnnee(ferme)}` : ""}`;
 }
+
+// Heure où la signature d'un créneau se ferme, tant qu'elle est ouverte ; le jour s'y ajoute si ce n'est plus aujourd'hui
+export function heureFermeture(creneau: { debut: Date; fin: Date }, fenetre: FenetreEmargement, maintenant = new Date()): string | null {
+  const { ouvre, ferme } = fenetreSignature(creneau, fenetre);
+  if (maintenant < ouvre || maintenant > ferme) return null;
+  return jourAvecAnnee(maintenant) === jourAvecAnnee(ferme) ? heure(ferme) : `${heure(ferme)} le ${jourCourt(ferme)}`;
+}

@@ -1,8 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Mail, TriangleAlert } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
+import { ChevronDown, Mail, TriangleAlert } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { enregistrerReglages } from "@/app/(admin)/admin/formations/actions";
 import type { TagAcces } from "@/components/admin/donner-acces";
@@ -10,10 +10,10 @@ import { CouvertureFormation, type ModuleCouverture } from "@/components/admin/c
 import { useEnregistrement } from "@/components/admin/constructeur/enregistrement";
 import { type CibleMessageFin, FenetreMessageFin } from "@/components/admin/constructeur/message-fin";
 import { nomModule, numerosDesModules } from "@/components/admin/constructeur/numero";
+import { SectionPliable } from "@/components/admin/reglages/pliable";
 import { Tag } from "@/components/tag";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, Input, Textarea } from "@/components/admin/controles";
-import { Card } from "@/components/ui/card";
 import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox";
 import { Field, FieldContent, FieldDescription, FieldError, FieldExemple, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
@@ -24,23 +24,6 @@ import { reglagesSchema, type ReglagesInput, SOUS_TITRE_MAX } from "@/lib/valida
 import { useMarque } from "@/components/marque";
 
 export type MessageFinModule = { id: string; titre: string; optionnel: boolean; messageFin: string | null };
-
-// Une section au gabarit des réglages (« Mon compte », /admin/reglages) : titre et phrase facultative à gauche dès
-// 860 px de contenu, la carte à droite ; au-dessus avant. La phrase tient sur une ligne de la colonne de 15rem (35
-// caractères environ), ou elle n'est pas là.
-function Section({ id, titre, description, children }: { id: string; titre: string; description?: ReactNode; children: ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="grid gap-3 @min-[860px]:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] @min-[860px]:gap-8">
-      <div className="grid content-start gap-1 @min-[860px]:pt-4">
-        <h2 id={id} className="titre-section">
-          {titre}
-        </h2>
-        {description ? <p className="texte-meta max-w-texte text-pretty text-ink-3">{description}</p> : null}
-      </div>
-      <Card className="min-w-0 gap-0 py-0 dark:border-line-strong">{children}</Card>
-    </section>
-  );
-}
 
 // Réglages d'une formation, enregistrés seuls comme le reste du constructeur : en quittant un champ, en cochant un
 // groupe. L'adresse d'une formation déjà publiée ne change que sur confirmation : les liens partagés casseraient.
@@ -73,10 +56,14 @@ export function ReglagesFormation({
   const { suivre } = useEnregistrement();
   const form = useForm<ReglagesInput>({ resolver: zodResolver(reglagesSchema), defaultValues: reglages, mode: "onBlur" });
   const { errors, dirtyFields } = form.formState;
-  const [slug, motTitre, sousTitre] = useWatch({ control: form.control, name: ["slug", "motTitre", "sousTitre"] });
+  const [slug, motTitre, sousTitre, cles, ordreImpose] = useWatch({ control: form.control, name: ["slug", "motTitre", "sousTitre", "tags", "ordreImpose"] });
   const longueurSousTitre = (sousTitre ?? "").trim().length;
   const adresseModifiee = slug !== reglages.slug;
   const adresseAConfirmer = dejaPubliee && adresseModifiee;
+  // Seuls les messages écrits restent à l'écran ; les modules sans message se rangent sous leur nombre
+  const lignes = messagesModules.map((m, i) => ({ ...m, numero: numeros[i] ?? i + 1 }));
+  const vides = lignes.filter((m) => !m.messageFin?.trim());
+  const ecrits = lignes.length - vides.length + (messageFin?.trim() ? 1 : 0);
   const [message, setMessage] = useState<{ cible: CibleMessageFin; texte: string | null } | null>(null);
 
   // Un sous-titre saisi avant le plafond actuel (240 caractères au départ) : l'erreur se montre dès l'ouverture, le
@@ -99,11 +86,25 @@ export function ReglagesFormation({
     if (Object.keys(dirtyFields).length) form.handleSubmit(envoyer)().catch(console.error);
   };
 
+  const ligneModule = (m: (typeof lignes)[number]) => (
+    <LigneMessage
+      key={m.id}
+      nom={nomModule(m.titre, m.numero, m.optionnel)}
+      texte={m.messageFin}
+      onModifier={() => setMessage({ cible: { genre: "module", id: m.id, numero: m.numero, optionnel: m.optionnel }, texte: m.messageFin })}
+    />
+  );
+
   return (
-    <div className="grid gap-carte">
+    <div className="grid gap-3 @min-[860px]:gap-carte">
       <form onSubmit={form.handleSubmit(envoyer)} noValidate className="contents">
-        <Section id="reglages-presentation" titre="Présentation">
-          <div className="grid gap-5 px-5 py-5">
+        <SectionPliable
+          id="reglages-presentation"
+          titre="Présentation"
+          resume={sousTitre || slug}
+          force={Boolean(errors.slug || errors.sousTitre || errors.description) || adresseAConfirmer}
+        >
+          <div className="grid gap-5 px-4 py-5">
             <Field invalid={errors.slug ? true : undefined} className="gap-1.5">
               <FieldLabel>Adresse</FieldLabel>
               <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
@@ -174,17 +175,17 @@ export function ReglagesFormation({
 
             <Field invalid={errors.description ? true : undefined} className="gap-1.5">
               <FieldLabel>Description</FieldLabel>
-              <Textarea rows={4} className="min-h-[104px] field-sizing-content" {...form.register("description", { onBlur: enregistrerSiModifie })} />
-              <FieldDescription>Texte simple, sans Markdown</FieldDescription>
+              <Textarea rows={1} {...form.register("description", { onBlur: enregistrerSiModifie })} />
+              <FieldDescription>Texte simple, sans mise en forme</FieldDescription>
               <FieldError match>{errors.description?.message}</FieldError>
             </Field>
           </div>
-        </Section>
+        </SectionPliable>
 
-        <Section id="reglages-couverture" titre="Couverture">
+        <SectionPliable id="reglages-couverture" titre="Couverture" resume={motTitre || "Le titre de la formation"} force={Boolean(errors.motTitre)}>
           {/* Les champs et l'aperçu dans la même section : au téléphone, l'aperçu suit ses champs au lieu de tomber
               tout en bas de la page. */}
-          <div className="grid gap-5 px-5 py-5 @min-[720px]:grid-cols-[minmax(0,1fr)_minmax(0,300px)] @min-[720px]:items-start">
+          <div className="grid gap-5 px-4 py-5 @min-[720px]:grid-cols-[minmax(0,1fr)_minmax(0,300px)] @min-[720px]:items-start">
             <div className="grid gap-5">
               <Field invalid={errors.motTitre ? true : undefined} className="gap-1.5">
                 <FieldLabel>Mot-titre</FieldLabel>
@@ -201,10 +202,19 @@ export function ReglagesFormation({
               <CouvertureFormation taille="apercu" titre={titre} motTitre={motTitre} modules={modules} className="w-full max-w-[340px]" />
             </figure>
           </div>
-        </Section>
+        </SectionPliable>
 
-        <Section id="reglages-acces" titre="Groupes d’accès">
-          <FieldSet className="grid gap-2 px-5 py-4">
+        <SectionPliable
+          id="reglages-acces"
+          titre="Groupes d’accès"
+          resume={
+            tags
+              .filter((t) => cles.includes(t.cle))
+              .map((t) => t.nom)
+              .join(", ") || "Aucun"
+          }
+        >
+          <FieldSet className="grid gap-2 px-4 py-4">
             <FieldLegend className="sr-only">Groupes d’accès qui ouvrent la formation</FieldLegend>
             <Controller
               control={form.control}
@@ -236,11 +246,11 @@ export function ReglagesFormation({
             {/* L'aide sous les cases, description du groupe : la règle du dernier groupe s'y lit. */}
             <FieldDescription>{publiee ? "Le dernier groupe ne se retire qu’en brouillon" : "Leurs élèves la voient une fois publiée"}</FieldDescription>
           </FieldSet>
-        </Section>
+        </SectionPliable>
 
         {/* Leçons dans l'ordre (2026-11-13) : enregistré à la bascule, comme les groupes. */}
-        <Section id="reglages-parcours" titre="Parcours">
-          <div className="px-5 py-4">
+        <SectionPliable id="reglages-parcours" titre="Parcours" resume={ordreImpose ? "Leçons dans l’ordre" : "Leçons libres"}>
+          <div className="px-4 py-4">
             <Controller
               control={form.control}
               name="ordreImpose"
@@ -262,26 +272,39 @@ export function ReglagesFormation({
               )}
             />
           </div>
-        </Section>
+        </SectionPliable>
       </form>
 
-      <Section id="reglages-messages-fin" titre="Messages de fin" description={`Un ${EMAIL} à l’élève qui termine`}>
+      <SectionPliable
+        id="reglages-messages-fin"
+        titre="Messages de fin"
+        resume={ecrits ? `${ecrits} écrit${ecrits > 1 ? "s" : ""}` : "Aucun message"}
+        description={`Un ${EMAIL} à l’élève qui termine`}
+      >
         <ul className="grid">
           <LigneMessage
             nom="Formation entière"
             texte={messageFin}
             onModifier={() => setMessage({ cible: { genre: "formation", id: reglages.id }, texte: messageFin })}
           />
-          {messagesModules.map((m, i) => (
-            <LigneMessage
-              key={m.id}
-              nom={nomModule(m.titre, numeros[i] ?? i + 1, m.optionnel)}
-              texte={m.messageFin}
-              onModifier={() => setMessage({ cible: { genre: "module", id: m.id, numero: numeros[i] ?? i + 1, optionnel: m.optionnel }, texte: m.messageFin })}
-            />
-          ))}
+          {lignes.filter((m) => m.messageFin?.trim()).map(ligneModule)}
         </ul>
-      </Section>
+        {vides.length ? (
+          <details className="group/vides border-t border-line">
+            <summary className="anneau-dedans flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-medium text-ink hover:bg-hover [&::-webkit-details-marker]:hidden">
+              <span>
+                Modules sans message <span className="font-normal text-ink-3 tabular-nums">{vides.length}</span>
+              </span>
+              <ChevronDown
+                className="size-[18px] flex-none text-ink-3 transition-transform group-open/vides:rotate-180"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            </summary>
+            <ul className="grid border-t border-line">{vides.map(ligneModule)}</ul>
+          </details>
+        ) : null}
+      </SectionPliable>
 
       {message ? (
         <FenetreMessageFin
@@ -300,7 +323,7 @@ export function ReglagesFormation({
 function LigneMessage({ nom, texte, onModifier }: { nom: string; texte: string | null; onModifier: () => void }) {
   const extrait = texte?.trim().replace(/\s+/g, " ");
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-t border-line px-5 py-3 first:border-t-0">
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-t border-line px-4 py-3 first:border-t-0">
       <div className="grid min-w-0 gap-0.5">
         <span className="truncate text-sm font-medium text-ink">{nom}</span>
         <span className={cn("texte-meta truncate", extrait ? "text-ink-2" : "text-ink-3")}>{extrait || "Aucun message"}</span>

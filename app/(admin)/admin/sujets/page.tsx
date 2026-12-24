@@ -61,6 +61,7 @@ async function Sujets({ searchParams }: Pick<PageProps<"/admin/sujets">, "search
   return (
     <>
       <EntetePage
+        dansOnglet
         titre="Sujets proposés"
         filtres={
           <ControleSegmente

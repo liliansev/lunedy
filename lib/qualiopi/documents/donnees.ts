@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/db";
+import { momentDuJour, partiesParis } from "@/lib/heure-paris";
 import { attendusParCreneau } from "@/lib/qualiopi/affectations";
 import { type DetailHeures, heuresRealisees } from "@/lib/qualiopi/heures";
 import { lireReglagesQualiopi, manquesOrganisme } from "@/lib/qualiopi/organisme";
@@ -180,7 +181,7 @@ export async function activiteParJour(ctx: ContexteInscription): Promise<JourRel
   // Les signatures comptent quel que soit le jour (un créneau appartient à la session)
   for (const s of signatures) {
     pour(jourDate(s.signeLe)).signatures.push({
-      intitule: s.creneau.intitule ?? "Créneau",
+      intitule: s.creneau.intitule ?? momentDuJour(partiesParis(s.creneau.debut).heure, partiesParis(s.creneau.fin).heure),
       debut: s.creneau.debut,
       fin: s.creneau.fin,
       signeLe: s.signeLe,
