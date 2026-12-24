@@ -1,9 +1,10 @@
 import "server-only";
 import { avecOrganisme } from "@/lib/organisme/contexte";
 import { modeMulti, type Organisme, organismesActifs } from "@/lib/organisme/registre";
+import { estDeCeProcessus } from "@/lib/organisme/repartition";
 
 // Tâches de fond pour chaque organisme. En mode organisme unique, le travail tourne tel quel. Avec un registre, il
-// tourne pour chaque organisme ACTIF, par lots de `parallele` (3 par défaut), chacun dans son contexte (avecOrganisme :
+// tourne pour chaque organisme ACTIF, `parallele` à la fois (3 par défaut), chacun dans son contexte (avecOrganisme :
 // base, R2, e-mails, marque, adresse de l'application) : - l'échec d'un organisme est journalisé avec son slug et
 // n'arrête pas les autres ; - coupe-circuit : après 3 échecs de suite d'une même tâche pour un organisme, cette tâche
 // le saute 5 min, puis 10, 20… jusqu'à 1 h (base injoignable, migration en retard) ; un tour réussi remet le compteur à
@@ -53,10 +54,15 @@ export async function pourChaqueOrganisme<T>(tache: string, travail: () => Promi
     bilan.faits = 1;
     return bilan;
   }
-  const organismes = organismesActifs();
-  for (let i = 0; i < organismes.length; i += parallele) {
-    await Promise.all(organismes.slice(i, i + parallele).map((org) => unOrganisme(tache, org, travail, bilan)));
-  }
+  // Avec plusieurs processus, chacun ne s'occupe que de ses organismes (lib/organisme/repartition.ts)
+  const organismes = organismesActifs().filter((o) => estDeCeProcessus(o.id));
+  // `parallele` travailleurs se partagent la liste : un organisme lent n'en retient aucun autre
+  const suivant = organismes.values();
+  await Promise.all(
+    Array.from({ length: parallele }, async () => {
+      for (const org of suivant) await unOrganisme(tache, org, travail, bilan);
+    }),
+  );
   return bilan;
 }
 

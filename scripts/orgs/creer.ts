@@ -4,7 +4,7 @@
 // MARQUE_JSON='{"MARQUE_CONTACT":"contact@organisme.fr","MARQUE_ACCENT":"#2f6fed"}' \
 // SERVICES_JSON='{"resend":{"cle":"re_…","expediteur":"Organisme <formation@organisme.fr>"}}' \ pnpm exec tsx
 // --conditions=react-server scripts/orgs/creer.ts \ --slug demo --nom "Organisme démo" --hotes demo.exemple.fr
-// --admin-email admin@organisme.fr [--admin-nom "…"] \ [--hote-base nom-du-conteneur:5432] [--plan qualiopi] Valeurs
+// --admin-email admin@organisme.fr [--admin-nom "…"] \ [--hote-base nom-du-conteneur:5432] [--plan formation|qualiopi] Valeurs
 // secrètes par l'environnement seulement (la ligne de commande se lit dans la liste des processus) ; rien n'est affiché
 // des mots de passe ni des clés. `--hote-base` : hôte et port de Postgres vus par le serveur de l'application, quand
 // ils diffèrent de ceux de PG_ADMIN_URL (tunnel SSH, réseau Docker). Relançable tant que l'organisme est EN_CREATION
@@ -14,6 +14,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { parseArgs } from "node:util";
 import { Client } from "pg";
+import { estOffreHebergee } from "../../lib/organisme/offre-hebergee";
 import { avecRegistre, ecrireOrganisme, ecrireStatut, hotesDe, jsonEnv, lireOrganismes, manquesActivation, migrerBase, SLUG } from "./commun";
 
 const { values: v } = parseArgs({
@@ -41,6 +42,7 @@ const adminNom = v["admin-nom"]?.trim() || adminEmail.split("@")[0];
 if (!SLUG.test(slug)) throw new Error("--slug : minuscules, chiffres et tirets, 2 à 41 caractères, commençant par une lettre");
 if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(adminEmail)) throw new Error("--admin-email invalide");
 if (!hotes.length) throw new Error("--hotes : au moins un hôte");
+if (!estOffreHebergee(v.plan)) throw new Error("--plan : formation ou qualiopi");
 const adminUrl = new URL(exiger(process.env.PG_ADMIN_URL, "PG_ADMIN_URL"));
 const marqueEntree = jsonEnv("MARQUE_JSON");
 const servicesEntree = jsonEnv("SERVICES_JSON");

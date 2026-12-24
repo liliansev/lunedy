@@ -61,7 +61,7 @@ export const metadata: Metadata = { title: "Élèves" };
 
 const LIBELLE_FILTRE: Record<FiltreEleves, string> = {
   tous: "Tous",
-  actifs: "Actifs",
+  actifs: "Avec accès",
   bientot: "Expirent bientôt",
   // Accès actif, jamais connecté : la vue d'où l'on renvoie l'invitation en masse
   invitations: "À relancer",
