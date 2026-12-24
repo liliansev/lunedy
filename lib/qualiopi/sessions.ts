@@ -411,11 +411,18 @@ export function evaluationsDe(stagiaires: StagiaireSession[]) {
       ecart: entree !== null && sortie !== null ? Math.round((sortie - entree) * 10) / 10 : null,
     };
   });
+  // Les trois moyennes portent sur les mêmes stagiaires, sinon la progression contredit l'entrée et la sortie affichées
+  // à côté. Tant que personne n'a fait les deux, chacune prend ce qui est rempli.
+  const complets = lignes.filter((l) => l.ecart !== null);
+  const retenus = complets.length ? complets : lignes;
+  const moyenneEntree = moyenne(retenus.flatMap((l) => (l.entree === null ? [] : [l.entree])));
+  const moyenneSortie = moyenne(retenus.flatMap((l) => (l.sortie === null ? [] : [l.sortie])));
   return {
     lignes,
-    moyenneEntree: moyenne(lignes.flatMap((l) => (l.entree === null ? [] : [l.entree]))),
-    moyenneSortie: moyenne(lignes.flatMap((l) => (l.sortie === null ? [] : [l.sortie]))),
-    moyenneEcart: moyenne(lignes.flatMap((l) => (l.ecart === null ? [] : [l.ecart]))),
+    complets: complets.length,
+    moyenneEntree,
+    moyenneSortie,
+    moyenneEcart: complets.length && moyenneEntree !== null && moyenneSortie !== null ? Math.round((moyenneSortie - moyenneEntree) * 10) / 10 : null,
   };
 }
 
