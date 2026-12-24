@@ -125,7 +125,11 @@ export function RelierFacturation({ sessions }: { sessions: boolean }) {
         <FieldDescription>{fiche.portee}</FieldDescription>
         <FieldError match>{errors.cle?.message}</FieldError>
       </Field>
-      {erreurServeur ? <Alert variant="erreur" className="max-w-md">{erreurServeur}</Alert> : null}
+      {erreurServeur ? (
+        <Alert variant="erreur" className="max-w-md">
+          {erreurServeur}
+        </Alert>
+      ) : null}
       <div>
         <Button type="submit" chargement={isSubmitting}>
           Relier mon compte
