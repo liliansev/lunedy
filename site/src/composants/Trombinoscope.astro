@@ -200,7 +200,11 @@ const gens = Object.entries(PERSONNAGES);
     }
   };
   onglets.forEach((o, i) => {
-    o.addEventListener("click", () => ouvrir(o));
+    o.addEventListener("click", () => {
+      ouvrir(o);
+      // Au téléphone, l'espace choisi s'ouvre sous les portraits : on l'amène à l'écran, sans bouger s'il y est déjà
+      document.getElementById(o.getAttribute("aria-controls")!)!.scrollIntoView({ block: "nearest" });
+    });
     o.addEventListener("keydown", (e) => {
       const pas = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
       const cible = pas ? onglets.at((i + pas) % onglets.length) : { Home: onglets[0], End: onglets.at(-1) }[e.key];

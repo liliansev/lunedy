@@ -7,7 +7,7 @@ const premier = PALIERS[0]!;
 export const QUESTIONS: readonly Question[] = [
   {
     question: "Je ne suis pas certifié Qualiopi, Lunedy est fait pour moi ?",
-    reponse: `Oui. L'offre Formation contient les cours, la vente, les accès et les attestations, dès ${euros(premier.formation)} par mois. Le jour où vous préparez la certification, vous passez à l'offre Qualiopi et vous gardez vos cours, vos stagiaires et leur progression.`,
+    reponse: `Oui. L'offre Formation contient les cours, la vente, les accès et les attestations, dès ${euros(premier.formation)} HT par mois. Le jour où vous préparez la certification, vous passez à l'offre Qualiopi et vous gardez vos cours, vos stagiaires et leur progression.`,
   },
   {
     question: "Lunedy garantit-il ma certification ?",

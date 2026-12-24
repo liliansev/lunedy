@@ -84,7 +84,7 @@ const dernier = PALIERS.at(-1)!;
           </p>
           <p class="annee">
             Jusqu'à <span data-jusqua>{enChiffres(depart.jusqua)}</span> stagiaires actifs. À l'année,{" "}
-            <span data-annee>{euros(depart.qualiopi * MOIS_PAYES_A_LANNEE)}</span> : deux mois offerts.
+            <span data-annee>{euros(depart.qualiopi * MOIS_PAYES_A_LANNEE)}</span> HT : deux mois offerts.
           </p>
         </div>
         {
@@ -639,6 +639,21 @@ const dernier = PALIERS.at(-1)!;
       feuille.querySelectorAll<HTMLElement>("[data-compris]").forEach((l) => (l.hidden = l.dataset.compris !== offre));
     };
     tarifs.addEventListener("change", montrer);
+
+    // Au clavier, les flèches suivent le tableau : haut et bas changent de palier, gauche et droite changent d'offre
+    const cases = [...tarifs.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+    const parLigne = Object.keys(OFFRES).length;
+    tarifs.addEventListener("keydown", (e) => {
+      const ici = cases.indexOf(e.target as HTMLInputElement);
+      const pas = { ArrowDown: parLigne, ArrowUp: -parLigne, ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (ici < 0 || !pas) return;
+      e.preventDefault();
+      const cible = cases[ici + pas];
+      if (!cible || (Math.abs(pas) === 1 && Math.floor(ici / parLigne) !== Math.floor((ici + pas) / parLigne))) return;
+      cible.checked = true;
+      cible.focus();
+      montrer();
+    });
 
     // L'onglet choisi en haut de page mène à la bonne colonne, au même palier
     document.addEventListener("public", (e) => {

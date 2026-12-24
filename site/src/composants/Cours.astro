@@ -1,10 +1,7 @@
 ---
 import lecon from "@/assets/ecrans/lecon.webp";
 import leconEtroit from "@/assets/ecrans/lecon-etroit.webp";
-import leconMobile from "@/assets/ecrans/lecon-mobile.webp";
-import suivi from "@/assets/ecrans/suivi.webp";
-import suiviEtroit from "@/assets/ecrans/suivi-etroit.webp";
-import suiviMobile from "@/assets/ecrans/suivi-mobile.webp";
+import suivi from "@/assets/ecrans/suivi-etroit.webp";
 import vitrine from "@/assets/ecrans/vitrine.webp";
 import formules from "@/assets/ecrans/vitrine-formules.webp";
 import Ecran from "./Ecran.astro";
@@ -49,10 +46,7 @@ import Ecran from "./Ecran.astro";
         <Ecran
           couleur="rose"
           image={lecon}
-          etroits={[
-            { image: leconEtroit, jusque: 39.99 },
-            { image: leconMobile, jusque: 63.99 },
-          ]}
+          etroits={[{ image: leconEtroit, jusque: 79.99 }]}
           alt="Une leçon écrite dans Lunedy : son titre, puis ce que contient une note de cadrage, en trois points."
           tailles="(min-width: 80rem) 580px, (min-width: 40rem) 45vw, 90vw"
         />
@@ -65,11 +59,7 @@ import Ecran from "./Ecran.astro";
         <Ecran
           couleur="rose"
           image={suivi}
-          etroits={[
-            { image: suiviEtroit, jusque: 39.99 },
-            { image: suiviMobile, jusque: 63.99 },
-          ]}
-          alt="Statistiques d'une formation dans Lunedy : la part des élèves qui terminent chaque leçon, et celle où ils décrochent le plus."
+          alt="Statistiques d'une formation dans Lunedy : la part de ceux qui terminent chaque leçon, et celle où ils décrochent le plus."
           tailles="(min-width: 80rem) 580px, (min-width: 40rem) 45vw, 90vw"
         />
       </article>
@@ -129,11 +119,6 @@ import Ecran from "./Ecran.astro";
 
     article {
       gap: 24px;
-    }
-
-    article > :global(.couverture),
-    .ecrans {
-      order: -1;
     }
 
     .vendre {
