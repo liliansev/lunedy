@@ -8,6 +8,7 @@ Application de gestion et de formation pour organismes de formation. Installatio
 - Interface en français, au vouvoiement, sans tiret cadratin. Commentaires en français et rares.
 - TypeScript strict, jamais `any`. Prettier en largeur 160.
 - Interface sur UI SDK, habillée dans `components/ui` par les jetons de `app/globals.css` : contrat dans `docs/ui-sdk.md`.
+- Couleurs, couverture, densité au téléphone, marque blanche : `DESIGN.md`, à lire avant de toucher un écran.
 - Toute entrée extérieure est validée par Zod (`lib/validations/`). Les droits se vérifient au plus près des données (`lib/session.ts`), pas dans `proxy.ts`.
 - Une migration n'ajoute que : renommer ou retirer une colonne se fait en deux mises en ligne.
 - Next 16 : lire `AGENTS.md`. Avec `cacheComponents`, une lecture de session ou de base se fait sous un `<Suspense>`.

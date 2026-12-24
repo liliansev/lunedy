@@ -30,7 +30,7 @@ const GROUPES: { cle: EtatSession; titre: string }[] = [
 // d'une exception (des créneaux à signer) ; le titre suffit sinon.
 export default function PageMesSessions() {
   return (
-    <main className="grid mx-auto w-full max-w-page-fiche content-start gap-5 px-4 py-contenu sm:px-5">
+    <main className="mx-auto grid w-full max-w-page-fiche grid-cols-1 content-start gap-5 px-4 py-contenu sm:px-5">
       <Suspense fallback={<SqueletteMesSessions />}>
         <MesSessions />
       </Suspense>
@@ -59,7 +59,7 @@ async function MesSessions() {
           const lignes = sessions.filter((s) => s.etat === g.cle);
           if (!lignes.length) return null;
           return (
-            <section key={g.cle} aria-labelledby={`groupe-${g.cle}`} className="grid gap-2.5">
+            <section key={g.cle} aria-labelledby={`groupe-${g.cle}`} className="grid grid-cols-1 gap-2.5">
               <h2 id={`groupe-${g.cle}`} className="titre-carte text-ink">
                 {g.titre} <span className="donnee text-sm font-normal text-ink-3">{formaterNombre(lignes.length)}</span>
               </h2>
