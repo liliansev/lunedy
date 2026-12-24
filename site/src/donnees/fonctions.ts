@@ -25,6 +25,6 @@ export const DISPONIBLES: readonly Disponible[] = [
 ];
 
 export const A_VENIR: readonly AVenir[] = [
-  { nom: "Factures dans Pennylane et Qonto", detail: "Un brouillon par entreprise, créé depuis la session. En cours d'essai" },
+  { nom: "Factures dans votre outil", detail: "Un brouillon par entreprise dans Pennylane, Qonto, Abby ou Sellsy. En cours d'essai" },
   { nom: "Reprise depuis un tableur", detail: "Pour arriver avec tous vos stagiaires" },
 ];
