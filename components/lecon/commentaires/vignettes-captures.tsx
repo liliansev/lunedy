@@ -14,7 +14,7 @@ const HAUTEUR = 96;
 const largeurVignette = (c: CaptureAffichee) => (c.largeur && c.hauteur ? Math.round(Math.min(200, Math.max(64, (HAUTEUR * c.largeur) / c.hauteur))) : HAUTEUR);
 
 // Captures jointes à un message (question, réponse, boîte de l'administration) : vignettes sous le texte, chacune ouvre
-// la capture en grand dans une fenêtre, ajustée à l'écran ou en taille réelle (une capture de scénario se lit de près),
+// la capture en grand dans une fenêtre, ajustée à l'écran ou en taille réelle (une capture d’écran se lit de près),
 // avec Précédente et Suivante (et les flèches du clavier) quand le message en a plusieurs.
 export function VignettesCaptures({ images, auteur, className }: { images: CaptureAffichee[]; auteur: string; className?: string }) {
   const [ouverte, setOuverte] = useState<number | null>(null);

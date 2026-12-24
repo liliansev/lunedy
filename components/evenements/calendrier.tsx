@@ -46,7 +46,7 @@ function versMenu(e: EvenementDuMois): LiveDuMenu {
     rejoindre: e.rejoindre,
     proposerTheme: e.proposerTheme,
     rediffusion: e.rediffusion
-      ? { href: e.rediffusion.href, ouvreLe: e.rediffusion.ouvreLe ? format(e.rediffusion.ouvreLe, "d MMMM", { locale: fr }) : null }
+      ? { href: e.rediffusion.href, ouvreLe: e.rediffusion.ouvreLe ? format(e.rediffusion.ouvreLe, "do MMMM", { locale: fr }) : null }
       : null,
     rappel: e.rappel ? { etat: e.rappel.etat, envoi: e.rappel.envoi.toISOString(), modifiable: e.rappel.modifiable } : null,
   };
@@ -182,7 +182,7 @@ export function Calendrier({
       <ListeDuMois mois={mois} evenements={evenements.filter((e) => isSameMonth(e.debut, mois))} menus={menus} lienPage={lienPage} masquerTag={masquerTag}>
         {prochain && !isSameMonth(prochain, mois) ? (
           <Link href={adresse(prochain)} scroll={false} className="lien">
-            Prochain live le {format(prochain, "d MMMM", { locale: fr })}
+            Prochain live le {format(prochain, "do MMMM", { locale: fr })}
           </Link>
         ) : null}
       </ListeDuMois>

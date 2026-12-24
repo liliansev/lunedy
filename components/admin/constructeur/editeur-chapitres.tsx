@@ -282,7 +282,7 @@ export function EditeurChapitres({
             aria-label="Liste des chapitres, une ligne par chapitre"
             aria-invalid={erreurCollage ? true : undefined}
             aria-describedby={erreurCollage ? `erreur-collage-${leconId}` : undefined}
-            placeholder={"0:00 Introduction\n2:15 Le nœud Set\n6:40 Les expressions"}
+            placeholder={"0:00 Introduction\n2:15 Les notions clés\n6:40 Un exemple commenté"}
             className="font-mono text-[0.8125rem]"
             onChange={(e) => {
               setCollage(e.target.value);

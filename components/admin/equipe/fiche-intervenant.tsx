@@ -60,7 +60,7 @@ const CHAMPS: { nom: keyof ProfilEdition; libelle: string; description: string; 
     nom: "experience",
     libelle: "Expérience",
     description: "Métier exercé et expérience de formateur, y compris à distance",
-    exemple: "8 ans de conseil en automatisation, 120 heures de formation par an en classe virtuelle",
+    exemple: "8 ans de conseil en recrutement, 120 heures de formation par an en classe virtuelle",
     lignes: 3,
   },
   {

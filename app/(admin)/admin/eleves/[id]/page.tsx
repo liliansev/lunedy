@@ -90,8 +90,8 @@ const ICONE: Record<EvenementActivite["genre"], LucideIcon> = {
 // Le fil montre les plus récents ; le reste se déplie (D-18).
 const EVENEMENTS_VISIBLES = 6;
 
-const jourCourt = (d: Date) => dateInsecable(format(d, isThisYear(d) ? "d MMM" : "d MMM yyyy", { locale: fr }));
-const jourLong = (d: Date) => dateInsecable(format(d, isThisYear(d) ? "d MMMM" : "d MMMM yyyy", { locale: fr }));
+const jourCourt = (d: Date) => dateInsecable(format(d, isThisYear(d) ? "do MMM" : "do MMM yyyy", { locale: fr }));
+const jourLong = (d: Date) => dateInsecable(format(d, isThisYear(d) ? "do MMMM" : "do MMMM yyyy", { locale: fr }));
 
 // Jour d'un événement du fil, en heure de Paris : « Aujourd’hui », « Hier », « 24 oct. ».
 function libelleJour(jour: string, maintenant: Date) {

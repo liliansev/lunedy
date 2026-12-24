@@ -4,13 +4,13 @@ import { publierCommentaireSchema } from "@/lib/validations/commentaires";
 
 export { FORMATS_IMAGE, MAX_IMAGES_PAR_MESSAGE, TAILLE_MAX_IMAGE, TYPES_IMAGE, typeDeLImage, type TypeImage } from "@/lib/lecon-bornes";
 
-// Captures d'écran jointes aux questions et aux réponses (scénario Make ou n8n). Partagé entre le navigateur (refus
+// Captures d'écran jointes aux questions et aux réponses. Partagé entre le navigateur (refus
 // immédiat d'un fichier qui n'est pas une image) et le serveur, qui refait toutes les vérifications.
 export const IMAGES_PAR_JOUR = 20;
 // Une capture envoyée puis jamais publiée ne se rattache plus après 24 h ; elle est effacée au prochain envoi de l'élève
 // ou au tour d'une heure de instrumentation.ts.
 export const VIE_IMAGE_NON_PUBLIEE_MS = 24 * 60 * 60_000;
-// Au-delà, le navigateur de chaque lecteur peinerait à la décoder (une capture de scénario défilée reste bien en deçà).
+// Au-delà, le navigateur de chaque lecteur peinerait à la décoder (une longue capture défilée reste bien en deçà).
 const COTE_MAX = 20_000;
 const PIXELS_MAX = 50_000_000;
 

@@ -141,7 +141,7 @@ function Formulaire({ fermer }: { fermer: () => void }) {
           <Field invalid={errors.certificationCode ? true : undefined} className="gap-1.5">
             <FieldLabel>{type === "AUTRE" ? "Code" : "Numéro"}</FieldLabel>
             <Input autoComplete="off" inputMode={type === "AUTRE" ? "text" : "numeric"} maxLength={20} {...form.register("certificationCode")} />
-            {type === "AUTRE" ? <FieldDescription>Facultatif</FieldDescription> : <FieldExemple>41143</FieldExemple>}
+            {type === "AUTRE" ? <FieldDescription>Facultatif</FieldDescription> : <FieldExemple>12345</FieldExemple>}
             <FieldError match>{errors.certificationCode?.message}</FieldError>
           </Field>
         </div>

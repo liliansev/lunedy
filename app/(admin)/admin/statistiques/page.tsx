@@ -34,7 +34,7 @@ const debutMesure = (motif: string) => dateInsecable(format(new Date(`${DEBUT_ME
 export default function PageStatistiques({ searchParams }: PageProps<"/admin/statistiques">) {
   return (
     <main className="grid mx-auto w-full max-w-page-fiche content-start gap-6 px-4 py-contenu sm:px-5">
-      <EntetePage titre="Statistiques" description={`Activité mesurée depuis le ${debutMesure("d MMMM yyyy")}`} />
+      <EntetePage titre="Statistiques" description={`Activité mesurée depuis le ${debutMesure("do MMMM yyyy")}`} />
       <Suspense fallback={<Squelette />}>
         <Contenu searchParams={searchParams} />
       </Suspense>
