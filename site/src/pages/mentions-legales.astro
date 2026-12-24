@@ -1,9 +1,10 @@
 ---
 import Legal from "@/composants/Legal.astro";
-import { CONTACT, EDITEUR, HEBERGEUR } from "@/donnees/editeur";
+import { CONTACT, EDITEUR, HEBERGEUR, TELEPHONE } from "@/donnees/editeur";
 import { LIEN_CODE } from "@/donnees/site";
 
 const VIDE = "À compléter avant l'ouverture";
+const lienTel = (numero: string) => `tel:${numero.replaceAll(" ", "")}`;
 const editeur = [
   ["Éditeur", EDITEUR?.nom],
   ["Forme", EDITEUR?.forme],
@@ -40,6 +41,20 @@ const editeur = [
         }
       </dd>
     </div>
+    <div>
+      <dt>Téléphone</dt>
+      <dd>
+        {
+          TELEPHONE ? (
+            <a class="lien" href={lienTel(TELEPHONE)}>
+              {TELEPHONE}
+            </a>
+          ) : (
+            VIDE
+          )
+        }
+      </dd>
+    </div>
   </dl>
 
   <h2>Hébergeur</h2>
@@ -51,6 +66,10 @@ const editeur = [
     <div>
       <dt>Adresse</dt>
       <dd>{HEBERGEUR.adresse}</dd>
+    </div>
+    <div>
+      <dt>Téléphone</dt>
+      <dd><a class="lien" href={lienTel(HEBERGEUR.telephone)}>{HEBERGEUR.telephone}</a></dd>
     </div>
     <div>
       <dt>Site</dt>

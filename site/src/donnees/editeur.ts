@@ -14,11 +14,13 @@ export const EDITEUR: Editeur | null = {
 };
 
 export const CONTACT: string | null = "contact@lunedy.fr";
+export const TELEPHONE: string | null = "+33 6 08 11 87 13";
 
-// Entité et adresse relevées dans les conditions de Hostinger (clients de l'Union européenne), section 2
+// Entité et adresse relevées dans les conditions de Hostinger (clients de l'Union européenne), section 2 ; téléphone, dans le registre du RIPE
 export const HEBERGEUR = {
   nom: "Hostinger International Ltd.",
   adresse: "61 Lordou Vironos Street, 6023 Larnaca, Chypre",
+  telephone: "+370 645 03378",
   site: "https://www.hostinger.fr",
 };
 
