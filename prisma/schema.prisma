@@ -1452,6 +1452,8 @@ model SessionFormation {
   reclamations Reclamation[]
   // Épreuves de certification avec jury
   epreuves     EpreuveCertification[]
+  // Brouillons de factures créés dans l'outil de facturation relié (lib/facturation/)
+  factures     FactureExterne[]
   createdAt    DateTime               @default(now())
   updatedAt    DateTime               @updatedAt
 
@@ -1550,11 +1552,72 @@ model Inscription {
   absences             AbsenceCreneau[]
   // Passages aux épreuves de certification
   passages             PassageEpreuve[]
+  ligneFacture         LigneFactureExterne?
   createdAt            DateTime               @default(now())
   updatedAt            DateTime               @updatedAt
 
   @@unique([sessionId, userId])
   @@index([userId])
+}
+
+// Outil de facturation relié à l'organisme (/admin/reglages/facturation, lib/facturation/) : Lunedy n'émet ni devis ni
+// facture, il y crée des brouillons que l'organisme vérifie et valide chez lui.
+enum OutilFacturation {
+  PENNYLANE
+  QONTO
+}
+
+// A_VERIFIER : l'outil n'a pas répondu, le brouillon existe peut-être chez lui
+enum StatutFactureExterne {
+  A_VERIFIER
+  BROUILLON
+  A_PAYER
+  PAYEE
+}
+
+// Une seule ligne, « unique » : un organisme relie un outil à la fois
+model ConnexionFacturation {
+  id        String           @id @default("unique")
+  outil     OutilFacturation
+  // Clé d'API chiffrée (lib/facturation/coffre.ts), jamais renvoyée au navigateur
+  cle       String
+  // Compte relié chez l'outil : une facture ne se relit qu'avec le compte qui l'a créée
+  compteId  String
+  compteNom String
+  // Qonto : comptes bancaires proposés ([{ iban, nom }]) et celui qui reçoit les virements
+  comptes   Json?
+  iban      String?
+  relieeLe  DateTime         @default(now())
+}
+
+model FactureExterne {
+  id              String                @id @default(cuid())
+  sessionId       String
+  session         SessionFormation      @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  outil           OutilFacturation
+  compteId        String
+  // Identifiant et numéro chez l'outil ; vides tant que la création n'est pas confirmée
+  externeId       String?
+  numero          String?
+  statut          StatutFactureExterne  @default(A_VERIFIER)
+  payeur          String
+  montantCentimes Int
+  lignes          LigneFactureExterne[]
+  luLe            DateTime?
+  createdAt       DateTime              @default(now())
+
+  @@index([sessionId])
+}
+
+// Une inscription n'est facturée qu'une fois : l'unicité tranche entre deux clics
+model LigneFactureExterne {
+  id            String         @id @default(cuid())
+  factureId     String
+  facture       FactureExterne @relation(fields: [factureId], references: [id], onDelete: Cascade)
+  inscriptionId String         @unique
+  inscription   Inscription    @relation(fields: [inscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([factureId])
 }
 
 // Questionnaire d'un type, propre à une formation ou commun à toutes (formationId vide). Questions validées par Zod
