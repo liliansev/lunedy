@@ -91,7 +91,8 @@ export const PERSONNAGES = {
     portrait: linh,
     couleur: "rose",
     titre: "Linh signe au doigt, sans rien installer",
-    texte: "Elle ouvre le lien du créneau, ou scanne le QR code affiché à l'écran ou en salle. Si tracer est difficile pour elle, elle peut signer sans tracer.",
+    texte:
+      "Elle ouvre le lien du créneau, ou scanne le QR code affiché à l'écran ou en salle. Si tracer est difficile pour elle, elle peut signer sans tracer.",
     ecran: signer,
     ecranMobile: signerMobile,
     alt: "Page d'émargement de Lunedy : une signature tracée dans le cadre, le bouton « Signer sans tracer » et le bouton pour valider.",
