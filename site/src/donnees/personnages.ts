@@ -5,8 +5,8 @@ import linh from "@/assets/portraits/linh.webp";
 import maelle from "@/assets/portraits/maelle.webp";
 import odile from "@/assets/portraits/odile.webp";
 import yanis from "@/assets/portraits/yanis.webp";
-import emargement from "@/assets/ecrans/emargement.webp";
-import emargementMobile from "@/assets/ecrans/emargement-mobile.webp";
+import accueil from "@/assets/ecrans/accueil.webp";
+import accueilMobile from "@/assets/ecrans/accueil-mobile.webp";
 import groupe from "@/assets/ecrans/groupe.webp";
 import groupeMobile from "@/assets/ecrans/groupe-mobile.webp";
 import jury from "@/assets/ecrans/jury.webp";
@@ -39,14 +39,14 @@ export const PERSONNAGES = {
   awa: {
     nom: "Awa Traoré",
     prenom: "Awa",
-    role: "Responsable formation",
+    role: "Présidente",
     portrait: awa,
     couleur: "jaune",
-    titre: "Awa voit toute la session d'un coup d'œil",
-    texte: "Elle ouvre les créneaux, sait qui n'a pas encore signé et télécharge les documents de chaque stagiaire.",
-    ecran: emargement,
-    ecranMobile: emargementMobile,
-    alt: "Émargement d'une session dans Lunedy : l'heure de signature de chaque stagiaire, et la mention « Non signé » pour qui n'a pas encore signé.",
+    titre: "Awa voit dès le matin ce qui l'attend",
+    texte: "Une feuille qui se ferme bientôt, une convention à contresigner, un livrable à corriger : tout est sur sa page d'accueil.",
+    ecran: accueil,
+    ecranMobile: accueilMobile,
+    alt: "Accueil de l'administration dans Lunedy : l'heure à laquelle une feuille d'émargement se ferme, puis les feuilles, les conventions, les questions et les livrables qui attendent un geste.",
   },
   bruno: {
     nom: "Bruno Keller",
@@ -58,7 +58,7 @@ export const PERSONNAGES = {
     texte: "Son espace ne montre que les sessions qui lui sont confiées. Il peut animer la même session que Maëlle, chacun avec sa salle de visio.",
     ecran: seance,
     ecranMobile: seanceMobile,
-    alt: "Espace formateur de Lunedy : l'onglet Émargement d'une session, avec le créneau en cours et son bouton « Signer », puis le créneau passé, signé par sept stagiaires sur sept.",
+    alt: "Espace formateur de Lunedy : le créneau du jour, signé par trois stagiaires sur sept, la salle de Bruno, celle de Maëlle et le bouton « Signer ».",
   },
   maelle: {
     nom: "Maëlle Le Goff",
@@ -79,10 +79,10 @@ export const PERSONNAGES = {
     portrait: yanis,
     couleur: "rose",
     titre: "Yanis sait toujours quelle est l'étape suivante",
-    texte: "Le cours du moment est en haut : il rejoint la réunion et signe sa présence. Dessous, ses étapes faites et la date de son épreuve.",
+    texte: "Le créneau du jour est en haut, avec son bouton pour signer. Dessous, ses étapes faites et ses prochains rendez-vous.",
     ecran: parcours,
     ecranMobile: parcoursMobile,
-    alt: "Espace stagiaire de Lunedy : l'atelier en cours, avec ses boutons pour rejoindre la réunion et signer sa présence, quatre étapes faites sur neuf et la date de l'épreuve.",
+    alt: "Espace stagiaire de Lunedy : le créneau du jour et son bouton « Signer ma présence », trois étapes faites sur quatorze, puis la date de la soutenance.",
   },
   linh: {
     nom: "Linh Phan",
@@ -90,9 +90,9 @@ export const PERSONNAGES = {
     role: "Stagiaire",
     portrait: linh,
     couleur: "rose",
-    titre: "Linh signe au doigt, sans rien installer",
+    titre: "Linh signe d'un geste, sans rien installer",
     texte:
-      "Elle ouvre le lien du créneau, ou scanne le QR code affiché à l'écran ou en salle. Si tracer est difficile pour elle, elle peut signer sans tracer.",
+      "Au doigt ou à la souris, depuis le lien du créneau ou le QR code affiché en salle. Si tracer est difficile pour elle, elle peut signer sans tracer.",
     ecran: signer,
     ecranMobile: signerMobile,
     alt: "Page d'émargement de Lunedy : une signature tracée dans le cadre, le bouton « Signer sans tracer » et le bouton pour valider.",

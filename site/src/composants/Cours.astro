@@ -1,9 +1,12 @@
 ---
-import lecon from "@/assets/ecrans/lecon.webp";
-import leconEtroit from "@/assets/ecrans/lecon-etroit.webp";
-import suivi from "@/assets/ecrans/suivi-etroit.webp";
+import quiz from "@/assets/ecrans/quiz.webp";
+import quizEtroit from "@/assets/ecrans/quiz-etroit.webp";
+import suivi from "@/assets/ecrans/suivi.webp";
+import suiviEtroit from "@/assets/ecrans/suivi-etroit.webp";
 import vitrine from "@/assets/ecrans/vitrine.webp";
 import formules from "@/assets/ecrans/vitrine-formules.webp";
+import attestation from "@/assets/ecrans/attestation.webp";
+import attestationMobile from "@/assets/ecrans/attestation-mobile.webp";
 import Ecran from "./Ecran.astro";
 ---
 
@@ -19,14 +22,14 @@ import Ecran from "./Ecran.astro";
         <div class="texte">
           <h3>Vendez votre formation</h3>
           <p>Chaque offre a sa page, avec son programme, son prix et ses places restantes.</p>
-          <p>Vos stagiaires paient en une ou plusieurs fois, avec Stripe ou Creem. Leur accès s'ouvre tout seul.</p>
+          <p>Vos stagiaires paient en une fois avec Stripe ou Creem, ou en plusieurs fois avec Stripe. Leur accès s'ouvre tout seul.</p>
         </div>
         <div class="ecrans">
           <div class="affiche">
             <Ecran
               couleur="lilas"
               image={vitrine}
-              alt="Le haut d'une page de vente dans Lunedy : le titre de la formation, ses modules, ses leçons et la durée d'accès."
+              alt="Le haut d'une page de vente dans Lunedy : le titre de la formation, puis ce que l'offre comprend."
               tailles="(min-width: 80rem) 540px, (min-width: 40rem) 45vw, 90vw"
             />
           </div>
@@ -45,9 +48,9 @@ import Ecran from "./Ecran.astro";
         </div>
         <Ecran
           couleur="rose"
-          image={lecon}
-          etroits={[{ image: leconEtroit, jusque: 79.99 }]}
-          alt="Une leçon écrite dans Lunedy : son titre, puis ce que contient une note de cadrage, en trois points."
+          image={quiz}
+          etroits={[{ image: quizEtroit, jusque: 63.99 }]}
+          alt="Un quiz dans une leçon Lunedy : la bonne réponse, cochée en vert, et son explication."
           tailles="(min-width: 80rem) 580px, (min-width: 40rem) 45vw, 90vw"
         />
       </article>
@@ -59,13 +62,25 @@ import Ecran from "./Ecran.astro";
         <Ecran
           couleur="rose"
           image={suivi}
+          etroits={[{ image: suiviEtroit, jusque: 63.99 }]}
           alt="Statistiques d'une formation dans Lunedy : la part de ceux qui terminent chaque leçon, et celle où ils décrochent le plus."
           tailles="(min-width: 80rem) 580px, (min-width: 40rem) 45vw, 90vw"
         />
       </article>
     </div>
 
-    <p class="fin">Une fois tout terminé, chacun télécharge son attestation de fin, à votre nom.</p>
+    <div class="fin">
+      <div>
+        <h3>Chacun repart avec son attestation</h3>
+        <p>Une fois tout terminé, elle se télécharge, au nom de votre organisme.</p>
+      </div>
+      <Ecran
+        image={attestation}
+        etroits={[{ image: attestationMobile, jusque: 59.99 }]}
+        alt="Le haut d'une attestation de fin de formation faite par Lunedy."
+        tailles="(min-width: 80rem) 640px, (min-width: 40rem) 55vw, 85vw"
+      />
+    </div>
   </div>
 </section>
 
@@ -95,12 +110,23 @@ import Ecran from "./Ecran.astro";
     gap: 16px;
   }
 
+  /* La feuille sort de la couverture : par le bas et la droite au téléphone, par le bas ensuite */
   .fin {
+    display: grid;
+    gap: 16px;
+    overflow: hidden;
     margin-top: 40px;
-    padding-top: 24px;
-    border-top: 1px solid var(--filet-appui);
-    font-size: var(--t-chapo);
-    line-height: 1.5;
+    padding: 20px 20px 0;
+    border-radius: var(--coin-panneau);
+    background: var(--rose);
+  }
+
+  .fin p {
+    color: var(--encre);
+  }
+
+  .fin :global(.ecran) {
+    border-radius: var(--coin-tuile) var(--coin-tuile) 0 0;
   }
 
   /* Au téléphone, le choix de la formule suffit à montrer la vente */
@@ -122,7 +148,48 @@ import Ecran from "./Ecran.astro";
     }
 
     .vendre {
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      align-items: end;
+    }
+
+    .vendre .ecrans {
+      display: contents;
+    }
+
+    .vendre .ecrans > :global(.couverture) {
       grid-row: 1 / 3;
+      grid-column: 2;
+    }
+
+    .fin {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+      gap: 40px;
+      align-items: center;
+      margin-top: 56px;
+      padding: 28px 28px 0 40px;
+    }
+
+    .fin div {
+      padding: 0 0 28px;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .vendre {
+      grid-row: 1 / 3;
+      grid-column: auto;
+      grid-template-columns: none;
+      align-items: stretch;
+    }
+
+    .vendre .ecrans {
+      display: grid;
+    }
+
+    .vendre .ecrans > :global(.couverture) {
+      grid-row: auto;
+      grid-column: auto;
     }
   }
 </style>
