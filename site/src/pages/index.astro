@@ -2,6 +2,7 @@
 import Barre from "@/composants/Barre.astro";
 import Cours from "@/composants/Cours.astro";
 import DernierAppel from "@/composants/DernierAppel.astro";
+import Fonctions from "@/composants/Fonctions.astro";
 import Hero from "@/composants/Hero.astro";
 import Indicateurs from "@/composants/Indicateurs.astro";
 import Jury from "@/composants/Jury.astro";
@@ -16,7 +17,7 @@ import Trombinoscope from "@/composants/Trombinoscope.astro";
 
 <Page>
   <Barre />
-  <main>
+  <main id="contenu" tabindex="-1">
     <Hero />
     <Cours />
     <Session />
@@ -24,6 +25,7 @@ import Trombinoscope from "@/composants/Trombinoscope.astro";
     <Indicateurs />
     <Jury />
     <Ouvert />
+    <Fonctions />
     <Tarifs />
     <Questions />
     <DernierAppel />

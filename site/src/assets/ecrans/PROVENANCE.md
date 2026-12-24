@@ -1,6 +1,12 @@
 Captures de l'application, refaites le 24 décembre 2026 dans sa nouvelle direction artistique (version `74b0633`), sur une installation locale remplie de données fictives. Aucun stagiaire, organisme ou cours réel n'y figure. Tous les écrans montrent la même session.
 
-Chaque écran existe en deux versions, recadrées et jamais retouchées : ordinateur (1 490 px de large, 1 740 pour `vitrine`) et téléphone (`-mobile`, 780 px, 960 pour `vitrine-mobile`). `documents` n'a que la version téléphone, plus lisible aux deux tailles. La section des cours garde les versions téléphone jusqu'à 1 023 px, pour que le texte reste lisible dans deux colonnes ; `vitrine-tablette` (960 px, la page entière en une colonne) y remplace `vitrine` de 640 à 1 279 px.
+Les écrans sont recadrés, jamais retouchés. La plupart existent en deux versions : ordinateur (1 490 px de large) et téléphone (`-mobile`, 780 px). `documents` n'a que la version téléphone, plus lisible aux deux tailles.
+
+La section des cours a ses propres cadrages, assez serrés pour que le texte reste lisible dans une demi-largeur :
+
+- `vitrine` et `vitrine-formules` : deux morceaux de la même page de vente en une colonne (960 px de large), le haut (712 px de haut) et le choix de la formule (920 px, pris 1 722 px plus bas) ;
+- `lecon-etroit` : la leçon sur téléphone (780 × 620, prise 132 px sous le haut de l'écran), servie jusqu'à 1 279 px ; `lecon`, version ordinateur, au-delà ;
+- `suivi-etroit` : les statistiques sur téléphone (780 × 637, prises 257 px sous le haut de la carte), à toutes les largeurs.
 
 Cadrage : une marge au-dessus du premier cadre, la coupe du bas entre deux lignes, jamais au milieu d'un texte.
 
@@ -12,10 +18,10 @@ Dates : la session montrée va du 7 au 31 décembre 2026, avec un créneau le 24
 | --- | --- |
 | `emargement` | Administration, émargement d'une session |
 | `documents` | Administration, documents d'une session |
-| `suivi` | Administration, statistiques d'une formation |
+| `suivi-etroit` | Administration, statistiques d'une formation |
 | `seance`, `groupe` | Espace formateur |
-| `parcours`, `signer`, `lecon` | Espace stagiaire |
+| `parcours`, `signer`, `lecon`, `lecon-etroit` | Espace stagiaire |
 | `jury` | Espace jury |
-| `vitrine` | Page de vente d'une offre |
+| `vitrine`, `vitrine-formules` | Page de vente d'une offre |
 
 Les écrans sont ceux de l'application telle qu'elle est. Quand l'un d'eux change, le reprendre plutôt que le retoucher, et relire son texte de remplacement.

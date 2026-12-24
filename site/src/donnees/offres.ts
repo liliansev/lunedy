@@ -14,7 +14,7 @@ export const PALIERS: readonly Palier[] = [
 ];
 
 // Ligne choisie à l'arrivée dans le tableau
-export const PALIER_PAR_DEFAUT = 1;
+export const PALIER_PAR_DEFAUT = 0;
 
 // À l'année : dix mois payés sur douze
 export const MOIS_PAYES_A_LANNEE = 10;

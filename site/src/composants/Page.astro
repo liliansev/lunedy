@@ -2,6 +2,8 @@
 import "@fontsource-variable/figtree/wght.css";
 import "@fontsource-variable/gabarito/wght.css";
 import "@fontsource-variable/jetbrains-mono/wght.css";
+import figtree from "@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url";
+import gabarito from "@fontsource-variable/gabarito/files/gabarito-latin-wght-normal.woff2?url";
 import "@/styles/base.css";
 import { DESCRIPTION, NOM, TITRE } from "@/donnees/site";
 import { typo } from "@/lib/typo";
@@ -29,9 +31,11 @@ const partage = Astro.site ? new URL("partage.png", Astro.site).href : "partage.
     <meta property="og:image:alt" content={typo("Une feuille d'émargement signée par un groupe en formation.")} />
     {Astro.site && <link rel="canonical" href={Astro.site.href} />}
     <meta name="twitter:card" content="summary_large_image" />
+    {[gabarito, figtree].map((police) => <link rel="preload" href={police} as="font" type="font/woff2" crossorigin />)}
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   </head>
   <body>
+    <a class="saut" href="#contenu">Aller au contenu</a>
     <slot />
   </body>
 </html>

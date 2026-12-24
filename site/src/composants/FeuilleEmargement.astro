@@ -46,8 +46,8 @@ const presents = [
       <div class="vous-tete">
         <div>
           <p class="nom">Vous</p>
-          <p class="role a-la-souris">Signez dans le cadre</p>
-          <p class="role au-doigt">Touchez le cadre, puis signez</p>
+          <p class="role a-la-souris">Signez dans le cadre, rien n'est envoyé</p>
+          <p class="role au-doigt">Touchez, puis signez : rien n'est envoyé</p>
           <p class="role arme">À vous, signez au doigt</p>
           <p class="role signe">Rien n'est envoyé</p>
         </div>
@@ -60,7 +60,10 @@ const presents = [
       <div class="outils">
         <button type="button" data-sans-tracer>Signer sans tracer</button>
         <button type="button" data-effacer hidden>Effacer</button>
-        <p class="compte" role="status" data-compte>3 sur 4 ont signé</p>
+        <p class="compte" role="status">
+          <span class="au-large"><span data-signes>3</span> sur 4 ont signé</span>
+          <span class="a-l-etroit"><span data-signes>2</span> sur 3 ont signé</span>
+        </p>
       </div>
     </div>
   </div>
@@ -276,6 +279,10 @@ const presents = [
     text-decoration-thickness: 3px;
   }
 
+  .a-l-etroit {
+    display: none;
+  }
+
   .compte {
     font-weight: 600;
     font-size: var(--t-petit);
@@ -283,10 +290,10 @@ const presents = [
     white-space: nowrap;
   }
 
-  @container (max-width: 460px) {
+  @container (max-width: 28.75rem) {
     header {
       grid-template-columns: 1fr;
-      padding-inline: 16px;
+      padding: 14px 16px 10px;
     }
 
     dl {
@@ -294,13 +301,23 @@ const presents = [
       grid-row: 3;
       grid-column: 1;
       gap: 0 16px;
-      margin-top: 4px;
     }
 
     li {
       grid-template-columns: 42px 1fr 96px;
       gap: 0 12px;
-      padding-inline: 16px;
+      min-height: 58px;
+      padding: 6px 16px;
+    }
+
+    /* À l'étroit, deux signatures suffisent : votre cadre arrive plus haut */
+    li:nth-child(3),
+    .au-large {
+      display: none;
+    }
+
+    .a-l-etroit {
+      display: inline;
     }
 
     li img {
@@ -332,11 +349,11 @@ const presents = [
     }
 
     .vous {
-      padding-inline: 16px;
+      padding: 10px 16px 8px;
     }
   }
 
-  @container (max-width: 290px) {
+  @container (max-width: 18.125rem) {
     li {
       grid-template-columns: 42px 1fr 70px;
       gap: 0 10px;
@@ -351,18 +368,27 @@ const presents = [
       font-size: 0.8125rem;
     }
   }
+
+  /* Sans JavaScript, le cadre ne se signe pas */
+  @media (scripting: none) {
+    .a-la-souris,
+    .au-doigt,
+    .cadre-signature,
+    .outils button {
+      display: none;
+    }
+  }
 </style>
 
 <script>
-  import { prochainLundi } from "@/lib/lundi";
+  import { dernierLundi } from "@/lib/lundi";
   import { brancherSignature } from "@/scripts/signature";
 
   const feuille = document.querySelector<HTMLElement>("[data-emargement]");
   if (feuille) {
     const trouver = <T extends Element>(nom: string) => feuille.querySelector<T>(`[data-${nom}]`)!;
 
-    // La prochaine session commence toujours lundi prochain
-    trouver<HTMLElement>("lundi").textContent = prochainLundi();
+    trouver<HTMLElement>("lundi").textContent = dernierLundi();
 
     brancherSignature({
       cadre: trouver<HTMLElement>("cadre"),
@@ -373,7 +399,7 @@ const presents = [
         feuille.closest("[data-liasse]")!.toggleAttribute("data-fait", signe);
         trouver<HTMLElement>("heure").hidden = !signe;
         trouver<HTMLElement>("vous").toggleAttribute("data-signe", signe);
-        trouver<HTMLElement>("compte").textContent = signe ? "4 sur 4 ont signé" : "3 sur 4 ont signé";
+        feuille.querySelectorAll("[data-signes]").forEach((n, i) => (n.textContent = String((signe ? 4 : 3) - i)));
       },
     });
   }

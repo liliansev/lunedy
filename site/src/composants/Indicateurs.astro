@@ -1,7 +1,7 @@
 ---
 import { CRITERES, INDICATEURS, NB_AILLEURS, NB_GARDES } from "@/donnees/indicateurs";
 
-const parDefaut = 19;
+const parDefaut = 1;
 // Un critère, une matière : sa couleur se retrouve sur la fiche de chacun de ses indicateurs
 const COULEURS = ["jaune", "bleu", "vert", "rose", "lilas", "orange", "menthe"] as const;
 const couleur = (critere: number) => `--couleur:var(--${COULEURS[critere - 1]})`;
@@ -10,9 +10,9 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
 
 <section class="section sur-violet" id="qualiopi" aria-labelledby="titre-qualiopi">
   <div class="cadre">
-    <header class="tete tete-double">
+    <header class="tete">
       <h2 id="titre-qualiopi">Lunedy garde des preuves pour {NB_GARDES} indicateurs Qualiopi sur {INDICATEURS.length}</h2>
-      <p class="chapo">Les {NB_AILLEURS} autres se prouvent de votre côté, et le tableau vous dit quoi préparer. Choisissez une case.</p>
+      <p class="chapo">Les {NB_AILLEURS} autres ne concernent que certaines activités, comme l'apprentissage ou la sous-traitance. Choisissez une case.</p>
     </header>
 
     <div class="deux" data-indicateurs>
@@ -38,7 +38,7 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
         }
         <ul class="legende">
           <li><span class="gardee"></span>Preuves gardées par Lunedy</li>
-          <li><span></span>À prouver de votre côté</li>
+          <li><span></span>Selon votre activité, à prouver de votre côté</li>
         </ul>
       </fieldset>
 
@@ -67,12 +67,12 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
           ))
         }
       </div>
-    </div>
 
-    <p class="limite">
-      Dans l'application, ce tableau lit vos sessions et dit ce qui manque encore, avant l'auditeur. Lunedy prépare vos preuves ; la
-      certification, elle, se décide avec votre certificateur.
-    </p>
+      <p class="limite">
+        Dans l'application, ce tableau lit vos sessions et dit ce qui manque encore, avant l'auditeur. Lunedy prépare vos preuves ; la
+        certification, elle, se décide avec votre certificateur.
+      </p>
+    </div>
   </div>
 </section>
 
@@ -90,7 +90,7 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
     display: grid;
     gap: 8px;
     padding-block: 12px;
-    border-top: 1px solid rgb(255 255 255 / 0.2);
+    border-top: 1px solid var(--filet-clair);
   }
 
   .critere > p {
@@ -110,7 +110,7 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
     place-items: center;
     width: 44px;
     height: 44px;
-    border: 1.5px solid rgb(255 255 255 / 0.5);
+    border: 1.5px solid var(--contour-clair);
     border-radius: var(--coin-tuile);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -153,7 +153,7 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
     flex-wrap: wrap;
     gap: 6px 24px;
     padding-top: 14px;
-    border-top: 1px solid rgb(255 255 255 / 0.2);
+    border-top: 1px solid var(--filet-clair);
     color: var(--sur-violet-2);
     font-size: var(--t-petit);
   }
@@ -167,7 +167,7 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
   .legende span {
     width: 16px;
     height: 16px;
-    border: 1.5px solid rgb(255 255 255 / 0.5);
+    border: 1.5px solid var(--contour-clair);
     border-radius: 6px;
   }
 
@@ -185,7 +185,7 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
   .fiches .feuille {
     grid-area: 1 / 1;
     overflow: hidden;
-    padding: 0 24px 26px;
+    padding: 0 24px 24px;
     border-radius: var(--coin);
     background: var(--papier);
     color: var(--encre);
@@ -230,19 +230,18 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
   }
 
   .limite {
-    max-width: 44rem;
-    margin-top: clamp(32px, 4vw, 48px);
+    max-width: 34rem;
     color: var(--sur-violet-2);
   }
 
   /* Huit cases : deux rangées de quatre plutôt que sept et une */
-  @media (max-width: 639px) {
+  @media (max-width: 39.9375rem) {
     .huit {
       max-width: 194px;
     }
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 40rem) {
     .critere {
       grid-template-columns: 200px 1fr;
       align-items: center;
@@ -251,17 +250,43 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
   }
 
   /* À côté de la fiche, la rangée est trop courte pour le nom et sept cases */
-  @media (min-width: 960px) and (max-width: 1179px) {
+  @media (min-width: 60rem) and (max-width: 73.6875rem) {
     .critere {
       grid-template-columns: 1fr;
       gap: 8px;
     }
   }
 
-  @media (min-width: 960px) {
+  @media (min-width: 60rem) {
     .deux {
       grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-      gap: 56px;
+      grid-template-rows: auto 1fr;
+      gap: 32px 56px;
+    }
+
+    fieldset {
+      grid-row: 1 / 3;
+    }
+
+    .limite {
+      align-self: end;
+    }
+  }
+
+  /* Sans JavaScript, la fiche ne suit pas la case : toutes les fiches se lisent l'une sous l'autre, dans leur cadre */
+  @media (scripting: none) {
+    .cases {
+      pointer-events: none;
+    }
+
+    .fiches {
+      gap: 16px;
+      max-height: 26rem;
+      overflow-y: auto;
+    }
+
+    .fiches [hidden] {
+      display: block;
     }
   }
 </style>
@@ -270,12 +295,12 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
   const bloc = document.querySelector<HTMLElement>("[data-indicateurs]");
   const fiches = bloc?.querySelector<HTMLElement>(".fiches");
   if (bloc && fiches) {
-    const large = matchMedia("(min-width: 960px)");
+    const large = matchMedia("(min-width: 60rem)");
 
     // En une colonne, la fiche se range sous la rangée du critère touché : la réponse arrive sous le doigt.
     const ranger = () => {
       const case_ = bloc.querySelector<HTMLInputElement>("input:checked")!;
-      if (large.matches) bloc.append(fiches);
+      if (large.matches) bloc.querySelector(".limite")!.before(fiches);
       else case_.closest(".cases")!.after(fiches);
     };
 

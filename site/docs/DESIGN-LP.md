@@ -20,7 +20,8 @@ Direction « Les protège-cahiers », choisie par Lilian le 24 décembre 2026 po
 | Trombinoscope | Et mes formateurs, mes stagiaires, mes jurés ? | L'écran de chaque personne |
 | Indicateurs | Qu'est-ce que Lunedy couvre de Qualiopi ? | Les 33 indicateurs, un par un, avec ce que Lunedy garde et ce qui reste à prouver |
 | Jury | Comment se décide une validation ? | Une vraie grille, à remplir |
-| Code | Et si je veux partir ? | L'argument d'abord, la ligne de code qui protège une signature ensuite, puis ce qui est déjà prêt et ce qui arrive |
+| Code | Et si je veux partir ? | L'argument d'abord, puis le code qui protège une signature |
+| Fonctions | Qu'est-ce qui est prêt ? | Ce qui marche déjà, et ce qui est « à venir » |
 | Tarifs | Combien ? | Un seul tableau, deux offres hébergées, cinq paliers ; puis deux offres auto-hébergées, mêmes lignes (compris, à votre charge, support) |
 | Questions | Et si… ? | Les objections qui restent |
 | Dernier appel | Je m'y mets ? | Lundi prochain, avec la signature du visiteur |
@@ -52,7 +53,7 @@ Cinq règles :
 - Les trois sont libres (SIL OFL) et servies par le site.
 - La grande promesse tient sur trois lignes à toutes les largeurs, de 320 à 1 920 px.
 - Un titre de section ne dépasse jamais la grande promesse, à aucune largeur (`--t-h2`).
-- « Session » et « Indicateurs » ouvrent sur deux colonnes à l'ordinateur (`.tete-double`), les autres sur une.
+- Un titre de section et son chapô s'empilent toujours : jamais le titre à gauche et le texte seul à droite.
 - Aucun surtitre, aucun numéro de section, aucun titre qui finit par un point.
 
 ## Formes
@@ -61,6 +62,8 @@ Cinq règles :
 - Les deux feuillets qui sortent sous une feuille signée prennent la couleur de sa rubrique, le second plus clair. Deux personnes de même rôle ont la même couleur.
 - Le cahier d'une session a une couverture menthe, une ligne de marge rose et la date dans la marge.
 - `.pastille` : une icône pleine à l'encre (Phosphor, licence MIT) sur un petit carré de couleur.
+- Un filet se pose par jeton, selon le fond : `--filet-encre` sur une couleur, `--filet-clair` sur le violet, `--contour-clair` pour un contrôle posé sur le violet. Un seul filet ouvre une liste, pas un sous chaque ligne ; le tableau des prix garde les siens.
+- Dans « Cours », chaque texte est au-dessus de son écran, et les deux colonnes finissent à la même hauteur.
 - Cartes à 18 px, tuiles à 12 px, champs à 10 px, boutons en pilule. Aucun pointillé, aucune ombre de couleur.
 - Le logo : l'initiale à l'encre sur un carré jaune, comme dans l'application. Provisoire tant que le nom n'est pas confirmé.
 - Le dernier appel : cinq cahiers, un par jour, celui de lundi ouvert.
@@ -76,7 +79,14 @@ Cinq règles :
 
 - Les signatures s'écrivent une fois à l'arrivée, puis plus rien ne bouge seul.
 - `prefers-reduced-motion` montre directement l'état final.
-- La page reste entière sans JavaScript : la feuille, les prix et les réponses se lisent.
+- La page reste entière sans JavaScript : la feuille, les prix et les réponses se lisent. Ce qui ne marche qu'avec lui se cache dans `@media (scripting: none)`.
+- Au téléphone, choisir une personne amène son écran sous les yeux ; rien ne bouge s'il y est déjà.
+
+## Clavier et texte agrandi
+
+- « Aller au contenu » est le premier arrêt de tabulation.
+- Dans les prix, haut et bas changent de palier, gauche et droite changent d'offre.
+- Les points de rupture sont en `rem`, et la barre comme le tableau des prix se replient en `em` : tout tient avec un texte agrandi à 150 %.
 
 ## Contrôles
 
@@ -85,7 +95,8 @@ Cinq règles :
 - largeurs 320, 360, 390, 600, 768, 1024, 1280, 1440 et 1920 px : trois lignes de titre, aucun défilement horizontal, aucun chevauchement ;
 - contraste d'au moins 4,5:1 pour tout texte ;
 - signature à la souris, au doigt et sans tracer ; au doigt, glisser vers le haut ou le bas depuis le cadre fait défiler la page, avant comme après la signature, et ne trace rien ; onglets et grille au clavier ;
-- mouvement réduit.
+- premier arrêt de tabulation, prix aux flèches, texte à 125 et 150 % ;
+- mouvement réduit, et page sans JavaScript.
 
 ## Références consultées sur Mobbin
 

@@ -6,7 +6,7 @@ import Ecran from "./Ecran.astro";
 
 <section class="section section-fond" id="session" aria-labelledby="titre-session">
   <div class="cadre">
-    <header class="tete tete-double">
+    <header class="tete">
       <h2 id="titre-session">Avec Qualiopi, chaque session garde ses preuves au fil des jours</h2>
       <p class="chapo">Vous formez. Lunedy range ce que l'auditeur demandera, à la date où cela se passe.</p>
     </header>
@@ -29,9 +29,8 @@ import Ecran from "./Ecran.astro";
         <Ecran
           couleur="menthe"
           image={documents}
-          mobile={documents}
           alt="Documents d'une session dans Lunedy : la feuille d'émargement, le dossier d'audit, puis la convention, la convocation, le certificat, l'attestation et le relevé d'une stagiaire."
-          tailles="(min-width: 1280px) 520px, (min-width: 1024px) 43vw, 480px"
+          tailles="(min-width: 80rem) 520px, (min-width: 64rem) 43vw, 480px"
         />
         <p>Les documents d'une session, dans son dossier.</p>
       </div>
@@ -54,7 +53,7 @@ import Ecran from "./Ecran.astro";
 
   li {
     position: relative;
-    padding: 18px 20px 20px 24px;
+    padding: 12px 16px 14px 24px;
   }
 
   li + li {
@@ -76,17 +75,23 @@ import Ecran from "./Ecran.astro";
   }
 
   h3 {
-    font-size: 1.25rem;
+    font-size: 1.1875rem;
   }
 
   .quoi p {
-    margin-top: 4px;
+    margin-top: 2px;
     color: var(--encre-2);
-    font-size: 1rem;
-    line-height: 1.5;
+    font-size: var(--t-petit);
+    line-height: 1.45;
   }
 
-  /* Une capture de téléphone : agrandie au-delà, elle écraserait le cahier */
+  /* Une capture de téléphone : agrandie au-delà, elle écraserait le cahier. Sur un téléphone, elle redirait le cahier. */
+  @media (max-width: 39.9375rem) {
+    .piece {
+      display: none;
+    }
+  }
+
   .piece {
     width: 100%;
     max-width: 480px;
@@ -99,12 +104,22 @@ import Ecran from "./Ecran.astro";
     font-size: var(--t-petit);
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 40rem) {
     li {
       display: grid;
       grid-template-columns: 116px 1fr;
       gap: 44px;
-      padding: 22px 28px 24px 24px;
+      padding: 20px 28px 20px 24px;
+    }
+
+    h3 {
+      font-size: 1.25rem;
+    }
+
+    .quoi p {
+      margin-top: 4px;
+      font-size: 1rem;
+      line-height: 1.5;
     }
 
     li::before {
@@ -118,7 +133,7 @@ import Ecran from "./Ecran.astro";
     }
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 64rem) {
     .deux {
       grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
       gap: 56px;

@@ -1,0 +1,113 @@
+---
+import { A_VENIR, DISPONIBLES } from "@/donnees/fonctions";
+import Pastille from "./Pastille.astro";
+---
+
+<section class="section" id="fonctions" aria-labelledby="titre-fonctions">
+  <div class="cadre">
+    <div class="pret">
+      <h2 id="titre-fonctions">Et aussi, déjà prêt</h2>
+      <ul>
+        {
+          DISPONIBLES.filter((f) => !f.montree).map((f) => (
+            <li>
+              <Pastille icone={f.icone} couleur={f.couleur} />
+              <strong>{f.nom}</strong>
+              <span>{f.detail}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="venir">
+      <h3>Ce qui arrive ensuite</h3>
+      <ul>
+        {
+          A_VENIR.map((f) => (
+            <li>
+              <strong>{f.nom}</strong>
+              <span>{f.detail}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Suite directe de la section du code, sur le même fond : un seul blanc entre les deux */
+  section {
+    padding-top: 0;
+  }
+
+  .cadre {
+    display: grid;
+    gap: 32px;
+  }
+
+  ul {
+    margin-top: 16px;
+  }
+
+  li {
+    display: grid;
+    align-content: start;
+    gap: 0;
+    padding-block: 12px;
+    line-height: 1.4;
+  }
+
+  li > span:last-child {
+    color: var(--encre-2);
+    font-size: var(--t-petit);
+  }
+
+  .pret li {
+    grid-template-columns: 40px 1fr;
+    column-gap: 16px;
+  }
+
+  .pret li :global(.pastille) {
+    grid-row: 1 / 3;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  .venir {
+    padding: 24px 20px 12px;
+    border-radius: var(--coin-panneau);
+    background: var(--lavande-2);
+  }
+
+  .venir li + li {
+    border-top: 1px solid var(--filet-appui);
+  }
+
+  @media (max-width: 39.9375rem) {
+    .pret li {
+      padding-block: 8px;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .pret ul {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 32px;
+    }
+
+    .venir {
+      padding: 24px 28px 12px;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .cadre {
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+      gap: 64px;
+      align-items: start;
+    }
+  }
+</style>
