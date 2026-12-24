@@ -27,6 +27,17 @@ const { titre, description, chemin } = Astro.props;
 </Page>
 
 <style>
+  /* Une page courte garde son pied en bas de l'écran */
+  :global(body) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+
+  main {
+    flex: 1 0 auto;
+  }
+
   header a {
     display: inline-flex;
     align-items: center;
@@ -49,6 +60,22 @@ const { titre, description, chemin } = Astro.props;
     margin-top: 8px;
     color: var(--encre-2);
     font-size: var(--t-petit);
+  }
+
+  article :global(.chapeau) {
+    margin-top: 24px;
+  }
+
+  /* Un lien seul sur sa ligne se touche au pouce */
+  article :global(.retour a),
+  article :global(dd > a) {
+    display: inline-block;
+    margin-block: -10px;
+    padding-block: 10px;
+  }
+
+  article :global(.retour) {
+    margin-top: 12px;
   }
 
   article :global(h2) {
