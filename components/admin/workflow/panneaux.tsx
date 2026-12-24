@@ -616,6 +616,7 @@ function FormulaireDeclencheur({ workflow, choix, fermer, ouvrirObjectif }: Comm
                 />
               ) : genreSource === "etiquette" ? (
                 <SelecteurEtiquettes
+                  seul
                   etiquettes={etiquettes}
                   valeur={field.value ? [field.value] : []}
                   onChange={(ids) => field.onChange(ids.at(-1) ?? "")}
@@ -625,6 +626,7 @@ function FormulaireDeclencheur({ workflow, choix, fermer, ouvrirObjectif }: Comm
                 />
               ) : genreSource === "groupe" ? (
                 <SelecteurTags
+                  seul
                   tags={choix.groupes.map((g) => ({ cle: g.id, nom: g.nom, couleur: g.couleur, ouvre: g.ouvre, archive: g.archive }))}
                   valeur={field.value ? [field.value] : []}
                   onChange={(ids) => field.onChange(ids.at(-1) ?? "")}
@@ -1816,6 +1818,7 @@ function ChampsCondition({
             render={({ field }) =>
               genre === "etiquette" ? (
                 <SelecteurEtiquettes
+                  seul
                   etiquettes={etiquettes}
                   valeur={field.value ? [field.value] : []}
                   onChange={(ids) => field.onChange(ids.at(-1) ?? "")}
@@ -1825,6 +1828,7 @@ function ChampsCondition({
                 />
               ) : genre === "groupe" ? (
                 <SelecteurTags
+                  seul
                   tags={choix.groupes.map((g) => ({ cle: g.id, nom: g.nom, couleur: g.couleur, ouvre: g.ouvre, archive: g.archive }))}
                   valeur={field.value ? [field.value] : []}
                   onChange={(ids) => field.onChange(ids.at(-1) ?? "")}

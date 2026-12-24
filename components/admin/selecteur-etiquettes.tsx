@@ -77,6 +77,7 @@ export function SelecteurEtiquettes({
   creer,
   exclure = [],
   desactive,
+  seul = false,
   "aria-label": nom,
 }: {
   etiquettes: EtiquetteChoix[];
@@ -90,11 +91,14 @@ export function SelecteurEtiquettes({
   creer?: (nom: string) => Promise<EtiquetteChoix | null>;
   exclure?: string[];
   desactive?: boolean;
+  // Un seul choix possible : la liste se referme dès qu'il est fait, sans cacher ce qui suit (« Enregistrer »)
+  seul?: boolean;
   "aria-label"?: string;
 }) {
   const etiquettes = toutes.filter((e) => (!e.archive || valeur.includes(e.id)) && !exclure.includes(e.id));
   const parId = new Map(toutes.map((e) => [e.id, e]));
   const [saisie, setSaisie] = useState("");
+  const [ouvert, setOuvert] = useState(false);
   const choisies = valeur.filter((v) => parId.has(v));
   const requete = normaliser(saisie);
   const visibles = requete ? etiquettes.filter((e) => normaliser(e.nom).includes(requete)) : etiquettes;
@@ -107,7 +111,12 @@ export function SelecteurEtiquettes({
       autoHighlight
       filter={false}
       value={choisies}
-      onValueChange={(selection) => onChange(selection)}
+      open={ouvert}
+      onOpenChange={setOuvert}
+      onValueChange={(selection) => {
+        onChange(selection);
+        if (seul && selection.length) setOuvert(false);
+      }}
       query={saisie}
       onQueryChange={(texte) => setSaisie(texte)}
       itemToLabel={(cle) => parId.get(cle)?.nom ?? cle}

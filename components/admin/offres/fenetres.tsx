@@ -191,7 +191,7 @@ function FormulaireNouvelleOffre({ verrouiller }: { verrouiller: (enEnvoi: boole
             placeholder="Nom de l’offre"
             {...form.register("nom", { onChange: () => setErreurServeur(null) })}
           />
-          <FieldDescription>Public{FINE}: titre de la vitrine, page de paiement et facture Stripe. Modifiable ensuite.</FieldDescription>
+          <FieldDescription>Public{FINE}: titre de la vitrine, page de paiement et facture. Modifiable ensuite.</FieldDescription>
           <FieldError match>{errors.nom?.message}</FieldError>
         </Field>
         <ErreurServeur message={erreurServeur} />
@@ -479,7 +479,7 @@ function FormulaireDupliquer({
         <Field invalid={errors.nom ? true : undefined} className="gap-1.5">
           <FieldLabel>Nom de la copie</FieldLabel>
           <Input autoComplete="off" maxLength={NOM_OFFRE_MAX} {...form.register("nom", { onChange: () => setErreurServeur(null) })} />
-          <FieldDescription>Public{FINE}: titre de la vitrine, page de paiement et facture Stripe. Unique.</FieldDescription>
+          <FieldDescription>Public{FINE}: titre de la vitrine, page de paiement et facture. Unique.</FieldDescription>
           <FieldError match>{errors.nom?.message}</FieldError>
         </Field>
         <SaisiePerdue />

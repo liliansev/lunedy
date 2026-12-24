@@ -47,6 +47,7 @@ export function SelecteurTags({
   vide = "Aucun groupe ne correspond.",
   onCreer,
   desactive,
+  seul = false,
   "aria-label": nom,
 }: {
   tags: TagSelectionnable[];
@@ -61,12 +62,15 @@ export function SelecteurTags({
   vide?: string;
   onCreer?: (nom: string) => void;
   desactive?: boolean;
+  // Un seul choix possible : la liste se referme dès qu'il est fait, sans cacher ce qui suit (« Enregistrer »)
+  seul?: boolean;
   "aria-label"?: string;
 }) {
   // Un tag archivé ne se propose plus ; déjà choisi (un live qui l'a pour public), il reste, et se retire comme les autres.
   const tags = tousLesTags.filter((t) => !t.archive || valeur.includes(t.cle));
   const parCle = new Map(tags.map((t) => [t.cle, t]));
   const [saisie, setSaisie] = useState("");
+  const [ouvert, setOuvert] = useState(false);
   const choisis = valeur.filter((cle) => parCle.has(cle));
   const requete = normaliser(saisie);
   const visibles = requete ? tags.filter((t) => normaliser(t.nom).includes(requete) || t.ouvre?.some((f) => normaliser(f).includes(requete))) : tags;
@@ -78,7 +82,12 @@ export function SelecteurTags({
       autoHighlight
       filter={false}
       value={choisis}
-      onValueChange={(selection) => onChange(selection)}
+      open={ouvert}
+      onOpenChange={setOuvert}
+      onValueChange={(selection) => {
+        onChange(selection);
+        if (seul && selection.length) setOuvert(false);
+      }}
       query={saisie}
       onQueryChange={(texte) => setSaisie(texte)}
       itemToLabel={(cle) => parCle.get(cle)?.nom ?? cle}

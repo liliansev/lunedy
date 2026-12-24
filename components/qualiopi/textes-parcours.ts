@@ -81,7 +81,7 @@ export function detailEtape(etape: Etape, statut: StatutInscription): string {
   if (cle === "formation") {
     const p = etape.progression;
     if (etat === "faite") return "Toutes les leçons sont terminées";
-    return p?.total ? `${p.terminees}${FINE}/${FINE}${p.total} leçons terminées` : "Aucune leçon publiée pour l’instant";
+    return p?.total ? `${pluriel(p.terminees, "leçon terminée", "leçons terminées")} sur ${p.total}` : "Aucune leçon publiée pour l’instant";
   }
   if (cle === "emargement") {
     const creneaux = etape.creneaux ?? [];

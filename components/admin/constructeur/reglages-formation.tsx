@@ -17,6 +17,7 @@ import { Card } from "@/components/ui/card";
 import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox";
 import { Field, FieldContent, FieldDescription, FieldError, FieldExemple, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
+import { confirmerEnregistrement } from "@/lib/formulaire-suivi";
 import { EMAIL, FINE, formaterNombre } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
 import { reglagesSchema, type ReglagesInput, SOUS_TITRE_MAX } from "@/lib/validations/formation";
@@ -87,10 +88,11 @@ export function ReglagesFormation({
   }, [trigger, sousTitreInitial]);
 
   async function envoyer(valeurs: ReglagesInput) {
+    const envoyees = structuredClone(form.getValues());
     // Formation publiée : tant que la nouvelle adresse n'est pas confirmée, on garde l'ancienne.
     const aEnvoyer = adresseAConfirmer ? { ...valeurs, slug: reglages.slug } : valeurs;
     const resultat = await suivre(() => enregistrerReglages(aEnvoyer), { cle: `reglages:${reglages.id}` });
-    if (resultat?.ok) form.reset(valeurs, { keepDirty: false });
+    if (resultat?.ok) confirmerEnregistrement(form, envoyees);
   }
 
   const enregistrerSiModifie = () => {

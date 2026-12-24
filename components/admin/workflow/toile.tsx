@@ -203,7 +203,11 @@ function ToileInterne({ workflow, parcours, selection, choisir, ajouter, ajoutEn
     [dispose, tailles, souris],
   );
   const edges = useMemo(
-    () => dispose.aretes.map((a): AreteToile => ({ ...a, type: "trait", selectable: false, deletable: false, focusable: false })),
+    () =>
+      dispose.aretes.map(
+        // Décoratif pour un lecteur d'écran : sans cela, React Flow le lit en anglais (« Edge from … »)
+        (a): AreteToile => ({ ...a, type: "trait", selectable: false, deletable: false, focusable: false, domAttributes: { "aria-hidden": true } }),
+      ),
     [dispose],
   );
 
