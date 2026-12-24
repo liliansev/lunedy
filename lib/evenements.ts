@@ -11,6 +11,7 @@ import { etatLecon } from "@/lib/formation";
 import { filtreLivesEleve, voitLesLives } from "@/lib/public-lives";
 import { RAPPEL_AVANT_MS, RAPPEL_ESSAIS } from "@/lib/quota-email";
 import { typographie } from "@/lib/typographie";
+import { SALLE_PRINCIPALE } from "@/lib/validations/salles";
 import { RAISONS_REJOINDRE, type RaisonRejoindre } from "@/lib/validations/espace-offre";
 
 type Lecteur = { id: string; role: "ADMIN" | "ELEVE" };
@@ -41,7 +42,19 @@ async function filtreEvenements(lecteur: Lecteur): Promise<Prisma.EvenementWhere
 
 // « Rejoindre le live » passe toujours par /lives/<id>/rejoindre (app/lives/[id]/rejoindre/route.ts) : la route note la
 // présence de l'élève, puis le mène à la visio. Le lien de la visio lui-même n'est plus envoyé au navigateur.
-export const lienRejoindre = (id: string) => `/lives/${encodeURIComponent(id)}/rejoindre`;
+// `salle` : une des salles d'un live qui en a plusieurs (son identifiant, ou SALLE_PRINCIPALE) ; sans elle, la route renvoie
+// vers la page des lives, qui propose le choix.
+export const lienRejoindre = (id: string, salle?: string) => `/lives/${encodeURIComponent(id)}/rejoindre${salle ? `?salle=${encodeURIComponent(salle)}` : ""}`;
+
+const SELECTION_SALLES_LIVE = {
+  orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+  select: { id: true, libelle: true, url: true },
+} satisfies Prisma.Evenement$sallesArgs;
+
+// Salles d'un live : le lien principal, puis celles que l'admin a ajoutées. Aucune sans lien principal (le formulaire
+// l'exige avant d'ajouter une salle).
+const sallesDuLive = (e: { lienMeet: string | null; salles: { id: string; libelle: string; url: string }[] }) =>
+  e.lienMeet ? [{ id: SALLE_PRINCIPALE, libelle: "Salle principale", url: e.lienMeet }, ...e.salles] : [];
 
 // Espace d'un tag (/espaces/<clé>, lib/espace-offre.ts), ancre d'un live : « Proposer un thème » y mène.
 export const lienEspace = (cle: string, evenementId?: string) => `/espaces/${encodeURIComponent(cle)}${evenementId ? `#live-${evenementId}` : ""}`;
@@ -57,6 +70,7 @@ const selection = {
   debut: true,
   fin: true,
   lienMeet: true,
+  salles: SELECTION_SALLES_LIVE,
   tags: { orderBy: { createdAt: "asc" }, select: { id: true, cle: true, nom: true, couleur: true, themesLives: true } },
   rediffusion: { select: { id: true, slug: true, titre: true, dureeSecondes: true, module: { select: { formation: { select: { slug: true } } } } } },
 } satisfies Prisma.EvenementSelect;
@@ -93,6 +107,8 @@ export type EvenementAffiche = {
   // Adresse de « Rejoindre le live » (lienRejoindre), seulement dans la fenêtre d'ouverture du lien de la visio (voir
   // LIEN_AVANT_MS) et quand l'admin l'a renseigné
   rejoindre: string | null;
+  // Salles au choix, dans la même fenêtre, quand le live en a plusieurs (sinon vide) ; jamais leurs adresses
+  salles: { id: string; libelle: string }[];
   // Live à venir d'un tag qui recueille des thèmes (Tag.themesLives) auquel l'élève est inscrit : « Proposer un thème »
   // mène à l'espace du tag, à l'ancre du live
   proposerTheme: string | null;
@@ -132,6 +148,7 @@ async function afficher(
     tags: e.tags.map(({ nom, couleur }) => ({ nom, couleur })),
     etat,
     rejoindre: ouvert && e.lienMeet ? lienRejoindre(e.id) : null,
+    salles: ouvert && e.lienMeet && e.salles.length ? sallesDuLive(e).map(({ id, libelle }) => ({ id, libelle })) : [],
     proposerTheme: tagThemes ? lienEspace(tagThemes.cle, e.id) : null,
     rediffusion: rediffusion
       ? {
@@ -200,11 +217,11 @@ export async function evenementsDuTag(lecteur: Lecteur, tagId: string, { passes:
 // Raisons d'un refus, dites sur la page des lives : le lien s'ouvre 15 min avant, le live est fini (et son lien
 // refermé), l'élève ne le voit pas (réservé aux participants d'un autre tag, ou supprimé), ou l'admin n'a pas encore
 // renseigné le lien de la visio.
-export type IssueRejoindre = { ok: true; lien: string } | { ok: false; raison: RaisonRejoindre };
+export type IssueRejoindre = { ok: true; lien: string } | { ok: false; raison: RaisonRejoindre | "choisir" };
 
-// Tout retour de la route sur la page des lives (?rejoindre=…) : un refus de rejoindreLive, `erreur` (une lecture a
+// Tout retour de la route sur la page des lives (?rejoindre=…) : un refus de rejoindreLive, `choisir` (le live a plusieurs salles), `erreur` (une lecture a
 // échoué, rien n'est noté) ou `confirmer` (lien suivi depuis un autre site : l'élève confirme d'un clic, sur la page).
-export const RETOURS_REJOINDRE = [...RAISONS_REJOINDRE, "erreur", "confirmer"] as const;
+export const RETOURS_REJOINDRE = [...RAISONS_REJOINDRE, "erreur", "confirmer", "choisir"] as const;
 export type RetourRejoindre = (typeof RETOURS_REJOINDRE)[number];
 export const retourRejoindreSchema = z.enum(RETOURS_REJOINDRE);
 
@@ -214,7 +231,7 @@ const PRESENCE_REESSAI_MS = 2000;
 // Présence notée une fois : une présence déjà là (second clic, case cochée par l'admin) garde son origine et ne déclenche
 // rien. Notée pour la première fois, elle déclenche les automatisations « présent au live »
 // (lib/declencheurs-automatisations.ts), écrites avec elle (leur échec ne l'annule pas), appliquées après la réponse.
-async function noterPresence(evenementId: string, userId: string) {
+export async function noterPresence(evenementId: string, userId: string) {
   const evenements = await prisma.$transaction(async (tx) => {
     const { count } = await tx.presenceLive.createMany({ data: [{ evenementId, userId, source: "REJOINDRE" }], skipDuplicates: true });
     return count ? emettrePresenceLive(tx, { type: "LIVE_PRESENT", userId, evenementId }) : [];
@@ -238,14 +255,21 @@ function adresseVisio(lien: string | null) {
 // le mène à la visio. L'administration rejoint sans que sa présence soit notée. Une présence qui ne s'enregistre pas
 // (base injoignable) n'empêche pas d'entrer : l'élève doit pouvoir suivre le live ; elle est réessayée une fois après la
 // réponse (`after`), et l'erreur ne va dans les journaux que si ce second essai échoue aussi.
-export async function rejoindreLive(lecteur: Lecteur, evenementId: string, maintenant = new Date()): Promise<IssueRejoindre> {
+export async function rejoindreLive(lecteur: Lecteur, evenementId: string, salle: string | null = null, maintenant = new Date()): Promise<IssueRejoindre> {
   const filtre = await filtreEvenements(lecteur);
   const evenement = filtre
-    ? await prisma.evenement.findFirst({ where: { AND: [filtre, { id: evenementId }] }, select: { id: true, debut: true, fin: true, lienMeet: true } })
+    ? await prisma.evenement.findFirst({
+        where: { AND: [filtre, { id: evenementId }] },
+        select: { id: true, debut: true, fin: true, lienMeet: true, salles: SELECTION_SALLES_LIVE },
+      })
     : null;
   if (!evenement) return { ok: false, raison: "reserve" };
   if (!lienOuvert(evenement, maintenant)) return { ok: false, raison: maintenant < evenement.debut ? "pas-encore" : "termine" };
-  const lien = adresseVisio(evenement.lienMeet);
+  const salles = sallesDuLive(evenement);
+  const choisie = salle ? salles.find((s) => s.id === salle) : salles.length === 1 ? salles[0] : undefined;
+  // Plusieurs salles et aucune désignée (ou une salle retirée depuis) : l'élève choisit, rien n'est noté
+  if (!choisie && salles.length > 1) return { ok: false, raison: "choisir" };
+  const lien = adresseVisio((choisie ?? salles[0])?.url ?? null);
   if (!lien) return { ok: false, raison: "sans-lien" };
   if (lecteur.role !== "ADMIN") {
     try {
@@ -307,6 +331,7 @@ const SELECTION_ADMIN = {
   debut: true,
   fin: true,
   lienMeet: true,
+  salles: SELECTION_SALLES_LIVE,
   rediffusionLeconId: true,
   tags: { orderBy: { createdAt: "asc" }, select: { cle: true, nom: true, couleur: true } },
   rediffusion: { select: { titre: true } },

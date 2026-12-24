@@ -1,4 +1,6 @@
+import { ETATS_ABSENCE, MOTIF_ABSENCE_MAX } from "@/lib/qualiopi/emargement-regles";
 import { z } from "zod";
+import { sallesCreneauSchema } from "@/lib/validations/salles";
 import { adresseVisioValide, MODALITES_SESSION, traceSignatureSchema } from "@/lib/validations/qualiopi";
 
 // Schémas propres aux écrans des sessions (formulaires saisis en heure de Paris, entrées des actions qui ne sont pas
@@ -26,6 +28,8 @@ export const formulaireSessionSchema = z
     formateurNom: z.string().trim().max(200, "200 caractères au plus."),
     // Comptes formateurs choisis (identifiants), dans l'ordre du choix
     formateursIds: z.array(z.string().min(1).max(40)).max(20, "20 formateurs au plus."),
+    // Parmi eux, les référents : ils organisent aussi les créneaux et les salles
+    referentsIds: z.array(z.string().min(1).max(40)).max(20),
     horaires: z.string().trim().max(300, "300 caractères au plus."),
     lienVisio: z
       .string()
@@ -45,6 +49,9 @@ export const formulaireCreneauSchema = z
     fin: heure,
     intitule: z.string().trim().max(200, "200 caractères au plus."),
     evenementId: z.string(),
+    // Formateurs affectés (aucun : tous ceux de la session) et salles de réunion
+    formateursIds: z.array(z.string().min(1).max(40)).max(20, "20 formateurs au plus."),
+    salles: sallesCreneauSchema,
   })
   .refine((v) => v.fin > v.debut, { message: "La fin doit suivre le début.", path: ["fin"] });
 export type FormulaireCreneau = z.infer<typeof formulaireCreneauSchema>;
@@ -87,8 +94,19 @@ export const inscrireSchema = z.object({
 });
 export const signerFormateurSchema = z.object({
   creneauId: id,
+  // Compte d'un formateur attendu ; vide pour un intervenant sans compte, reconnu à son nom
+  formateurId: id.nullable(),
   nom: z.string().trim().min(1, "Indiquez le nom du formateur.").max(200, "200 caractères au plus."),
   trace: traceSignatureSchema,
+});
+export const lienCreneauSchema = z.object({ sessionId: id, creneauId: id });
+export const absencesSchema = z.object({
+  sessionId: id,
+  creneauId: id,
+  saisies: z
+    .array(z.object({ inscriptionId: id, etat: z.enum(ETATS_ABSENCE), motif: z.string().max(MOTIF_ABSENCE_MAX, `${MOTIF_ABSENCE_MAX} caractères au plus.`) }))
+    .min(1)
+    .max(500),
 });
 export const relancerSchema = z.object({ inscriptionId: id });
 export const convoquerSchema = z.object({ inscriptionId: id });

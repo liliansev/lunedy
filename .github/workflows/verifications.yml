@@ -57,6 +57,11 @@ jobs:
       - name: Calculs du jury
         run: pnpm exec tsx scripts/qa/jury-calcul.ts && pnpm exec tsx scripts/qa/jury-creneaux.ts
 
+      - name: Règles de l'émargement
+        run: pnpm exec tsx --conditions=react-server scripts/qa/emargement.ts
+        env:
+          BETTER_AUTH_SECRET: secret-factice-des-verifications-0123456789
+
       - name: Outils de facturation
         run: pnpm exec tsx scripts/qa/facturation.ts
 

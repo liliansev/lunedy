@@ -30,7 +30,7 @@ async function satisfactionDe(intervenantId: string) {
     where: {
       note: { not: null },
       questionnaire: { type: "SATISFACTION_CHAUD" },
-      inscription: { session: { formateurs: { some: { id: intervenantId } } } },
+      inscription: { session: { formateurs: { some: { userId: intervenantId } } } },
     },
     select: { note: true, createdAt: true, inscription: { select: { sessionId: true } } },
   });
@@ -69,14 +69,23 @@ export async function ficheIntervenant(id: string) {
         select: { id: true, type: true, date: true, intitule: true, detail: true, lien: true, compteRenduRemis: true, auteur: true },
       },
       sessionsAnimees: {
-        orderBy: { debut: "desc" },
-        select: { id: true, nom: true, debut: true, fin: true, formation: { select: { titre: true } }, _count: { select: { inscriptions: true } } },
+        orderBy: { session: { debut: "desc" } },
+        select: {
+          session: {
+            select: { id: true, nom: true, debut: true, fin: true, formation: { select: { titre: true } }, _count: { select: { inscriptions: true } } },
+          },
+        },
       },
     },
   });
   if (!compte) return null;
   const satisfaction = await satisfactionDe(id);
-  return { ...compte, role: compte.role === "ADMIN" ? ("ADMIN" as const) : ("FORMATEUR" as const), satisfaction };
+  return {
+    ...compte,
+    sessionsAnimees: compte.sessionsAnimees.map((s) => s.session),
+    role: compte.role === "ADMIN" ? ("ADMIN" as const) : ("FORMATEUR" as const),
+    satisfaction,
+  };
 }
 
 export type FicheIntervenant = NonNullable<Awaited<ReturnType<typeof ficheIntervenant>>>;
@@ -101,10 +110,10 @@ export async function etatIntervenants() {
       where: {
         inscriptions: { some: { reponses: { some: { createdAt: { gte: depuis }, note: { not: null }, questionnaire: { type: "SATISFACTION_CHAUD" } } } } },
       },
-      select: { formateurs: { select: { id: true } } },
+      select: { formateurs: { select: { userId: true } } },
     }),
   ]);
-  const evaluesParStagiaires = new Set(satisfactions.flatMap((s) => s.formateurs.map((f) => f.id)));
+  const evaluesParStagiaires = new Set(satisfactions.flatMap((s) => s.formateurs.map((f) => f.userId)));
   return comptes.map((c) => ({
     id: c.id,
     nom: c.name,

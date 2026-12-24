@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/db";
+import { attendusParCreneau } from "@/lib/qualiopi/affectations";
 import { type DetailHeures, heuresRealisees } from "@/lib/qualiopi/heures";
 import { lireReglagesQualiopi, manquesOrganisme } from "@/lib/qualiopi/organisme";
 import { type FicheFormation, lireFiche, type Organisme } from "@/lib/validations/qualiopi";
@@ -192,7 +193,7 @@ export async function activiteParJour(ctx: ContexteInscription): Promise<JourRel
 // ---------- Session : émargement et dossier d'audit ----------
 
 export async function contexteSession(id: string) {
-  const [session, reglages] = await Promise.all([
+  const [session, reglages, attendus] = await Promise.all([
     prisma.sessionFormation.findUnique({
       where: { id },
       select: {
@@ -216,18 +217,21 @@ export async function contexteSession(id: string) {
             debut: true,
             fin: true,
             intitule: true,
-            formateurNom: true,
-            formateurTrace: true,
-            formateurSigneLe: true,
+            signaturesFormateur: {
+              orderBy: { signeLe: "asc" },
+              select: { id: true, userId: true, nomSigne: true, trace: true, signeLe: true, empreinte: true },
+            },
+            absences: { select: { inscriptionId: true, justifiee: true, motif: true } },
             evenement: { select: { titre: true } },
-            signatures: { select: { inscriptionId: true, trace: true, signeLe: true, empreinte: true } },
+            signatures: { select: { inscriptionId: true, trace: true, signeLe: true, empreinte: true, mode: true } },
           },
         },
       },
     }),
     lireReglagesQualiopi(),
+    attendusParCreneau([id]),
   ]);
   if (!session) return null;
-  return { session, organisme: reglages.organisme, manques: manquesOrganisme(reglages.organisme) };
+  return { session, attendus, organisme: reglages.organisme, manques: manquesOrganisme(reglages.organisme) };
 }
 export type ContexteSession = NonNullable<Awaited<ReturnType<typeof contexteSession>>>;

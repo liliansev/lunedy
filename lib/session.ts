@@ -147,6 +147,6 @@ export async function exigerJure(): Promise<UtilisateurReel & { role: "ADMIN" | 
 // les formateurs de la session ; un élève ou un juré : jamais. Revérifié en première ligne de chaque action de l'espace formateur.
 export async function peutAnimerSession(utilisateur: Pick<UtilisateurReel, "id" | "role"> | null, sessionId: string) {
   if (!utilisateur || !estRoleFormateur(utilisateur.role)) return false;
-  const where = utilisateur.role === "ADMIN" ? { id: sessionId } : { id: sessionId, formateurs: { some: { id: utilisateur.id } } };
+  const where = utilisateur.role === "ADMIN" ? { id: sessionId } : { id: sessionId, formateurs: { some: { userId: utilisateur.id } } };
   return (await prisma.sessionFormation.count({ where })) > 0;
 }

@@ -5,9 +5,9 @@ import { type Cellule, csv } from "@/lib/qualiopi/documents/csv";
 import { aujourdhuiIso, jourCourt, nomFichier } from "@/lib/qualiopi/documents/format";
 import { pdfGrilleJury } from "@/lib/qualiopi/documents/grille-jury";
 import { contexteGrilleJury } from "@/lib/qualiopi/documents/grille-jury-donnees";
-import { calculerGrille, type ValeurNote } from "@/lib/qualiopi/jury/calcul";
-import { instantaneDepuisGrille, lireInstantane, SELECTION_GRILLE_SOURCE } from "@/lib/qualiopi/jury/instantane";
-import { LIBELLES_DECISION_JURY, LIBELLES_STATUT_PASSAGE } from "@/lib/validations/jury";
+import { calculerGrille, estValeurNote, libelleDecisionCourt, noteMax, type ValeurNote } from "@/lib/qualiopi/jury/calcul";
+import { baremeInstantane, instantaneDepuisGrille, lireInstantane, SELECTION_GRILLE_SOURCE } from "@/lib/qualiopi/jury/instantane";
+import { LIBELLES_STATUT_PASSAGE } from "@/lib/validations/jury";
 
 // Pièces des épreuves de certification avec jury (administration seulement) : le tableau des résultats d'une épreuve
 // (route /api/qualiopi/epreuves/<id>/resultats et dossier d'audit) et, pour le dossier d'audit d'une session
@@ -65,12 +65,13 @@ const titreEpreuve = (e: EpreuveLue) => e.intitule?.trim() || grilleDe(e).titre;
 
 function tableauResultats(e: EpreuveLue): string {
   const grille = grilleDe(e);
+  const bareme = baremeInstantane(grille);
   const titre = titreEpreuve(e);
   const lignes: Cellule[][] = e.passages.map((p) => {
     const gele = Boolean(p.figeLe);
     const notes: Record<string, ValeurNote | null> = {};
-    for (const n of p.notes) notes[n.critereId] = n.valeur === 0 || n.valeur === 1 || n.valeur === 2 ? n.valeur : null;
-    const calcul = gele ? calculerGrille(grille.competences, notes) : null;
+    for (const n of p.notes) notes[n.critereId] = estValeurNote(n.valeur) ? n.valeur : null;
+    const calcul = gele ? calculerGrille(grille.competences, notes, bareme) : null;
     return [
       e.session.nom,
       titre,
@@ -86,7 +87,7 @@ function tableauResultats(e: EpreuveLue): string {
       gele ? p.scoreTotal : null,
       gele ? p.scoreMax : null,
       gele && p.competencesValidees !== null ? `${p.competencesValidees} sur ${p.competencesTotal}` : "",
-      gele && p.decision ? LIBELLES_DECISION_JURY[p.decision] : "",
+      gele && p.decision ? libelleDecisionCourt(p.decision, bareme.objet) : "",
       dateHeure(p.figeLe),
       dateHeure(p.candidatSigneLe),
       gele ? p.contenuEmpreinte : "",
@@ -113,7 +114,7 @@ function tableauResultats(e: EpreuveLue): string {
       "Grille signée le",
       "Candidat signé le",
       "Empreinte du contenu signé (SHA-256)",
-      ...grille.competences.map((c) => `${c.code} (sur ${2 * c.criteres.length})`),
+      ...grille.competences.map((c) => `${c.code} (sur ${noteMax(bareme.echelle) * c.criteres.length})`),
     ],
     lignes,
   );

@@ -1,19 +1,31 @@
 import "server-only";
 import { prisma } from "@/lib/db";
-import { etatCreneau, type EtatCreneau, traceSuffisant } from "@/lib/qualiopi/emargement";
+import { attendusParCreneau, AUCUN_ATTENDU, peutSignerCreneau, SELECTION_AFFECTES } from "@/lib/qualiopi/affectations";
+import { enregistrerSignatureFormateur, type OrigineSignature, type ResultatSignature } from "@/lib/qualiopi/emargement";
+import {
+  absencesParInscription,
+  type EtatAbsence,
+  etatCreneau,
+  type EtatCreneau,
+  etatFormateurs,
+  type FormateursAttendus,
+  raisonNonAttendu,
+  refusFenetre,
+} from "@/lib/qualiopi/emargement-regles";
+import { lireFenetreEmargement } from "@/lib/qualiopi/organisme";
+import { type Salle, SELECTION_LIVE_SALLES, SELECTION_SALLES, sallesAMontrer, sallesPourFormulaire } from "@/lib/qualiopi/salles";
 import { etatSession, type EtatSession } from "@/lib/qualiopi/sessions";
 import type { UtilisateurReel } from "@/lib/session";
+import type { SalleCreneauInput } from "@/lib/validations/salles";
 
 // Espace formateur (pack Qualiopi, app/(formateur)) : lectures des sessions confiées à un compte FORMATEUR (ou ADMIN qui
 // anime), et signature du formateur sur un créneau. Les droits se vérifient avant (exigerFormateur, peutAnimerSession,
 // lib/session.ts) ; ces lectures ne rendent que ce qu'un formateur doit voir (ni adresse, ni financement, ni réponses aux
 // questionnaires).
 
-export const ACTIVITE_SIGNATURE_FORMATEUR = "qualiopi.emargement.formateur";
-
 // Sessions confiées au compte : celles dont il est l'un des formateurs (un admin aussi : son espace formateur montre les
 // sessions qu'il anime, pas toutes)
-const confieesA = (userId: string) => ({ formateurs: { some: { id: userId } } });
+const confieesA = (userId: string) => ({ formateurs: { some: { userId } } });
 
 export type SessionFormateur = {
   id: string;
@@ -25,15 +37,23 @@ export type SessionFormateur = {
   formation: string;
   stagiaires: number;
   etat: EtatSession;
-  // Premier créneau pas encore fini
+  // Premier créneau pas encore fini qui lui revient (affecté, ou sans affectation), comme les deux comptes qui suivent
   prochain: { debut: Date; fin: Date } | null;
-  // Créneaux que le formateur peut signer maintenant (fenêtre ouverte, pas encore signés)
+  // Créneaux qui attendent la signature de ce formateur maintenant (fenêtre ouverte)
   aSigner: number;
-  // Créneaux passés dont la fenêtre est close sans signature du formateur
+  // Créneaux passés dont la fenêtre est close et qui attendaient encore sa signature
   manques: number;
 };
 
+// Le créneau attend-il la signature de ce formateur ? Non s'il a signé, si le créneau revient à d'autres, ou si un
+// collègue a signé un créneau sans formateur désigné.
+function attendSaSignature(userId: string, attendus: FormateursAttendus, signatures: { userId: string | null; nomSigne: string }[]) {
+  const etat = etatFormateurs(attendus, signatures);
+  return !etat.complet && etat.restants.some((f) => f.id === userId);
+}
+
 export async function mesSessions(userId: string, maintenant = new Date()): Promise<SessionFormateur[]> {
+  const fenetre = await lireFenetreEmargement();
   const sessions = await prisma.sessionFormation.findMany({
     where: confieesA(userId),
     orderBy: [{ debut: "asc" }, { createdAt: "asc" }],
@@ -46,12 +66,16 @@ export async function mesSessions(userId: string, maintenant = new Date()): Prom
       lieu: true,
       formation: { select: { titre: true } },
       _count: { select: { inscriptions: true } },
-      creneaux: { orderBy: { debut: "asc" }, select: { debut: true, fin: true, formateurSigneLe: true } },
+      creneaux: { orderBy: { debut: "asc" }, select: { id: true, debut: true, fin: true, signaturesFormateur: { select: { userId: true, nomSigne: true } } } },
     },
   });
+  const attendus = await attendusParCreneau(sessions.map((s) => s.id));
   return sessions.map((s) => {
-    const etats = s.creneaux.map((c) => etatCreneau(c, c.formateurSigneLe !== null, maintenant));
-    const prochain = s.creneaux.find((c) => c.fin >= maintenant) ?? null;
+    const siens = s.creneaux.filter((c) => (attendus.get(c.id) ?? AUCUN_ATTENDU).formateurs.some((f) => f.id === userId));
+    const etats = siens
+      .filter((c) => attendSaSignature(userId, attendus.get(c.id) ?? AUCUN_ATTENDU, c.signaturesFormateur))
+      .map((c) => etatCreneau(c, false, fenetre, maintenant));
+    const prochain = siens.find((c) => c.fin >= maintenant) ?? null;
     return {
       id: s.id,
       nom: s.nom,
@@ -75,10 +99,25 @@ export type CreneauFormateur = {
   fin: Date;
   intitule: string | null;
   live: string | null;
+  // État pour la personne connectée : « signe » quand elle a signé, ou qu'elle n'a pas à le faire
   etat: EtatCreneau;
-  // Signature du formateur : nom signé, compte qui a signé (s'il est connu), date
-  signature: { nom: string | null; par: string | null; le: Date } | null;
+  // La fenêtre de signature s'est ouverte (elle a pu se refermer depuis)
+  ouvert: boolean;
+  // Fenêtre ouverte, et elle peut encore signer (même si un collègue suffit)
+  peutSigner: boolean;
+  // Signatures des formateurs, dans l'ordre, et ceux dont la signature est encore attendue
+  formateurs: { id: string; nom: string; le: Date }[];
+  restants: string[];
   signatures: number;
+  // Stagiaires non attendus (entrés après, sortis avant) et absences notées, par inscription
+  nonAttendus: string[];
+  absences: Record<string, { etat: EtatAbsence; motif: string }>;
+  // Formateurs attendus (affectés au créneau, sinon tous ceux de la session) ; `affectes` : seulement les premiers
+  attendus: { id: string; nom: string }[];
+  affectes: string[];
+  salles: Salle[];
+  // Salles propres au créneau, pour le formulaire du référent
+  sallesPropres: SalleCreneauInput[];
 };
 
 export type StagiaireFormateur = {
@@ -91,7 +130,8 @@ export type StagiaireFormateur = {
 };
 
 // Une session vue par un formateur qui peut l'animer (l'appelant a vérifié peutAnimerSession)
-export async function sessionPourFormateur(id: string, maintenant = new Date()) {
+export async function sessionPourFormateur(id: string, utilisateur: Pick<UtilisateurReel, "id" | "role">, maintenant = new Date()) {
+  const [fenetre, attendus] = await Promise.all([lireFenetreEmargement(), attendusParCreneau([id])]);
   const s = await prisma.sessionFormation.findUnique({
     where: { id },
     select: {
@@ -105,13 +145,15 @@ export async function sessionPourFormateur(id: string, maintenant = new Date()) 
       lienVisio: true,
       dureeHeures: true,
       formation: { select: { titre: true } },
-      formateurs: { orderBy: { name: "asc" }, select: { id: true, name: true } },
+      formateurs: { orderBy: { user: { name: "asc" } }, select: { droit: true, user: { select: { id: true, name: true, email: true, role: true } } } },
       inscriptions: {
         orderBy: { createdAt: "asc" },
         select: {
           id: true,
           statut: true,
           besoinsAdaptation: true,
+          entreeLe: true,
+          sortieLe: true,
           user: { select: { name: true } },
           signatures: { select: { creneauId: true, signeLe: true } },
         },
@@ -123,26 +165,42 @@ export async function sessionPourFormateur(id: string, maintenant = new Date()) 
           debut: true,
           fin: true,
           intitule: true,
-          formateurNom: true,
-          formateurSigneLe: true,
-          formateurSignePar: { select: { name: true } },
-          evenement: { select: { titre: true } },
+          signaturesFormateur: { orderBy: { signeLe: "asc" }, select: { id: true, userId: true, nomSigne: true, signeLe: true } },
+          absences: { select: { inscriptionId: true, justifiee: true, motif: true } },
+          evenement: SELECTION_LIVE_SALLES,
+          formateurs: SELECTION_AFFECTES,
+          salles: SELECTION_SALLES,
           _count: { select: { signatures: true } },
         },
       },
     },
   });
   if (!s) return null;
-  const creneaux: CreneauFormateur[] = s.creneaux.map((c) => ({
-    id: c.id,
-    debut: c.debut,
-    fin: c.fin,
-    intitule: c.intitule,
-    live: c.evenement?.titre ?? null,
-    etat: etatCreneau(c, c.formateurSigneLe !== null, maintenant),
-    signature: c.formateurSigneLe ? { nom: c.formateurNom, par: c.formateurSignePar?.name ?? null, le: c.formateurSigneLe } : null,
-    signatures: c._count.signatures,
-  }));
+  const creneaux: CreneauFormateur[] = s.creneaux.map((c) => {
+    const attendusIci = attendus.get(c.id) ?? AUCUN_ATTENDU;
+    const { restants, complet } = etatFormateurs(attendusIci, c.signaturesFormateur);
+    const autorise = utilisateur.role === "ADMIN" || attendusIci.formateurs.some((f) => f.id === utilisateur.id);
+    const aSigne = c.signaturesFormateur.some((f) => f.userId === utilisateur.id);
+    return {
+      id: c.id,
+      debut: c.debut,
+      fin: c.fin,
+      intitule: c.intitule,
+      live: c.evenement?.titre ?? null,
+      etat: etatCreneau(c, aSigne || complet || !autorise, fenetre, maintenant),
+      ouvert: etatCreneau(c, false, fenetre, maintenant) !== "a_venir",
+      peutSigner: autorise && !aSigne && etatCreneau(c, false, fenetre, maintenant) === "a_signer",
+      formateurs: c.signaturesFormateur.map((f) => ({ id: f.id, nom: f.nomSigne, le: f.signeLe })),
+      restants: complet ? [] : restants.map((f) => f.nom),
+      signatures: c._count.signatures,
+      nonAttendus: s.inscriptions.filter((i) => raisonNonAttendu(i, c)).map((i) => i.id),
+      absences: absencesParInscription(c.absences),
+      attendus: attendusIci.formateurs,
+      affectes: c.formateurs.map((f) => f.user.id),
+      salles: sallesAMontrer(c, s),
+      sallesPropres: sallesPourFormulaire(c.salles),
+    };
+  });
   const stagiaires: StagiaireFormateur[] = s.inscriptions.map((i) => ({
     id: i.id,
     nom: i.user.name,
@@ -161,58 +219,43 @@ export async function sessionPourFormateur(id: string, maintenant = new Date()) 
     lienVisio: s.lienVisio,
     dureeHeures: s.dureeHeures,
     formation: s.formation.titre,
-    formateurs: s.formateurs.map((f) => ({ id: f.id, nom: f.name })),
+    formateurs: s.formateurs.map((f) => ({
+      id: f.user.id,
+      nom: f.user.name,
+      email: f.user.email,
+      admin: f.user.role === "ADMIN",
+      referent: f.droit === "REFERENT",
+    })),
     etat: etatSession(s, maintenant),
+    fenetre,
     creneaux,
     stagiaires,
   };
 }
 export type SessionPourFormateur = NonNullable<Awaited<ReturnType<typeof sessionPourFormateur>>>;
 
-export type IssueSignatureFormateur = { ok: true } | { ok: false; erreur: string };
-
-// Signature du formateur depuis son espace : mêmes garde-fous que pour un stagiaire (lib/qualiopi/emargement.ts) :
-// fenêtre de 15 minutes avant le début à 30 minutes après la fin, tracé assez riche. Le nom signé est celui du compte.
-// Une fois par créneau ; journalisée sur la fiche du formateur (preuve pour l'audit).
+// Signature du formateur depuis son espace : mêmes garde-fous que pour un stagiaire (fenêtre de l'organisme, tracé assez
+// riche). Le nom signé est celui du compte ; un formateur ne signe que les créneaux qui lui reviennent.
 export async function signerCommeFormateur({
   utilisateur,
   sessionId,
   creneauId,
   trace,
+  origine,
 }: {
-  utilisateur: Pick<UtilisateurReel, "id" | "nom">;
+  utilisateur: Pick<UtilisateurReel, "id" | "nom" | "role">;
   sessionId: string;
   creneauId: string;
   trace: string;
-}): Promise<IssueSignatureFormateur> {
-  const creneau = await prisma.creneauEmargement.findUnique({
-    where: { id: creneauId },
-    select: { id: true, sessionId: true, debut: true, fin: true, formateurSigneLe: true },
-  });
+  origine: OrigineSignature;
+}): Promise<ResultatSignature> {
+  const [creneau, fenetre] = await Promise.all([
+    prisma.creneauEmargement.findUnique({ where: { id: creneauId }, select: { id: true, sessionId: true, debut: true, fin: true } }),
+    lireFenetreEmargement(),
+  ]);
   if (!creneau || creneau.sessionId !== sessionId) return { ok: false, erreur: "Ce créneau n’est plus dans la session. Rechargez la page." };
-  const maintenant = new Date();
-  const etat = etatCreneau(creneau, creneau.formateurSigneLe !== null, maintenant);
-  if (etat === "signe") return { ok: false, erreur: "Ce créneau est déjà signé par un formateur." };
-  if (etat === "a_venir") return { ok: false, erreur: "La signature de ce créneau ouvre 15 minutes avant son début." };
-  if (etat === "manque") return { ok: false, erreur: "La signature de ce créneau est close : elle ferme 30 minutes après la fin." };
-  if (!traceSuffisant(trace)) return { ok: false, erreur: "Signez dans le cadre avec votre signature habituelle." };
-  // Signature et journal dans une seule transaction : la preuve d'audit ne peut pas manquer à une signature écrite
-  const r = await prisma.$transaction(async (tx) => {
-    const { count } = await tx.creneauEmargement.updateMany({
-      where: { id: creneauId, formateurSigneLe: null },
-      data: { formateurNom: utilisateur.nom, formateurTrace: trace, formateurSigneLe: maintenant, formateurSigneParId: utilisateur.id },
-    });
-    if (!count) return (await tx.creneauEmargement.count({ where: { id: creneauId } })) ? ("deja" as const) : ("absent" as const);
-    await tx.activite.create({
-      data: {
-        userId: utilisateur.id,
-        type: ACTIVITE_SIGNATURE_FORMATEUR,
-        details: { creneauId, sessionId, debut: creneau.debut.toISOString(), nom: utilisateur.nom },
-      },
-    });
-    return "signe" as const;
-  });
-  if (r === "deja") return { ok: false, erreur: "Ce créneau est déjà signé par un formateur." };
-  if (r === "absent") return { ok: false, erreur: "Ce créneau n’existe plus. Rechargez la page." };
-  return { ok: true };
+  if (!(await peutSignerCreneau(utilisateur, creneauId))) return { ok: false, erreur: "Ce créneau est confié à un autre formateur." };
+  const refus = refusFenetre(creneau, fenetre);
+  if (refus) return { ok: false, erreur: refus };
+  return enregistrerSignatureFormateur({ creneauId, userId: utilisateur.id, nomSigne: utilisateur.nom, trace, saisieParId: null, ...origine });
 }

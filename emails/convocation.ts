@@ -15,6 +15,8 @@ export type DonneesEmailConvocation = {
   // « À distance », « En présentiel, 12 rue … »
   lieu: string;
   lienVisio: string | null;
+  // Réunions qui ont leur propre lien, par créneau (« mardi 5 janvier 2027, 9:00 à 12:30 »)
+  reunions: { quand: string; salles: { libelle: string; url: string }[] }[];
   // Référents à joindre : « Référent handicap : Nom, adresse »
   contacts: string[];
   accueilALire: boolean;
@@ -44,6 +46,7 @@ export function emailConvocation(d: DonneesEmailConvocation) {
     bloc.salut(salut),
     bloc.paragraphe(intro),
     bloc.encadre(d.session, quand, visio),
+    ...d.reunions.flatMap((r) => r.salles.map((s) => bloc.encadre(r.quand, [], { libelle: `${s.libelle} :`, url: s.url }))),
     bloc.paragraphe(accueil),
     bloc.bouton("Ouvrir mon espace", d.url),
     contacts.length ? bloc.note(contacts) : "",
@@ -56,6 +59,7 @@ export function emailConvocation(d: DonneesEmailConvocation) {
     fr(salut),
     fr(intro),
     [fr(d.session), ...quand.map(fr), visio ? `${fr(visio.libelle)} ${visio.url}` : null].filter(Boolean).join("\n"),
+    ...d.reunions.map((r) => [fr(r.quand), ...r.salles.map((s) => `${fr(`${s.libelle} :`)} ${s.url}`)].join("\n")),
     fr(accueil),
     `${fr("Ouvrir mon espace :")}\n${d.url}`,
     contacts.length ? contacts.map(fr).join("\n") : null,

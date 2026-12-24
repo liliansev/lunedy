@@ -1,15 +1,22 @@
 "use server";
 
 import {
+  absencesSchema,
   chercherComptesSchema,
   convoquerSchema,
   idSchema,
   inscrireSchema,
+  lienCreneauSchema,
   relancerSchema,
   signerFormateurSchema,
 } from "@/components/admin/qualiopi/sessions/schemas";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
+import { noterAbsences } from "@/lib/qualiopi/emargement";
+import { lienCreneau } from "@/lib/qualiopi/lien-emargement";
+import type { ResultatAbsences } from "@/components/admin/qualiopi/sessions/fenetre-absences";
+import type { ResultatLien } from "@/components/admin/qualiopi/sessions/fenetre-qr";
+import { origineRequete } from "@/lib/origine-requete";
 import * as sessions from "@/lib/qualiopi/sessions";
 import { convoquer } from "@/lib/qualiopi/convocation";
 import { relancer } from "@/lib/qualiopi/suivi";
@@ -33,7 +40,7 @@ export async function enregistrerSession(entree: unknown): Promise<Resultat<{ id
   await exigerAdmin();
   const v = sessionSchema.safeParse(entree);
   if (!v.success) return premiereErreur(v.error);
-  const { id, formateursIds, ...d } = v.data;
+  const { id, formateursIds, referentsIds, ...d } = v.data;
   if (!(await formationExiste(d.formationId))) return { ok: false, erreur: "Cette formation n’existe plus. Rechargez la page." };
   // Formateurs : seulement des comptes FORMATEUR ou ADMIN existants (un rôle retiré entre-temps est refusé)
   const formateurs = formateursIds === undefined ? undefined : await sessions.formateursValides(formateursIds);
@@ -47,6 +54,7 @@ export async function enregistrerSession(entree: unknown): Promise<Resultat<{ id
     lienVisio: d.lienVisio ?? null,
     notes: d.notes ?? null,
     formateursIds: formateurs,
+    referentsIds,
   };
   try {
     if (id) return (await sessions.modifierSession(id, donnees)) ? { ok: true, donnees: { id } } : SESSION_ABSENTE;
@@ -164,13 +172,10 @@ export async function enregistrerCreneau(entree: unknown): Promise<Resultat> {
   const { id, sessionId, ...d } = v.data;
   if (d.fin.getTime() - d.debut.getTime() > 12 * 3_600_000) return { ok: false, erreur: "Un créneau dure 12 heures au plus." };
   if (!(await liveExiste(d.evenementId))) return { ok: false, erreur: "Ce live n’existe plus. Choisissez-en un autre." };
-  const donnees = { debut: d.debut, fin: d.fin, intitule: d.intitule ?? null, evenementId: d.evenementId ?? null };
+  const donnees = { ...d, intitule: d.intitule ?? null, evenementId: d.evenementId ?? null };
   try {
-    if (id)
-      return (await sessions.modifierCreneau(id, sessionId, donnees))
-        ? { ok: true, donnees: null }
-        : { ok: false, erreur: "Ce créneau n’existe plus. Rechargez la page." };
-    return (await sessions.creerCreneau(sessionId, donnees)) ? { ok: true, donnees: null } : SESSION_ABSENTE;
+    const r = await sessions.ecrireCreneau(id, sessionId, donnees);
+    return r.ok ? { ok: true, donnees: null } : { ok: false, erreur: sessions.ERREURS_CRENEAU[r.raison] };
   } catch (erreur) {
     console.error(`[sessions] créneau non enregistré (session ${sessionId})`, erreur);
     return echec("Le créneau n’a pas été enregistré.");
@@ -197,13 +202,34 @@ export async function signerCreneauFormateur(entree: unknown): Promise<Resultat>
   const v = signerFormateurSchema.safeParse(entree);
   if (!v.success) return premiereErreur(v.error);
   try {
-    const r = await sessions.signerFormateur(v.data.creneauId, v.data.nom, v.data.trace, admin.id);
-    if (r === "signe") return { ok: true, donnees: null };
-    return { ok: false, erreur: r === "deja" ? "Le formateur a déjà signé ce créneau." : "Ce créneau n’existe plus. Rechargez la page." };
+    const r = await sessions.signerFormateur(v.data, admin, await origineRequete());
+    return r.ok ? { ok: true, donnees: null } : r;
   } catch (erreur) {
     console.error(`[sessions] signature du formateur non enregistrée (créneau ${v.data.creneauId})`, erreur);
     return echec("La signature n’a pas été enregistrée.");
   }
+}
+
+export async function noterAbsencesCreneau(entree: unknown): Promise<ResultatAbsences> {
+  const admin = await exigerAdmin();
+  const v = absencesSchema.safeParse(entree);
+  if (!v.success) return premiereErreur(v.error);
+  try {
+    const r = await noterAbsences(v.data.sessionId, v.data.creneauId, v.data.saisies, admin.id);
+    return r ? { ok: true, dejaSignes: r.dejaSignes } : { ok: false, erreur: "Ce créneau n’existe plus. Rechargez la page." };
+  } catch (erreur) {
+    console.error(`[sessions] absences non enregistrées (créneau ${v.data.creneauId})`, erreur);
+    return echec("Les absences n’ont pas été enregistrées.");
+  }
+}
+
+// Lien de signature d'un créneau, avec son QR code
+export async function lienDuCreneau(entree: unknown): Promise<ResultatLien> {
+  await exigerAdmin();
+  const v = lienCreneauSchema.safeParse(entree);
+  if (!v.success) return premiereErreur(v.error);
+  const existe = await prisma.creneauEmargement.count({ where: { id: v.data.creneauId, sessionId: v.data.sessionId } });
+  return existe ? { ok: true, lien: lienCreneau(v.data.creneauId) } : { ok: false, erreur: "Ce créneau n’existe plus. Rechargez la page." };
 }
 
 // ---------- Suivi ----------

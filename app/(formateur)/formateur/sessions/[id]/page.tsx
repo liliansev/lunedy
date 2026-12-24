@@ -6,7 +6,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { buttonVariants } from "@/components/admin/controles";
 import { EntetePage } from "@/components/admin/entete-page";
-import { heure, heures as ecrireHeures, jourAvecAnnee, jourSemaine, periode, plageHoraire } from "@/components/admin/qualiopi/sessions/format";
+import { heure, heures as ecrireHeures, jourAvecAnnee, jourSemaine, periode, phraseOuverture, plageHoraire } from "@/components/admin/qualiopi/sessions/format";
+import { alerteSansSalle, versSallesLigne } from "@/components/admin/qualiopi/sessions/reunions-creneau";
 import { OngletsSession } from "@/components/admin/qualiopi/sessions/onglets";
 import { Etat, type TonEtat } from "@/components/etat";
 import { EtatVide } from "@/components/etat-vide";
@@ -15,7 +16,8 @@ import { SqueletteSessionFormateur } from "@/components/formateur/squelettes";
 import { cardVariants } from "@/components/ui/card";
 import { ilYa } from "@/lib/date-relative";
 import { prisma } from "@/lib/db";
-import { fenetreSignature } from "@/lib/qualiopi/emargement";
+import { partiesParis } from "@/lib/heure-paris";
+import { fenetreSignature } from "@/lib/qualiopi/emargement-regles";
 import { sessionPourFormateur, type SessionPourFormateur } from "@/lib/qualiopi/formateur";
 import { JOURS_SANS_ACTIVITE, stagiairesSansActivite, type StagiaireARelancer } from "@/lib/qualiopi/suivi";
 import { exigerFormateur, peutAnimerSession, utilisateurReel } from "@/lib/session";
@@ -62,9 +64,11 @@ async function Session({ params, searchParams }: PageProps<"/formateur/sessions/
   // Une session qui n'est pas confiée à ce formateur : introuvable, comme une session supprimée
   if (!(await peutAnimerSession(utilisateur, id))) notFound();
   const maintenant = new Date();
-  const [s, inactifs] = await Promise.all([sessionPourFormateur(id, maintenant), stagiairesSansActivite(id, maintenant)]);
+  const [s, inactifs] = await Promise.all([sessionPourFormateur(id, utilisateur, maintenant), stagiairesSansActivite(id, maintenant)]);
   if (!s) notFound();
 
+  // Référent de la session (ou admin) : il organise les créneaux, les affectations et les salles
+  const organise = utilisateur.role === "ADMIN" || s.formateurs.some((f) => f.id === utilisateur.id && f.referent);
   const creneaux: CreneauFormateurLigne[] = s.creneaux.map((c) => ({
     id: c.id,
     jour: jourSemaine(c.debut),
@@ -72,11 +76,35 @@ async function Session({ params, searchParams }: PageProps<"/formateur/sessions/
     intitule: c.intitule,
     live: c.live,
     etat: c.etat,
-    signature: c.signature
-      ? { qui: `Signé par ${c.signature.par ?? c.signature.nom ?? "le formateur"}`, le: `${jourAvecAnnee(c.signature.le)} à ${heure(c.signature.le)}` }
-      : null,
-    ouvre: heure(fenetreSignature(c).ouvre),
+    ouvert: c.ouvert,
+    peutSigner: c.peutSigner,
+    formateurs: c.formateurs.map((f) => ({ id: f.id, nom: f.nom, le: `${jourAvecAnnee(f.le)} à ${heure(f.le)}` })),
+    restants: c.restants,
+    ouvre: heure(fenetreSignature(c, s.fenetre).ouvre),
+    ouverture: phraseOuverture(c, s.fenetre),
+    nonAttendus: c.nonAttendus,
+    absences: c.absences,
     signatures: c.signatures,
+    // Même règle que peutSignerCreneau (lib/qualiopi/affectations.ts), que l'action revérifie
+    aMoi: utilisateur.role === "ADMIN" || c.attendus.some((f) => f.id === utilisateur.id),
+    animateurs: s.formateurs.length > 1 ? c.attendus.filter((f) => c.affectes.includes(f.id)).map((f) => f.nom) : [],
+    salles: versSallesLigne(c.salles),
+    alertes:
+      organise && c.fin > maintenant
+        ? alerteSansSalle(
+            c.salles,
+            s.stagiaires.filter((st) => st.statut !== "ABANDON").map((st) => st.id),
+          )
+        : [],
+    valeurs: {
+      jour: partiesParis(c.debut).jour,
+      debut: partiesParis(c.debut).heure,
+      fin: partiesParis(c.fin).heure,
+      intitule: c.intitule ?? "",
+      evenementId: "",
+      formateursIds: c.affectes,
+      salles: c.sallesPropres,
+    },
   }));
   const aSigner = creneaux.filter((c) => c.etat === "a_signer").length;
   const demande = premier(recherche.onglet);
@@ -150,6 +178,9 @@ async function Session({ params, searchParams }: PageProps<"/formateur/sessions/
               <EmargementFormateur
                 sessionId={s.id}
                 nom={utilisateur.nom}
+                organise={organise}
+                formateurs={s.formateurs}
+                jourParDefaut={partiesParis(s.debut > maintenant ? s.debut : maintenant).jour}
                 creneaux={creneaux}
                 stagiaires={s.stagiaires.map((st) => ({
                   id: st.id,
@@ -168,13 +199,14 @@ async function Session({ params, searchParams }: PageProps<"/formateur/sessions/
 
 // Stagiaires, en lecture : nom, statut, présence aux créneaux passés, besoins d'adaptation (indicateur 26)
 function Stagiaires({ s }: { s: SessionPourFormateur }) {
-  const passes = s.creneaux.filter((c) => c.etat !== "a_venir").map((c) => c.id);
+  const passes = s.creneaux.filter((c) => c.ouvert);
   return (
     <div className={cn(cardVariants({ variant: "cadre" }), "dark:border-line-strong")}>
       {s.stagiaires.length ? (
         <ul aria-label="Stagiaires de la session">
           {s.stagiaires.map((st) => {
-            const presents = passes.filter((c) => st.signatures[c]).length;
+            const attendus = passes.filter((c) => st.signatures[c.id] || !c.nonAttendus.includes(st.id));
+            const presents = attendus.filter((c) => st.signatures[c.id]).length;
             return (
               <li key={st.id} className="grid gap-1.5 border-t border-line px-ligne py-3.5 first:border-t-0">
                 {/* Au téléphone, l'état passe toujours sous le nom : laissé au retour à la ligne, il y passait pour un nom sur deux, selon sa longueur. */}
@@ -182,12 +214,12 @@ function Stagiaires({ s }: { s: SessionPourFormateur }) {
                   <span className="min-w-0 truncate text-sm font-semibold text-ink">{st.nom}</span>
                   <span className="texte-meta flex flex-wrap items-center gap-x-3.5 gap-y-1 text-ink-3">
                     <Etat ton={TON_STATUT[st.statut]}>{LIBELLES_STATUT_INSCRIPTION[st.statut]}</Etat>
-                    {passes.length ? (
+                    {attendus.length ? (
                       <span>
                         <span className="donnee text-ink-2">
-                          {formaterNombre(presents)}/{formaterNombre(passes.length)}
+                          {formaterNombre(presents)}/{formaterNombre(attendus.length)}
                         </span>{" "}
-                        {passes.length > 1 ? "créneaux signés" : "créneau signé"}
+                        {attendus.length > 1 ? "créneaux signés" : "créneau signé"}
                       </span>
                     ) : (
                       <span>Aucun créneau passé</span>

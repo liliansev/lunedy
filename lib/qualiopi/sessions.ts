@@ -2,7 +2,20 @@ import "server-only";
 import type { MomentReponse, TypeQuestionnaire } from "@/generated/prisma/enums";
 import { SANS_APERCU } from "@/lib/apercu";
 import { prisma } from "@/lib/db";
+import {
+  attendusParCreneau,
+  AUCUN_ATTENDU,
+  type Conflit,
+  conflitsDeSession,
+  type FormateurAttendu,
+  SELECTION_AFFECTES,
+  versFormateurs,
+} from "@/lib/qualiopi/affectations";
+import { type Salle, SELECTION_LIVE_SALLES, SELECTION_SALLES, sallesAMontrer, sallesPourFormulaire } from "@/lib/qualiopi/salles";
+import type { SalleCreneauInput } from "@/lib/validations/salles";
 import { leconsComptees } from "@/lib/lecons-comptees";
+import { enregistrerSignatureFormateur, type OrigineSignature, type ResultatSignature } from "@/lib/qualiopi/emargement";
+import { absencesParInscription, type EtatAbsence, etatFormateurs, type FormateurCreneau, raisonNonAttendu } from "@/lib/qualiopi/emargement-regles";
 import { type DetailHeures, heuresRealisees } from "@/lib/qualiopi/heures";
 import { momentsDe } from "@/lib/qualiopi/questionnaires";
 import { type QuestionQuestionnaire, questionsQuestionnaireSchema, reponsesSchema, TYPES_QUESTIONNAIRE } from "@/lib/validations/qualiopi";
@@ -164,9 +177,21 @@ export type CreneauSession = {
   fin: Date;
   intitule: string | null;
   evenement: { id: string; titre: string } | null;
-  formateurNom: string | null;
-  formateurSigneLe: Date | null;
+  // Signatures des formateurs (`recueillie` : prise par l'administration), ceux qui restent, et si le compte y est
+  signaturesFormateur: { id: string; nom: string; le: Date; recueillie: boolean }[];
+  formateursRestants: FormateurCreneau[];
+  formateursComplet: boolean;
+  // Formateurs affectés à ce créneau (aucun : tous ceux de la session)
+  formateurs: FormateurAttendu[];
+  // Salles propres au créneau, telles que le formulaire les modifie
+  sallesPropres: SalleCreneauInput[];
+  // Salles à montrer : les siennes, sinon celles du live (le lien de la session est en tête de page)
+  salles: Salle[];
+  conflits: Conflit[];
   signatures: number;
+  // Stagiaires non attendus (entrés après, sortis avant) et absences notées, par inscription
+  nonAttendus: string[];
+  absences: Record<string, { etat: EtatAbsence; motif: string }>;
 };
 
 export type RelanceLue = { id: string; userId: string; nom: string; createdAt: Date; par: string | null };
@@ -176,7 +201,7 @@ export async function detailSession(id: string) {
     where: { id },
     include: {
       formation: { select: { id: true, titre: true, slug: true } },
-      formateurs: { orderBy: { name: "asc" }, select: { id: true, name: true, email: true, role: true } },
+      formateurs: { orderBy: { user: { name: "asc" } }, select: { droit: true, user: { select: { id: true, name: true, email: true, role: true } } } },
       inscriptions: {
         orderBy: { createdAt: "asc" },
         include: {
@@ -197,14 +222,21 @@ export async function detailSession(id: string) {
       },
       creneaux: {
         orderBy: { debut: "asc" },
-        include: { evenement: { select: { id: true, titre: true } }, _count: { select: { signatures: true } } },
+        include: {
+          evenement: SELECTION_LIVE_SALLES,
+          formateurs: SELECTION_AFFECTES,
+          salles: SELECTION_SALLES,
+          signaturesFormateur: { orderBy: { signeLe: "asc" }, select: { id: true, userId: true, nomSigne: true, signeLe: true, saisieParId: true } },
+          absences: { select: { inscriptionId: true, justifiee: true, motif: true } },
+          _count: { select: { signatures: true } },
+        },
       },
     },
   });
   if (!session) return null;
   const ids = session.inscriptions.map((i) => i.userId);
   const maintenant = new Date();
-  const [attendusDe, total, terminees, visites, temps, acces, heures, relances] = await Promise.all([
+  const [attendusDe, total, terminees, visites, temps, acces, heures, relances, formateursAttendus, conflits] = await Promise.all([
     attendusParFormation(),
     prisma.lecon.count({ where: leconsComptees({ formationId: session.formationId }) }),
     prisma.progression.groupBy({
@@ -229,6 +261,8 @@ export async function detailSession(id: string) {
       orderBy: { createdAt: "desc" },
       select: { id: true, userId: true, createdAt: true, details: true, user: { select: { name: true } } },
     }),
+    attendusParCreneau([id]),
+    conflitsDeSession(id),
   ]);
   const termineesDe = new Map(terminees.map((t) => [t.userId, t._count._all]));
   const visiteDe = new Map(visites.map((v) => [v.userId, v._max.jour]));
@@ -287,16 +321,26 @@ export async function detailSession(id: string) {
     };
   });
 
-  const creneaux: CreneauSession[] = session.creneaux.map((c) => ({
-    id: c.id,
-    debut: c.debut,
-    fin: c.fin,
-    intitule: c.intitule,
-    evenement: c.evenement,
-    formateurNom: c.formateurNom,
-    formateurSigneLe: c.formateurSigneLe,
-    signatures: c._count.signatures,
-  }));
+  const creneaux: CreneauSession[] = session.creneaux.map((c) => {
+    const { restants, complet } = etatFormateurs(formateursAttendus.get(c.id) ?? AUCUN_ATTENDU, c.signaturesFormateur);
+    return {
+      id: c.id,
+      debut: c.debut,
+      fin: c.fin,
+      intitule: c.intitule,
+      evenement: c.evenement ? { id: c.evenement.id, titre: c.evenement.titre } : null,
+      signaturesFormateur: c.signaturesFormateur.map((f) => ({ id: f.id, nom: f.nomSigne, le: f.signeLe, recueillie: f.saisieParId !== null })),
+      formateurs: versFormateurs(c.formateurs),
+      sallesPropres: sallesPourFormulaire(c.salles),
+      salles: sallesAMontrer(c, session),
+      conflits: conflits.get(c.id) ?? [],
+      formateursRestants: restants,
+      formateursComplet: complet,
+      signatures: c._count.signatures,
+      nonAttendus: session.inscriptions.filter((i) => raisonNonAttendu(i, c)).map((i) => i.id),
+      absences: absencesParInscription(c.absences),
+    };
+  });
 
   const relancesLues: RelanceLue[] = relances.map((r) => {
     const details = (r.details ?? {}) as { par?: unknown };
@@ -312,7 +356,13 @@ export async function detailSession(id: string) {
     lieu: session.lieu,
     dureeHeures: session.dureeHeures,
     formateurNom: session.formateurNom,
-    formateurs: session.formateurs.map((f) => ({ id: f.id, nom: f.name, email: f.email, admin: f.role === "ADMIN" })),
+    formateurs: session.formateurs.map((f) => ({
+      id: f.user.id,
+      nom: f.user.name,
+      email: f.user.email,
+      admin: f.user.role === "ADMIN",
+      referent: f.droit === "REFERENT",
+    })),
     horaires: session.horaires,
     lienVisio: session.lienVisio,
     notes: session.notes,
@@ -417,22 +467,40 @@ export type DonneesSession = {
   notes: string | null;
   // Comptes formateurs confiés ; absent : les formateurs ne changent pas (l'appelant a vérifié leur rôle, formateursValides)
   formateursIds?: string[];
+  // Parmi eux, ceux qui organisent la session (REFERENT) ; les autres sont intervenants
+  referentsIds?: string[];
 };
 
-export async function creerSession({ formateursIds, ...d }: DonneesSession) {
+const versDroits = (ids: string[], referents: string[] = []) =>
+  ids.map((userId) => ({ userId, droit: referents.includes(userId) ? ("REFERENT" as const) : ("INTERVENANT" as const) }));
+
+export async function creerSession({ formateursIds, referentsIds, ...d }: DonneesSession) {
   return prisma.sessionFormation.create({
-    data: { ...d, ...(formateursIds?.length ? { formateurs: { connect: formateursIds.map((id) => ({ id })) } } : {}) },
+    data: { ...d, ...(formateursIds?.length ? { formateurs: { create: versDroits(formateursIds, referentsIds) } } : {}) },
     select: { id: true },
   });
 }
 
-export async function modifierSession(id: string, { formateursIds, ...d }: DonneesSession) {
-  if (!(await prisma.sessionFormation.count({ where: { id } }))) return false;
-  await prisma.sessionFormation.update({
-    where: { id },
-    data: { ...d, ...(formateursIds ? { formateurs: { set: formateursIds.map((f) => ({ id: f })) } } : {}) },
+// Un formateur retiré quitte aussi les créneaux et les salles de la session. Ses signatures déjà posées restent.
+export async function modifierSession(id: string, { formateursIds, referentsIds, ...d }: DonneesSession) {
+  return prisma.$transaction(async (tx) => {
+    if (!(await tx.sessionFormation.count({ where: { id } }))) return false;
+    await tx.sessionFormation.update({ where: { id }, data: d });
+    if (formateursIds) {
+      await tx.creneauFormateur.deleteMany({ where: { creneau: { sessionId: id }, userId: { notIn: formateursIds } } });
+      await tx.lienReunion.updateMany({ where: { creneau: { sessionId: id }, formateurId: { notIn: formateursIds } }, data: { formateurId: null } });
+      await tx.formateurSession.deleteMany({ where: { sessionId: id, userId: { notIn: formateursIds } } });
+      for (const { userId, droit } of versDroits(formateursIds, referentsIds)) {
+        // Sans `referentsIds` (page ouverte avant ce réglage), le droit déjà donné ne bouge pas
+        await tx.formateurSession.upsert({
+          where: { sessionId_userId: { sessionId: id, userId } },
+          create: { sessionId: id, userId, droit },
+          update: referentsIds ? { droit } : {},
+        });
+      }
+    }
+    return true;
   });
-  return true;
 }
 
 // Comptes à qui une session peut être confiée : les formateurs, puis l'équipe (un admin anime aussi), par nom
@@ -622,32 +690,115 @@ export async function retirerInscription(id: string, par: string) {
   });
 }
 
-export type DonneesCreneau = { debut: Date; fin: Date; intitule: string | null; evenementId: string | null };
+export type DonneesCreneau = {
+  debut: Date;
+  fin: Date;
+  intitule: string | null;
+  // Absents : inchangés (le live lié ne se règle que dans l'administration)
+  evenementId?: string | null;
+  formateursIds?: string[];
+  salles?: SalleCreneauInput[];
+};
 
-export async function creerCreneau(sessionId: string, d: DonneesCreneau) {
-  if (!(await prisma.sessionFormation.count({ where: { id: sessionId } }))) return null;
-  return prisma.creneauEmargement.create({ data: { sessionId, ...d }, select: { id: true } });
+export type IssueCreneau = { ok: true; id: string } | { ok: false; raison: "session" | "creneau" | "signe" | "formateurs" | "stagiaires" };
+
+// Crée (sans `id`) ou modifie un créneau, avec ses formateurs et ses salles, d'un seul tenant. Formateurs et stagiaires
+// doivent être ceux de la session. `horairesFiges` : refuse de déplacer un créneau déjà signé (un formateur référent ;
+// l'administration, prévenue par le formulaire, peut corriger une erreur de saisie).
+export async function ecrireCreneau(
+  id: string | undefined,
+  sessionId: string,
+  { formateursIds, salles, ...d }: DonneesCreneau,
+  { horairesFiges = false }: { horairesFiges?: boolean } = {},
+): Promise<IssueCreneau> {
+  return prisma.$transaction(async (tx): Promise<IssueCreneau> => {
+    const session = await tx.sessionFormation.findUnique({
+      where: { id: sessionId },
+      select: { formateurs: { select: { userId: true } }, inscriptions: { select: { id: true } } },
+    });
+    if (!session) return { ok: false, raison: "session" };
+    const confies = new Set(session.formateurs.map((f) => f.userId));
+    const inscrits = new Set(session.inscriptions.map((i) => i.id));
+    const animateurs = [...(formateursIds ?? []), ...(salles ?? []).map((s) => s.formateurId).filter(Boolean)];
+    if (animateurs.some((f) => !confies.has(f))) return { ok: false, raison: "formateurs" };
+    if (salles?.some((s) => s.inscriptions.some((i) => !inscrits.has(i)))) return { ok: false, raison: "stagiaires" };
+
+    if (id) {
+      const avant = await tx.creneauEmargement.findFirst({
+        where: { id, sessionId },
+        select: { debut: true, fin: true, _count: { select: { signatures: true, signaturesFormateur: true } } },
+      });
+      if (!avant) return { ok: false, raison: "creneau" };
+      const deplace = avant.debut.getTime() !== d.debut.getTime() || avant.fin.getTime() !== d.fin.getTime();
+      if (horairesFiges && deplace && (avant._count.signaturesFormateur || avant._count.signatures)) return { ok: false, raison: "signe" };
+      await tx.creneauEmargement.update({ where: { id }, data: d });
+    }
+    const creneauId = id ?? (await tx.creneauEmargement.create({ data: { sessionId, ...d }, select: { id: true } })).id;
+
+    if (formateursIds) {
+      await tx.creneauFormateur.deleteMany({ where: { creneauId } });
+      await tx.creneauFormateur.createMany({ data: [...new Set(formateursIds)].map((userId) => ({ creneauId, userId })) });
+    }
+    if (salles) {
+      // Les salles gardées gardent leur identifiant : une page déjà ouverte y mène encore
+      const connues = new Set((await tx.lienReunion.findMany({ where: { creneauId }, select: { id: true } })).map((s) => s.id));
+      const gardees = salles.flatMap((s) => (s.id && connues.has(s.id) ? [s.id] : []));
+      await tx.lienReunion.deleteMany({ where: { creneauId, id: { notIn: gardees } } });
+      for (const [position, s] of salles.entries()) {
+        const data = { libelle: s.libelle, url: s.url, position, formateurId: s.formateurId || null };
+        const stagiaires = [...new Set(s.inscriptions)].map((i) => ({ id: i }));
+        if (s.id && connues.has(s.id)) await tx.lienReunion.update({ where: { id: s.id }, data: { ...data, inscriptions: { set: stagiaires } } });
+        else await tx.lienReunion.create({ data: { ...data, creneauId, inscriptions: { connect: stagiaires } } });
+      }
+    }
+    return { ok: true, id: creneauId };
+  });
 }
 
-export async function modifierCreneau(id: string, sessionId: string, d: DonneesCreneau) {
-  const { count } = await prisma.creneauEmargement.updateMany({ where: { id, sessionId }, data: d });
+export const ERREURS_CRENEAU: Record<Extract<IssueCreneau, { ok: false }>["raison"], string> = {
+  session: "Cette session n’existe plus. Rechargez la page.",
+  creneau: "Ce créneau n’existe plus. Rechargez la page.",
+  signe: "Ce créneau est déjà signé : seule l’administration peut changer ses heures.",
+  formateurs: "Un des formateurs choisis n’est plus dans la session. Rechargez la page.",
+  stagiaires: "Un des stagiaires choisis n’est plus inscrit. Rechargez la page.",
+};
+
+export async function supprimerCreneau(id: string) {
+  const c = await prisma.creneauEmargement.findUnique({ where: { id }, select: { _count: { select: { signatures: true, signaturesFormateur: true } } } });
+  if (!c) return null;
+  await prisma.creneauEmargement.delete({ where: { id } });
+  return { signatures: c._count.signatures + c._count.signaturesFormateur };
+}
+
+// Suppression par un formateur référent : seulement un créneau de sa session que personne n'a signé
+export async function supprimerCreneauNonSigne(id: string, sessionId: string) {
+  const { count } = await prisma.creneauEmargement.deleteMany({ where: { id, sessionId, signaturesFormateur: { none: {} }, signatures: { none: {} } } });
   return count > 0;
 }
 
-export async function supprimerCreneau(id: string) {
-  const c = await prisma.creneauEmargement.findUnique({ where: { id }, select: { _count: { select: { signatures: true } } } });
-  if (!c) return null;
-  await prisma.creneauEmargement.delete({ where: { id } });
-  return { signatures: c._count.signatures };
-}
-
-// Signature du formateur : une fois par créneau (une signature ne se réécrit pas). `signeParId` : le compte qui a signé
-// (admin depuis l'administration, ou formateur de la session depuis son espace).
-export async function signerFormateur(creneauId: string, nom: string, trace: string, signeParId: string | null = null) {
-  const { count } = await prisma.creneauEmargement.updateMany({
-    where: { id: creneauId, formateurSigneLe: null },
-    data: { formateurNom: nom, formateurTrace: trace, formateurSigneLe: new Date(), formateurSigneParId: signeParId },
+// Signature d'un formateur recueillie par l'administration : au nom d'un formateur attendu (`formateurId`), sinon d'un
+// intervenant sans compte (`nom`). Sans fenêtre : l'administration régularise après coup, et `saisieParId` le dit.
+export async function signerFormateur(
+  { creneauId, formateurId, nom, trace }: { creneauId: string; formateurId: string | null; nom: string; trace: string },
+  admin: { id: string },
+  origine: OrigineSignature,
+): Promise<ResultatSignature> {
+  const creneau = await prisma.creneauEmargement.findUnique({ where: { id: creneauId }, select: { sessionId: true } });
+  if (!creneau) return { ok: false, erreur: "Ce créneau n’existe plus. Rechargez la page." };
+  let nomSigne = nom;
+  if (formateurId) {
+    const attendus = (await attendusParCreneau([creneau.sessionId])).get(creneauId) ?? AUCUN_ATTENDU;
+    const formateur = attendus.formateurs.find((f) => f.id === formateurId);
+    if (!formateur) return { ok: false, erreur: "Ce formateur n’est plus attendu sur ce créneau. Rechargez la page." };
+    nomSigne = formateur.nom;
+  }
+  return enregistrerSignatureFormateur({
+    creneauId,
+    userId: formateurId,
+    nomSigne,
+    trace,
+    // L'admin qui anime et signe pour lui-même n'a pas recueilli la signature d'un autre
+    saisieParId: formateurId === admin.id ? null : admin.id,
+    ...origine,
   });
-  if (count) return "signe" as const;
-  return (await prisma.creneauEmargement.count({ where: { id: creneauId } })) ? ("deja" as const) : ("absent" as const);
 }

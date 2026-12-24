@@ -3,8 +3,9 @@ import { emailConvocation } from "@/emails/convocation";
 import { prisma } from "@/lib/db";
 import { adresseSansEnvoi, envoiConfigure, envoyerEmail, ErreurEnvoi } from "@/lib/email";
 import { contactsReferents } from "@/lib/qualiopi/documents/convocation";
-import { jourLong } from "@/lib/qualiopi/documents/format";
+import { jourLong, plageJour } from "@/lib/qualiopi/documents/format";
 import { lireReglagesQualiopi } from "@/lib/qualiopi/organisme";
+import { reunionsDuStagiaire } from "@/lib/qualiopi/salles";
 import { facultatifsParJour, facultatifsDuJour } from "@/lib/quota-email";
 import { EMAIL, FINE } from "@/lib/typographie";
 import { LIBELLES_MODALITE } from "@/lib/validations/qualiopi";
@@ -70,6 +71,7 @@ async function convoquerSansFiletDeSecurite(inscriptionId: string, par: string):
   if (!reservation) return { ok: false, erreur: "Le plafond des e-mails facultatifs du jour est atteint. Réessayez demain." };
 
   const { session } = ins;
+  const reunions = await reunionsDuStagiaire(inscriptionId);
   const lieu = [LIBELLES_MODALITE[session.modalite], session.lieu].filter(Boolean).join(" · ");
   const contacts = contactsReferents(reglages.organisme);
   try {
@@ -84,6 +86,7 @@ async function convoquerSansFiletDeSecurite(inscriptionId: string, par: string):
         horaires: session.horaires,
         lieu,
         lienVisio: session.modalite === "PRESENTIEL" ? null : session.lienVisio,
+        reunions: reunions.map((r) => ({ quand: [plageJour(r.debut, r.fin), r.intitule].filter(Boolean).join(", "), salles: r.salles })),
         contacts,
         accueilALire: Boolean(reglages.livretMd || reglages.reglementMd),
         url: new URL("/parcours", urlApp()).toString(),

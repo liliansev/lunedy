@@ -188,21 +188,27 @@ export async function retirerMembre({ id, par, parId }: { id: string; par: strin
   if (id === parId) return { statut: "soi" };
   try {
     return await prisma.$transaction(async (tx): Promise<IssueRetrait> => {
-      const compte = await tx.user.findUnique({ where: { id }, select: { role: true, name: true, sessionsAnimees: { select: { id: true, nom: true } } } });
+      const compte = await tx.user.findUnique({
+        where: { id },
+        select: { role: true, name: true, sessionsAnimees: { select: { session: { select: { id: true, nom: true } } } } },
+      });
       if (!compte) return { statut: "absent" };
       if (compte.role !== "FORMATEUR" && compte.role !== "JURY") return { statut: compte.role === "ADMIN" ? "admin" : "deja_eleve" };
       const role = compte.role;
       const nonSignes = await tx.passageJure.findMany({ where: { userId: id, signeLe: null }, select: { passageId: true } });
       const { count: retires } = await tx.passageJure.deleteMany({ where: { userId: id, signeLe: null } });
       const gardes = await tx.passageJure.count({ where: { userId: id } });
-      await tx.user.update({ where: { id }, data: { role: "ELEVE", sessionsAnimees: { set: [] } } });
+      await tx.user.update({
+        where: { id },
+        data: { role: "ELEVE", sessionsAnimees: { deleteMany: {} }, creneauxAnimes: { deleteMany: {} }, sallesAnimees: { set: [] } },
+      });
       await tx.activite.create({
         data: {
           userId: id,
           type: role === "JURY" ? ACTIVITE_EQUIPE.jure_retire : ACTIVITE_EQUIPE.retire,
           details: {
             par,
-            sessions: compte.sessionsAnimees.map((s) => ({ id: s.id, nom: s.nom })),
+            sessions: compte.sessionsAnimees.map((s) => s.session),
             passagesRetires: nonSignes.map((p) => p.passageId),
             passagesSignes: gardes,
           },

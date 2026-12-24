@@ -46,8 +46,11 @@ async function donnees(v: EvenementInput) {
       rediffusionLeconId: v.rediffusionLeconId || null,
     },
     tags,
+    salles: v.salles,
   };
 }
+
+const versSalles = (salles: EvenementInput["salles"]) => salles.map(({ libelle, url }, position) => ({ libelle, url, position }));
 
 export async function creerEvenement(entree: EvenementInput): Promise<Resultat<{ id: string }>> {
   const v = evenementSchema.safeParse(entree);
@@ -55,7 +58,10 @@ export async function creerEvenement(entree: EvenementInput): Promise<Resultat<{
   if (!(await estAdmin())) return REFUS;
   const d = await donnees(v.data);
   if ("erreur" in d) return { ok: false, erreur: d.erreur! };
-  const cree = await prisma.evenement.create({ data: { ...d.data, tags: { connect: d.tags.map((cle) => ({ cle })) } }, select: { id: true } });
+  const cree = await prisma.evenement.create({
+    data: { ...d.data, tags: { connect: d.tags.map((cle) => ({ cle })) }, salles: { create: versSalles(d.salles) } },
+    select: { id: true },
+  });
   return { ok: true, donnees: cree };
 }
 
@@ -67,7 +73,10 @@ export async function modifierEvenement(entree: { id: string; evenement: Eveneme
   if ("erreur" in d) return { ok: false, erreur: d.erreur! };
   try {
     const avant = await prisma.evenement.findUnique({ where: { id: v.data.id }, select: { debut: true } });
-    await prisma.evenement.update({ where: { id: v.data.id }, data: { ...d.data, tags: { set: d.tags.map((cle) => ({ cle })) } } });
+    await prisma.evenement.update({
+      where: { id: v.data.id },
+      data: { ...d.data, tags: { set: d.tags.map((cle) => ({ cle })) }, salles: { deleteMany: {}, create: versSalles(d.salles) } },
+    });
     // Live déplacé dans le futur : les rappels demandés repartiront 1 h avant la nouvelle heure, même s'ils étaient déjà
     // envoyés. Un live déplacé dans le passé (correction d'une date passée) ne remet rien à zéro : les rappels repartiraient
     // aussitôt, compteraient dans les e-mails facultatifs du jour (rappelsDuJour) et pourraient bloquer les autres.

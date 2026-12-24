@@ -2,11 +2,18 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import type { DecisionJury, ModaliteEpreuve, StatutPassage } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/db";
-import { traceSuffisant } from "@/lib/qualiopi/emargement";
+import { traceSuffisant } from "@/lib/qualiopi/emargement-regles";
 import { ACTIVITE_JURY } from "@/lib/qualiopi/jury/activites";
-import { calculerGrille, type ResultatGrille, type ValeurNote } from "@/lib/qualiopi/jury/calcul";
+import { type Bareme, calculerGrille, dansEchelle, estValeurNote, type ResultatGrille, type ValeurNote } from "@/lib/qualiopi/jury/calcul";
 import { empreinteSignatureJury } from "@/lib/qualiopi/jury/empreintes";
-import { instantaneDepuisGrille, libelleCertification, lireAutoEvaluation, lireInstantane, SELECTION_GRILLE_SOURCE } from "@/lib/qualiopi/jury/instantane";
+import {
+  baremeInstantane,
+  instantaneDepuisGrille,
+  libelleCertification,
+  lireAutoEvaluation,
+  lireInstantane,
+  SELECTION_GRILLE_SOURCE,
+} from "@/lib/qualiopi/jury/instantane";
 import { assurerInstantane } from "@/lib/qualiopi/jury/instantane-ecriture";
 import type { Resultat } from "@/lib/qualiopi/jury/types";
 import { FINE } from "@/lib/typographie";
@@ -56,7 +63,7 @@ export type PassageCandidat = {
   certification: string;
   bloc: string | null;
   // Grille de l'épreuve : sa copie figée si elle existe, sinon la grille vivante convertie en mémoire (même forme)
-  grille: { titre: string; description: string | null; competences: CompetenceCandidat[] };
+  grille: { titre: string; description: string | null; competences: CompetenceCandidat[]; bareme: Bareme };
   autoEvaluation: AutoEvaluation;
   autoEvaluationLe: Date | null;
   // Seulement une fois la grille gelée
@@ -124,7 +131,7 @@ export async function passageDuCandidat(userId: string, passageId: string): Prom
     });
     const notes: ResultatCandidat["notes"] = {};
     for (const n of scelle?.notes ?? []) {
-      const valeur = n.valeur === 0 || n.valeur === 1 || n.valeur === 2 ? n.valeur : null;
+      const valeur = estValeurNote(n.valeur) ? n.valeur : null;
       notes[n.critereId] = { valeur, observation: n.observation?.trim() ? n.observation.trim() : null };
     }
     resultat = {
@@ -134,7 +141,7 @@ export async function passageDuCandidat(userId: string, passageId: string): Prom
       competencesValidees: p.competencesValidees!,
       competencesTotal: p.competencesTotal!,
       decision: p.decision!,
-      calcul: calculerGrille(grille.competences, Object.fromEntries(Object.entries(notes).map(([id, n]) => [id, n.valeur]))),
+      calcul: calculerGrille(grille.competences, Object.fromEntries(Object.entries(notes).map(([id, n]) => [id, n.valeur])), baremeInstantane(grille)),
       notes,
       synthese: scelle?.synthese?.trim() ? scelle.synthese.trim() : null,
       jures: (scelle?.jures ?? []).map((j) => ({ nom: j.nomSigne ?? j.user.name, signeLe: j.signeLe })),
@@ -161,7 +168,7 @@ export async function passageDuCandidat(userId: string, passageId: string): Prom
     },
     certification: libelleCertification(grille.certification),
     bloc: [grille.bloc.code, grille.bloc.intitule].filter(Boolean).join(" · ") || null,
-    grille: { titre: grille.titre, description: grille.description, competences: grille.competences },
+    grille: { titre: grille.titre, description: grille.description, competences: grille.competences, bareme: baremeInstantane(grille) },
     autoEvaluation: lireAutoEvaluation(p.autoEvaluation),
     autoEvaluationLe: p.autoEvaluationLe,
     resultat,
@@ -206,7 +213,7 @@ export async function enregistrerAutoEvaluation(a: {
     if (!autoEvaluationOuverte(p, maintenant)) return { ok: false, erreur: raisonFermeture(p) };
     const instantane = await assurerInstantane(tx, p.epreuveId, maintenant);
     const connus = new Set(instantane.competences.flatMap((c) => c.criteres.map((cr) => cr.id)));
-    if (Object.keys(a.notes).some((id) => !connus.has(id)))
+    if (Object.entries(a.notes).some(([id, valeur]) => !connus.has(id) || !dansEchelle(valeur, instantane.echelle)))
       return { ok: false, erreur: "La grille de l’épreuve a changé entre-temps. Rechargez la page, puis notez de nouveau." };
     await tx.passageEpreuve.update({ where: { id: p.id }, data: { autoEvaluation: { ...a.notes }, autoEvaluationLe: maintenant } });
     return { ok: true, donnees: { enregistreLe: maintenant.toISOString() } };

@@ -3,17 +3,22 @@
 // cas sont lancés et comptés).
 import assert from "node:assert/strict";
 import {
+  type Bareme,
+  BAREME_DEFAUT,
   calculerGrille,
   type CompetenceACalculer,
-  ECHELLE_JURY,
+  ECHELLE_DEFAUT,
   libelleCompetence,
   libelleDecision,
+  libelleDecisionCourt,
   libelleNote,
+  phraseRegle,
   seuilParDefaut,
   type ValeurNote,
 } from "../../lib/qualiopi/jury/calcul";
 import { empreinteContenu, empreinteSignatureJury, type NoteScellee } from "../../lib/qualiopi/jury/empreintes";
 import {
+  baremeInstantane,
   codeCertification,
   type GrilleSource,
   instantaneDepuisGrille,
@@ -22,7 +27,7 @@ import {
   lireInstantane,
 } from "../../lib/qualiopi/jury/instantane";
 import { FINE } from "../../lib/typographie";
-import { grilleSchema } from "../../lib/validations/jury";
+import { baremeSchema, grilleSchema } from "../../lib/validations/jury";
 
 let echecs = 0;
 let reussis = 0;
@@ -45,38 +50,41 @@ const competence = (code: string, n = 3, seuil: number | null = null): Competenc
   seuil,
   criteres: Array.from({ length: n }, (_, i) => ({ id: `${code}-${i + 1}` })),
 });
+// Calcul au barème par défaut (0, 1, 2, toutes les compétences) ; un autre barème est donné par les cas qui le testent
+const juger = (competences: readonly CompetenceACalculer[], notes: Parameters<typeof calculerGrille>[1], bareme: Bareme = BAREME_DEFAUT) =>
+  calculerGrille(competences, notes, bareme);
 // Notes d'une compétence, dans l'ordre de ses critères
 const notesDe = (c: CompetenceACalculer, valeurs: readonly (ValeurNote | null)[]) => Object.fromEntries(c.criteres.map((cr, i) => [cr.id, valeurs[i] ?? null]));
 // Grille de 9 compétences × 3 critères, comme le référentiel du tableur
 const grille9 = Array.from({ length: 9 }, (_, i) => competence(`C${i + 1}`));
 const toutes = (valeur: ValeurNote, grille = grille9) => Object.fromEntries(grille.flatMap((c) => c.criteres.map((cr) => [cr.id, valeur])));
 
-cas("échelle 0, 1, 2 et seuil par défaut (moitié des points plus un)", () => {
+cas("échelle 0, 1, 2 et seuil par défaut (plus de la moitié des points)", () => {
   assert.deepEqual(
-    ECHELLE_JURY.map((e) => e.valeur),
+    ECHELLE_DEFAUT.map((e) => e.valeur),
     [0, 1, 2],
   );
-  assert.equal(libelleNote(1), "Partiellement acquis");
-  assert.equal(seuilParDefaut(3), 4);
-  assert.equal(seuilParDefaut(1), 2);
-  assert.equal(seuilParDefaut(5), 6);
+  assert.equal(libelleNote(1, ECHELLE_DEFAUT), "Partiellement acquis");
+  assert.equal(seuilParDefaut(3, 2), 4);
+  assert.equal(seuilParDefaut(1, 2), 2);
+  assert.equal(seuilParDefaut(5, 2), 6);
 });
 
 cas("3 critères à 2, 2, 0 : 4 sur 6, compétence validée", () => {
   const c = competence("C1");
-  const r = calculerGrille([c], notesDe(c, [2, 2, 0]));
+  const r = juger([c], notesDe(c, [2, 2, 0]));
   assert.equal(r.competences[0].score, 4);
   assert.equal(r.competences[0].max, 6);
   assert.equal(r.competences[0].seuil, 4);
   assert.equal(r.competences[0].etat, "validee");
   assert.equal(libelleCompetence(r.competences[0].etat), "Compétence VALIDÉE");
   assert.equal(r.decision, "VALIDE");
-  assert.equal(libelleDecision(r), "Bloc VALIDÉ");
+  assert.equal(libelleDecision(r, "BLOC"), "Bloc VALIDÉ");
 });
 
 cas("3 critères à 1, 1, 1 : 3 sur 6, compétence non validée", () => {
   const c = competence("C1");
-  const r = calculerGrille([c], notesDe(c, [1, 1, 1]));
+  const r = juger([c], notesDe(c, [1, 1, 1]));
   assert.equal(r.competences[0].score, 3);
   assert.equal(r.competences[0].etat, "non_validee");
   assert.equal(libelleCompetence(r.competences[0].etat), "Compétence NON VALIDÉE");
@@ -86,15 +94,15 @@ cas("3 critères à 1, 1, 1 : 3 sur 6, compétence non validée", () => {
 
 cas("seuil personnalisé : 3 suffit avec un seuil de 3, 4 ne suffit pas avec un seuil de 5", () => {
   const bas = competence("C1", 3, 3);
-  assert.equal(calculerGrille([bas], notesDe(bas, [1, 1, 1])).competences[0].etat, "validee");
+  assert.equal(juger([bas], notesDe(bas, [1, 1, 1])).competences[0].etat, "validee");
   const haut = competence("C2", 3, 5);
-  const r = calculerGrille([haut], notesDe(haut, [2, 2, 0]));
+  const r = juger([haut], notesDe(haut, [2, 2, 0]));
   assert.equal(r.competences[0].seuil, 5);
   assert.equal(r.competences[0].etat, "non_validee");
 });
 
 cas("grille 9 × 3 : 54 points, tout à 2 donne le bloc validé", () => {
-  const r = calculerGrille(grille9, toutes(2));
+  const r = juger(grille9, toutes(2));
   assert.equal(r.scoreMax, 54);
   assert.equal(r.scoreTotal, 54);
   assert.equal(r.criteresTotal, 27);
@@ -108,37 +116,37 @@ cas("grille 9 × 3 : 54 points, tout à 2 donne le bloc validé", () => {
 
 cas("8 compétences validées sur 9 : « Bloc NON VALIDÉ : 1 compétence à retravailler »", () => {
   const notes = { ...toutes(2), ...notesDe(grille9[4], [1, 1, 0]) };
-  const r = calculerGrille(grille9, notes);
+  const r = juger(grille9, notes);
   assert.equal(r.competencesValidees, 8);
   assert.equal(r.decision, "NON_VALIDE");
   assert.equal(r.aRetravailler, 1);
   assert.equal(r.scoreTotal, 50);
-  assert.equal(libelleDecision(r), `Bloc NON VALIDÉ${FINE}: 1 compétence à retravailler`);
+  assert.equal(libelleDecision(r, "BLOC"), `Bloc NON VALIDÉ${FINE}: 1 compétence à retravailler`);
 });
 
 cas("pluriel : 2 compétences à retravailler", () => {
   const notes = { ...toutes(2), ...notesDe(grille9[0], [0, 0, 0]), ...notesDe(grille9[8], [1, 1, 1]) };
-  const r = calculerGrille(grille9, notes);
+  const r = juger(grille9, notes);
   assert.equal(r.aRetravailler, 2);
-  assert.equal(libelleDecision(r), `Bloc NON VALIDÉ${FINE}: 2 compétences à retravailler`);
+  assert.equal(libelleDecision(r, "BLOC"), `Bloc NON VALIDÉ${FINE}: 2 compétences à retravailler`);
 });
 
 cas("grille incomplète : pas de décision, décision prévue indéterminée", () => {
   const notes: Record<string, ValeurNote> = toutes(2);
   delete notes["C3-2"];
-  const r = calculerGrille(grille9, notes);
+  const r = juger(grille9, notes);
   assert.equal(r.complet, false);
   assert.equal(r.decision, null);
   assert.equal(r.decisionPrevue, "INDETERMINEE");
   assert.equal(r.criteresNotes, 26);
   assert.equal(r.competences[2].etat, "en_cours");
   assert.equal(libelleCompetence(r.competences[2].etat), "En cours");
-  assert.equal(libelleDecision(r), "Évaluation en cours");
+  assert.equal(libelleDecision(r, "BLOC"), "Évaluation en cours");
 });
 
 cas("seuil atteint avant la fin : la compétence reste en cours tant qu'un critère manque", () => {
   const c = competence("C1");
-  const r = calculerGrille([c], notesDe(c, [2, 2, null]));
+  const r = juger([c], notesDe(c, [2, 2, null]));
   assert.equal(r.competences[0].score, 4);
   assert.equal(r.competences[0].etat, "en_cours");
   assert.equal(r.decision, null);
@@ -147,7 +155,7 @@ cas("seuil atteint avant la fin : la compétence reste en cours tant qu'un crit�
 cas("inatteignable : 0 et 0 avec un critère restant (au mieux 2 sur un seuil de 4)", () => {
   const c = competence("C1");
   const autre = competence("C2");
-  const r = calculerGrille([c, autre], notesDe(c, [0, 0, null]));
+  const r = juger([c, autre], notesDe(c, [0, 0, null]));
   assert.equal(r.competences[0].etat, "inatteignable");
   assert.equal(r.competences[1].etat, "en_cours");
   assert.equal(r.decision, null);
@@ -158,10 +166,10 @@ cas("inatteignable : 0 et 0 avec un critère restant (au mieux 2 sur un seuil de
 
 cas("notes étrangères ou hors échelle ignorées, grille vide jamais complète", () => {
   const c = competence("C1");
-  const r = calculerGrille([c], { ...notesDe(c, [2, 2, 2]), autre: 2, "C1-1": 3 as ValeurNote });
+  const r = juger([c], { ...notesDe(c, [2, 2, 2]), autre: 2, "C1-1": 3 as ValeurNote });
   assert.equal(r.competences[0].criteresNotes, 2);
   assert.equal(r.competences[0].score, 4);
-  const vide = calculerGrille([], {});
+  const vide = juger([], {});
   assert.equal(vide.complet, false);
   assert.equal(vide.decision, null);
 });
@@ -172,7 +180,7 @@ cas("libellés sans tiret cadratin, espace fine avant le deux-points", () => {
     { decision: "NON_VALIDE" as const, aRetravailler: 3 },
     { decision: null, aRetravailler: 0 },
   ]) {
-    const libelle = libelleDecision(r);
+    const libelle = libelleDecision(r, "BLOC");
     assert.ok(!libelle.includes("\u2014"), libelle);
     assert.ok(!/ :/.test(libelle), libelle);
   }
@@ -193,6 +201,7 @@ const source: GrilleSource = {
   certificateurNom: "Certificateur fictif",
   certificateurSiret: null,
   mentionPied: null,
+  bareme: null,
   competences: [
     {
       id: "c2",
@@ -230,13 +239,13 @@ cas("instantané : ordre par position, seuils résolus, échelle copiée, relu �
   console.error = () => {};
   try {
     assert.equal(lireInstantane({ v: 2 }), null);
-    assert.deepEqual(lireAutoEvaluation({ x: 5 }), {});
+    assert.deepEqual(lireAutoEvaluation({ x: 21 }), {});
   } finally {
     console.error = erreur;
   }
   assert.deepEqual(lireAutoEvaluation({ "c1-a": 2 }), { "c1-a": 2 });
   // Le calcul se fait directement sur l'instantané
-  const r = calculerGrille(i.competences, { "c1-a": 2, "c2-a": 2, "c2-b": 1 });
+  const r = juger(i.competences, { "c1-a": 2, "c2-a": 2, "c2-b": 1 });
   assert.equal(r.competences[0].etat, "non_validee");
   assert.equal(r.competences[1].etat, "validee");
 });
@@ -248,6 +257,77 @@ cas("libellé de la certification : RNCP12345, RS, autre, sans code", () => {
   assert.equal(codeCertification({ type: "RNCP", code: null }), null);
   assert.equal(libelleCertification({ type: "RNCP", code: "12345", intitule: "Titre" }), "Titre (RNCP12345)");
   assert.equal(libelleCertification({ type: "AUTRE", code: null, intitule: "Titre" }), "Titre");
+});
+
+// ---------- Barème réglable ----------
+
+const surCinq: Bareme = {
+  echelle: [
+    { valeur: 0, libelle: "Absent" },
+    { valeur: 3, libelle: "Suffisant" },
+    { valeur: 5, libelle: "Maîtrisé" },
+  ],
+  decision: { regle: "NOMBRE", minimum: 2 },
+  objet: "CERTIFICATION",
+};
+
+cas("échelle 0, 3, 5 : maximum, seuil par défaut et notes hors échelle", () => {
+  const c = competence("C1");
+  const r = juger([c], notesDe(c, [5, 3, 0]), { ...surCinq, decision: { regle: "TOUTES" } });
+  assert.equal(r.scoreMax, 15);
+  assert.equal(r.competences[0].seuil, 8);
+  assert.equal(r.competences[0].etat, "validee");
+  assert.equal(juger([c], notesDe(c, [5, 4, 0]), surCinq).criteresNotes, 2);
+});
+
+cas("règle « nombre » : 2 compétences sur 3 suffisent, puis refus dès que 2 sont perdues", () => {
+  const grille = [competence("C1"), competence("C2"), competence("C3")];
+  const bonnes = toutes(5, grille);
+  const r = juger(grille, { ...bonnes, ...notesDe(grille[2], [0, 0, 0]) }, surCinq);
+  assert.equal(r.decision, "VALIDE");
+  assert.equal(r.aRetravailler, 1);
+  assert.equal(libelleDecision(r, "CERTIFICATION"), "Certification VALIDÉE");
+  const perdue = { ...notesDe(grille[0], [0, 0, null]) };
+  assert.equal(juger(grille, perdue, surCinq).decisionPrevue, "INDETERMINEE");
+  assert.equal(juger(grille, { ...perdue, ...notesDe(grille[1], [0, 0, null]) }, surCinq).decisionPrevue, "NON_VALIDE");
+});
+
+cas("règle « total » : la somme décide, même avec une compétence sous son seuil", () => {
+  const grille = [competence("C1"), competence("C2")];
+  const bareme: Bareme = { ...surCinq, decision: { regle: "TOTAL", minimum: 18 }, objet: "EPREUVE" };
+  const notes = { ...notesDe(grille[0], [5, 5, 5]), ...notesDe(grille[1], [3, 0, 0]) };
+  assert.equal(juger(grille, notes, bareme).decision, "VALIDE");
+  const court = juger(grille, { ...notes, ...notesDe(grille[1], [0, 0, 0]) }, bareme);
+  assert.equal(court.decision, "NON_VALIDE");
+  assert.equal(libelleDecision(court, "EPREUVE"), `Épreuve NON VALIDÉE${FINE}: 1 compétence à retravailler`);
+  assert.equal(juger(grille, notesDe(grille[0], [0, 0, 3]), bareme).decisionPrevue, "INDETERMINEE");
+  assert.equal(juger(grille, notesDe(grille[0], [0, 0, 0]), bareme).decisionPrevue, "NON_VALIDE");
+});
+
+cas("barème : règles en phrases, échelles refusées", () => {
+  assert.equal(phraseRegle(BAREME_DEFAUT), "Le bloc est validé quand toutes les compétences le sont.");
+  assert.equal(phraseRegle(surCinq), "La certification est validée quand au moins 2 compétences le sont.");
+  assert.equal(libelleDecisionCourt("NON_VALIDE", "EPREUVE"), "Épreuve non validée");
+  const echelle = (...valeurs: number[]) => ({ ...surCinq, echelle: valeurs.map((valeur) => ({ valeur, libelle: "Niveau" })) });
+  assert.ok(baremeSchema.safeParse(echelle(0, 3, 5)).success);
+  for (const refusee of [echelle(0), echelle(0, 0), echelle(2, 1), echelle(0, 21), echelle(0, 1.5), echelle(0, 1, 2, 3, 4, 5, 6)])
+    assert.ok(!baremeSchema.safeParse(refusee).success);
+});
+
+cas("copie d'avant le barème réglable : règle et mot par défaut, contenu et empreinte inchangés", () => {
+  const { decision: _decision, objet: _objet, ...ancienne } = instantaneDepuisGrille(source, new Date("2026-11-19T09:00:00.000Z"));
+  const lue = lireInstantane(ancienne)!;
+  assert.deepEqual(lue, ancienne);
+  assert.deepEqual(baremeInstantane(lue), BAREME_DEFAUT);
+  const resultat = { scoreTotal: 0, scoreMax: 6, competencesValidees: 0, competencesTotal: 2, decision: "NON_VALIDE" as const };
+  const gele = { passageId: "p1", notes: [], synthese: null, resultat };
+  assert.equal(empreinteContenu({ ...gele, instantane: lue }), empreinteContenu({ ...gele, instantane: ancienne }));
+});
+
+cas("barème de la grille copié dans l'instantané", () => {
+  const i = instantaneDepuisGrille({ ...source, bareme: surCinq });
+  assert.deepEqual(baremeInstantane(lireInstantane(JSON.parse(JSON.stringify(i)))!), surCinq);
+  assert.throws(() => instantaneDepuisGrille({ ...source, bareme: { echelle: [] } }));
 });
 
 // ---------- Empreintes ----------

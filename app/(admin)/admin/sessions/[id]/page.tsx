@@ -8,8 +8,18 @@ import { EntetePage } from "@/components/admin/entete-page";
 import { type EpreuveVue, OngletJury, type PassageVue } from "@/components/admin/qualiopi/jury/onglet-jury";
 import { type CreneauLigne, Emargement } from "@/components/admin/qualiopi/sessions/emargement";
 import { SectionFacturation } from "@/components/admin/qualiopi/sessions/facturation";
+import { alerteSansSalle, versSallesLigne } from "@/components/admin/qualiopi/sessions/reunions-creneau";
 import { MenuSession } from "@/components/admin/qualiopi/sessions/fenetre-session";
-import { heure, heures as ecrireHeures, jourAvecAnnee, jourCourt, jourSemaine, periode, plageHoraire } from "@/components/admin/qualiopi/sessions/format";
+import {
+  heure,
+  heures as ecrireHeures,
+  jourAvecAnnee,
+  jourCourt,
+  jourSemaine,
+  periode,
+  phraseOuverture,
+  plageHoraire,
+} from "@/components/admin/qualiopi/sessions/format";
 import { OngletsSession } from "@/components/admin/qualiopi/sessions/onglets";
 import { SectionDocuments, SectionEvaluations, SectionSatisfaction, SectionSuivi } from "@/components/admin/qualiopi/sessions/sections";
 import { SqueletteSession } from "@/components/admin/qualiopi/sessions/squelettes";
@@ -19,11 +29,12 @@ import { prisma } from "@/lib/db";
 import { adresseSansEnvoi } from "@/lib/email";
 import { facturationSession } from "@/lib/facturation";
 import { partiesParis } from "@/lib/heure-paris";
+import { lireFenetreEmargement } from "@/lib/qualiopi/organisme";
 import { type EpreuveSession, epreuvesDeSession, grillesProposees, juresChoix, type PassageAdmin } from "@/lib/qualiopi/jury/epreuves";
 import { detailSession, formateursChoix, formationsChoix, livesChoix, satisfactionDe } from "@/lib/qualiopi/sessions";
 import { stagiairesSansActivite } from "@/lib/qualiopi/suivi";
 import { exigerAdmin, utilisateurCourant } from "@/lib/session";
-import { typographie } from "@/lib/typographie";
+import { FINE, typographie } from "@/lib/typographie";
 import { premier } from "@/lib/validations/eleves";
 import { LIBELLES_MODALITE, modeleConvention } from "@/lib/validations/qualiopi";
 
@@ -130,7 +141,7 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
   await exigerAdmin();
   await connection();
   const [{ id }, recherche] = await Promise.all([params, searchParams]);
-  const [s, formations, lives, aRelancer, comptes, epreuves, grilles, jures, facturation] = await Promise.all([
+  const [s, formations, lives, aRelancer, comptes, epreuves, grilles, jures, facturation, fenetre] = await Promise.all([
     detailSession(id),
     formationsChoix(),
     livesChoix(),
@@ -140,6 +151,7 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
     grillesProposees(id),
     juresChoix(),
     facturationSession(id),
+    lireFenetreEmargement(),
   ]);
   if (!s) notFound();
   // Choix des formateurs : les comptes FORMATEUR et ADMIN, plus ceux déjà confiés (même s'ils ont perdu ce rôle, pour les retirer)
@@ -193,11 +205,36 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
       plage: plageHoraire(c.debut, c.fin),
       intitule: c.intitule,
       live: c.evenement?.titre ?? null,
-      formateurNom: c.formateurNom,
-      formateurSigneLe: c.formateurSigneLe ? `${jourAvecAnnee(c.formateurSigneLe)} à ${heure(c.formateurSigneLe)}` : null,
+      formateurs: c.signaturesFormateur.map((f) => ({ id: f.id, nom: f.nom, le: `${jourAvecAnnee(f.le)} à ${heure(f.le)}` })),
+      formateursRestants: c.formateursRestants,
+      formateursComplet: c.formateursComplet,
+      ouverture: phraseOuverture(c, fenetre),
+      nonAttendus: c.nonAttendus,
+      absences: c.absences,
       commence: c.debut <= maintenant,
       signatures: c.signatures,
-      valeurs: { jour: p.jour, debut: p.heure, fin: partiesParis(c.fin).heure, intitule: c.intitule ?? "", evenementId: c.evenement?.id ?? "" },
+      animateurs: c.formateurs.map((f) => f.nom),
+      salles: versSallesLigne(c.salles),
+      alertes: [
+        ...c.conflits.map(
+          (x) => `${x.formateur} a un autre créneau au même moment${FINE}: ${typographie(x.session)}, ${jourSemaine(x.debut)}, ${plageHoraire(x.debut, x.fin)}`,
+        ),
+        ...(c.fin > maintenant
+          ? alerteSansSalle(
+              c.salles,
+              s.stagiaires.filter((st) => st.statut !== "ABANDON").map((st) => st.id),
+            )
+          : []),
+      ],
+      valeurs: {
+        jour: p.jour,
+        debut: p.heure,
+        fin: partiesParis(c.fin).heure,
+        intitule: c.intitule ?? "",
+        evenementId: c.evenement?.id ?? "",
+        formateursIds: c.formateurs.map((f) => f.id),
+        salles: c.sallesPropres,
+      },
     };
   });
 
@@ -215,6 +252,7 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
     dureeHeures: s.dureeHeures === null ? "" : String(s.dureeHeures).replace(".", ","),
     formateurNom: s.formateurNom ?? "",
     formateursIds: s.formateurs.map((f) => f.id),
+    referentsIds: s.formateurs.filter((f) => f.referent).map((f) => f.id),
     horaires: s.horaires ?? "",
     lienVisio: s.lienVisio ?? "",
     notes: s.notes ?? "",
@@ -224,7 +262,7 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
   const initial = ONGLETS.find((o) => o === demande) ?? "stagiaires";
   const satisfaction = satisfactionDe(s.stagiaires);
   // Compteur d'Émargement : ce qui attend (créneau commencé que le formateur n'a pas signé), comme Suivi
-  const aSigner = s.creneaux.filter((c) => !c.formateurSigneLe && c.debut <= maintenant).length;
+  const aSigner = s.creneaux.filter((c) => !c.formateursComplet && c.debut <= maintenant).length;
   // Jury : les inscrits (sans les abandons) que chaque épreuve n'a pas encore, et les passages qui attendent un horaire
   const inscritsActifs = s.stagiaires.filter((st) => st.statut !== "ABANDON").map((st) => st.id);
   const vuesEpreuves = epreuves.map((e) => vueEpreuve(e, inscritsActifs, maintenant));
@@ -267,7 +305,9 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
         {s.formateurs.length ? (
           <div className="flex min-w-0 gap-1.5">
             <dt>{s.formateurs.length > 1 ? "Formateurs" : "Formateur"}</dt>
-            <dd className="min-w-0 text-ink-2">{s.formateurs.map((f) => f.nom).join(", ")}</dd>
+            <dd className="min-w-0 text-ink-2">
+              {s.formateurs.map((f) => (f.referent && s.formateurs.length > 1 ? `${f.nom} (référent)` : f.nom)).join(", ")}
+            </dd>
           </div>
         ) : s.formateurNom ? (
           <div className="flex gap-1.5">
@@ -317,6 +357,7 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
                   signatures: Object.fromEntries(Object.entries(st.signatures).map(([c, d]) => [c, heure(d)])),
                 }))}
                 lives={lives.map((l) => ({ id: l.id, libelle: `${jourAvecAnnee(l.debut)} · ${l.titre}` }))}
+                formateurs={s.formateurs}
                 formateurParDefaut={s.formateurNom ?? ""}
                 jourParDefaut={partiesParis(s.debut > maintenant ? s.debut : maintenant).jour}
               />

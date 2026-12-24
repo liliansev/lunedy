@@ -19,7 +19,7 @@ import { dateParis, partiesParis } from "../lib/heure-paris";
 import { modelesQuestionnaires } from "../lib/qualiopi/modeles";
 import { calculerGrille, type ValeurNote } from "../lib/qualiopi/jury/calcul";
 import { empreinteContenu, empreinteSignatureJury } from "../lib/qualiopi/jury/empreintes";
-import { instantaneDepuisGrille, SELECTION_GRILLE_SOURCE } from "../lib/qualiopi/jury/instantane";
+import { baremeInstantane, instantaneDepuisGrille, SELECTION_GRILLE_SOURCE } from "../lib/qualiopi/jury/instantane";
 import type { QuestionQuestionnaire } from "../lib/validations/qualiopi";
 
 config({ path: ".env.local", override: true });
@@ -54,16 +54,20 @@ function trace(n: number) {
   const b = 90 + (n % 3) * 15;
   return `M ${a} ${b} C ${a + 40} 40 ${a + 90} 160 ${a + 140} ${b} S ${a + 230} 50 ${a + 300} ${b + 10} M ${a + 60} ${b + 30} L ${a + 260} ${b + 22}`;
 }
+// Signature d'un formateur (même empreinte que `empreinteFormateur`, lib/qualiopi/emargement.ts)
+function signatureFormateur(creneauId: string, userId: string, nomSigne: string, signeLe: Date) {
+  const t = trace(99);
+  const ip = "192.0.2.99";
+  const ua = "Mozilla/5.0 (démonstration)";
+  const e = createHash("sha256").update(["formateur", creneauId, userId, nomSigne, t, signeLe.toISOString(), ip, ua, ""].join("|")).digest("hex");
+  return { creneauId, userId, nomSigne, trace: t, signeLe, ip, userAgent: ua, empreinte: e };
+}
 const empreinte = (creneauId: string, inscriptionId: string, t: string, signeLe: Date, ip: string, ua: string) =>
   createHash("sha256").update([creneauId, inscriptionId, t, signeLe.toISOString(), ip, ua].join("|")).digest("hex");
 
 // Réponses fictives cohérentes avec les questions (meilleures à la sortie qu'à l'entrée)
 const TEXTES: Record<string, string[]> = {
-  objectifs: [
-    "Mieux accueillir les nouveaux dans mon équipe.",
-    "Gagner du temps sur la saisie entre nos outils.",
-    "Savoir transmettre mon métier.",
-  ],
+  objectifs: ["Mieux accueillir les nouveaux dans mon équipe.", "Gagner du temps sur la saisie entre nos outils.", "Savoir transmettre mon métier."],
   contexte: [
     "Assistante de direction dans un cabinet de 12 personnes.",
     "Gérant d’une petite agence de communication.",
@@ -173,20 +177,12 @@ const COMPETENCES_DEMO: { code: string; intitule: string; criteres: [string, str
   {
     code: "C3",
     intitule: "Animer une séquence devant un groupe",
-    criteres: [
-      "Les consignes sont comprises du premier coup.",
-      "Chaque participant prend part aux échanges.",
-      "Le temps prévu est respecté.",
-    ],
+    criteres: ["Les consignes sont comprises du premier coup.", "Chaque participant prend part aux échanges.", "Le temps prévu est respecté."],
   },
   {
     code: "C4",
     intitule: "Évaluer les acquis",
-    criteres: [
-      "Les critères d’évaluation sont annoncés.",
-      "Chaque objectif est vérifié par un exercice.",
-      "Un retour utile est donné à chaque participant.",
-    ],
+    criteres: ["Les critères d’évaluation sont annoncés.", "Chaque objectif est vérifié par un exercice.", "Un retour utile est donné à chaque participant."],
   },
   {
     code: "C5",
@@ -261,8 +257,7 @@ const OBSERVATIONS_DEMO: Partial<Record<Scenario, Record<string, string>>> = {
   },
 };
 const SYNTHESES_DEMO: Partial<Record<Scenario, string>> = {
-  valide_signe:
-    "Séquence claire et bien rythmée. Bonne maîtrise de l’animation et de l’évaluation ; le bilan mérite d’être approfondi.",
+  valide_signe: "Séquence claire et bien rythmée. Bonne maîtrise de l’animation et de l’évaluation ; le bilan mérite d’être approfondi.",
   non_valide:
     "Besoin pertinent et animation vivante. La conception du déroulé et l’évaluation des acquis manquent de méthode : à retravailler avant une nouvelle présentation.",
 };
@@ -403,7 +398,7 @@ async function main() {
       horaires: HORAIRES,
       dureeHeures: 14,
       formateurNom: "Lucie Morel",
-      formateurs: { connect: { id: formatrice.id } },
+      formateurs: { create: { userId: formatrice.id, droit: "REFERENT" } },
     },
   });
   for (const { user, i } of stagiaires.slice(0, 5)) {
@@ -444,25 +439,16 @@ async function main() {
       lienVisio: LIEN_VISIO,
       dureeHeures: 14,
       formateurNom: "Lucie Morel",
-      formateurs: { connect: { id: formatrice.id } },
+      formateurs: { create: { userId: formatrice.id, droit: "REFERENT" } },
     },
   });
   const creneauxT = [];
   for (const [k, j] of [8, 22].entries()) {
-    creneauxT.push(
-      await prisma.creneauEmargement.create({
-        data: {
-          sessionId: sessionT.id,
-          debut: jour(debutT, j, 14),
-          fin: jour(debutT, j, 16),
-          intitule: `Classe virtuelle ${k + 1}`,
-          formateurNom: "Lucie Morel",
-          formateurTrace: trace(99),
-          formateurSigneLe: jour(debutT, j, 16, 5),
-          formateurSigneParId: formatrice.id,
-        },
-      }),
-    );
+    const creneau = await prisma.creneauEmargement.create({
+      data: { sessionId: sessionT.id, debut: jour(debutT, j, 14), fin: jour(debutT, j, 16), intitule: `Classe virtuelle ${k + 1}` },
+    });
+    await prisma.signatureFormateurCreneau.create({ data: signatureFormateur(creneau.id, formatrice.id, "Lucie Morel", jour(debutT, j, 16, 5)) });
+    creneauxT.push(creneau);
   }
   const statuts: StatutInscription[] = ["TERMINEE", "ABANDON", "TERMINEE", "TERMINEE", "TERMINEE", "TERMINEE", "TERMINEE", "TERMINEE"];
   for (const { user, i } of stagiaires) {
@@ -534,7 +520,12 @@ async function main() {
     }
     for (const c of creneauxT) {
       if (abandon && c === creneauxT[1]) continue;
-      if (i === 5 && c === creneauxT[0]) continue; // une absence
+      if (i === 5 && c === creneauxT[0]) {
+        await prisma.absenceCreneau.create({
+          data: { creneauId: c.id, inscriptionId: ins.id, justifiee: true, motif: "Arrêt de travail transmis", noteParId: formatrice.id, noteLe: c.fin },
+        });
+        continue;
+      }
       const signeLe = new Date(c.debut.getTime() + entre(2, 20) * 60_000);
       const t = trace(i);
       const ua = "Mozilla/5.0 (démonstration)";
@@ -560,7 +551,7 @@ async function main() {
       lienVisio: LIEN_VISIO,
       dureeHeures: 14,
       formateurNom: "Lucie Morel",
-      formateurs: { connect: { id: formatrice.id } },
+      formateurs: { create: { userId: formatrice.id, droit: "REFERENT" } },
     },
   });
   const maintenant = new Date();
@@ -570,11 +561,10 @@ async function main() {
       debut: new Date(maintenant.getTime() - 30 * 60_000),
       fin: new Date(maintenant.getTime() + 90 * 60_000),
       intitule: "Classe virtuelle 1",
-      formateurNom: "Lucie Morel",
     },
   });
   await prisma.creneauEmargement.create({
-    data: { sessionId: sessionC.id, debut: jour(debutC, 17, 14), fin: jour(debutC, 17, 16), intitule: "Classe virtuelle 2", formateurNom: "Lucie Morel" },
+    data: { sessionId: sessionC.id, debut: jour(debutC, 17, 14), fin: jour(debutC, 17, 16), intitule: "Classe virtuelle 2" },
   });
   const eleve = await prisma.user.findUnique({ where: { email: "eleve@demo.invalid" }, select: { id: true } });
   if (eleve) {
@@ -836,7 +826,7 @@ async function semerJury(o: { sessionOctobreId: string; sessionEnCoursId: string
     // Gel : le premier juré signe 10 minutes après la fin du passage ; le second 3 minutes après (grille validée)
     const gele = scenario === "valide_signe" || scenario === "non_valide";
     const figeLe = gele && debut ? minutes(debut, 40) : null;
-    const calcul = calculerGrille(instantane.competences, notes);
+    const calcul = calculerGrille(instantane.competences, notes, baremeInstantane(instantane));
     const resultat =
       gele && calcul.decision
         ? {
@@ -874,7 +864,14 @@ async function semerJury(o: { sessionOctobreId: string; sessionEnCoursId: string
         statut: figeLe ? "PASSE" : statut,
         reporteDepuis,
         invitationEnvoyeeLe: debut && scenario !== "reporte" ? aParis(-14, "10:00") : null,
-        livrableRecuLe: scenario === "valide_signe" ? aParis(-8, "17:30") : scenario === "non_valide" ? aParis(-7, "12:00") : scenario === "en_cours" ? aParis(-1, "09:00") : null,
+        livrableRecuLe:
+          scenario === "valide_signe"
+            ? aParis(-8, "17:30")
+            : scenario === "non_valide"
+              ? aParis(-7, "12:00")
+              : scenario === "en_cours"
+                ? aParis(-1, "09:00")
+                : null,
         synthese,
         syntheseVersion: synthese ? 1 : 0,
         autoEvaluation: Object.keys(autoEvaluation).length ? autoEvaluation : undefined,
@@ -897,7 +894,9 @@ async function semerJury(o: { sessionOctobreId: string; sessionEnCoursId: string
             return {
               userId: j.id,
               createdAt: minutes(aParis(-20, "10:00"), n),
-              ...(signe ? { nomSigne: j.name, trace: signe.trace, ip: signe.ip, userAgent: signe.userAgent, empreinte: signe.empreinte, signeLe: signe.signeLe } : {}),
+              ...(signe
+                ? { nomSigne: j.name, trace: signe.trace, ip: signe.ip, userAgent: signe.userAgent, empreinte: signe.empreinte, signeLe: signe.signeLe }
+                : {}),
             };
           }),
         },
