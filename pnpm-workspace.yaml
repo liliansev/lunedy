@@ -1,0 +1,16 @@
+onlyBuiltDependencies:
+  - sharp
+  - esbuild
+  - prisma
+  - '@prisma/engines'
+ignoredBuiltDependencies:
+  - unrs-resolver
+# Failles corrigées par substitution (20/11/2026) : Prisma fige effect en 3.20.0 (GHSA-7589-6fvf-x4pw, corrigé en 3.22.1)
+# et shadcn (ts-morph) comme ESLint (typescript-estree) tirent minimatch 10 (GHSA-g3hv-75wg-m249, corrigé en 11.0.1 ;
+# minimatch 3 n'est pas touché). À retirer quand Prisma, shadcn et typescript-eslint auront suivi.
+overrides:
+  '@prisma/config>effect': 3.22.5
+  'minimatch@>=7.0.0 <11.0.1': ^11.0.1
+  # Failles de décembre 2026 (contrôle du 22/12/2026), toutes dans des outils ou des chemins que l'application n'emprunte
+  # pas : mysql2 est tiré par prisma (nous sommes sur PostgreSQL), les autres suivent leur correctif compatible.
+  'mysql2@<3.25.0': ^3.25.0

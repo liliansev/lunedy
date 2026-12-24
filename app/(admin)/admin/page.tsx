@@ -1,0 +1,567 @@
+import {
+  ArrowRight,
+  CalendarClock,
+  ChevronRight,
+  CircleCheck,
+  Lightbulb,
+  type LucideIcon,
+  MailWarning,
+  MessageSquare,
+  MessageSquareWarning,
+  Radio,
+  Search,
+  ShoppingBag,
+  UserPlus,
+  Workflow,
+  Wrench,
+} from "lucide-react";
+import type { Metadata } from "next";
+import Form from "next/form";
+import Link from "next/link";
+import { connection } from "next/server";
+import { cache, type ReactNode, Suspense } from "react";
+import { buttonVariants, Input } from "@/components/admin/controles";
+import { EntetePage } from "@/components/admin/entete-page";
+import { CourbeActiviteDifferee } from "@/components/admin/statistiques/courbe-activite-differee";
+import { GRILLE_INDICATEURS, Tuile } from "@/components/admin/statistiques/tuile-indicateur";
+import { Etat } from "@/components/etat";
+import { EtatVide } from "@/components/etat-vide";
+import { GroupeTags } from "@/components/tag";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Card } from "@/components/ui/card";
+import { Meter, MeterIndicator, MeterTrack } from "@/components/ui/meter";
+import { Skeleton } from "@/components/ui/skeleton";
+import { type Arrivee, aTraiter, derniersInscrits, type OffreEnVente, offresEnVente, type ProchainLive, prochainLive } from "@/lib/accueil-admin";
+import { ilYa } from "@/lib/date-relative";
+import { initiales, teinteAvatar } from "@/lib/initiales";
+import { lireFonctions } from "@/lib/fonctions";
+import { exigerAdmin } from "@/lib/session";
+import { activiteQuotidienne, indicateurs, type JourActivite } from "@/lib/statistiques";
+import { dateInsecable, formaterNombre, INSECABLE } from "@/lib/typographie";
+import { cn } from "@/lib/utils";
+import { adresseEleves } from "@/lib/validations/eleves";
+
+export const metadata: Metadata = { title: "Accueil" };
+
+// Accueil de l'administration. Avant, /admin ouvrait la liste des élèves, passée à /admin/eleves (proxy.ts y renvoie
+// les anciennes adresses de la liste). L'ordre suit ce qu'on vient y chercher : d'abord ce qui attend une action, avec
+// le live en cours ou le prochain à côté ; puis la semaine en quatre chiffres et la courbe des 30 derniers jours (le
+// détail reste dans Statistiques) ; enfin les offres en vente et les derniers inscrits. Pas de chiffre d'affaires : le
+// LMS ne garde pas les montants payés. Chaque bloc arrive seul (Suspense) : un bloc lent ne retient pas les autres.
+
+const FUSEAU = "Europe/Paris";
+const JOUR_DU_JOUR = new Intl.DateTimeFormat("fr-FR", { timeZone: FUSEAU, weekday: "long", day: "numeric", month: "long" });
+const JOUR_LIVE = new Intl.DateTimeFormat("fr-FR", { timeZone: FUSEAU, weekday: "long", day: "numeric", month: "long" });
+const HEURE = new Intl.DateTimeFormat("fr-FR", { timeZone: FUSEAU, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const JOUR_COURT = new Intl.DateTimeFormat("fr-FR", { timeZone: FUSEAU, day: "numeric", month: "short" });
+const majuscule = (texte: string) => texte.charAt(0).toUpperCase() + texte.slice(1);
+
+// Cartes de l'accueil : filet seul (pas d'ombre dans l'admin), coins de 18 px comme les listes.
+const CARTE = "gap-0 py-0 dark:border-line-strong";
+// Ligne cliquable d'une liste de carte : toute la ligne est le lien (lien étendu), survol au fond. Au clavier, l'anneau
+// se dessine sur la ligne entière (le `::after` étiré), rentré de 2 px : le fond de survol seul (1,1:1) ne disait pas où est le focus.
+const LIGNE =
+  "relative flex min-w-0 items-center gap-3 border-t border-line px-carte py-3 transition-colors duration-150 ease-fil hover:bg-hover has-[a:focus-visible]:bg-hover";
+const LIEN_ETENDU =
+  "outline-none after:absolute after:inset-0 focus-clavier:after:rounded-sm focus-clavier:after:outline-2 focus-clavier:after:-outline-offset-2 focus-clavier:after:outline-(color:--anneau)";
+
+export default async function PageAccueilAdmin() {
+  const { lives } = await lireFonctions();
+  return (
+    <main className="grid mx-auto w-full max-w-page-fiche content-start gap-5 px-4 py-contenu sm:px-5">
+      <div className="grid items-center gap-3 @min-[660px]:grid-cols-[1fr_21rem]">
+        <EntetePage
+          titre="Accueil"
+          className="@max-[660px]:[&>div>div]:flex @max-[660px]:[&>div>div]:items-center @max-[660px]:[&>div>div]:justify-between"
+          description={
+            <Suspense fallback={<span className="invisible">Aujourd’hui</span>}>
+              <DateDuJour />
+            </Suspense>
+          }
+        />
+        <Form action="/admin/eleves" role="search" aria-label="Élèves" className="relative">
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3" strokeWidth={1.75} aria-hidden="true" />
+          <Input
+            name="q"
+            type="search"
+            maxLength={120}
+            autoComplete="off"
+            aria-label="Nom ou e-mail de l’élève"
+            placeholder="Trouver un élève"
+            className="h-11 pr-12 pl-10"
+          />
+          <button
+            type="submit"
+            className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "absolute top-0 right-0 size-11")}
+            aria-label="Rechercher dans les élèves"
+          >
+            <ArrowRight strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        </Form>
+      </div>
+
+      <div className="grid items-start gap-4 @min-[840px]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] @min-[840px]:gap-5">
+        <Suspense fallback={<SqueletteCarte titre="À traiter" lignes={4} />}>
+          <BlocATraiter />
+        </Suspense>
+        <div className="grid min-w-0 gap-4">
+          <Suspense fallback={<SqueletteCarte titre="Suivi des accès" lignes={1} />}>
+            <BlocAcces />
+          </Suspense>
+          {lives ? (
+            <Suspense fallback={<SqueletteCarte titre="Prochain live" lignes={2} />}>
+              <BlocLive />
+            </Suspense>
+          ) : null}
+        </div>
+      </div>
+
+      <Suspense fallback={<SqueletteSemaine />}>
+        <BlocSemaine />
+      </Suspense>
+
+      <div className="grid items-start gap-6 @min-[960px]:grid-cols-2">
+        <Suspense fallback={<SqueletteCarte titre="Offres en vente" lignes={2} />}>
+          <BlocOffres />
+        </Suspense>
+        <Suspense fallback={<SqueletteCarte titre="Derniers inscrits" lignes={4} />}>
+          <BlocInscrits />
+        </Suspense>
+      </div>
+    </main>
+  );
+}
+
+async function DateDuJour() {
+  await connection();
+  return <>{majuscule(dateInsecable(JOUR_DU_JOUR.format(new Date())))}</>;
+}
+
+// En-tête d'une carte : son titre, et à droite le lien vers la page complète. 20 px au-dessus, 16 dessous : le titre
+// se lit au milieu de sa bande, au-dessus du filet de la première ligne (il tombait à 32 px du haut pour 12 du filet,
+// 2026-12-16).
+function EnteteCarte({ id, titre, lien, children }: { id: string; titre: string; lien?: { href: string; libelle: string }; children?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-carte pt-5 pb-4">
+      <div className="grid min-w-0 gap-1">
+        <h2 id={id} className="titre-carte">
+          {titre}
+        </h2>
+        {children}
+      </div>
+      {lien ? (
+        <Link
+          href={lien.href}
+          className="cible-tactile texte-meta relative inline-flex items-center gap-1 rounded-sm text-ink-2 transition-colors hover:text-ink"
+        >
+          {lien.libelle}
+          <ChevronRight className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+        </Link>
+      ) : null}
+    </div>
+  );
+}
+
+// ---------- À traiter ----------
+
+type Tache = { cle: string; Icone: LucideIcon; libelle: string; nombre: number; detail?: string; href: string };
+
+// Les deux cartes partagent une seule lecture pendant le rendu de la requête.
+const lireSuivi = cache(async () => {
+  await exigerAdmin();
+  await connection();
+  return aTraiter();
+});
+
+async function BlocATraiter() {
+  const t = await lireSuivi();
+  const maintenant = new Date();
+  const s = (n: number, mot: string, motPluriel = `${mot}s`) => (n > 1 ? motPluriel : mot);
+  // Du plus urgent (un élève attend une réponse) au plus rare ; seules les lignes qui comptent quelque chose s'affichent.
+  const taches: Tache[] = [
+    {
+      cle: "questions",
+      Icone: MessageSquare,
+      libelle: `${s(t.questions.nombre, "Question")} sans réponse`,
+      nombre: t.questions.nombre,
+      detail: t.questions.depuis ? `La plus ancienne ${ilYa(t.questions.depuis, maintenant)}` : undefined,
+      href: "/admin/commentaires",
+    },
+    {
+      cle: "livrables",
+      Icone: Wrench,
+      libelle: `${s(t.livrables.nombre, "Livrable")} à corriger`,
+      nombre: t.livrables.nombre,
+      detail: t.livrables.depuis ? `Le plus ancien ${ilYa(t.livrables.depuis, maintenant)}` : undefined,
+      href: "/admin/ateliers",
+    },
+    {
+      cle: "reclamations",
+      Icone: MessageSquareWarning,
+      libelle: `${s(t.reclamations, "Réclamation")} à traiter`,
+      nombre: t.reclamations,
+      href: "/admin/reclamations",
+    },
+    {
+      cle: "automatisations",
+      Icone: Workflow,
+      libelle: `${s(t.automatisations.nombre, "Automatisation")} en échec`,
+      nombre: t.automatisations.nombre,
+      detail: `${formaterNombre(t.automatisations.membres)} ${s(t.automatisations.membres, "membre")} ${s(t.automatisations.membres, "abandonné")} ces 30${INSECABLE}derniers jours`,
+      href: "/admin/automatisations",
+    },
+    {
+      cle: "sujets",
+      Icone: Lightbulb,
+      libelle: `${s(t.sujets, "Sujet")} de vidéo ${s(t.sujets, "proposé")}`,
+      nombre: t.sujets,
+      href: "/admin/sujets",
+    },
+  ].filter((x) => x.nombre > 0);
+
+  return (
+    <Card variant="cadre" role="region" aria-labelledby="titre-a-traiter" className={CARTE}>
+      <EnteteCarte id="titre-a-traiter" titre="À traiter" />
+      {taches.length ? (
+        <ul className="grid">
+          {taches.map(({ cle, Icone, libelle, nombre, detail, href }) => (
+            <li key={cle} className={cn(LIGNE, "min-h-14 gap-2.5 @min-[840px]:min-h-[78px]")}>
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-surface-2 text-ink-2">
+                <Icone className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              </span>
+              <div className="grid min-w-0 flex-1 gap-0.5">
+                <Link href={href} className={cn("min-w-0 text-sm font-medium text-ink", LIEN_ETENDU)}>
+                  {libelle}
+                </Link>
+                {detail ? <p className="texte-meta text-ink-3">{detail}</p> : null}
+              </div>
+              <span className="donnee min-w-7 rounded-md bg-marque-voile px-2 py-1 text-center text-sm font-semibold text-marque-texte">{formaterNombre(nombre)}</span>
+              <ChevronRight className="size-4 flex-none text-ink-3" strokeWidth={1.75} aria-hidden="true" />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="border-t border-line">
+          <EtatVide Icone={CircleCheck} titre="Aucune demande en attente" className="py-8">
+            Questions et livrables sont à jour
+          </EtatVide>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+// Suivre les accès ne requiert pas forcément une intervention. Chaque compteur ouvre sa liste filtrée.
+async function BlocAcces() {
+  const { aRelancer, expirentBientot } = await lireSuivi();
+  const suivis = [
+    { filtre: "invitations", nombre: aRelancer, libelle: "À relancer", detail: "Jamais connectés", Icone: MailWarning },
+    { filtre: "bientot", nombre: expirentBientot, libelle: "Fin d’accès", detail: "Sous 30 jours", Icone: CalendarClock },
+  ] as const;
+  return (
+    <Card variant="cadre" role="region" aria-labelledby="titre-acces" className={CARTE}>
+      <EnteteCarte id="titre-acces" titre="Suivi des accès" lien={{ href: adresseEleves({}), libelle: "Élèves" }} />
+      <ul className="grid grid-cols-2 divide-x divide-line border-t border-line">
+        {suivis.map(({ filtre, nombre, libelle, detail, Icone }) => (
+          <li key={filtre}>
+            <Link href={adresseEleves({ filtre })} className="anneau-dedans group grid h-full content-start gap-1 py-3 pr-3 pl-carte hover:bg-hover @min-[560px]:pr-carte">
+              <span className="flex items-center gap-2 text-sm font-medium">
+                <Icone className="size-4 shrink-0 text-ink-3" strokeWidth={1.75} aria-hidden="true" />
+                {libelle}
+              </span>
+              <span className="flex items-center justify-between">
+                <span className="chiffre-cle">{formaterNombre(nombre)}</span>
+                <ChevronRight className="size-4 text-ink-3 group-hover:text-accent-text" strokeWidth={1.75} aria-hidden="true" />
+              </span>
+              <span className="texte-meta text-ink-3">{detail}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+// ---------- Prochain live ----------
+
+async function BlocLive() {
+  await exigerAdmin();
+  await connection();
+  const maintenant = new Date();
+  const live = await prochainLive(maintenant);
+  return (
+    <Card variant="cadre" role="region" aria-labelledby="titre-live" className={CARTE}>
+      <EnteteCarte id="titre-live" titre={live?.enDirect ? "En direct" : "Prochain live"} lien={{ href: "/admin/evenements", libelle: "Lives" }} />
+      {live ? (
+        <ContenuLive live={live} maintenant={maintenant} />
+      ) : (
+        <div className="border-t border-line">
+          <EtatVide Icone={Radio} titre="Aucun live prévu" className="py-8">
+            Programmez-le depuis la page Lives
+          </EtatVide>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+function ContenuLive({ live, maintenant }: { live: ProchainLive; maintenant: Date }) {
+  const jour = JOUR_LIVE.format(live.debut);
+  const memeJour = jour === JOUR_LIVE.format(maintenant);
+  return (
+    <div className="grid gap-3 border-t border-line px-carte py-4">
+      <div className="grid gap-1">
+        <p className="text-[0.9375rem] font-semibold text-pretty text-ink">{live.titre}</p>
+        <p className="texte-meta text-ink-2">
+          {live.enDirect ? (
+            <Etat ton="direct">{`Jusqu’à ${HEURE.format(live.fin)}`}</Etat>
+          ) : (
+            <>
+              {memeJour ? "Aujourd’hui" : majuscule(dateInsecable(jour))} à <span className="donnee">{HEURE.format(live.debut)}</span>
+            </>
+          )}
+        </p>
+      </div>
+      <dl className="grid gap-2 text-sm">
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <dt className="text-ink-3">Public</dt>
+          <dd className="min-w-0">
+            {live.tags.length ? <GroupeTags tags={live.tags} /> : <span className="text-ink-2">Accès aux lives</span>}
+          </dd>
+        </div>
+        <div className="flex items-center justify-between gap-3">
+          <dt className="text-ink-3">Rappels demandés</dt>
+          <dd className="donnee text-ink-2">{formaterNombre(live.rappels)}</dd>
+        </div>
+        {!live.lienMeet ? (
+          <div className="flex items-center justify-between gap-3">
+            <dt className="text-ink-3">Lien de la visio</dt>
+            <dd>
+              <Etat ton="attention">À ajouter</Etat>
+            </dd>
+          </div>
+        ) : null}
+      </dl>
+    </div>
+  );
+}
+
+// ---------- La semaine ----------
+
+async function BlocSemaine() {
+  await exigerAdmin();
+  await connection();
+  const [kpis, activite] = await Promise.all([indicateurs(), activiteQuotidienne(30)]);
+  const jours = activite.jours;
+  const total = jours.reduce((n, j) => n + j.actifs, 0);
+  const pic: JourActivite | null = total ? jours.reduce((a, b) => (b.actifs > a.actifs ? b : a), jours[0]) : null;
+  const moyenne = (total / Math.max(1, jours.length)).toLocaleString("fr-FR", { maximumFractionDigits: 1 });
+  return (
+    <>
+      {/* Mêmes tuiles que la page Statistiques ; la base de comparaison est dite une fois, au-dessus. */}
+      <section aria-labelledby="titre-semaine" className="grid gap-2">
+        <h2 id="titre-semaine" className="texte-meta text-ink-3">
+          7 derniers jours, comparés aux 7{INSECABLE}jours d’avant
+        </h2>
+        <Card className={cn(GRILLE_INDICATEURS, "gap-px bg-line py-0 dark:border-line-strong")}>
+          {kpis.map((k) => (
+            <Tuile key={k.cle} k={k} />
+          ))}
+        </Card>
+      </section>
+
+      <Card variant="cadre" role="region" aria-labelledby="titre-activite" className={CARTE}>
+        <EnteteCarte id="titre-activite" titre="Élèves actifs par jour" lien={{ href: "/admin/statistiques", libelle: "Statistiques" }}>
+          <p className="texte-meta text-ink-3">
+            {pic ? (
+              <>
+                {/* Moyenne à virgule en Inter à chiffres tabulaires (la virgule de JetBrains Mono se détache) */}
+                <span className="font-medium text-ink-2 tabular-nums">{moyenne}</span> par jour sur {jours.length < 30 ? `${jours.length}${INSECABLE}jours` : `30${INSECABLE}jours`},{" "}
+              </>
+            ) : (
+              "Aucune leçon ouverte, "
+            )}
+            <span className="donnee text-ink-2">{formaterNombre(activite.aujourdhui)}</span> aujourd’hui
+          </p>
+        </EnteteCarte>
+        <div className="px-carte pb-carte">
+          <CourbeActiviteDifferee donnees={jours} pic={pic} moyenne={pic ? total / jours.length : null} />
+        </div>
+      </Card>
+    </>
+  );
+}
+
+// ---------- Offres en vente ----------
+
+async function BlocOffres() {
+  await exigerAdmin();
+  await connection();
+  const maintenant = new Date();
+  const offres = await offresEnVente(maintenant);
+  return (
+    <Card variant="cadre" role="region" aria-labelledby="titre-offres" className={CARTE}>
+      <EnteteCarte id="titre-offres" titre="Offres en vente" lien={{ href: "/admin/offres", libelle: "Offres" }} />
+      {offres.length ? (
+        <ul className="grid">
+          {offres.slice(0, 5).map((o) => (
+            <LigneOffre key={o.id} offre={o} />
+          ))}
+        </ul>
+      ) : (
+        <div className="border-t border-line">
+          <EtatVide Icone={ShoppingBag} titre="Aucune offre en vente" className="py-8">
+            Une offre se vend dès sa première formule
+          </EtatVide>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+function LigneOffre({ offre }: { offre: OffreEnVente }) {
+  const { ventes } = offre;
+  // L'état de la vente en un point et un mot, comme la liste des offres : complet, inscriptions closes, lien éteint chez
+  // le prestataire, vitrine pas publiée, sinon ouvert (avec la date de fin s'il y en a une).
+  const etat = !ventes.ouvertes ? (
+    <Etat ton="neutre">{ventes.raison === "complet" ? "Complet" : "Inscriptions closes"}</Etat>
+  ) : offre.eteintes ? (
+    <Etat ton="attention">Lien éteint</Etat>
+  ) : !offre.publiee ? (
+    <Etat ton="creux">Vitrine non publiée</Etat>
+  ) : (
+    <span className="flex flex-wrap items-center gap-x-2">
+      <Etat ton="succes">Ouvert</Etat>
+      {/* La date passe sous le mot quand la ligne est étroite (téléphone) */}
+      {ventes.fin ? <span className="texte-meta text-ink-3">{`jusqu’au ${dateInsecable(JOUR_COURT.format(ventes.fin))}`}</span> : null}
+    </span>
+  );
+  const jauge = ventes.placesMax ? Math.min(100, Math.round((ventes.inscrits / ventes.placesMax) * 100)) : null;
+  return (
+    <li className={LIGNE}>
+      <div className="grid min-w-0 flex-1 gap-1">
+        <Link href={`/admin/offres/${offre.id}`} className={cn("min-w-0 truncate text-sm font-medium text-ink", LIEN_ETENDU)}>
+          {offre.nom}
+        </Link>
+        {etat}
+      </div>
+      {/* Inscrits, sur les places quand elles sont comptées, avec la jauge de ce qui est pris */}
+      <div className="grid flex-none justify-items-end gap-1.5">
+        <p className="texte-meta whitespace-nowrap text-ink-3">
+          <span className="donnee text-ink-2">{formaterNombre(ventes.inscrits)}</span>
+          {ventes.placesMax ? (
+            <>
+              {" "}
+              sur <span className="donnee text-ink-2">{formaterNombre(ventes.placesMax)}</span> places
+            </>
+          ) : (
+            ` ${ventes.inscrits > 1 ? "inscrits" : "inscrit"}`
+          )}
+        </p>
+        {jauge !== null ? (
+          <Meter value={jauge} aria-hidden="true" className="w-24">
+            <MeterTrack>
+              <MeterIndicator />
+            </MeterTrack>
+          </Meter>
+        ) : null}
+      </div>
+      <ChevronRight className="size-4 flex-none self-center text-ink-3" strokeWidth={1.75} aria-hidden="true" />
+    </li>
+  );
+}
+
+// ---------- Derniers inscrits ----------
+
+async function BlocInscrits() {
+  await exigerAdmin();
+  await connection();
+  const maintenant = new Date();
+  const arrivees = await derniersInscrits(6);
+  return (
+    <Card variant="cadre" role="region" aria-labelledby="titre-inscrits" className={CARTE}>
+      <EnteteCarte id="titre-inscrits" titre="Derniers inscrits" lien={{ href: "/admin/eleves", libelle: "Élèves" }} />
+      {arrivees.length ? (
+        <ul className="grid">
+          {arrivees.map((a) => (
+            <LigneArrivee key={a.cle} arrivee={a} maintenant={maintenant} />
+          ))}
+        </ul>
+      ) : (
+        <div className="border-t border-line">
+          <EtatVide Icone={UserPlus} titre="Personne pour l’instant" className="py-8">
+            Les achats et les invitations arrivent ici
+          </EtatVide>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+function LigneArrivee({ arrivee, maintenant }: { arrivee: Arrivee; maintenant: Date }) {
+  // Ce qui l'a fait entrer : l'offre achetée, sinon les groupes d'accès donnés
+  const quoi = arrivee.offre ?? arrivee.tags.map((t) => t.nom).join(", ");
+  return (
+    <li className={LIGNE}>
+      <Avatar aria-hidden="true" className="size-[30px]">
+        <AvatarFallback className={cn("text-[0.71875rem]", teinteAvatar(arrivee.eleve.nom))}>{initiales(arrivee.eleve.nom)}</AvatarFallback>
+      </Avatar>
+      <div className="grid min-w-0 flex-1 gap-0.5">
+        <Link href={`/admin/eleves/${arrivee.eleve.id}`} className={cn("min-w-0 truncate text-sm font-medium text-ink", LIEN_ETENDU)}>
+          {arrivee.eleve.nom}
+        </Link>
+        <p className="texte-meta min-w-0 truncate text-ink-3">
+          {arrivee.origine === "ACHAT" ? "A acheté" : "Accès donné"} : {quoi}
+        </p>
+      </div>
+      <span className="texte-meta whitespace-nowrap text-ink-3">{ilYa(arrivee.le, maintenant)}</span>
+    </li>
+  );
+}
+
+// ---------- Squelettes ----------
+
+function SqueletteCarte({ titre, lignes }: { titre: string; lignes: number }) {
+  return (
+    <Card variant="cadre" className={CARTE} aria-busy="true">
+      <div className="px-carte pt-5 pb-4">
+        <p className="titre-carte">{titre}</p>
+      </div>
+      {Array.from({ length: lignes }, (_, i) => (
+        <div key={i} className="flex items-center gap-3 border-t border-line px-carte py-3">
+          <Skeleton className="size-4 rounded-sm" />
+          <div className="grid flex-1 gap-1.5">
+            <Skeleton className="h-3.5 w-44 max-w-full" />
+            <Skeleton className="h-3 w-28 max-w-full" />
+          </div>
+        </div>
+      ))}
+    </Card>
+  );
+}
+
+function SqueletteSemaine() {
+  return (
+    <>
+      <p className="sr-only" role="status">
+        Chargement de l’activité…
+      </p>
+      <Skeleton className="-mb-4 h-3.5 w-64 max-w-full" />
+      <Card className={cn(GRILLE_INDICATEURS, "gap-px bg-line py-0 dark:border-line-strong")} aria-busy="true">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="grid gap-2 bg-surface p-4 @min-[600px]:p-6">
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="mt-2 h-8 w-16" />
+            <Skeleton className="h-3 w-10" />
+            <Skeleton className="mt-2 h-3 w-36" />
+          </div>
+        ))}
+      </Card>
+      <Card variant="cadre" className={cn(CARTE, "gap-3 p-carte")} aria-busy="true">
+        <Skeleton className="h-4 w-48" />
+        <Skeleton className="h-3 w-64 max-w-full" />
+        <Skeleton className="h-[240px] w-full rounded-lg" />
+      </Card>
+    </>
+  );
+}

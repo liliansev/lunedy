@@ -1,0 +1,1868 @@
+// Schéma de Lunedy. Les tables user, session, account et verification
+// suivent le schéma attendu par Better-Auth ; le reste est le domaine du LMS.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Authentification (Better-Auth) ----------
+
+enum Role {
+  ADMIN
+  // Intervenant d'un organisme de formation (pack Qualiopi) : voit et émarge seulement les sessions qui lui sont confiées
+  // (espace /formateur), jamais l'administration
+  FORMATEUR
+  // Juré extérieur (pack Qualiopi, épreuves de certification) : espace /jury, ses passages seulement
+  JURY
+  ELEVE
+}
+
+model User {
+  id                    String    @id
+  name                  String
+  email                 String    @unique
+  emailVerified         Boolean   @default(false)
+  image                 String?
+  role                  Role      @default(ELEVE)
+  // Jeton secret du flux .ics personnel (abonnement à tous les lives)
+  jetonAgenda           String?   @unique
+  circleId              String?   @unique
+  // Préférences (« Mon compte ») : e-mails de réponses et de mentions, leçon suivante lancée seule en fin de vidéo,
+  // e-mails écrits par l'équipe et envoyés par une automatisation (lib/automatisations.ts, action « envoyer un e-mail »)
+  notifCommentaires     Boolean   @default(true)
+  enchainementAuto      Boolean   @default(true)
+  emailsAutomatisations Boolean   @default(true)
+  // Imprimés sur les attestations (« Mes documents ») : entreprise et adresse postale, facultatives, saisies par l'élève
+  // dans « Mon compte » ou après sa première leçon ; `profilConfirmeLe` : profil enregistré (ou « Plus tard ») depuis la
+  // carte de l'accueil, qui ne revient plus ensuite
+  societe               String?
+  adressePostale        String?
+  profilConfirmeLe      DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  sessions              Session[]
+  accounts              Account[]
+
+  acces              Acces[]
+  progressions       Progression[]
+  notes              Note[]
+  commentaires       Commentaire[]
+  mentions           Mention[]
+  tentatives         TentativeQuiz[]
+  visites            VisiteJour[]
+  depots             DepotAtelier[]
+  activites          Activite[]
+  rappels            RappelEvenement[]
+  messagesFin        MessageFin[]
+  imagesCommentaires ImageCommentaire[]
+  suggestions        Suggestion[]
+  presencesLives     PresenceLive[]
+  sujetsProjet       SujetProjet[]
+  themesLives        ThemeLive[]
+  etiquettes         EtiquetteMembre[]
+  evenementsAuto     EvenementAutomatisation[]
+  alertesAuto        AlerteAutomatisation[]
+  executionsAuto     ExecutionAutomatisation[]
+  // Notes internes de la fiche élève (écrites sur lui, ou par lui quand il est administrateur) et modules ouverts pour lui
+  notesFiche         NoteFiche[]               @relation("NotesFicheEleve")
+  notesFicheEcrites  NoteFiche[]               @relation("NotesFicheAuteur")
+  ouverturesModules  OuvertureModule[]
+  // Qualiopi : inscriptions aux sessions, temps passé sur les leçons, réclamations déposées
+  inscriptions       Inscription[]
+  // Formateur : sessions qui lui sont confiées et créneaux qu'il a signés
+  sessionsAnimees    SessionFormation[]        @relation("SessionFormateurs")
+  creneauxSignes     CreneauEmargement[]       @relation("CreneauFormateur")
+  tempsLecons        TempsLecon[]
+  reclamations       Reclamation[]
+  // Intervenant (indicateur 21) : profil de compétences et évaluations reçues ; journal de veille (indicateurs 23 à 25)
+  profilIntervenant  ProfilIntervenant?
+  evaluationsRecues  EvaluationIntervenant[]   @relation("EvaluationIntervenant")
+  actionsDeveloppement ActionDeveloppement[] @relation("DeveloppementPersonne")
+  entreesVeille      EntreeVeille[]
+  // Épreuves de certification : passages où il est juré, notes de critères qu'il a écrites
+  passagesJures      PassageJure[]
+  notesPassages      NotePassage[]
+  // Attestations d'inscription et de fin de formation que l'élève a produites (« Factures et attestations »)
+  attestations       AttestationEleve[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+// Limitation de débit de Better-Auth, partagée entre les instances serverless
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rateLimit")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ---------- Catalogue ----------
+
+enum StatutPublication {
+  BROUILLON
+  PUBLIEE
+}
+
+enum TypeLecon {
+  VIDEO
+  TEXTE
+  QUIZ
+  ATELIER
+  CHECKLIST
+  JALON
+}
+
+model Formation {
+  id              String                @id @default(cuid())
+  slug            String                @unique
+  titre           String
+  sousTitre       String?
+  description     String?
+  // Couverture sur canevas : mot-titre court (« Make », « n8n ») et surtitre en mono.
+  // À défaut, la couverture prend le titre.
+  motTitre        String?
+  surtitre        String?
+  statut          StatutPublication     @default(BROUILLON)
+  // Première publication : à partir de là, l'adresse (slug) ne suit plus le titre
+  publieeLe       DateTime?
+  position        Int                   @default(0)
+  // E-mail envoyé à l'élève qui termine la formation (Markdown, {{prenom}} remplacé) ; vide : rien ne part
+  messageFin      String?
+  // Leçons dans l'ordre (2026-11-13) : une leçon reste fermée tant qu'une leçon qui la précède n'est pas terminée
+  // (lib/ordre-lecons.ts) ; jamais pour l'admin, jamais une leçon déjà commencée
+  ordreImpose     Boolean               @default(true)
+  modules         Module[]
+  tags            Tag[]
+  messagesFin     MessageFin[]
+  // Automatisations déclenchées quand un élève termine la formation, et conditions « a terminé la formation »
+  automatisations Automatisation[]
+  conditionsAuto  EtapeAutomatisation[]
+  // Qualiopi : fiche publique de la formation (objectifs, prérequis, public, durée, modalités, tarif, accessibilité…,
+  // lib/validations/qualiopi.ts, ficheFormationSchema), sessions et questionnaires propres à la formation
+  fiche           Json?
+  sessions        SessionFormation[]
+  questionnaires  Questionnaire[]
+  attestations    AttestationEleve[]
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+}
+
+model Module {
+  id              String                @id @default(cuid())
+  formationId     String
+  formation       Formation             @relation(fields: [formationId], references: [id], onDelete: Cascade)
+  titre           String
+  position        Int
+  // Ouverture différée : tant de jours après le début de l'accès de l'élève, ou à une date fixe (l'un ou l'autre).
+  // Sans réglage, le module est ouvert dès l'accès.
+  ouvertureJours  Int?
+  ouvertureLe     DateTime?
+  // E-mail envoyé à l'élève qui termine le module (Markdown, {{prenom}} remplacé) ; vide : rien ne part
+  messageFin      String?
+  // Module optionnel (bonus, 2026-12-13) : l'élève peut le passer. Ses leçons ne comptent pas dans le total de la
+  // formation (pourcentage, formation terminée, attestation de fin) et ne bloquent pas la suite (leçons dans l'ordre).
+  optionnel       Boolean               @default(false)
+  lecons          Lecon[]
+  messagesFin     MessageFin[]
+  // Automatisations déclenchées quand un élève termine ce module, étapes « ouvrir le module » et ouvertures par élève
+  automatisations Automatisation[]
+  etapesAuto      EtapeAutomatisation[]
+  ouvertures      OuvertureModule[]
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  @@index([formationId, position])
+}
+
+model Lecon {
+  id            String            @id @default(cuid())
+  moduleId      String
+  module        Module            @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  slug          String
+  titre         String
+  type          TypeLecon
+  statut        StatutPublication @default(BROUILLON)
+  // Première publication : à partir de là, l'adresse (slug) ne suit plus le titre
+  publieeLe     DateTime?
+  position      Int
+  // Texte de la leçon (type TEXTE) ou description (autres types), en Markdown
+  contenuMd     String?
+  // Préfixe R2 des fichiers HLS de la leçon (videos/<id>/master.m3u8)
+  videoCle      String?
+  // Vidéo Vimeo (« 1246405468 ») : lue en priorité, la copie HLS de videoCle sert de repli si Vimeo ne répond pas
+  vimeoId       String?
+  dureeSecondes Int?
+  // Données propres au type (chapitres, questions de quiz, consigne d'atelier,
+  // éléments de check-list), validées par Zod selon le type
+  donnees       Json?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  progressions     Progression[]
+  notes            Note[]
+  commentaires     Commentaire[]
+  tentatives       TentativeQuiz[]
+  depots           DepotAtelier[]
+  rediffusionDe    Evenement[]
+  traitementsVideo TraitementVideo[]
+  // Automatisations déclenchées par cette leçon (livrable d'un atelier, quiz échoué) et conditions « livrable »
+  automatisations  Automatisation[]
+  etapesAuto       EtapeAutomatisation[]
+  tempsLecons      TempsLecon[]
+
+  @@unique([moduleId, slug])
+  @@index([moduleId, position])
+}
+
+// ---------- Accès ----------
+
+// Couleurs de la palette fixe, attribuées dans cet ordre
+enum CouleurTag {
+  SARCELLE
+  ORANGE
+  BLEU
+  ROSE
+  OLIVE
+  VIOLET
+}
+
+// Façon de payer une formule (lien de paiement Stripe) : paiement unique ou abonnement
+enum ModeVente {
+  UNIQUE
+  MENSUEL
+  ANNUEL
+  // Paiement en plusieurs fois : abonnement mensuel arrêté après nbEcheances paiements, accès à vie une fois tout payé
+  ECHEANCES
+}
+
+model Tag {
+  id                    String                @id @default(cuid())
+  // Identifiant stable utilisé par l'automatisation de vente et le webhook (ex. make-essentiel, lab)
+  cle                   String                @unique
+  nom                   String                @unique
+  couleur               CouleurTag
+  formations            Formation[]
+  acces                 Acces[]
+  evenements            Evenement[]
+  liens                 LienNavigation[]
+  // Offres qui donnent ce tag (lib/offres.ts) : la vente vit sur l'offre, le tag reste l'ensemble d'accès. Les anciennes
+  // colonnes de vente du tag (stripeProduitId, prix, lien) restent en base une version de plus, sans être lues.
+  offres                Offre[]
+  // Archivé : retiré des sélecteurs de l'admin (nouvelle offre, tags d'une offre, « Donner un accès », public d'un live,
+  // filtre des élèves) ; les accès en cours et les offres qui le donnent déjà ne changent pas
+  archiveLe             DateTime?
+  // Accès aux lives (réglé dans /admin/groupes/<id>, lib/public-lives.ts) : ses élèves ont « Lives » dans leur
+  // navigation et voient les lives sans public précis, en plus de ceux qui visent le groupe. Sans lui, un groupe ne
+  // voit que les lives qui le visent.
+  lives                 Boolean               @default(false)
+  // Durées des accès que les offres donnent à ce groupe (DureeOffre)
+  dureesOffres          DureeOffre[]
+  // Bootcamp (réglé dans /admin/groupes/<id>) : présence aux lives suivie et montrée aux participants, thèmes proposés pour
+  // les lives, et sujet de projet que chaque participant dépose pour validation (consigne, date limite facultative)
+  suiviPresence         Boolean               @default(false)
+  themesLives           Boolean               @default(false)
+  sujetProjet           Boolean               @default(false)
+  consigneSujet         String?
+  sujetAvant            DateTime?
+  sujetsProjet          SujetProjet[]
+  // Automatisations (lib/automatisations.ts) déclenchées par ce groupe (donné, terminé, délai après l'arrivée), qui le
+  // visent dans leur audience, et étapes qui le donnent, le retirent ou le testent (condition)
+  automatisationsSource Automatisation[]      @relation("AutomatisationGroupeSource")
+  automatisationsPublic Automatisation[]      @relation("AutomatisationAudienceGroupes")
+  etapesAuto            EtapeAutomatisation[] @relation("EtapeAutomatisationGroupes")
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+}
+
+// Ce que l'élève achète (lib/offres.ts) : un produit Stripe, sa vitrine dans le catalogue (/offres/<slug>), ses formules
+// de paiement, sa fin des inscriptions et ses places. Une offre donne un ou plusieurs tags (jamais le Lab) : chaque
+// achat ouvre un accès par tag, relié à l'offre (Acces.offreId). Ce qu'elle contient (formations, lives, exercices) se
+// lit sur ses tags. Une offre qui a eu une formule ne se supprime plus : elle se retire de la vente.
+model Offre {
+  id                 String                @id @default(cuid())
+  // Nom public : titre de la vitrine, nom du produit Stripe (page de paiement, factures) et de l'admin
+  nom                String                @unique
+  // Adresse de la vitrine (/offres/<slug>)
+  slug               String                @unique
+  // Une ou deux phrases sous le titre
+  accroche           String?
+  // Présentation en Markdown : pour qui, ce que l'on y fait, déroulé, questions fréquentes
+  presentation       String?
+  // Dates du programme annoncées (un bootcamp du 3 au 14 novembre), au jour près : 00:00 et 23:59 heure de Paris
+  debut              DateTime?
+  fin                DateTime?
+  // Visible dans le catalogue des élèves
+  publiee            Boolean               @default(false)
+  // Fin des inscriptions (lib/ventes.ts) : passée cette date, les liens de paiement se désactivent et la vitrine l'annonce
+  venteFin           DateTime?
+  // Inscrits au plus (élèves distincts qui ont un accès actif venu de l'offre) : atteint, les liens se désactivent
+  placesMax          Int?
+  // Produit Stripe, créé à la première formule et renommé avec l'offre : le webhook reconnaît ses abonnements par lui
+  stripeProduitId    String?               @unique
+  // Offre de test (2026-12-05) : ses formules se vendent par le mode test de Creem (CREEM_API_KEY_TEST, carte de test,
+  // aucun argent), sa vitrine ne se publie pas. Réglé tant que l'offre n'a aucune formule.
+  creemTest          Boolean               @default(false)
+  // Après l'achat : message de remerciement (Markdown) et bouton (libellé et adresse https:// ou chemin interne, tous deux
+  // ou aucun), montrés sur la page de bienvenue de la session et dans l'e-mail d'accès d'un achat
+  merciMessage       String?
+  merciBoutonLibelle String?
+  merciBoutonUrl     String?
+  // Archivée : formules retirées de la vente (liens désactivés), vitrine retirée du catalogue, plus modifiable tant
+  // qu'elle l'est ; les accès en cours ne changent pas. Désarchivée, rien ne revient en vente tout seul.
+  archiveeLe         DateTime?
+  tags               Tag[]
+  // Durée de l'accès à certains de ses groupes (les lives pendant 4 semaines) ; un groupe sans durée s'ouvre sans fin
+  durees             DureeOffre[]
+  formules           Formule[]
+  acces              Acces[]
+  // Automatisations déclenchées par un achat de l'offre (lib/automatisations.ts), et conditions « a acheté l'offre »
+  automatisations    Automatisation[]
+  conditionsAuto     EtapeAutomatisation[]
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+}
+
+// Durée de l'accès qu'une offre donne à l'un de ses groupes, en jours (lib/acces.ts, ouvrirAccesParOffre) : la fin de
+// l'accès est posée à l'achat (paiement en une fois ou en plusieurs fois) ou à l'ajout d'un participant, à la fin du
+// jour de Paris ; un accès encore en cours au même groupe est prolongé d'autant. Un abonnement (mensuel, annuel) n'en
+// tient pas compte : l'accès suit l'abonnement. Sans ligne, l'accès au groupe n'a pas de fin. Une ligne ne vaut que
+// tant que l'offre donne le groupe (les lectures croisent avec Offre.tags).
+model DureeOffre {
+  offreId String
+  offre   Offre  @relation(fields: [offreId], references: [id], onDelete: Cascade)
+  tagId   String
+  tag     Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  jours   Int
+
+  @@id([offreId, tagId])
+  @@index([tagId])
+}
+
+// Une formule de paiement d'une offre (lib/offres.ts) : prix TTC et façon de payer, avec le prix et le lien de paiement
+// Stripe qui vont avec. Une offre en a autant que de façons de payer (paiement unique et en plusieurs fois, par exemple) :
+// l'élève choisit sur la vitrine, la page de vente du site colle le lien qu'elle veut. Une formule ne change jamais de
+// prix : on en ajoute une autre et on retire l'ancienne (les abonnés en cours gardent la leur). Une formule retirée
+// garde ses identifiants : la remettre en vente réactive son lien d'origine.
+enum FournisseurPaiement {
+  STRIPE
+  CREEM
+}
+
+model Formule {
+  id           String    @id @default(cuid())
+  offreId      String
+  offre        Offre     @relation(fields: [offreId], references: [id], onDelete: Restrict)
+  // « ECHEANCES-29700-3 », « MENSUEL-1500-0-E7 » : mode, prix en centimes, nombre d'échéances (0 hors paiement en
+  // plusieurs fois) et jours d'essai s'il y en a. Une même formule n'existe qu'une fois par offre.
+  formule      String
+  mode         ModeVente
+  // Prix TTC en centimes d'euro ; en plusieurs fois, le prix total
+  prixCentimes Int
+  // Mode ECHEANCES : nombre de paiements mensuels (2 à 12)
+  nbEcheances  Int?
+  // Abonnement mensuel ou annuel : jours d'essai offerts avant le premier prélèvement (1 à 90), accès ouvert pendant
+  // l'essai (subscription_data.trial_period_days du lien)
+  essaiJours   Int?
+  // Prestataire qui encaisse : Stripe (formules d'avant le 2026-12-05) ou Creem (lib/creem.ts)
+  fournisseur  FournisseurPaiement @default(STRIPE)
+  stripePrixId String?   @unique
+  // Lien de paiement (Payment Link) : le webhook retrouve la formule payée par lui (session.payment_link)
+  stripeLienId String?   @unique
+  // Produit Creem de la formule (un produit par formule : chez Creem, le prix et la périodicité sont portés par le
+  // produit) ; le webhook Creem retrouve la formule payée par lui
+  creemProduitId String? @unique
+  // Stripe : l'adresse du lien de paiement ; Creem : la page produit (paiement express, sans compte désigné)
+  lienPaiement String
+  // Faux après « Retirer » : le lien est désactivé, les identifiants restent pour les abonnements en cours
+  enVente      Boolean   @default(true)
+  // État du lien chez Stripe tel que le LMS l'a lu ou écrit en dernier (synchroniserLiens, chaque écriture de `active`) ;
+  // null tant qu'il n'a pas été relu. La page de l'offre montre l'écart avec l'état voulu (Réaligner).
+  lienActif    Boolean?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([offreId, formule])
+}
+
+// Présence d'un élève à un live : notée quand il clique « Rejoindre » (route /lives/<id>/rejoindre, qui mène ensuite à
+// la visio), ou cochée par l'admin. Pas de ligne : pas venu (ou décoché par l'admin).
+model PresenceLive {
+  evenementId String
+  evenement   Evenement      @relation(fields: [evenementId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  source      SourcePresence
+  createdAt   DateTime       @default(now())
+
+  @@id([evenementId, userId])
+  @@index([userId])
+}
+
+enum SourcePresence {
+  // Clic sur « Rejoindre » pendant que le lien de la visio est ouvert
+  REJOINDRE
+  // Cochée à la main dans l'admin
+  ADMIN
+}
+
+// Sujet de projet d'un participant à une offre (bootcamp avec Tag.sujetProjet) : il le dépose et le modifie tant qu'il
+// n'est pas validé ; l'admin le valide ou demande de le revoir, avec un commentaire (e-mail au participant).
+model SujetProjet {
+  id          String      @id @default(cuid())
+  tagId       String
+  tag         Tag         @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  texte       String
+  statut      StatutSujet @default(EN_ATTENTE)
+  commentaire String?
+  traiteLe    DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([tagId, userId])
+}
+
+enum StatutSujet {
+  EN_ATTENTE
+  VALIDE
+  A_REVOIR
+}
+
+// Thème ou question proposé par un participant pour un live à venir (offre avec Tag.themesLives) ; l'admin les lit
+// avant le live et les marque traités. Gardé sans auteur si son compte est supprimé.
+model ThemeLive {
+  id          String    @id @default(cuid())
+  evenementId String
+  evenement   Evenement @relation(fields: [evenementId], references: [id], onDelete: Cascade)
+  userId      String?
+  user        User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  texte       String
+  traiteLe    DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([evenementId])
+}
+
+enum OrigineAcces {
+  ACHAT
+  IMPORT_CIRCLE
+  MANUEL
+  // Donné par une automatisation quand un tag est posé sur l'élève (lib/automatisations.ts) : référence
+  // « etiquette:<idEtiquette>:<idUser> », seul accès qu'un retrait de ce tag peut retirer
+  AUTOMATISATION
+}
+
+// Un accès ne se supprime jamais : il se retire (retireLe) ou s'arrête (fin).
+model Acces {
+  id                 String       @id @default(cuid())
+  userId             String
+  user               User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tagId              String
+  tag                Tag          @relation(fields: [tagId], references: [id])
+  origine            OrigineAcces
+  // Session Stripe, abonnement Stripe (sub_…) ou identifiant Circle : rend les appels idempotents
+  reference          String?
+  // Offre qui a donné cet accès (achat ou participant ajouté depuis sa page) ; ses inscrits se comptent par elle
+  offreId            String?
+  offre              Offre?       @relation(fields: [offreId], references: [id], onDelete: SetNull)
+  // Abonnement Stripe qui paie l'accès (sub_…), renseigné par le webhook ou la migration ; distinct de reference. Un
+  // abonnement à une offre en paie plusieurs (un par tag) : ils suivent ensemble sa fin.
+  abonnementStripeId String?
+  // Abonnement Creem qui paie cet accès (formule mensuelle ou annuelle vendue par Creem) : lib/webhook-creem.ts y applique
+  // la fin, la résiliation et le retour de l'abonnement
+  abonnementCreemId  String?
+  // Date du dernier événement Stripe appliqué : un événement plus ancien, rejoué en retard, est ignoré
+  stripeEvenementLe  DateTime?
+  // Paiement en plusieurs fois : date de la dernière échéance prévue. L'abonnement qui s'arrête à cette date est payé
+  // en entier (l'accès reste ouvert) ; arrêté avant, l'accès se ferme comme pour un abonnement
+  echeancesFinPrevue DateTime?
+  debut              DateTime     @default(now())
+  fin                DateTime?
+  retireLe           DateTime?
+  motifRetrait       String?
+  // Fin de l'accès (retrait ou date de fin passée) vue par les automatisations (déclencheur ACCES_TERMINE,
+  // lib/automatisations.ts) ; vide tant qu'il est actif ou pas encore vu, remis à vide s'il rouvre
+  finTraiteeLe       DateTime?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  @@unique([tagId, reference])
+  @@index([userId])
+  @@index([offreId])
+  @@index([abonnementStripeId])
+  @@index([abonnementCreemId])
+}
+
+// ---------- Tags et automatisations ----------
+
+// Dans l'interface, « tag » désigne une étiquette (ce modèle) et « groupe d'accès » le modèle Tag (nom historique).
+// Une étiquette segmente les membres pour l'admin seul (lib/etiquettes.ts) : posée ou retirée, elle n'ouvre ni ne ferme
+// rien par elle-même ; seules les automatisations qui la prennent pour déclencheur agissent sur les accès.
+model Etiquette {
+  id                    String                @id @default(cuid())
+  // Unique à la casse près (vérifié par lib/etiquettes.ts) : l'API d'accès retrouve une étiquette par son nom
+  nom                   String                @unique
+  couleur               CouleurTag
+  // Archivée : retirée des choix de l'admin ; les membres qui l'ont la gardent, ses automatisations continuent
+  archiveLe             DateTime?
+  membres               EtiquetteMembre[]
+  automatisationsSource Automatisation[]      @relation("AutomatisationEtiquetteSource")
+  // Audience d'automatisations (membres visés, membres exclus) et étapes qui le posent, le retirent ou le testent
+  automatisationsPublic Automatisation[]      @relation("AutomatisationAudienceEtiquettes")
+  automatisationsExclus Automatisation[]      @relation("AutomatisationExclusionEtiquettes")
+  etapesAuto            EtapeAutomatisation[] @relation("EtapeAutomatisationEtiquettes")
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+}
+
+// Qui a posé une étiquette sur un membre : l'admin, une automatisation (ou l'API d'accès), un import
+enum SourceEtiquette {
+  MAIN
+  AUTOMATISATION
+  IMPORT
+}
+
+model EtiquetteMembre {
+  etiquetteId String
+  etiquette   Etiquette       @relation(fields: [etiquetteId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  source      SourceEtiquette
+  createdAt   DateTime        @default(now())
+
+  @@id([etiquetteId, userId])
+  @@index([userId])
+}
+
+// Ce qui déclenche une automatisation, avec sa source : l'étiquette posée ou retirée, l'offre achetée, le groupe d'accès
+// dont l'accès se termine
+enum DeclencheurAutomatisation {
+  TAG_AJOUTE
+  TAG_RETIRE
+  OFFRE_ACHETEE
+  ACCES_TERMINE
+  // Extension du 2026-11-01 : accès actif à un groupe obtenu, formation ou module terminé, N jours après l'arrivée
+  // dans un groupe, N jours sans connexion (ces deux derniers écrits par le planificateur du tour)
+  ACCES_DONNE
+  FORMATION_TERMINEE
+  MODULE_TERMINE
+  DELAI_APRES_ACCES
+  INACTIF
+  // Extension du 2026-11-02 : N jours avant la fin d'un accès et question sans réponse depuis N heures (planificateur du
+  // tour), livrable déposé ou corrigé, seuil de progression atteint, paiement échoué, présence ou absence à un live,
+  // question posée, N essais échoués à un quiz (émis par leur domaine, lib/declencheurs-automatisations.ts)
+  ACCES_EXPIRE_BIENTOT
+  LIVRABLE_DEPOSE
+  LIVRABLE_CORRIGE
+  PROGRESSION_ATTEINTE
+  PAIEMENT_ECHOUE
+  LIVE_PRESENT
+  LIVE_ABSENT
+  QUESTION_POSEE
+  QUESTION_SANS_REPONSE
+  QUIZ_ECHOUE
+}
+
+// Ce qu'elle fait, avec ses cibles : des groupes d'accès (Tag) ou des étiquettes. Combinaisons permises :
+// lib/validations/automatisations.ts
+enum TypeEtapeAutomatisation {
+  ACTION
+  ATTENTE
+  CONDITION
+  // Objectif de l'automatisation (une condition hors de l'arbre, au plus une) : atteint, l'exécution se termine
+  OBJECTIF
+}
+
+enum BrancheEtape {
+  OUI
+  NON
+}
+
+// Conditions d'une étape « si / sinon » : a (ou n'a pas, `negation` de la config) tel tag, un accès actif à tel groupe,
+// terminé telle formation, acheté telle offre
+enum ConditionAutomatisation {
+  A_TAG
+  A_GROUPE
+  FORMATION_TERMINEE
+  OFFRE_ACHETEE
+  // Extension du 2026-11-02 : au moins X % d'une formation, livrable déposé ou corrigé, connexion récente ou jamais,
+  // abonnement Stripe actif, présence à un live
+  PROGRESSION_MIN
+  LIVRABLE
+  CONNEXION
+  ABONNEMENT_ACTIF
+  PRESENT_LIVE
+}
+
+enum StatutExecutionAutomatisation {
+  EN_COURS
+  EN_ATTENTE
+  TERMINEE
+  ECHEC
+  ARRETEE
+}
+
+enum ActionAutomatisation {
+  DONNER_GROUPES
+  RETIRER_GROUPES
+  AJOUTER_TAGS
+  RETIRER_TAGS
+  // Extension du 2026-11-01 : e-mail écrit par l'équipe au membre, alerte à l'adresse de contact, appel d'une URL
+  ENVOYER_EMAIL
+  ALERTER
+  APPELER_URL
+  // Extension du 2026-11-02 : sortir le membre d'autres automatisations, prolonger un accès, note sur la fiche, rappel
+  // du prochain live, ouvrir un module à ouverture différée pour ce membre
+  SORTIR_AUTOMATISATIONS
+  PROLONGER_ACCES
+  NOTE_FICHE
+  INSCRIRE_RAPPEL_LIVE
+  OUVRIR_MODULE
+}
+
+// File d'attente durable des automatisations (lib/evenements-automatisations.ts, lib/automatisations.ts), générique : un
+// déclencheur, un élève, une source selon le déclencheur, des données libres, une clé d'unicité. Écrit dans la même
+// transaction que ce qui le cause (tag posé ou retiré, achat d'une offre, fin d'un accès), seulement si une
+// automatisation active l'attend ; appliqué aussitôt après, puis marqué traité. Resté en attente (coupure, redéploiement,
+// échec), le tour de chaque minute le reprend quand il est dû, 3 essais au plus ; `faites` évite de rejouer ce qui a
+// déjà réussi. Un nouveau déclencheur n'ajoute qu'une valeur à DeclencheurAutomatisation.
+model EvenementAutomatisation {
+  id              String                    @id @default(cuid())
+  type            DeclencheurAutomatisation
+  userId          String
+  user            User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Source selon le type : tag (TAG_AJOUTE, TAG_RETIRE), offre (OFFRE_ACHETEE), groupe d'accès (ACCES_TERMINE). Sans clé
+  // étrangère : supprimée entre-temps, ses automatisations sont parties avec elle.
+  sourceId        String?
+  // Données propres au déclencheur (aucune pour l'instant)
+  donnees         Json?
+  // Idempotence : un seul événement par clé (achat : « achat:<session Stripe> », rejoué tant qu'il n'est pas traité)
+  cle             String?                   @unique
+  // Niveau dans la chaîne d'automatisations (3 au plus), ce qui l'a lancée, et sans e-mail d'accès (opération en masse,
+  // don manuel, API sans e-mail)
+  profondeur      Int                       @default(0)
+  origine         String?
+  silencieux      Boolean                   @default(false)
+  // Automatisations déjà appliquées pour cet événement
+  faites          String[]                  @default([])
+  essais          Int                       @default(0)
+  // Dû à partir de : le tour ne le reprend pas avant (délai de grâce après l'écriture, puis espacement des essais)
+  prochainEssaiLe DateTime                  @default(now())
+  derniereErreur  String?
+  // Exécutions de workflows nées de cet événement
+  executions      ExecutionAutomatisation[]
+  // Pris par un traitement en cours (libéré à la fin ; au-delà de 10 min, considéré perdu)
+  verrouLe        DateTime?
+  traiteLe        DateTime?
+  createdAt       DateTime                  @default(now())
+
+  @@index([traiteLe, prochainEssaiLe])
+  @@index([userId])
+}
+
+// Workflow à la manière de Circle (lib/automatisations.ts, toile de /admin/automatisations/<id>) : un déclencheur et sa
+// source (supprimer la source supprime le workflow), une audience (tous, ou les membres qui ont au moins un des tags ou
+// groupes choisis ; exclusions par tag), puis des étapes (EtapeAutomatisation) : actions à la suite, attentes,
+// conditions « si / sinon ». Chaque déclenchement crée une exécution par membre (ExecutionAutomatisation). Les workflows
+// s'enchaînent (un achat pose un tag qui donne un groupe) sur 3 niveaux au plus, chacun au plus une fois par élève et par
+// chaîne. Brouillon : inactif, déclencheur éventuellement vide. Les anciennes colonnes d'action (`action`, `dureeJours`,
+// `envoyerEmail`, `emailObjet`, `emailMessage`, `alerteMessage`, `webhook*`) et les tables `_AutomatisationGroupesCibles`
+// et `_AutomatisationEtiquettesCibles` restent en base, hors du schéma, recopiées en étapes par la migration
+// 20261102100000_automatisations_workflows : à supprimer par une migration suivante.
+model Automatisation {
+  id                  String                     @id @default(cuid())
+  // Nom donné par l'admin ; à défaut, l'écran le décrit par son déclencheur
+  nom                 String?
+  declencheur         DeclencheurAutomatisation?
+  etiquetteSourceId   String?
+  etiquetteSource     Etiquette?                 @relation("AutomatisationEtiquetteSource", fields: [etiquetteSourceId], references: [id], onDelete: Cascade)
+  offreSourceId       String?
+  offreSource         Offre?                     @relation(fields: [offreSourceId], references: [id], onDelete: Cascade)
+  groupeSourceId      String?
+  groupeSource        Tag?                       @relation("AutomatisationGroupeSource", fields: [groupeSourceId], references: [id], onDelete: Cascade)
+  // Formation terminée (toute la formation) ou module terminé (un module précis)
+  formationSourceId   String?
+  formationSource     Formation?                 @relation(fields: [formationSourceId], references: [id], onDelete: Cascade)
+  moduleSourceId      String?
+  moduleSource        Module?                    @relation(fields: [moduleSourceId], references: [id], onDelete: Cascade)
+  // Leçon (livrable d'un atelier, quiz) ou live (présence) qui déclenche ; facultatifs pour ces déclencheurs. Leur
+  // suppression est refusée tant qu'une automatisation part d'eux (Restrict, migration 20261103090000) : l'écran nomme
+  // les automatisations à changer d'abord.
+  leconSourceId       String?
+  leconSource         Lecon?                     @relation(fields: [leconSourceId], references: [id], onDelete: Restrict)
+  liveSourceId        String?
+  liveSource          Evenement?                 @relation(fields: [liveSourceId], references: [id], onDelete: Restrict)
+  // Déclencheurs différés : N jours après l'arrivée dans le groupe source, N jours sans connexion, N jours avant la fin
+  // d'un accès
+  delaiJours          Int?
+  // Question sans réponse depuis N heures
+  delaiHeures         Int?
+  // Seuil du déclencheur : pourcentage de la formation (PROGRESSION_ATTEINTE), nombre d'essais échoués (QUIZ_ECHOUE)
+  seuil               Int?
+  // Audience : vrai, seulement les membres qui ont au moins un des tags ou un accès actif à l'un des groupes choisis ;
+  // faux, tous. Les membres qui portent un tag exclu ne passent jamais.
+  audienceRestreinte  Boolean                    @default(false)
+  audienceEtiquettes  Etiquette[]                @relation("AutomatisationAudienceEtiquettes")
+  audienceGroupes     Tag[]                      @relation("AutomatisationAudienceGroupes")
+  exclusionEtiquettes Etiquette[]                @relation("AutomatisationExclusionEtiquettes")
+  // Inactif : gardé tel quel, ne se déclenche plus (un brouillon naît inactif)
+  active              Boolean                    @default(false)
+  // Depuis quand il attend son déclencheur (création, activation, déclencheur changé) : rien du passé ne se rejoue
+  actifDepuis         DateTime                   @default(now())
+  etapes              EtapeAutomatisation[]
+  executions          ExecutionAutomatisation[]
+  alertes             AlerteAutomatisation[]
+  // Étapes « sortir des automatisations » qui la désignent, notes et ouvertures de module qu'elle a écrites
+  sortiesEtapes       EtapeAutomatisation[]      @relation("EtapeSortieAutomatisations")
+  notesFiche          NoteFiche[]
+  ouverturesModules   OuvertureModule[]
+  // Toile (React Flow, 2026-12-18) : blocs déplacés à la main, en décalages { dx, dy } par rapport à la disposition
+  // automatique, rangés par identifiant d'étape (« declencheur » pour le déclencheur). Vide : disposition automatique.
+  // Lu et écrit par l'écran seulement ; le moteur l'ignore.
+  disposition         Json?
+  createdAt           DateTime                   @default(now())
+  updatedAt           DateTime                   @updatedAt
+
+  @@index([etiquetteSourceId])
+  @@index([offreSourceId])
+  @@index([groupeSourceId])
+  @@index([formationSourceId])
+  @@index([moduleSourceId])
+  @@index([leconSourceId])
+  @@index([liveSourceId])
+}
+
+// Étape d'un workflow. Arbre : `parentId` vide = suite du déclencheur ; sous une condition, `branche` OUI ou NON. Dans
+// une même suite (parent, branche), les étapes se suivent par `ordre` ; une condition est toujours la dernière de sa
+// suite (ses deux branches continuent le workflow). Réglages propres au type dans `config` (JSON validé par Zod,
+// lib/validations/automatisations.ts) ; ce qu'elle désigne (groupes, tags, formation, offre) en relations, pour que la
+// suppression d'un groupe ou d'un tag la laisse simplement incomplète.
+model EtapeAutomatisation {
+  id                     String                    @id @default(cuid())
+  automatisationId       String
+  automatisation         Automatisation            @relation(fields: [automatisationId], references: [id], onDelete: Cascade)
+  type                   TypeEtapeAutomatisation
+  parentId               String?
+  parent                 EtapeAutomatisation?      @relation("EtapesBranches", fields: [parentId], references: [id], onDelete: Cascade)
+  enfants                EtapeAutomatisation[]     @relation("EtapesBranches")
+  branche                BrancheEtape?
+  ordre                  Int
+  // ACTION : laquelle ; CONDITION : sur quoi
+  action                 ActionAutomatisation?
+  condition              ConditionAutomatisation?
+  config                 Json                      @default("{}")
+  groupes                Tag[]                     @relation("EtapeAutomatisationGroupes")
+  etiquettes             Etiquette[]               @relation("EtapeAutomatisationEtiquettes")
+  formationId            String?
+  formation              Formation?                @relation(fields: [formationId], references: [id], onDelete: SetNull)
+  offreId                String?
+  offre                  Offre?                    @relation(fields: [offreId], references: [id], onDelete: SetNull)
+  // Extension du 2026-11-02 : leçon (condition « livrable »), module (« ouvrir le module »), live (« a assisté au
+  // live »), automatisations dont sortir (« sortir des automatisations »)
+  leconId                String?
+  lecon                  Lecon?                    @relation(fields: [leconId], references: [id], onDelete: SetNull)
+  moduleId               String?
+  module                 Module?                   @relation(fields: [moduleId], references: [id], onDelete: SetNull)
+  liveId                 String?
+  live                   Evenement?                @relation(fields: [liveId], references: [id], onDelete: SetNull)
+  automatisationsCibles  Automatisation[]          @relation("EtapeSortieAutomatisations")
+  // APPELER_URL : secret de signature HMAC (montré une fois à l'écran), dernière vraie réponse et dernier essai
+  webhookSecret          String?
+  webhookDernierCode     Int?
+  webhookDerniereDureeMs Int?
+  webhookDernierAppelLe  DateTime?
+  webhookDerniereErreur  String?
+  webhookEssaiCode       Int?
+  webhookEssaiDureeMs    Int?
+  webhookEssaiLe         DateTime?
+  webhookEssaiErreur     String?
+  executions             ExecutionAutomatisation[]
+  alertes                AlerteAutomatisation[]
+  notesFiche             NoteFiche[]
+  createdAt              DateTime                  @default(now())
+  updatedAt              DateTime                  @updatedAt
+
+  @@index([automatisationId, parentId, branche, ordre])
+}
+
+// Note interne sur la fiche d'un élève (admin seulement) : écrite à la main par un administrateur, ou par une étape
+// « note sur la fiche » d'une automatisation ({{prenom}} remplacé). `origine` garde le nom de l'automatisation et le
+// résumé de l'étape au moment de l'écriture (l'automatisation peut changer ou disparaître) ; `cle` rend l'écriture d'une
+// étape idempotente (« auto/<exécution>:<étape> »).
+model NoteFiche {
+  id               String               @id @default(cuid())
+  userId           String
+  user             User                 @relation("NotesFicheEleve", fields: [userId], references: [id], onDelete: Cascade)
+  texte            String
+  auteurId         String?
+  auteur           User?                @relation("NotesFicheAuteur", fields: [auteurId], references: [id], onDelete: SetNull)
+  automatisationId String?
+  automatisation   Automatisation?      @relation(fields: [automatisationId], references: [id], onDelete: SetNull)
+  etapeId          String?
+  etape            EtapeAutomatisation? @relation(fields: [etapeId], references: [id], onDelete: SetNull)
+  origine          String?
+  cle              String?              @unique
+  createdAt        DateTime             @default(now())
+
+  @@index([userId, createdAt])
+}
+
+// Module à ouverture différée ouvert tout de suite pour un élève (étape « ouvrir le module » d'une automatisation) : pour
+// lui, le module ne se ferme plus (lib/ouverture.ts, comme un module déjà commencé).
+model OuvertureModule {
+  userId           String
+  user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  moduleId         String
+  module           Module          @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  automatisationId String?
+  automatisation   Automatisation? @relation(fields: [automatisationId], references: [id], onDelete: SetNull)
+  origine          String?
+  createdAt        DateTime        @default(now())
+
+  @@id([userId, moduleId])
+  @@index([moduleId])
+}
+
+// Exécution d'un workflow pour un membre, née d'un événement de la file (une par événement et par workflow). Elle avance
+// d'étape en étape (`etapeId` : la prochaine à faire, ou l'attente en cours) jusqu'à une attente (`reprendreLe`, reprise
+// par le tour d'une minute), une fin ou un échec. Une étape réussie n'est jamais rejouée. Une étape supprimée pendant
+// que l'exécution l'attend la laisse sans étape : elle s'arrête (« étape supprimée »).
+model ExecutionAutomatisation {
+  id               String                        @id @default(cuid())
+  automatisationId String
+  automatisation   Automatisation                @relation(fields: [automatisationId], references: [id], onDelete: Cascade)
+  userId           String
+  user             User                          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  evenementId      String?
+  evenement        EvenementAutomatisation?      @relation(fields: [evenementId], references: [id], onDelete: SetNull)
+  statut           StatutExecutionAutomatisation @default(EN_COURS)
+  etapeId          String?
+  etape            EtapeAutomatisation?          @relation(fields: [etapeId], references: [id], onDelete: SetNull)
+  // Dernière étape atteinte, en une phrase (gardée si l'étape est supprimée)
+  etapeResume      String?
+  // Attente en cours (étape ATTENTE) : fin prévue ; vide sinon
+  attenteJusquA    DateTime?
+  // Dû à partir de : fin d'une attente, nouvel essai d'une étape, ou délai de grâce juste après la création
+  reprendreLe      DateTime                      @default(now())
+  // Essais de l'étape en cours (remis à zéro à chaque étape réussie), depuis le premier
+  essais           Int                           @default(0)
+  premierEssaiLe   DateTime?
+  derniereErreur   String?
+  // Pris par un traitement en cours (libéré à la fin ; au-delà de 10 min, considéré perdu)
+  verrouLe         DateTime?
+  // Chaîne : niveau, ce qui l'a lancée, sans e-mail aux élèves
+  profondeur       Int                           @default(0)
+  origine          String?
+  silencieux       Boolean                       @default(false)
+  // Étapes faites, dans l'ordre : { etapeId, type, resume, issue, le, erreur? }
+  journal          Json                          @default("[]")
+  termineeLe       DateTime?
+  createdAt        DateTime                      @default(now())
+  updatedAt        DateTime                      @updatedAt
+
+  @@unique([evenementId, automatisationId])
+  @@index([statut, reprendreLe])
+  @@index([automatisationId, createdAt])
+  @@index([userId, createdAt])
+}
+
+// Alertes d'automatisations (action ALERTER) en attente d'envoi à l'adresse de contact : le tour de chaque minute les
+// regroupe en un e-mail par automatisation (jamais plus d'un par minute et par automatisation), compté dans les e-mails
+// facultatifs du jour ; au-delà du quota, elles attendent le tour suivant.
+model AlerteAutomatisation {
+  id               String                    @id @default(cuid())
+  automatisationId String
+  automatisation   Automatisation            @relation(fields: [automatisationId], references: [id], onDelete: Cascade)
+  userId           String
+  user             User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Étape « m'envoyer une alerte » (son message) et événement qui l'a causée : une alerte par événement, workflow et étape
+  etapeId          String?
+  etape            EtapeAutomatisation?      @relation(fields: [etapeId], references: [id], onDelete: SetNull)
+  evenementId      String
+  declencheur      DeclencheurAutomatisation
+  source           String
+  envoyeeLe        DateTime?
+  // Pourquoi elle attend encore : « quota » (e-mails du jour épuisés) ou « refus » (Resend a refusé l'envoi), et quand
+  attente          String?
+  tentativeLe      DateTime?
+  // E-mail qui l'a portée (son lien mène à la liste de ses membres : /admin?concerne=alerte:<lot>)
+  lot              String?
+  createdAt        DateTime                  @default(now())
+
+  @@unique([evenementId, automatisationId, etapeId])
+  @@index([envoyeeLe, automatisationId])
+  @@index([lot])
+}
+
+// ---------- Suivi de l'élève ----------
+
+enum StatutProgression {
+  EN_COURS
+  TERMINEE
+}
+
+model Progression {
+  userId           String
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  leconId          String
+  lecon            Lecon             @relation(fields: [leconId], references: [id], onDelete: Cascade)
+  statut           StatutProgression @default(EN_COURS)
+  positionSecondes Int               @default(0)
+  // État propre au type (cases cochées d'une check-list, par exemple)
+  etat             Json?
+  termineeLe       DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@id([userId, leconId])
+  @@index([leconId])
+}
+
+// Note privée horodatée ; sans texte, c'est un marque-page.
+model Note {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  leconId   String
+  lecon     Lecon    @relation(fields: [leconId], references: [id], onDelete: Cascade)
+  secondes  Int?
+  texte     String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, leconId])
+}
+
+model Commentaire {
+  id            String             @id @default(cuid())
+  leconId       String
+  lecon         Lecon              @relation(fields: [leconId], references: [id], onDelete: Cascade)
+  // Vide quand l'auteur a supprimé son compte : la question reste, signée « Ancien élève », avec ses réponses
+  userId        String?
+  user          User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  parentId      String?
+  parent        Commentaire?       @relation("Reponses", fields: [parentId], references: [id], onDelete: Cascade)
+  reponses      Commentaire[]      @relation("Reponses")
+  texte         String
+  // Moment de la vidéo auquel la question se rapporte (commentaire de premier niveau d'une leçon vidéo)
+  secondes      Int?
+  // Auteur administrateur au moment de la publication : réponse marquée « équipe »
+  equipe        Boolean            @default(false)
+  mentions      Mention[]
+  images        ImageCommentaire[]
+  supprimeLe    DateTime?
+  // Qui l'a supprimé (l'auteur ou l'administration) : un élève ne rétablit que ce qu'il a supprimé lui-même
+  supprimeParId String?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  @@index([leconId, createdAt])
+  @@index([parentId])
+}
+
+model Mention {
+  commentaireId String
+  commentaire   Commentaire @relation(fields: [commentaireId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  luLe          DateTime?
+
+  @@id([commentaireId, userId])
+}
+
+model TentativeQuiz {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  leconId   String
+  lecon     Lecon    @relation(fields: [leconId], references: [id], onDelete: Cascade)
+  score     Int
+  reussie   Boolean
+  reponses  Json
+  createdAt DateTime @default(now())
+
+  @@index([userId, leconId])
+}
+
+enum StatutDepot {
+  DEPOSE
+  CORRIGE
+}
+
+model DepotAtelier {
+  id         String      @id @default(cuid())
+  userId     String
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  leconId    String
+  lecon      Lecon       @relation(fields: [leconId], references: [id], onDelete: Cascade)
+  lien       String?
+  fichier    String?
+  message    String?
+  statut     StatutDepot @default(DEPOSE)
+  correction String?
+  corrigeLe  DateTime?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  @@index([leconId, statut])
+}
+
+// ---------- Événements ----------
+
+model Evenement {
+  id                 String                @id @default(cuid())
+  titre              String
+  description        String?
+  debut              DateTime
+  fin                DateTime
+  lienMeet           String?
+  rediffusionLeconId String?
+  rediffusion        Lecon?                @relation(fields: [rediffusionLeconId], references: [id], onDelete: SetNull)
+  // Public : les élèves qui ont un accès actif à l'un de ces tags
+  tags               Tag[]
+  rappels            RappelEvenement[]
+  presences          PresenceLive[]
+  themes             ThemeLive[]
+  // Automatisations déclenchées par la présence ou l'absence à ce live, et conditions « a assisté au live »
+  automatisations    Automatisation[]
+  etapesAuto         EtapeAutomatisation[]
+  // Qualiopi : créneaux d'émargement liés à ce live (classe virtuelle)
+  creneaux           CreneauEmargement[]
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+
+  @@index([debut])
+}
+
+// « Me rappeler » : un e-mail part 1 h avant le début (lib/rappels.ts). `envoyeLe` repasse à vide si l'heure du live change.
+model RappelEvenement {
+  evenementId String
+  evenement   Evenement @relation(fields: [evenementId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  envoyeLe    DateTime?
+  // Envois tentés et heure du dernier (Resend indisponible, quota atteint) : nouvel essai 5 min après, abandon au cinquième
+  essais      Int       @default(0)
+  essaiLe     DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@id([evenementId, userId])
+  @@index([userId])
+}
+
+// ---------- Journal et intégrations ----------
+
+model Activite {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Ex. acces.ouvert, acces.retire, lecon.terminee, quiz.reussi, connexion
+  type      String
+  details   Json?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  // Lectures par type (échecs des automatisations, bilan des fins d'accès, solde du Lab) sans parcourir tout le journal
+  @@index([type, createdAt])
+}
+
+// Présence : une ligne par élève et par jour où il a ouvert une leçon (statistiques d'activité quotidienne)
+model VisiteJour {
+  userId String
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jour   DateTime @db.Date
+
+  @@id([userId, jour])
+  @@index([jour])
+}
+
+// Événements Stripe déjà traités (idempotence du webhook)
+model EvenementStripe {
+  id       String   @id
+  type     String
+  traiteLe DateTime @default(now())
+}
+
+// Événements Creem déjà traités (lib/webhook-creem.ts) : Creem relivre tant qu'il ne reçoit pas de 2xx
+model EvenementCreem {
+  id       String   @id
+  type     String
+  traiteLe DateTime @default(now())
+}
+
+// Attestation produite par l'élève lui-même depuis « Factures et attestations » (lib/attestations, 2026-12-10) : une
+// ligne par version (même élève, formation, type et même contenu = même ligne, même code, même date d'émission). Le code,
+// imprimé sur le PDF, ouvre la page publique de vérification /attestations/<code>. `contenu` garde ce que le PDF affirme
+// (nom, société, adresse, dates, durées, programme), pour que la vérification dise exactement ce qui a été délivré.
+// Le compte supprimé emporte ses attestations : la vérification répond alors « introuvable ».
+model AttestationEleve {
+  id          String               @id @default(cuid())
+  code        String               @unique
+  type        TypeAttestationEleve
+  userId      String
+  user        User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  formationId String
+  formation   Formation            @relation(fields: [formationId], references: [id], onDelete: Cascade)
+  // Empreinte du contenu (hors date d'édition) : une demande identique reprend la ligne existante
+  empreinte   String
+  contenu     Json
+  emiseLe     DateTime             @default(now())
+
+  @@unique([userId, formationId, type, empreinte])
+  @@index([userId])
+}
+
+enum TypeAttestationEleve {
+  INSCRIPTION
+  FIN
+}
+
+// Alertes envoyées à l'adresse de contact (lib/offres.ts, alerterAdmin), une fois par clé : « webhook/<événement> »,
+// « surreservation/<session> », « echeances/<abonnement> ». Réservée avant l'envoi, effacée s'il échoue.
+model AlerteEnvoyee {
+  cle       String   @id
+  envoyeeLe DateTime @default(now())
+}
+
+// Correspondance Circle → LMS, pour relancer la migration sans doublon
+model CorrespondanceCircle {
+  type      String
+  circleId  String
+  lmsId     String
+  createdAt DateTime @default(now())
+
+  @@id([type, circleId])
+}
+
+// ---------- Vidéos envoyées depuis le navigateur ----------
+
+enum StatutTraitementVideo {
+  // Morceaux en cours d'envoi (envoi multiple R2)
+  ENVOI
+  EN_ATTENTE
+  EN_COURS
+  PRETE
+  ECHEC
+}
+
+// Une vidéo envoyée depuis l'éditeur de leçon : la source est rangée sur R2, puis le serveur la prépare en HLS
+// (ffmpeg, priorité basse) et bascule la leçon sur la nouvelle version une fois prête.
+model TraitementVideo {
+  id          String                @id @default(cuid())
+  leconId     String
+  lecon       Lecon                 @relation(fields: [leconId], references: [id], onDelete: Cascade)
+  statut      StatutTraitementVideo @default(ENVOI)
+  nomFichier  String
+  taille      BigInt
+  // Clé R2 de la source (sans le préfixe d'environnement) et identifiant de l'envoi multiple en cours
+  cleSource   String
+  uploadId    String?
+  // Pourcentage de préparation, mis à jour pendant ffmpeg
+  progression Int                   @default(0)
+  // Préparations commencées (une mise en ligne en coupe une) : au-delà de 3, la vidéo passe en échec
+  tentatives  Int                   @default(0)
+  // Version remplacée par celle-ci, effacée de R2 quelques heures après la bascule (liens signés encore valides)
+  ancienneCle String?
+  erreur      String?
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+
+  @@index([statut, createdAt])
+  @@index([leconId, createdAt])
+}
+
+// Réglages du site, une seule ligne (id « unique »), modifiés dans /admin/reglages ; à défaut, les valeurs de
+// lib/reglages.ts
+model Reglages {
+  id                 String   @id @default("unique")
+  // Adresse de contact affichée aux élèves et dans les e-mails
+  contact            String?
+  // Expéditeur des e-mails (domaine validé chez Resend) ; à défaut, EMAIL_FROM
+  expediteurNom      String?
+  expediteurEmail    String?
+  // Contenu de la page d'aide (/aide), en Markdown
+  aideMd             String?
+  // Qualiopi : identité de l'organisme (raison sociale, SIRET, numéro de déclaration d'activité, adresse, représentant,
+  // référents ; lib/validations/qualiopi.ts, organismeSchema), livret d'accueil et règlement intérieur (Markdown, à
+  // accepter par le stagiaire), publication de la page /indicateurs
+  organisme          Json?
+  livretMd           String?
+  reglementMd        String?
+  indicateursPublics Boolean  @default(false)
+  // Fonctions allumées ou coupées depuis l'admin (/admin/reglages/fonctions, lib/fonctions-base.ts) : { lives, qualiopi }.
+  // Vide ou clé absente : la valeur par défaut de la fonction.
+  fonctions          Json?
+  updatedAt          DateTime @updatedAt
+}
+
+// Liens de la barre latérale de l'élève (communauté, contact, outils), réglés dans /admin/reglages
+model LienNavigation {
+  id        String   @id @default(cuid())
+  libelle   String
+  url       String
+  position  Int
+  // Vide : visible de tous les élèves ; sinon, seulement de ceux qui ont un accès actif à l'un de ces tags
+  tags      Tag[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([position])
+}
+
+// E-mail de fin de module ou de formation : une ligne par élève et par module (ou formation), réservée avant l'envoi
+// pour ne jamais l'envoyer deux fois
+model MessageFin {
+  id          String     @id @default(cuid())
+  userId      String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  moduleId    String?
+  module      Module?    @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  formationId String?
+  formation   Formation? @relation(fields: [formationId], references: [id], onDelete: Cascade)
+  envoyeLe    DateTime?
+  echecs      Int        @default(0)
+  createdAt   DateTime   @default(now())
+
+  @@unique([userId, moduleId])
+  @@unique([userId, formationId])
+}
+
+// Image jointe à un commentaire (capture d'écran d'un scénario), rangée sur R2. Envoyée avant la publication : sans
+// commentaire pendant ce temps, effacée si elle n'est jamais publiée
+model ImageCommentaire {
+  id            String       @id @default(cuid())
+  commentaireId String?
+  commentaire   Commentaire? @relation(fields: [commentaireId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cle           String       @unique
+  type          String
+  taille        Int
+  largeur       Int?
+  hauteur       Int?
+  createdAt     DateTime     @default(now())
+
+  @@index([commentaireId])
+  @@index([userId, createdAt])
+}
+
+// Sujet de vidéo proposé par un élève depuis la page d'aide
+model Suggestion {
+  id        String    @id @default(cuid())
+  userId    String?
+  user      User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  texte     String
+  traiteeLe DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([createdAt])
+}
+
+// ---------- Qualiopi (branche claude/qualiopi, 2026-11-14) ----------
+// Pack Qualiopi pour les organismes de formation : sessions datées, inscriptions avec financement, questionnaires
+// (besoins, évaluation des acquis à l'entrée et à la sortie, satisfaction à chaud et à froid), émargement signé,
+// temps passé (preuve de réalisation en distanciel), réclamations et amélioration continue. Documents (certificat de
+// réalisation, attestation, feuille d'émargement, dossier d'audit) produits à la demande depuis ces données.
+
+enum ModaliteSession {
+  DISTANCIEL
+  PRESENTIEL
+  MIXTE
+}
+
+enum StatutInscription {
+  INSCRIT
+  EN_COURS
+  TERMINEE
+  ABANDON
+}
+
+enum Financement {
+  CPF
+  OPCO
+  FRANCE_TRAVAIL
+  ENTREPRISE
+  PERSONNEL
+  AUTRE
+}
+
+// Catégories de stagiaires du bilan pédagogique et financier (cadre F-1)
+enum TypeStagiaire {
+  SALARIE
+  APPRENTI
+  DEMANDEUR_EMPLOI
+  PARTICULIER
+  AUTRE
+}
+
+enum TypeQuestionnaire {
+  // Analyse du besoin et besoins d'adaptation, avant l'entrée (indicateurs 4 et 26)
+  BESOINS
+  // Évaluation des acquis : à l'entrée (positionnement, indicateur 8) et à la sortie (indicateur 11), mêmes questions
+  EVALUATION
+  // Satisfaction en fin de formation et quelques mois après (indicateur 30)
+  SATISFACTION_CHAUD
+  SATISFACTION_FROID
+}
+
+enum MomentReponse {
+  UNIQUE
+  ENTREE
+  SORTIE
+}
+
+enum StatutReclamation {
+  OUVERTE
+  EN_COURS
+  TRAITEE
+}
+
+enum StatutAmelioration {
+  A_FAIRE
+  EN_COURS
+  FAITE
+}
+
+// Une session (cohorte) d'une formation, avec ses dates : ce que déclarent les financeurs (entrée et sortie, durée)
+model SessionFormation {
+  id           String              @id @default(cuid())
+  formationId  String
+  formation    Formation           @relation(fields: [formationId], references: [id], onDelete: Cascade)
+  nom          String
+  debut        DateTime
+  fin          DateTime
+  modalite     ModaliteSession     @default(DISTANCIEL)
+  lieu         String?
+  // Durée prévue de la formation pour cette session, en heures (certificat de réalisation)
+  dureeHeures  Float?
+  formateurNom String?
+  // Comptes formateurs (rôle FORMATEUR ou ADMIN) à qui la session est confiée ; formateurNom reste le nom affiché par défaut
+  formateurs   User[]              @relation("SessionFormateurs")
+  // Horaires et lien de connexion annoncés dans la convocation (texte libre ; le lien de la visio n'est envoyé qu'aux inscrits)
+  horaires     String?
+  lienVisio    String?
+  notes        String?
+  inscriptions Inscription[]
+  creneaux     CreneauEmargement[]
+  reclamations Reclamation[]
+  // Épreuves de certification avec jury
+  epreuves     EpreuveCertification[]
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  @@index([formationId, debut])
+}
+
+// Un stagiaire inscrit à une session. Son accès aux contenus reste l'Acces (groupe d'accès qui ouvre la formation).
+model Inscription {
+  id                   String                 @id @default(cuid())
+  sessionId            String
+  session              SessionFormation       @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  userId               String
+  user                 User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  statut               StatutInscription      @default(INSCRIT)
+  financement          Financement            @default(PERSONNEL)
+  // Numéro du dossier chez le financeur (CPF, OPCO…) et entreprise du salarié, s'il y en a une
+  numeroDossier        String?
+  entreprise           String?
+  // Entreprise signataire de la convention (formation financée par l'employeur ou un OPCO)
+  entrepriseSiret      String?
+  entrepriseAdresse    String?
+  entrepriseContact    String?
+  // Prix de la formation pour ce stagiaire, TTC, en centimes (convention, bilan pédagogique et financier)
+  tarifCentimes        Int?
+  // Catégorie du stagiaire au bilan pédagogique et financier (cadre F-1) ; vide : déduite du financement (lib/qualiopi/bpf.ts)
+  typeStagiaire        TypeStagiaire?
+  conventionEditeeLe   DateTime?
+  convocationEnvoyeeLe DateTime?
+  entreeLe             DateTime?
+  sortieLe             DateTime?
+  motifSortie          String?
+  // Besoins d'adaptation (handicap, contraintes), déclarés par le stagiaire ou notés par l'équipe (indicateur 26)
+  besoinsAdaptation    String?
+  // Heures réalisées retenues pour le certificat de réalisation ; vide : calculées (lib/qualiopi/heures.ts)
+  heuresRealisees      Float?
+  // Livret d'accueil et règlement intérieur acceptés (indicateur 9)
+  reglementAccepteLe   DateTime?
+  // E-mail du questionnaire de satisfaction à froid parti
+  froidEnvoyeLe        DateTime?
+  reponses             ReponseQuestionnaire[]
+  signatures           SignatureEmargement[]
+  // Passages aux épreuves de certification
+  passages             PassageEpreuve[]
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+
+  @@unique([sessionId, userId])
+  @@index([userId])
+}
+
+// Questionnaire d'un type, propre à une formation ou commun à toutes (formationId vide). Questions validées par Zod
+// (lib/validations/qualiopi.ts, questionsQuestionnaireSchema). Pour un stagiaire, celui de sa formation l'emporte sur
+// le commun (lib/qualiopi/questionnaires.ts, questionnairePour).
+model Questionnaire {
+  id           String                 @id @default(cuid())
+  formationId  String?
+  formation    Formation?             @relation(fields: [formationId], references: [id], onDelete: Cascade)
+  type         TypeQuestionnaire
+  titre        String
+  introduction String?
+  questions    Json
+  actif        Boolean                @default(true)
+  reponses     ReponseQuestionnaire[]
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+
+  @@index([type, formationId])
+}
+
+model ReponseQuestionnaire {
+  id              String        @id @default(cuid())
+  questionnaireId String
+  questionnaire   Questionnaire @relation(fields: [questionnaireId], references: [id], onDelete: Cascade)
+  inscriptionId   String
+  inscription     Inscription   @relation(fields: [inscriptionId], references: [id], onDelete: Cascade)
+  moment          MomentReponse @default(UNIQUE)
+  // { <id de question>: nombre (échelle, choix unique) | nombres (choix multiple) | texte }
+  reponses        Json
+  // Évaluation : pourcentage de questions à choix bien répondues ; satisfaction : moyenne des échelles (1 à 5)
+  score           Float?
+  note            Float?
+  createdAt       DateTime      @default(now())
+
+  @@unique([questionnaireId, inscriptionId, moment])
+}
+
+// Créneau à émarger (demi-journée en salle ou classe virtuelle), signé par chaque stagiaire puis par le formateur
+model CreneauEmargement {
+  id                  String                @id @default(cuid())
+  sessionId           String
+  session             SessionFormation      @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  debut               DateTime
+  fin                 DateTime
+  intitule            String?
+  evenementId         String?
+  evenement           Evenement?            @relation(fields: [evenementId], references: [id], onDelete: SetNull)
+  formateurNom        String?
+  formateurTrace      String?
+  formateurSigneLe    DateTime?
+  // Compte qui a signé pour le formateur (admin ou formateur de la session)
+  formateurSigneParId String?
+  formateurSignePar   User?                 @relation("CreneauFormateur", fields: [formateurSigneParId], references: [id], onDelete: SetNull)
+  signatures          SignatureEmargement[]
+  createdAt           DateTime              @default(now())
+
+  @@index([sessionId, debut])
+}
+
+// Signature électronique simple : tracé (chemin SVG), date, adresse IP et navigateur, empreinte SHA-256 de ces données
+model SignatureEmargement {
+  creneauId     String
+  creneau       CreneauEmargement @relation(fields: [creneauId], references: [id], onDelete: Cascade)
+  inscriptionId String
+  inscription   Inscription       @relation(fields: [inscriptionId], references: [id], onDelete: Cascade)
+  trace         String
+  ip            String?
+  userAgent     String?
+  empreinte     String
+  signeLe       DateTime          @default(now())
+
+  @@id([creneauId, inscriptionId])
+}
+
+// Temps passé sur une leçon, par jour de Paris (page de leçon visible et active), preuve de réalisation en distanciel
+model TempsLecon {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  leconId   String
+  lecon     Lecon    @relation(fields: [leconId], references: [id], onDelete: Cascade)
+  jour      DateTime @db.Date
+  secondes  Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@id([userId, leconId, jour])
+  @@index([leconId])
+  @@index([userId, jour])
+}
+
+// Réclamation ou difficulté signalée (indicateur 31), par un stagiaire connecté ou notée par l'équipe pour un tiers
+model Reclamation {
+  id            String               @id @default(cuid())
+  userId        String?
+  user          User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  sessionId     String?
+  session       SessionFormation?    @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  // stagiaire, entreprise, financeur, formateur, autre
+  origine       String               @default("stagiaire")
+  nom           String
+  email         String?
+  objet         String
+  message       String
+  statut        StatutReclamation    @default(OUVERTE)
+  reponse       String?
+  traiteeLe     DateTime?
+  ameliorations ActionAmelioration[]
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  @@index([statut, createdAt])
+}
+
+// Action d'amélioration continue (indicateur 32), née d'une réclamation, des questionnaires, d'un audit ou de la veille
+model ActionAmelioration {
+  id            String             @id @default(cuid())
+  // reclamation, satisfaction, audit, veille, equipe
+  origine       String
+  description   String
+  statut        StatutAmelioration @default(A_FAIRE)
+  echeance      DateTime?
+  realiseeLe    DateTime?
+  reclamationId String?
+  reclamation   Reclamation?       @relation(fields: [reclamationId], references: [id], onDelete: SetNull)
+  // Entrée du journal de veille dont l'action est née (indicateurs 23 à 25)
+  entreeVeille  EntreeVeille?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+}
+
+// Profil de compétences d'un intervenant, compte ADMIN ou FORMATEUR (indicateur 21 : compétences déterminées, mobilisées
+// et évaluées). Texte libre : l'auditeur lit ce que l'organisme a déterminé ; le CV reste un lien (aucun fichier stocké).
+model ProfilIntervenant {
+  userId     String   @id
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Domaines d'intervention : ce qu'il est habilité à animer
+  domaines   String?
+  diplomes   String?
+  experience String?
+  // Formations suivies pour entretenir ses compétences (animation, à distance, sujet)
+  formation  String?
+  lienCv     String?
+  // Place dans l'organisme (indicateur 22, développement des compétences des salariés) : vide tant que l'admin ne l'a
+  // pas dit ; un intervenant extérieur relève de l'indicateur 21 seulement
+  statut     StatutPersonnel?
+  // Date d'embauche d'un salarié : point de départ du premier entretien de parcours professionnel (dans l'année) et de
+  // l'état des lieux (8 ans)
+  embaucheLe DateTime?
+  updatedAt  DateTime @updatedAt
+  createdAt  DateTime @default(now())
+}
+
+enum StatutPersonnel {
+  SALARIE
+  DIRIGEANT
+  EXTERIEUR
+}
+
+enum TypeDeveloppement {
+  ENTRETIEN_PARCOURS
+  ETAT_DES_LIEUX
+  FORMATION
+  PRATIQUES
+  AUTRE
+}
+
+// Registre du développement des compétences (indicateur 22) : entretiens de parcours professionnel (article L6315-1 du
+// code du travail, loi n° 2025-989 du 24 octobre 2025 : dans l'année qui suit l'embauche, puis tous les 4 ans, état des
+// lieux tous les 8 ans) et autres leviers datés (formations suivies, échanges de pratiques)
+model ActionDeveloppement {
+  id               String            @id @default(cuid())
+  personneId       String
+  personne         User              @relation("DeveloppementPersonne", fields: [personneId], references: [id], onDelete: Cascade)
+  type             TypeDeveloppement
+  date             DateTime
+  intitule         String
+  detail           String?
+  // Compte rendu ou attestation rangés ailleurs (document partagé)
+  lien             String?
+  // Entretien : compte rendu remis au salarié (obligation de l'article L6315-1)
+  compteRenduRemis Boolean           @default(false)
+  // Adresse de l'administrateur qui l'a notée (texte : l'auteur peut disparaître, la trace reste)
+  auteur           String
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([personneId, date])
+}
+
+// Point d'évaluation d'un intervenant par l'organisme (observation, entretien, bilan de session), à côté de la satisfaction
+// des stagiaires calculée sur ses sessions
+model EvaluationIntervenant {
+  id            String   @id @default(cuid())
+  intervenantId String
+  intervenant   User     @relation("EvaluationIntervenant", fields: [intervenantId], references: [id], onDelete: Cascade)
+  date          DateTime
+  constat       String
+  // Adresse de l'administrateur qui l'a notée (texte : l'auteur peut disparaître, la trace reste)
+  auteur        String
+  createdAt     DateTime @default(now())
+
+  @@index([intervenantId, date])
+}
+
+enum TypeVeille {
+  REGLEMENTAIRE
+  METIERS
+  PEDAGOGIQUE
+}
+
+// Journal de veille (indicateurs 23, 24 et 25) : ce qui a été lu ou suivi, ce que l'organisme en retient et ce que ça change
+// (« en exploite les enseignements »), éventuellement une action d'amélioration née de cette veille
+model EntreeVeille {
+  id             String              @id @default(cuid())
+  type           TypeVeille
+  date           DateTime
+  source         String
+  lien           String?
+  retenu         String
+  suite          String?
+  ameliorationId String?             @unique
+  amelioration   ActionAmelioration? @relation(fields: [ameliorationId], references: [id], onDelete: SetNull)
+  auteurId       String?
+  auteur         User?               @relation(fields: [auteurId], references: [id], onDelete: SetNull)
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@index([type, date])
+}
+
+// ---------- Épreuves de certification avec jury (pack Qualiopi) ----------
+
+enum TypeCertification {
+  RNCP
+  RS
+  AUTRE
+}
+
+enum ModaliteEpreuve {
+  PRESENTIEL
+  VISIO
+}
+
+enum StatutPassage {
+  A_PLANIFIER
+  PLANIFIE
+  PASSE
+  ABSENT
+  REPORTE
+}
+
+enum DecisionJury {
+  VALIDE
+  NON_VALIDE
+}
+
+// Grille d'évaluation réutilisable. Échelle fixe 0 / 1 / 2 en V1 (non stockée : lib/qualiopi/jury/calcul.ts).
+// `version` : contrôle de version de l'éditeur (même principe que lib/version-contenu.ts).
+model GrilleEvaluation {
+  id                    String                 @id @default(cuid())
+  titre                 String
+  // Mise en situation professionnelle
+  description           String?
+  certificationType     TypeCertification      @default(RNCP)
+  // Chiffres seuls pour RNCP et RS (« 41143 ») ; affiché « RNCP41143 »
+  certificationCode     String?
+  certificationIntitule String
+  blocCode              String?
+  blocIntitule          String?
+  certificateurNom      String?
+  certificateurSiret    String?
+  // Mention de pied de la pièce justificative (certificateur, SIRET, titre enregistré jusqu'au…)
+  mentionPied           String?
+  version               Int                    @default(1)
+  archiveeLe            DateTime?
+  competences           CompetenceGrille[]
+  epreuves              EpreuveCertification[]
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+}
+
+model CompetenceGrille {
+  id       String           @id @default(cuid())
+  grilleId String
+  grille   GrilleEvaluation @relation(fields: [grilleId], references: [id], onDelete: Cascade)
+  position Int
+  // « C1 »
+  code     String
+  intitule String
+  // Points requis ; vide : moitié des points + 1 (lib/qualiopi/jury/calcul.ts, seuilParDefaut)
+  seuil    Int?
+  criteres CritereGrille[]
+
+  @@index([grilleId, position])
+}
+
+model CritereGrille {
+  id           String           @id @default(cuid())
+  competenceId String
+  competence   CompetenceGrille @relation(fields: [competenceId], references: [id], onDelete: Cascade)
+  position     Int
+  texte        String
+
+  @@index([competenceId, position])
+}
+
+// Épreuve d'une session. `instantane` : copie JSON figée de la grille (InstantaneGrille, lib/validations/jury.ts), posée à
+// la première note de n'importe quel passage (auto-évaluation comprise) ; ensuite la grille et les durées ne bougent plus.
+model EpreuveCertification {
+  id                   String           @id @default(cuid())
+  sessionId            String
+  session              SessionFormation @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  // Restrict : une grille utilisée ne se supprime pas (elle s'archive)
+  grilleId             String
+  grille               GrilleEvaluation @relation(fields: [grilleId], references: [id], onDelete: Restrict)
+  // Vide : titre de la grille
+  intitule             String?
+  modalite             ModaliteEpreuve  @default(PRESENTIEL)
+  lieu                 String?
+  lienVisio            String?
+  dureePresentationMin Int              @default(10)
+  dureeQuestionsMin    Int              @default(10)
+  // Réglages par défaut de la génération en série
+  dureeCreneauMin      Int              @default(30)
+  transitionMin        Int              @default(15)
+  instantane           Json?
+  instantaneLe         DateTime?
+  passages             PassageEpreuve[]
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  @@index([sessionId])
+  @@index([grilleId])
+}
+
+// Un stagiaire inscrit passe l'épreuve une fois. Cascade depuis l'inscription (comme SignatureEmargement) : retirer un
+// stagiaire ou supprimer une session emporte ses grilles ; l'administration le dit dans la confirmation.
+model PassageEpreuve {
+  id                  String               @id @default(cuid())
+  epreuveId           String
+  epreuve             EpreuveCertification @relation(fields: [epreuveId], references: [id], onDelete: Cascade)
+  inscriptionId       String
+  inscription         Inscription          @relation(fields: [inscriptionId], references: [id], onDelete: Cascade)
+  debut               DateTime?
+  fin                 DateTime?
+  statut              StatutPassage        @default(A_PLANIFIER)
+  // Début d'origine quand le passage a été décalé
+  reporteDepuis       DateTime?
+  // Colonnes « invitation » et « livrable envoyé » du tableur
+  invitationEnvoyeeLe DateTime?
+  livrableRecuLe      DateTime?
+  synthese            String?
+  syntheseVersion     Int                  @default(0)
+  // { <id de critère>: 0 | 1 | 2 }, écrit par le seul candidat (notes seulement)
+  autoEvaluation      Json?
+  autoEvaluationLe    DateTime?
+  // Gel (première signature d'un juré) et résultat calculé à ce moment
+  figeLe              DateTime?
+  contenuEmpreinte    String?
+  scoreTotal          Int?
+  scoreMax            Int?
+  competencesValidees Int?
+  competencesTotal    Int?
+  decision            DecisionJury?
+  // Signature du candidat (même mécanisme que SignatureEmargement)
+  candidatTrace       String?
+  candidatIp          String?
+  candidatUserAgent   String?
+  candidatEmpreinte   String?
+  candidatSigneLe     DateTime?
+  jures               PassageJure[]
+  notes               NotePassage[]
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  @@unique([epreuveId, inscriptionId])
+  @@index([epreuveId, debut])
+  @@index([inscriptionId])
+  @@index([figeLe])
+}
+
+// Juré d'un passage (rôle ADMIN, FORMATEUR ou JURY) et sa signature. Restrict sur le compte : un juré qui a signé ne
+// disparaît pas.
+model PassageJure {
+  passageId String
+  passage   PassageEpreuve @relation(fields: [passageId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  nomSigne  String?
+  trace     String?
+  ip        String?
+  userAgent String?
+  empreinte String?
+  signeLe   DateTime?
+  createdAt DateTime       @default(now())
+
+  @@id([passageId, userId])
+  @@index([userId])
+}
+
+// Une note de critère. `critereId` désigne un critère de l'instantané (pas une clé étrangère : la grille vivante peut
+// changer). `version` : compare-and-swap par critère, pour deux jurés sur la même grille. Valeur 0, 1 ou 2 (contrainte
+// CHECK posée par la migration 20261119120000_qualiopi_jury).
+model NotePassage {
+  passageId   String
+  passage     PassageEpreuve @relation(fields: [passageId], references: [id], onDelete: Cascade)
+  critereId   String
+  valeur      Int?
+  observation String?
+  version     Int            @default(1)
+  parId       String?
+  par         User?          @relation(fields: [parId], references: [id], onDelete: SetNull)
+  updatedAt   DateTime       @updatedAt
+
+  @@id([passageId, critereId])
+}

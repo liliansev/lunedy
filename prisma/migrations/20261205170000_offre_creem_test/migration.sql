@@ -1,0 +1,1 @@
+ALTER TABLE "Offre" ADD COLUMN "creemTest" BOOLEAN NOT NULL DEFAULT false;

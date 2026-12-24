@@ -1,0 +1,9 @@
+.git
+.next
+node_modules
+generated
+.env*
+!.env.example
+docs
+*.md
+!AGENTS.md
