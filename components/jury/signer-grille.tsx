@@ -14,7 +14,7 @@ import { PaveSignature } from "@/components/qualiopi/pave-signature";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { echecAction } from "@/lib/action-echouee";
-import type { ResultatGrille } from "@/lib/qualiopi/jury/calcul";
+import type { ObjetEvalue, ResultatGrille } from "@/lib/qualiopi/jury/calcul";
 import { FINE, formaterNombre } from "@/lib/typographie";
 
 // Signature du juré (pavé de signature partagé avec l'émargement, components/qualiopi/pave-signature.tsx), au nom de
@@ -28,6 +28,7 @@ export function SignerGrille({
   candidat,
   moiNom,
   resultat,
+  objet,
   statut,
   fige,
   monSigneLe,
@@ -40,6 +41,7 @@ export function SignerGrille({
   candidat: string;
   moiNom: string;
   resultat: ResultatGrille;
+  objet: ObjetEvalue;
   statut: StatutPassage;
   fige: boolean;
   monSigneLe: string | null;
@@ -66,7 +68,7 @@ export function SignerGrille({
 
   const verdict = fige ? ({ ok: true } as const) : peutSigner(resultat, statut);
   const libelle = fige ? "Ajouter ma signature" : "Signer la grille";
-  const decision = decisionAffichee(resultat);
+  const decision = decisionAffichee(resultat, objet);
 
   function signer() {
     if (!trace) return setErreur("Signez dans le cadre.");

@@ -1,7 +1,7 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
-import { creneauOuvert } from "@/lib/qualiopi/emargement";
+import { creneauOuvert } from "@/lib/qualiopi/emargement-regles";
 import { noterPresence } from "@/lib/evenements";
 import { adresseVisioValide, SALLE_PRINCIPALE, type SalleCreneauInput } from "@/lib/validations/salles";
 
