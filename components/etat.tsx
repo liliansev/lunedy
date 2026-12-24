@@ -51,7 +51,7 @@ export function Etat({
   return (
     <span className={cn("texte-meta inline-flex min-w-0 items-center gap-2 whitespace-nowrap text-ink", className)}>
       {point}
-      <span className="min-w-0 truncate">{children}</span>
+      <span className="min-w-0 self-baseline truncate">{children}</span>
       {detail ? <small className="texte-meta text-ink-3">{detail}</small> : null}
     </span>
   );

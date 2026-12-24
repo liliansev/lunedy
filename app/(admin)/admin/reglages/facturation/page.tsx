@@ -19,7 +19,7 @@ export default function PageFacturation() {
   );
 }
 
-// Onglet Facturation des Réglages : l'outil de facturation de l'organisme (Pennylane, Qonto). Les brouillons se créent
+// Onglet Facturation des Réglages : l'outil de facturation de l'organisme (liste dans lib/facturation/outils.ts). Les brouillons se créent
 // depuis l'onglet Facturation d'une session.
 async function Facturation() {
   await exigerAdmin();

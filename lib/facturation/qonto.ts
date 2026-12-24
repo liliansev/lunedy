@@ -34,7 +34,7 @@ const factureSchema = z.object({
 });
 
 const appel = <T extends z.ZodType>(a: Acces, schema: T, chemin: string, options?: Parameters<typeof appeler>[3]) =>
-  appeler(schema, `${a.base}${chemin}`, a.cle, options);
+  appeler(schema, `${a.base}${chemin}`, a.cle, { ...options, entetes: a.entetes });
 
 const STATUTS: Record<string, StatutFacture> = { draft: "BROUILLON", unpaid: "A_PAYER", paid: "PAYEE" };
 const MOTIFS_SANS_TVA = { exoneration: "S261", franchise: "S293B" } as const;
@@ -61,7 +61,7 @@ export const qonto: Adaptateur = {
       .sort((x, y) => Number(y.main ?? false) - Number(x.main ?? false))
       .map((c) => ({ iban: c.iban!, nom: c.name || "Compte principal" }));
     if (!comptes.length) throw new EchecOutil("refus", "aucun compte en euros ouvert");
-    return { compteId: o.id, compteNom: o.legal_name || o.name || "Qonto", comptes };
+    return { compteId: o.id, compteNom: `${o.legal_name || o.name || "Qonto"}${a.entetes ? " (bac à sable)" : ""}`, comptes };
   },
 
   async client(a, { client: c }) {
