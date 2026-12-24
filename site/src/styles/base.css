@@ -13,9 +13,11 @@
   --lavande-2: #ece6fa;
   --encre: #231942;
   --encre-2: #43386a;
-  --encre-3: #5f5587;
   --filet: #e6e1f1;
   --filet-appui: #d2cae5;
+  --filet-encre: rgb(35 25 66 / 0.2);
+  --filet-clair: rgb(255 255 255 / 0.2);
+  --contour-clair: rgb(255 255 255 / 0.55);
   --contour: #8a80ac;
   --sur-violet: #ffffff;
   --sur-violet-2: #dcd0fb;
@@ -44,8 +46,8 @@
   --t-h2: clamp(1.5rem, 1.1rem + 2.15vw, 3.125rem);
 
   --bord: 20px;
-  --section: clamp(56px, 9vw, 128px);
-  --tete: clamp(32px, 4vw, 56px);
+  --section: clamp(48px, 8vw, 96px);
+  --tete: clamp(24px, 4vw, 48px);
   --coin-panneau: 20px;
   --coin: 18px;
   --coin-tuile: 12px;
@@ -53,7 +55,7 @@
   --ombre-feuille: 0 1px 1px rgb(35 25 66 / 0.1), 0 14px 32px -14px rgb(35 25 66 / 0.45);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 48rem) {
   :root {
     --bord: 40px;
   }
@@ -193,23 +195,33 @@ a {
   margin-bottom: var(--tete);
 }
 
-/* À l'ordinateur, une section sur deux ouvre sur deux colonnes : le titre, puis son explication en face */
-@media (min-width: 960px) {
-  .tete-double {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    gap: 56px;
-    align-items: end;
-    max-width: none;
-  }
-}
-
 .chapo {
-  margin-top: 18px;
+  margin-top: 16px;
   max-width: 38rem;
   font-size: var(--t-chapo);
   line-height: 1.5;
   color: var(--encre-2);
+}
+
+/* Première étape au clavier : passer la barre */
+.saut {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 30;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: var(--soleil);
+  color: var(--encre);
+  font-weight: 600;
+}
+
+.saut:not(:focus) {
+  clip-path: inset(50%);
+}
+
+main:focus {
+  outline: none;
 }
 
 .sur-violet {

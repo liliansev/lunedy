@@ -14,8 +14,8 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
         <span>quand il vous en faut</span>
       </h1>
       <p class="chapo">
-        Lunedy est une plateforme de formation open source. Vendez et donnez vos cours. Si vous êtes certifié Qualiopi, ajoutez les
-        sessions, l'émargement, les jurys et le dossier d'audit.
+        Plateforme de formation open source. Vendez et donnez vos cours, ajoutez sessions, émargement et jurys si vous êtes certifié
+        Qualiopi.
       </p>
       <div class="gestes">
         <a class="bouton bouton-jaune" href={LIEN_DEMO} data-action>{ACTION}</a>
@@ -49,15 +49,15 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
 
   .dedans {
     display: grid;
-    gap: 40px;
-    padding-block: var(--ligne) 40px;
+    gap: 32px;
+    /* La liasse réserve déjà la place des deux cahiers qui sortent après la signature */
+    padding-block: calc(var(--ligne) / 2) 16px;
   }
 
   h1 {
     font-size: var(--h1);
     line-height: var(--ligne);
     letter-spacing: -0.015em;
-    text-wrap: nowrap;
   }
 
   h1 span {
@@ -65,7 +65,7 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
   }
 
   .hero .chapo {
-    margin-top: 28px;
+    margin-top: 20px;
     max-width: 35rem;
     color: var(--sur-violet-2);
   }
@@ -74,8 +74,8 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px 24px;
-    margin-top: 28px;
+    gap: 8px 20px;
+    margin-top: 24px;
   }
 
   .gestes .lien {
@@ -88,13 +88,6 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
     flex-basis: 100%;
     color: var(--sur-violet-2);
     font-size: var(--t-petit);
-  }
-
-  /* Au téléphone, le prix reste sous le bouton et le lien passe après */
-  @media (max-width: 479px) {
-    .gestes .lien {
-      order: 1;
-    }
   }
 
   .demo {
@@ -117,7 +110,6 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
     color: var(--encre);
     font-weight: 600;
     font-size: var(--t-petit);
-    white-space: nowrap;
   }
 
   .onglets button[aria-controls="demo-formation"] {
@@ -135,7 +127,7 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
     text-decoration: none;
   }
 
-  @media (max-width: 359px) {
+  @media (max-width: 22.4375rem) {
     .onglets button {
       padding-inline: 9px;
     }
@@ -155,15 +147,34 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
     visibility: hidden;
   }
 
-  @media (min-width: 640px) {
-    .hero {
-      --h1: clamp(2.5rem, 5.6vw, 3.25rem);
+  /* Au téléphone, la feuille fermée ne garde pas sa place : elle est plus haute que l'autre */
+  @media (max-width: 39.9375rem) {
+    .feuilles > [data-ferme] {
+      display: none;
     }
   }
 
-  @media (min-width: 1024px) {
+  /* Sans JavaScript, les onglets ne changent rien : la première feuille reste seule */
+  @media (scripting: none) {
+    .onglets,
+    .feuilles > [data-ferme] {
+      display: none;
+    }
+  }
+
+  @media (min-width: 40rem) {
     .hero {
-      --h1: clamp(2.625rem, 4.15vw, 3.5rem);
+      --h1: clamp(2.5rem, 5.6vw, 3.25rem);
+    }
+
+    .dedans {
+      padding-bottom: 40px;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .hero {
+      --h1: clamp(2.5rem, 4vw, 3.5rem);
       --ligne: calc(var(--h1) * 8 / 7);
     }
 

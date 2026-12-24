@@ -19,9 +19,9 @@ export const DISPONIBLES: readonly Disponible[] = [
   { nom: "Questions sous les leçons", detail: "Votre réponse part aussi par e-mail", icone: "question", couleur: "rose" },
   { nom: "Lives", detail: "Agenda, rappels par e-mail, rediffusions", icone: "agenda", couleur: "jaune" },
   { nom: "Automatisations", detail: "Relances, e-mails, accès donnés ou retirés", icone: "automatisation", couleur: "orange" },
-  { nom: "Plusieurs formateurs", detail: "Chacun sa salle de visio, ses stagiaires, sa signature", icone: "formateurs", couleur: "vert" },
-  { nom: "Questionnaires", detail: "Besoins, acquis, satisfaction à chaud et à froid", icone: "questionnaire", couleur: "menthe" },
-  { nom: "Brouillons de facture", detail: "Dans Qonto, depuis la session, un par payeur", icone: "vente", couleur: "lilas" },
+  { nom: "Plusieurs formateurs", detail: "Chacun sa salle de visio, ses stagiaires, sa signature", icone: "formateurs", couleur: "vert", montree: true },
+  { nom: "Questionnaires", detail: "Besoins, acquis, satisfaction à chaud et à froid", icone: "questionnaire", couleur: "menthe", montree: true },
+  { nom: "Brouillons de facture", detail: "Dans Qonto, depuis la session, un par payeur", icone: "vente", couleur: "lilas" },
   { nom: "Bilan pédagogique et financier", detail: "Les cadres calculables sont remplis", icone: "document", couleur: "menthe" },
   { nom: "Stagiaires actifs", detail: "Et ceux qui ne sont jamais venus, ou ont abandonné", icone: "courbe", couleur: "vert" },
 ];

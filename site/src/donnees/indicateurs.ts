@@ -37,8 +37,10 @@ export const INDICATEURS: readonly Indicateur[] = [
     numero: 3,
     critere: 1,
     intitule: "Taux d’obtention des certifications, blocs, passerelles, poursuites d’études et débouchés",
-    preuve: "Taux de blocs validés au jury des épreuves de certification, publié avec les indicateurs de résultats ; champs « Certification » et « Débouchés » de la fiche, montrés sur la page de programme.",
-    aPreparer: "Taux d’obtention de la certification entière auprès du certificateur (résultats officiels ou déclaratifs, en le disant), équivalences, passerelles et poursuites d’études possibles.",
+    preuve:
+      "Taux de blocs validés au jury des épreuves de certification, publié avec les indicateurs de résultats ; champs « Certification » et « Débouchés » de la fiche, montrés sur la page de programme.",
+    aPreparer:
+      "Taux d’obtention de la certification entière auprès du certificateur (résultats officiels ou déclaratifs, en le disant), équivalences, passerelles et poursuites d’études possibles.",
     portee: "Formations certifiantes",
   },
   {
@@ -101,7 +103,8 @@ export const INDICATEURS: readonly Indicateur[] = [
     numero: 11,
     critere: 3,
     intitule: "Évaluation de l’atteinte des objectifs par les bénéficiaires",
-    preuve: "Évaluation des acquis à la sortie, comparée à l’entrée ; quiz et livrables corrigés. Formations certifiantes : grilles d’évaluation du jury signées.",
+    preuve:
+      "Évaluation des acquis à la sortie, comparée à l’entrée ; quiz et livrables corrigés. Formations certifiantes : grilles d’évaluation du jury signées.",
     aPreparer: null,
     portee: null,
   },
@@ -174,14 +177,16 @@ export const INDICATEURS: readonly Indicateur[] = [
     critere: 4,
     intitule: "Mobilité, référent handicap, conseil de perfectionnement, gouvernance et supervision",
     preuve: null,
-    aPreparer: "Personnel dédié à la mobilité, conseil de perfectionnement et ses comptes rendus, participation des apprentis, formateurs et entreprises ; supervision renforcée sous 50 % d’heures par des permanents (arrêté du 28 octobre 2026).",
+    aPreparer:
+      "Personnel dédié à la mobilité, conseil de perfectionnement et ses comptes rendus, participation des apprentis, formateurs et entreprises ; supervision renforcée sous 50 % d’heures par des permanents (arrêté du 28 octobre 2026).",
     portee: "Apprentissage",
   },
   {
     numero: 21,
     critere: 5,
     intitule: "Compétences des intervenants déterminées, mobilisées et évaluées",
-    preuve: "Fiche de chaque intervenant : domaines, diplômes, expérience, formations suivies, sessions confiées, satisfaction de ses stagiaires et points d’évaluation.",
+    preuve:
+      "Fiche de chaque intervenant : domaines, diplômes, expérience, formations suivies, sessions confiées, satisfaction de ses stagiaires et points d’évaluation.",
     aPreparer: "Les CV et diplômes eux-mêmes, si l’auditeur veut les voir ; les intervenants extérieurs sans compte.",
     portee: null,
   },
@@ -189,8 +194,10 @@ export const INDICATEURS: readonly Indicateur[] = [
     numero: 22,
     critere: 5,
     intitule: "Entretien et développement des compétences des salariés",
-    preuve: "Registre de chaque membre de l’équipe : statut, entretiens de parcours professionnel et leurs échéances (dans l’année qui suit l’embauche, puis tous les 4 ans, état des lieux à 8 ans), formations suivies et échanges de pratiques.",
-    aPreparer: "Le plan de développement des compétences et les comptes rendus signés, si l’auditeur veut les voir ; les salariés sans compte sur la plateforme ; les formations à la pédagogie et aux violences sexistes et sexuelles, que le guide cite.",
+    preuve:
+      "Registre de chaque membre de l’équipe : statut, entretiens de parcours professionnel et leurs échéances (dans l’année qui suit l’embauche, puis tous les 4 ans, état des lieux à 8 ans), formations suivies et échanges de pratiques.",
+    aPreparer:
+      "Le plan de développement des compétences et les comptes rendus signés, si l’auditeur veut les voir ; les salariés sans compte sur la plateforme ; les formations à la pédagogie et aux violences sexistes et sexuelles, que le guide cite.",
     portee: null,
   },
   {

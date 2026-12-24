@@ -41,7 +41,7 @@ La page porte `noindex` et n'est publiée nulle part. À régler d'abord :
 - [ ] **Marque** : faire examiner le nom, proche d'une marque « lunedi » déjà déposée.
 - [ ] **Domaine** : régler `site` dans `astro.config.mjs`, puis vérifier l'image de partage.
 - [ ] **Lien de la démo** : `LIEN_DEMO` mène pour l'instant à un rendez-vous prévu pour une autre offre.
-- [ ] **Mentions légales** et politique de confidentialité, à lier dans le pied de page.
+- [ ] **Mentions légales**, politique de confidentialité et contact, à lier dans le pied de page.
 - [ ] **Lieu d'hébergement** de l'offre hébergée : la réponse « Où sont mes données ? » l'annonce.
 - [ ] **Comptage des stagiaires actifs** : la règle est écrite sur la page, le comptage reste à faire dans l'application. La période (mois en cours ou moyenne) reste à choisir.
 - [ ] Retirer la ligne `robots` de `src/composants/Page.astro`.

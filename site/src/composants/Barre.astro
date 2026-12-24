@@ -1,13 +1,15 @@
 ---
+import type { NomIcone } from "@/donnees/icones";
 import { ACTION, LIEN_DEMO } from "@/donnees/site";
 import Marque from "./Marque.astro";
 import Pastille from "./Pastille.astro";
 
 const liens = [
   { vers: "#cours", nom: "Cours", icone: "cours", couleur: "rose" },
-  { vers: "#qualiopi", nom: "Qualiopi", icone: "qualiopi", couleur: "menthe" },
+  { vers: "#session", nom: "Qualiopi", icone: "qualiopi", couleur: "menthe" },
   { vers: "#tarifs", nom: "Tarifs", icone: "tarifs", couleur: "lilas" },
-] as const;
+  { vers: "#questions", nom: "Questions", icone: "question", couleur: "bleu", telephone: true },
+] as const satisfies readonly { vers: string; nom: string; icone: NomIcone; couleur: string; telephone?: true }[];
 ---
 
 <header class="barre sur-violet">
@@ -16,7 +18,7 @@ const liens = [
     <nav id="menu" popover aria-label="Dans cette page">
       {
         liens.map((l) => (
-          <a href={l.vers}>
+          <a href={l.vers} class:list={{ telephone: "telephone" in l }}>
             <Pastille icone={l.icone} couleur={l.couleur} />
             {l.nom}
           </a>
@@ -32,10 +34,11 @@ const liens = [
 
 <style>
   .barre {
+    container: barre / inline-size;
     position: sticky;
     top: 0;
     z-index: 20;
-    border-bottom: 1px solid rgb(255 255 255 / 0.16);
+    border-bottom: 1px solid var(--filet-clair);
   }
 
   .dedans {
@@ -53,7 +56,7 @@ const liens = [
     text-decoration: none;
   }
 
-  /* Au téléphone, les trois liens se déplient sous la barre ; à partir de 768 px, ils y tiennent */
+  /* Au téléphone, les liens se déplient sous la barre ; à partir de 768 px, trois y tiennent */
   nav {
     display: none;
     position: fixed;
@@ -79,8 +82,8 @@ const liens = [
   nav a {
     display: flex;
     align-items: center;
-    gap: 14px;
-    min-height: 60px;
+    gap: 16px;
+    min-height: 56px;
     border-top: 1px solid var(--filet);
     font-size: 1.1875rem;
     text-decoration: none;
@@ -135,7 +138,7 @@ const liens = [
     align-items: center;
     min-height: 44px;
     padding: 8px 18px;
-    border: 1.5px solid rgb(255 255 255 / 0.55);
+    border: 1.5px solid var(--contour-clair);
     border-radius: 999px;
     font-weight: 600;
     white-space: nowrap;
@@ -147,7 +150,7 @@ const liens = [
   }
 
   /* Au téléphone, le bouton de la barre n'apparaît que si aucun autre n'est à l'écran */
-  @media (max-width: 767px) {
+  @media (max-width: 47.9375rem) {
     .action[data-discret] {
       display: none;
     }
@@ -164,9 +167,18 @@ const liens = [
     color: var(--encre);
   }
 
-  @media (min-width: 768px) {
+  .action[data-relais]:hover {
+    border-color: var(--soleil-appui);
+    background: var(--soleil-appui);
+  }
+
+  @media (min-width: 48rem) {
     .dedans {
       gap: 32px;
+    }
+
+    nav .telephone {
+      display: none;
     }
 
     .ouvrir {
@@ -184,11 +196,11 @@ const liens = [
     }
 
     nav a {
-      gap: 9px;
+      gap: 8px;
       min-height: 44px;
       padding-inline: 12px;
       border: 0;
-      font-weight: 500;
+      font-weight: 600;
       font-size: inherit;
     }
 
@@ -200,7 +212,7 @@ const liens = [
   }
 
   /* La marque, le bouton et le menu tiennent ensemble ; sous 368 px, l'initiale suffit à côté du bouton */
-  @media (max-width: 411px) {
+  @media (max-width: 25.6875rem) {
     .dedans {
       gap: 8px;
     }
@@ -211,10 +223,17 @@ const liens = [
     }
   }
 
-  @media (max-width: 367px) {
-    .barre:has(.action:not([data-discret])) .accueil {
+  /* En em : la bascule suit aussi un texte agrandi par le lecteur */
+  @container barre (max-width: 21.6em) {
+    .dedans:has(.action:not([data-discret])) .accueil {
       width: 32px;
       overflow: hidden;
+    }
+  }
+
+  @container barre (max-width: 13.5em) {
+    .action {
+      display: none;
     }
   }
 </style>
@@ -231,11 +250,15 @@ const liens = [
   });
   principaux.forEach((p) => veille.observe(p));
 
-  // Le menu du téléphone se referme sur le lien choisi, et quand la fenêtre s'élargit
+  // Le menu du téléphone se referme sur le lien choisi, quand le clavier en sort, et quand la fenêtre s'élargit
   const menu = document.getElementById("menu")!;
   const fermer = () => menu.matches(":popover-open") && menu.hidePopover();
   if ("popover" in HTMLElement.prototype) {
     menu.addEventListener("click", (e) => (e.target as Element).closest("a") && fermer());
-    matchMedia("(min-width: 768px)").addEventListener("change", fermer);
+    menu.addEventListener("focusout", (e) => {
+      const vers = e.relatedTarget as Element | null;
+      if (vers && !menu.contains(vers) && !vers.matches(".ouvrir")) fermer();
+    });
+    matchMedia("(min-width: 48rem)").addEventListener("change", fermer);
   }
 </script>
