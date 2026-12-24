@@ -48,10 +48,10 @@ Le site est **fermé par défaut** : il demande le code `SITE_CODE` (variable du
 À régler avant l'ouverture :
 
 - [ ] **Accord de Lilian** pour ouvrir.
-- [ ] **Licence** : la page dit « open source ». C'est vrai le jour où le dépôt porte une licence, pas avant.
+- [x] **Licence** : AGPL-3.0, fichier `LICENSE` à la racine du dépôt.
 - [ ] **Marque** : faire examiner le nom, proche d'une marque « lunedi » déjà déposée.
-- [ ] **Éditeur, contact et lieu du serveur** : `src/donnees/editeur.ts`.
-- [ ] **Lien de la démo** : `LIEN_DEMO` mène pour l'instant à un rendez-vous prévu pour une autre offre.
+- [x] **Éditeur, contact et lieu du serveur** : `src/donnees/editeur.ts`.
+- [x] **Lien de la démo** : `LIEN_DEMO`, un rendez-vous de 30 minutes propre à Lunedy.
 
 ## Documents
 
