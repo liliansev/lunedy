@@ -7,7 +7,7 @@ import { BAREME_DEFAUT, type ObjetEvalue } from "@/lib/qualiopi/jury/calcul";
 import { baremeInstantane, lireInstantane } from "@/lib/qualiopi/jury/instantane";
 import { leconsComptees } from "@/lib/lecons-comptees";
 import { fonctionActive } from "@/lib/fonctions";
-import { creneauOuvert, type EtatCreneau, etatCreneau, fenetreReunion, fenetreSignature } from "@/lib/qualiopi/emargement-regles";
+import { creneauOuvert, type EtatCreneau, etatCreneau, fenetreReunion, fenetreSignature, raisonNonAttendu } from "@/lib/qualiopi/emargement-regles";
 import { cheminConvention } from "@/lib/qualiopi/lien-convention";
 import { SELECTION_LIVE_SALLES, SELECTION_SALLES, sallesDuCreneau, sallesDuStagiaire } from "@/lib/qualiopi/salles";
 import { lireReglagesQualiopi, manquesOrganisme, type ReglagesQualiopi } from "@/lib/qualiopi/organisme";
@@ -76,6 +76,8 @@ export type CreneauParcours = {
   // Salles de réunion du stagiaire. `rejoindre` : l'adresse de « Rejoindre », seulement de 15 min avant le début à 30 min
   // après la fin ; le lien de la réunion lui-même n'est jamais envoyé à la page.
   salles: { id: string; libelle: string; formateur: string | null; rejoindre: string | null }[];
+  // Le créneau a des salles, mais aucune où ce stagiaire est attendu
+  sansSalle: boolean;
 };
 
 export type Etape = {
@@ -100,6 +102,8 @@ export type ParcoursInscription = {
   session: { id: string; nom: string; debut: Date; fin: Date; modalite: string; lieu: string | null };
   formation: { id: string; slug: string; titre: string };
   etapes: Etape[];
+  // Créneau dont le stagiaire rejoint la salle maintenant
+  enCours: CreneauParcours | null;
   // La prochaine chose à faire : un créneau à signer maintenant d'abord (il ne dure qu'une journée), sinon la première
   // étape à faire dans l'ordre ; vide quand tout est fait ou pas encore ouvert.
   prochaine: Etape | null;
@@ -139,12 +143,13 @@ const selectionInscription = {
   id: true,
   userId: true,
   statut: true,
+  entreeLe: true,
+  sortieLe: true,
   financement: true,
   typeStagiaire: true,
   tarifCentimes: true,
   reglementAccepteLe: true,
   froidEnvoyeLe: true,
-  sortieLe: true,
   updatedAt: true,
   session: {
     select: {
@@ -322,28 +327,35 @@ async function construire(inscription: InscriptionLue, reglages: ReglagesQualiop
     progression,
   });
 
-  if (session.creneaux.length) {
-    const signes = new Map(inscription.signatures.map((s) => [s.creneauId, s.signeLe]));
-    const creneaux: CreneauParcours[] = session.creneaux.map((c) => ({
-      id: c.id,
-      debut: c.debut,
-      fin: c.fin,
-      intitule: c.intitule,
-      salles: sallesDuStagiaire(sallesDuCreneau(c, session).salles, inscription.id).map((s) => ({
-        id: s.id,
-        libelle: s.libelle,
-        formateur: s.formateur,
-        rejoindre:
-          inscription.statut !== "ABANDON" && creneauOuvert(c, maintenant)
-            ? `/parcours/${inscription.id}/emargement/${c.id}/rejoindre?salle=${encodeURIComponent(s.id)}`
-            : null,
-      })),
-      etat: etatCreneau(c, signes.has(c.id), reglages.fenetre, maintenant),
-      ...fenetreSignature(c, reglages.fenetre),
-      reunionOuvre: inscription.statut !== "ABANDON" && maintenant < fenetreReunion(c).ouvre ? fenetreReunion(c).ouvre : null,
-      signeLe: signes.get(c.id) ?? null,
-      href: `/parcours/${inscription.id}/emargement/${c.id}`,
-    }));
+  const signes = new Map(inscription.signatures.map((s) => [s.creneauId, s.signeLe]));
+  // Une séance hors de ses dates d'entrée et de sortie ne lui est pas proposée, sauf si elle porte déjà sa signature
+  const seances = session.creneaux.filter((c) => signes.has(c.id) || !raisonNonAttendu(inscription, c));
+  if (seances.length) {
+    const creneaux: CreneauParcours[] = seances.map((c) => {
+      const toutes = sallesDuCreneau(c, session).salles;
+      const siennes = sallesDuStagiaire(toutes, inscription.id);
+      return {
+        id: c.id,
+        debut: c.debut,
+        fin: c.fin,
+        intitule: c.intitule,
+        salles: siennes.map((s) => ({
+          id: s.id,
+          libelle: s.libelle,
+          formateur: s.formateur,
+          rejoindre:
+            inscription.statut !== "ABANDON" && creneauOuvert(c, maintenant)
+              ? `/parcours/${inscription.id}/emargement/${c.id}/rejoindre?salle=${encodeURIComponent(s.id)}`
+              : null,
+        })),
+        etat: etatCreneau(c, signes.has(c.id), reglages.fenetre, maintenant),
+        ...fenetreSignature(c, reglages.fenetre),
+        reunionOuvre: inscription.statut !== "ABANDON" && maintenant < fenetreReunion(c).ouvre ? fenetreReunion(c).ouvre : null,
+        signeLe: signes.get(c.id) ?? null,
+        href: `/parcours/${inscription.id}/emargement/${c.id}`,
+        sansSalle: toutes.length > 0 && !siennes.length && maintenant <= fenetreReunion(c).ferme,
+      };
+    });
     const aSigner = creneaux.find((c) => c.etat === "a_signer");
     const aVenir = creneaux.find((c) => c.etat === "a_venir");
     etapes.push({
@@ -377,6 +389,10 @@ async function construire(inscription: InscriptionLue, reglages: ReglagesQualiop
           .map((e) => (e.cle === "emargement" ? { ...e, etat: "faite" as const, href: null, creneaux: e.creneaux?.filter((c) => c.etat === "signe") } : e))
       : etapes;
 
+  // Créneaux dont une salle est ouverte. Deux se chevauchent quand ils se suivent de près (15 min avant, 30 min après) :
+  // celui qui se déroule passe avant le suivant, puis avant celui qui vient de finir.
+  const ouverts = gardees.flatMap((e) => e.creneaux ?? []).filter((c) => c.salles.some((s) => s.rejoindre));
+  const enCours = ouverts.findLast((c) => c.debut <= maintenant && c.fin > maintenant) ?? ouverts.find((c) => c.debut > maintenant) ?? ouverts.at(-1) ?? null;
   const aSignerMaintenant = gardees.find((e) => e.cle === "emargement" && e.etat === "a_faire");
   return {
     id: inscription.id,
@@ -384,6 +400,7 @@ async function construire(inscription: InscriptionLue, reglages: ReglagesQualiop
     session: { id: session.id, nom: session.nom, debut: session.debut, fin: session.fin, modalite: session.modalite, lieu: session.lieu },
     formation: session.formation,
     etapes: gardees,
+    enCours,
     // Formation terminée : les leçons restent ouvertes, sans être une étape à faire
     prochaine: aSignerMaintenant ?? gardees.find((e) => e.etat === "a_faire" && !(e.cle === "formation" && inscription.statut === "TERMINEE")) ?? null,
   };

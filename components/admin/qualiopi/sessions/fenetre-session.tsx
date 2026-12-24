@@ -257,6 +257,7 @@ function FormulaireSessionDialog({
         {choisis.length ? (
           <FieldSet className="gap-2">
             <FieldLegend variant="label">Référents</FieldLegend>
+            <FieldDescription>Ils gèrent aussi créneaux et salles</FieldDescription>
             <Controller
               control={form.control}
               name="referentsIds"
@@ -273,7 +274,6 @@ function FormulaireSessionDialog({
                 </CheckboxGroup>
               )}
             />
-            <FieldDescription>Ils gèrent aussi créneaux et salles</FieldDescription>
           </FieldSet>
         ) : null}
 

@@ -263,8 +263,11 @@ export async function contresigner(
 
 // ---------- Signataire, par son lien ----------
 
+const demandeLue = (id: string) => prisma.signatureConvention.findUnique({ where: { id }, select: { ...LEGER, ...contexteEmail } });
+
 export async function demandeParLien(id: string) {
-  return prisma.signatureConvention.findUnique({ where: { id }, select: { ...LEGER, ...contexteEmail } });
+  const [d, { organisme }] = await Promise.all([demandeLue(id), lireReglagesQualiopi()]);
+  return d ? { ...d, organisme: organisme.raisonSociale } : null;
 }
 
 export async function signerParLeClient(
@@ -294,7 +297,7 @@ export async function signerParLeClient(
 
 // Prévient l'adresse de contact qu'il reste à signer pour l'organisme. Appelée après la réponse.
 export async function prevenirOrganisme(id: string) {
-  const d = await demandeParLien(id);
+  const d = await demandeLue(id);
   if (!d) return;
   const contrat = d.modele === "contrat";
   const { session, user, sessionId } = d.inscription;
@@ -314,9 +317,10 @@ export async function prevenirOrganisme(id: string) {
 }
 
 // PDF du lien : l'exemplaire signé s'il existe, sinon l'original. La première ouverture par le signataire est datée.
+// Annulée, une demande ne donne plus que l'exemplaire signé des deux parties : le signataire garde le sien.
 export async function pdfParLien(id: string) {
   const d = await prisma.signatureConvention.findFirst({
-    where: { id, active: true },
+    where: { id, OR: [{ active: true }, { signe: { not: null } }] },
     select: { fichier: true, original: true, signe: true, consulteLe: true },
   });
   if (!d) return null;

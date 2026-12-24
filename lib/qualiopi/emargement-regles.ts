@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { partiesParis } from "@/lib/heure-paris";
 
 // Règles pures de l'émargement (sans base ni requête) : fenêtre de signature réglable par organisme, état d'un créneau,
 // formateurs qui ont signé ou qui restent, stagiaires attendus. Contrôlées par scripts/qa/emargement.ts.
@@ -89,10 +90,11 @@ export function etatFormateurs(attendus: FormateursAttendus, signatures: { userI
 
 // ---------- Stagiaires ----------
 
-// Un stagiaire entré après le créneau, ou sorti avant, n'y est pas attendu
+// Un stagiaire entré après le créneau, ou sorti avant, n'y est pas attendu. Au jour près : la fiche ne note pas d'heure,
+// il est donc attendu à tous les créneaux de son jour d'entrée et de son jour de sortie.
 export function raisonNonAttendu(inscrit: { entreeLe: Date | null; sortieLe: Date | null }, creneau: Creneau): "entree" | "sortie" | null {
-  if (inscrit.entreeLe && inscrit.entreeLe > creneau.fin) return "entree";
-  if (inscrit.sortieLe && inscrit.sortieLe < creneau.debut) return "sortie";
+  if (inscrit.entreeLe && partiesParis(inscrit.entreeLe).jour > partiesParis(creneau.fin).jour) return "entree";
+  if (inscrit.sortieLe && partiesParis(inscrit.sortieLe).jour < partiesParis(creneau.debut).jour) return "sortie";
   return null;
 }
 

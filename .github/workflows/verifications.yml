@@ -67,6 +67,9 @@ jobs:
         env:
           BETTER_AUTH_SECRET: secret-factice-des-verifications-0123456789
 
+      - name: Outils de facturation
+        run: pnpm exec tsx scripts/qa/facturation.ts
+
       - name: Achat de bout en bout
         run: pnpm test:achat
         env:

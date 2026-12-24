@@ -202,6 +202,7 @@ export function ProchaineEtape({ parcours, principale = false, className }: { pa
 export function CarteParcours({ parcours, principale = false }: { parcours: ParcoursInscription; principale?: boolean }) {
   const statut = STATUTS[parcours.statut];
   const idTitre = `parcours-${parcours.id}`;
+  const { enCours } = parcours;
   return (
     <section aria-labelledby={idTitre} className={cn(cardVariants(), "gap-0 px-5 pt-5 pb-4 sm:px-6")}>
       <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
@@ -217,6 +218,8 @@ export function CarteParcours({ parcours, principale = false }: { parcours: Parc
       </header>
       <div className="flex flex-wrap items-center gap-3 pt-4 pb-4">
         <ProchaineEtape parcours={parcours} principale={principale} />
+        {/* Pendant le cours, rejoindre sa salle passe avant tout : l'action est aussi en tête de carte */}
+        {enCours ? <RejoindreCreneau creneau={enCours} principale /> : null}
       </div>
       <ol className="grid border-t border-line" aria-label="Étapes du parcours">
         {parcours.etapes.map((e) => (

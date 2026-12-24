@@ -296,8 +296,8 @@ const NOUVEL_ONGLET = { target: "_blank", rel: "noopener noreferrer" } as const;
 const ETATS_SIGNATURE = {
   ENVOYEE: "À signer",
   SIGNEE_CLIENT: "À contresigner",
-  COMPLETE: "Signé",
-  ANNULEE: "Annulé",
+  COMPLETE: "Signée",
+  ANNULEE: "Annulée",
 } as const;
 
 type StagiaireDocuments = {
@@ -393,7 +393,8 @@ export function SectionDocuments({ sessionId, stagiaires }: { sessionId: string;
 // cellules à la suite. La convention qui ne se produit pas (CPF, tarif à renseigner) laisse sa raison à la place du lien.
 function CelluleDocument({ stagiaire: s, chemin, libelle }: { stagiaire: StagiaireDocuments; chemin: string; libelle: string }) {
   const nom = chemin === "convention" && s.modele === "contrat" ? "Contrat" : libelle;
-  const signature = chemin === "convention" && s.signature ? ETATS_SIGNATURE[s.signature] : null;
+  const signature =
+    chemin === "convention" && s.signature ? (s.signature === "COMPLETE" && s.modele === "contrat" ? "Signé" : ETATS_SIGNATURE[s.signature]) : null;
   const convention = chemin === "convention" && !signature ? etatConvention(s) : null;
   if (convention && !convention.lien)
     return (
@@ -419,7 +420,7 @@ function CelluleDocument({ stagiaire: s, chemin, libelle }: { stagiaire: Stagiai
         <Download className="size-4 flex-none" strokeWidth={1.75} aria-hidden="true" />
         <span className="@min-[760px]:sr-only">{nom}</span>
       </a>
-      {signature ? <span className="texte-meta text-ink-3">{signature}</span> : null}
+      {signature ? <span className="texte-meta text-ink-3 @max-[759px]:mr-4">{signature}</span> : null}
     </span>
   );
 }

@@ -80,6 +80,14 @@ cas("stagiaire entré après ou sorti avant : pas attendu", () => {
   assert.equal(raisonNonAttendu({ entreeLe: null, sortieLe: new Date("2026-02-20T17:00:00Z") }, creneau), "sortie");
 });
 
+cas("jour d'entrée et jour de sortie, notés à midi : attendu matin et après-midi", () => {
+  const midi = new Date("2026-03-02T11:00:00Z");
+  const matin = { debut: new Date("2026-03-02T08:00:00Z"), fin: new Date("2026-03-02T10:30:00Z") };
+  const apresMidi = { debut: new Date("2026-03-02T13:00:00Z"), fin: new Date("2026-03-02T16:00:00Z") };
+  assert.equal(raisonNonAttendu({ entreeLe: midi, sortieLe: null }, matin), null);
+  assert.equal(raisonNonAttendu({ entreeLe: null, sortieLe: midi }, apresMidi), null);
+});
+
 cas("absences rangées par inscription", () => {
   const lues = absencesParInscription([
     { inscriptionId: "i1", justifiee: true, motif: "Arrêt de travail" },
