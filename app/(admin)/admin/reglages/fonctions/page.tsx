@@ -7,6 +7,8 @@ import { cardVariants } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { type CleFonction, FONCTIONS } from "@/lib/fonctions-base";
 import { lireFonctions } from "@/lib/fonctions";
+import { organismeCourant } from "@/lib/organisme/contexte";
+import { horsOffre } from "@/lib/organisme/offre-hebergee";
 import { exigerAdmin } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
@@ -38,7 +40,7 @@ async function Fonctions() {
     <>
       <EntetePage titre="Fonctions" description="Couper cache la fonction sans rien effacer" />
       <div className={CADRE}>
-        <InterrupteursFonctions initiales={fonctions} icones={ICONES} />
+        <InterrupteursFonctions initiales={fonctions} icones={ICONES} horsOffre={horsOffre(organismeCourant())} />
       </div>
     </>
   );

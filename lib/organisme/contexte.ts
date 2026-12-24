@@ -44,6 +44,7 @@ export function organismeUnique(): Organisme {
     nom: process.env.MARQUE_NOM?.trim() || "Organisme",
     statut: "ACTIF",
     plan: "unique",
+    actifs: 0,
     urlBase: env.DATABASE_URL,
     hotes: [hote],
     hotePrincipal: hote,

@@ -60,11 +60,13 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000 TZ=
 COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 COPY --from=builder --chown=node:node /app/public ./public
+COPY --chown=node:node deploy/image/repartir.mjs ./repartir.mjs
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --start-interval=1s --retries=3 \
   CMD wget -qO- http://127.0.0.1:3000/api/sante >/dev/null || exit 1
-CMD ["node", "server.js"]
+# Plusieurs organismes : PROCESSUS=4 lance quatre serveurs et les répartit entre eux ; sinon, server.js tel quel
+CMD ["node", "repartir.mjs"]
 
 # Image autonome : l'application et ses migrations (deploy/image/demarrer.sh). Doit rester la dernière étape : Coolify
 # construit la dernière et y lit HEALTHCHECK, sur lequel repose le remplacement sans coupure (deploy/image/sante.sh).

@@ -55,6 +55,8 @@ model User {
   mentions             Mention[]
   tentatives           TentativeQuiz[]
   visites              VisiteJour[]
+  visitesFormations    VisiteFormation[]
+  moisActifs           ActifMois[]
   depots               DepotAtelier[]
   activites            Activite[]
   rappels              RappelEvenement[]
@@ -201,6 +203,7 @@ model Formation {
   sessions        SessionFormation[]
   questionnaires  Questionnaire[]
   attestations    AttestationEleve[]
+  visites         VisiteFormation[]
   createdAt       DateTime              @default(now())
   updatedAt       DateTime              @updatedAt
 }
@@ -1135,6 +1138,44 @@ model VisiteJour {
 
   @@id([userId, jour])
   @@index([jour])
+}
+
+// Même présence, par formation : relire une formation terminée ne rend pas un inscrit actif (lib/inscrits-actifs.ts)
+model VisiteFormation {
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  formationId String
+  formation   Formation @relation(fields: [formationId], references: [id], onDelete: Cascade)
+  jour        DateTime  @db.Date
+
+  @@id([userId, formationId, jour])
+  @@index([jour])
+}
+
+// Inscrits actifs d'un mois civil (premier jour du mois, heure de Paris), avec ce qui les rend actifs. Un compte supprimé
+// garde sa ligne, sans rien qui le désigne : le compte du mois ne baisse pas.
+model ActifMois {
+  id        String   @id @default(cuid())
+  mois      DateTime @db.Date
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  motifs    String[]
+  premierLe DateTime @db.Date
+
+  @@unique([mois, userId])
+  @@index([userId])
+}
+
+// Compte d'un mois terminé, figé une fois pour toutes : il sert de base à la facturation
+model ComptageMois {
+  mois        DateTime @id @db.Date
+  actifs      Int
+  inactifs    Int
+  jamaisVenus Int
+  aVenir      Int
+  abandons    Int
+  anciens     Int
+  figeLe      DateTime @default(now())
 }
 
 // Événements Stripe déjà traités (idempotence du webhook)
