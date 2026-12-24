@@ -19,6 +19,8 @@ Application de gestion et de formation pour organismes de formation. Installatio
 - `lib/qualiopi/` : sessions, émargement, questionnaires, documents PDF, indicateurs. `lib/qualiopi/jury/` : épreuves, grilles, signatures.
 - Émargement : règles pures dans `lib/qualiopi/emargement-regles.ts` (fenêtre, formateurs attendus, absences), écritures dans `emargement.ts`, lien et QR code dans `lien-emargement.ts`. Ce qui dépend d'un certificateur ou d'un organisme (délais, échelle, seuils, décisions du jury) se règle, il ne s'écrit pas dans le code. Contrôles : `scripts/qa/emargement.ts` et `scripts/qa/jury-calcul.ts`.
 - `lib/fonctions-base.ts` : fonctions que l'administration allume ou coupe.
-- `lib/organisme/` et `scripts/orgs/` : plusieurs organismes sur un même serveur, une base chacun ; écrit mais pas encore éprouvé.
+- `lib/organisme/` et `scripts/orgs/` : plusieurs organismes sur un même serveur, une base chacun ; éprouvé en local à 50 organismes et 5 000 inscrits (`scripts/charge/README.md`), jamais en production. Connexions à PostgreSQL sous un plafond commun (`connexions.ts`), organismes répartis entre processus (`repartition.ts`).
+- Inscrits actifs : règle en une requête dans `lib/inscrits-actifs-regle.ts` (six états, un seul par personne et par mois), tour et mois arrêtés dans `lib/inscrits-actifs.ts`, page `/admin/actifs`. Une nouvelle façon de suivre une formation s'ajoute à la requête et à `scripts/qa/inscrits-actifs.ts`.
+- Offre d'un organisme hébergé : `lib/organisme/offre-hebergee.ts`, changée par `scripts/orgs/offre.ts` ; elle cache Qualiopi sans rien effacer.
 - `site/` : site de présentation, projet à part, hors des types et du lint de l'application.
 - Vocabulaire du code : `Tag` est un groupe d'accès, `Etiquette` un tag de l'interface.

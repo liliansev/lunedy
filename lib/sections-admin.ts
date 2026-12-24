@@ -50,6 +50,8 @@ export const SECTIONS_ADMIN = {
       { href: "/admin/eleves", libelle: "Élèves" },
       { href: "/admin/groupes", libelle: "Groupes d’accès" },
       { href: "/admin/tags", libelle: "Tags" },
+      // Qui suit vraiment sa formation, mois par mois (lib/inscrits-actifs.ts)
+      { href: "/admin/actifs", libelle: "Inscrits actifs" },
     ],
   },
   qualiopi: {
