@@ -170,7 +170,7 @@ function EnteteCarte({ id, titre, lien, children }: { id: string; titre: string;
   );
 }
 
-// Les cartes du haut en deux colonnes. « Suivi des accès » passe sous « À traiter » quand celle-ci est courte et qu'un
+// Les cartes du haut en deux colonnes. « Suivi des accès » passe sous « Ce qui vous attend » quand celle-ci est courte et qu'un
 // live occupe la droite : les deux colonnes finissent à peu près à la même hauteur. Au téléphone, l'ordre ne change pas.
 async function Tete({ lives }: { lives: boolean }) {
   await exigerAdmin();
@@ -272,7 +272,7 @@ function VedetteFeuille({ feuille: f, href }: { feuille: FeuilleASigner; href: s
   );
 }
 
-// ---------- À traiter ----------
+// ---------- Ce qui vous attend (la pastille « À traiter » du menu ne compte que questions, livrables et sujets) ----------
 
 type Tache = { cle: string; Icone: LucideIcon; libelle: string; nombre: number; detail?: string; href: string };
 
@@ -358,7 +358,7 @@ async function BlocATraiter() {
 
   return (
     <Card variant="cadre" role="region" aria-labelledby="titre-a-traiter" className={CARTE}>
-      <EnteteCarte id="titre-a-traiter" titre="À traiter" />
+      <EnteteCarte id="titre-a-traiter" titre="Ce qui vous attend" />
       {taches.length ? (
         <ul className="grid">
           {taches.map(({ cle, Icone, libelle, nombre, detail, href }) => (
@@ -689,7 +689,7 @@ function SqueletteCarte({ titre, lignes }: { titre: string; lignes: number }) {
 function SqueletteTete({ lives }: { lives: boolean }) {
   return (
     <>
-      <SqueletteCarte titre="À traiter" lignes={4} />
+      <SqueletteCarte titre="Ce qui vous attend" lignes={4} />
       <div className={PILE}>
         <SqueletteCarte titre="Suivi des accès" lignes={1} />
         {lives ? <SqueletteCarte titre="Prochain live" lignes={2} /> : null}

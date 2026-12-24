@@ -22,7 +22,7 @@ Choisie par Lilian le 24 décembre 2026, pour l'application et la page de prése
 
 La couverture violette (`Scene reliure`, `sceneClasses`) porte une seule chose par écran : ce qu'il faut faire maintenant. Reprendre une leçon, rejoindre une classe, signer un contrat, la réussite d'un module. Même dessin dans les deux thèmes, bouton jaune (`variant="jaune"`), second bouton à contour (`variant="scene"`). Jamais deux couvertures côte à côte.
 
-- Accueil de l'administration : la couverture prend le plus urgent (une feuille dont la signature va se fermer passe avant tout), le reste va dans « À traiter ».
+- Accueil de l'administration : la couverture prend le plus urgent (une feuille dont la signature va se fermer passe avant tout), le reste va dans « Ce qui vous attend ».
 - Accueil d'un stagiaire : une étape à faire aujourd'hui ou en retard prend la couverture, « Reprendre » redevient une carte claire.
 
 ## Lettres
@@ -40,7 +40,7 @@ Gabarito pour les titres et les chiffres clés, Figtree pour le texte, JetBrains
 ## Ce qui attend quelqu'un
 
 - Une tâche se voit à trois endroits, avec le même nombre : l'accueil, l'entrée de navigation ou l'onglet, l'écran où elle se fait. Les tâches Qualiopi de l'administration se comptent dans `lib/qualiopi/a-traiter.ts`, jamais dans un écran.
-- « À traiter » réunit les feuilles à faire signer, les conventions à contresigner, les factures à préparer, les questions, les livrables et les réclamations. Une ligne mène droit à l'élément quand il est seul, à la liste filtrée sinon.
+- La carte « Ce qui vous attend » de l'accueil réunit les feuilles à faire signer, les conventions à contresigner, les factures à préparer, les questions, les livrables et les réclamations. Une ligne mène droit à l'élément quand il est seul, à la liste filtrée sinon. Elle ne reprend pas le nom « À traiter » du menu, dont la pastille ne compte que les questions, les livrables et les sujets proposés.
 - Une page de contrôle dit son verdict d'abord, le détail ensuite.
 - Un champ de réponse s'ouvre à la demande (« Répondre »), pas un par ligne.
 
