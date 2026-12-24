@@ -1,6 +1,10 @@
 ---
+import { CONTACT, EDITEUR } from "@/donnees/editeur";
 import { LIEN_CODE } from "@/donnees/site";
 import Marque from "./Marque.astro";
+
+// Hors de l'accueil, les ancres y ramènent
+const accueil = Astro.url.pathname === "/" || Astro.url.pathname === "/index.html" ? "" : "/";
 ---
 
 <footer>
@@ -8,10 +12,10 @@ import Marque from "./Marque.astro";
     <div class="haut">
       <Marque />
       <nav aria-label="Pied de page">
-        <a class="lien" href="#cours">Cours</a>
-        <a class="lien" href="#session">Qualiopi</a>
-        <a class="lien" href="#tarifs">Tarifs</a>
-        <a class="lien" href="#questions">Questions</a>
+        <a class="lien" href={`${accueil}#cours`}>Cours</a>
+        <a class="lien" href={`${accueil}#session`}>Qualiopi</a>
+        <a class="lien" href={`${accueil}#tarifs`}>Tarifs</a>
+        <a class="lien" href={`${accueil}#questions`}>Questions</a>
         <a class="lien" href={LIEN_CODE}>GitHub</a>
       </nav>
     </div>
@@ -19,7 +23,12 @@ import Marque from "./Marque.astro";
       Les personnes et les organismes montrés sur cette page sont imaginés. Les écrans viennent de l'application, avec des données fictives.
       Qualiopi est une marque du ministère du Travail : Lunedy n'est ni certifié ni recommandé par lui.
     </p>
-    <p>Un projet de Lilian Sevoumian.</p>
+    <p>Un projet de Lilian Sevoumian{EDITEUR && `, édité par ${EDITEUR.nom}`}.</p>
+    <nav class="legal" aria-label="Informations légales">
+      <a class="lien" href="/mentions-legales">Mentions légales</a>
+      <a class="lien" href="/confidentialite">Confidentialité</a>
+      {CONTACT && <a class="lien" href={`mailto:${CONTACT}`}>Contact</a>}
+    </nav>
   </div>
 </footer>
 
@@ -62,6 +71,14 @@ import Marque from "./Marque.astro";
     justify-content: center;
     min-width: 44px;
     min-height: 44px;
+  }
+
+  .legal {
+    flex: none;
+    justify-content: flex-start;
+    gap: 0 20px;
+    margin-top: 16px;
+    font-size: inherit;
   }
 
   p {
