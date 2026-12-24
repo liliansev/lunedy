@@ -96,6 +96,11 @@ const champSuite = (suite) => (suite ? `<input type="hidden" name="suite" value=
  */
 export function creerPortail({ url, code, application, services, entrer, remettre, etat }) {
   const publique = new URL(url);
+  // Une ancienne adresse de la démo, reliée au même conteneur, mène à la nouvelle
+  const ailleurs = (requete) => {
+    const hote = String(requete.headers["x-forwarded-host"] ?? requete.headers.host ?? "").split(",")[0].trim().toLowerCase();
+    return hote && hote !== publique.host && !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(hote);
+  };
   const securise = publique.protocol === "https:";
   const sceau = code ? createHmac("sha256", code).update("entrée de la démo").digest("hex") : "";
   const egal = (a, b) => {
@@ -289,6 +294,10 @@ export function creerPortail({ url, code, application, services, entrer, remettr
     try {
       const adresse = new URL(requete.url ?? "/", publique);
       const chemin = adresse.pathname;
+      if (chemin !== "/api/sante" && ailleurs(requete)) {
+        const lecture = ["GET", "HEAD"].includes(requete.method ?? "");
+        return repondre(reponse, lecture ? 308 : 303, "", { location: lecture ? publique.origin + chemin + adresse.search : `${publique.origin}/demo` });
+      }
       // Santé : une remise à neuf n'est pas une panne, le conteneur ne doit pas être relancé
       if (chemin === "/api/sante" && !etat.pret)
         return repondre(reponse, etat.premier ? 503 : 200, JSON.stringify({ ok: !etat.premier }), { "content-type": "application/json" });

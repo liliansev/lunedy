@@ -1,6 +1,6 @@
 # Page de présentation de Lunedy
 
-Site statique (Astro), une seule page, sans serveur ni service extérieur. Les polices sont servies par le site, aucun traceur.
+Site statique (Astro), une page et ses deux pages légales, sans serveur ni service extérieur. Les polices sont servies par le site, aucun traceur.
 
 ```bash
 cd site
@@ -16,6 +16,7 @@ pnpm build    # vérifie les types, puis écrit dist/
 | Prix, paliers, installation, maintenance, support | `src/donnees/offres.ts` |
 | Fonctions disponibles et à venir | `src/donnees/fonctions.ts` |
 | Nom, titre, description, lien de la démo | `src/donnees/site.ts` |
+| Éditeur, contact, hébergeur (pages légales, pied) | `src/donnees/editeur.ts` |
 | Questions fréquentes | `src/donnees/questions.ts` |
 | Personnes imaginées, leurs photos et leurs écrans | `src/donnees/personnages.ts` |
 | Grille du jury | `src/donnees/jury.ts` |
@@ -33,18 +34,24 @@ Une fonction n'est « disponible » que si elle est dans l'application, sur la b
 
 La page ne promet jamais la certification Qualiopi, ne montre ni client, ni avis, ni note, et dit que ses personnages sont imaginés.
 
-## Avant la mise en ligne
+## Mise en ligne
 
-La page porte `noindex` et n'est publiée nulle part. À régler d'abord :
+Adresse : https://lunedy.fr, réglée dans `astro.config.mjs`. Image : `deploy/site/Dockerfile`, à construire depuis la racine du dépôt.
 
-- [ ] **Licence** : la page dit « open source ». C'est vrai le jour où le dépôt porte une licence, pas avant.
+```bash
+docker build -f deploy/site/Dockerfile -t lunedy-site .
+docker run -e SITE_CODE=<8 lettres ou chiffres au moins> -p 3000:3000 lunedy-site
+```
+
+Le site est **fermé par défaut** : il demande le code `SITE_CODE` (variable du serveur, jamais dans le dépôt) et n'est pas indexé. Un lien `https://lunedy.fr/?code=<code>` l'ouvre d'un geste. Pour l'ouvrir à tous, construire avec `--build-arg SITE_OUVERT=1` : la compilation refuse tant qu'une information légale manque (`src/donnees/ouverture.ts`).
+
+À régler avant l'ouverture :
+
+- [ ] **Accord de Lilian** pour ouvrir.
+- [x] **Licence** : AGPL-3.0, fichier `LICENSE` à la racine du dépôt.
 - [ ] **Marque** : faire examiner le nom, proche d'une marque « lunedi » déjà déposée.
-- [ ] **Domaine** : régler `site` dans `astro.config.mjs`, puis vérifier l'image de partage.
-- [ ] **Lien de la démo** : `LIEN_DEMO` mène pour l'instant à un rendez-vous prévu pour une autre offre.
-- [ ] **Mentions légales**, politique de confidentialité et contact, à lier dans le pied de page.
-- [ ] **Lieu d'hébergement** de l'offre hébergée : la réponse « Où sont mes données ? » l'annonce.
-- [ ] **Comptage des stagiaires actifs** : la règle est écrite sur la page, le comptage reste à faire dans l'application. La période (mois en cours ou moyenne) reste à choisir.
-- [ ] Retirer la ligne `robots` de `src/composants/Page.astro`.
+- [x] **Éditeur, contact et lieu du serveur** : `src/donnees/editeur.ts`.
+- [x] **Lien de la démo** : `LIEN_DEMO`, un rendez-vous de 30 minutes propre à Lunedy.
 
 ## Documents
 

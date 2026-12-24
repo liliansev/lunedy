@@ -1,0 +1,126 @@
+---
+import Marque from "./Marque.astro";
+import Page from "./Page.astro";
+import Pied from "./Pied.astro";
+import { MAJ_LEGALE } from "@/donnees/editeur";
+
+interface Props {
+  titre: string;
+  description: string;
+  chemin: string;
+}
+const { titre, description, chemin } = Astro.props;
+---
+
+<Page titre={`${titre}, Lunedy`} description={description} chemin={chemin}>
+  <header class="sur-violet">
+    <div class="cadre"><a href="/" aria-label="Lunedy, accueil"><Marque /></a></div>
+  </header>
+  <main id="contenu" tabindex="-1" class="cadre">
+    <article>
+      <h1>{titre}</h1>
+      {chemin !== "/404" && <p class="maj">Mis à jour le {MAJ_LEGALE}</p>}
+      <slot />
+    </article>
+  </main>
+  <Pied />
+</Page>
+
+<style>
+  /* Une page courte garde son pied en bas de l'écran */
+  :global(body) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+
+  main {
+    flex: 1 0 auto;
+  }
+
+  header a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 68px;
+    text-decoration: none;
+  }
+
+  article {
+    max-width: 44rem;
+    padding-block: clamp(32px, 6vw, 72px) var(--section);
+  }
+
+  h1 {
+    font-size: var(--t-h2);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+  }
+
+  .maj {
+    margin-top: 8px;
+    color: var(--encre-2);
+    font-size: var(--t-petit);
+  }
+
+  article :global(.chapeau) {
+    margin-top: 24px;
+  }
+
+  /* Un lien seul sur sa ligne se touche au pouce */
+  article :global(.retour a),
+  article :global(dd > a) {
+    display: inline-block;
+    margin-block: -10px;
+    padding-block: 10px;
+  }
+
+  article :global(.retour) {
+    margin-top: 12px;
+  }
+
+  article :global(h2) {
+    margin: 40px 0 12px;
+    font-size: var(--t-h3);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  article :global(h2 ~ p + p) {
+    margin-top: 12px;
+  }
+
+  article :global(ul) {
+    display: grid;
+    gap: 8px;
+    margin-block: 12px;
+    padding-left: 20px;
+    list-style: disc;
+  }
+
+  article :global(dl) {
+    border-top: 1px solid var(--filet-appui);
+  }
+
+  article :global(dl > div) {
+    display: grid;
+    gap: 0 24px;
+    padding-block: 10px;
+    border-bottom: 1px solid var(--filet);
+  }
+
+  article :global(dt) {
+    color: var(--encre-2);
+    font-size: var(--t-petit);
+  }
+
+  article :global(dd) {
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 40rem) {
+    article :global(dl > div) {
+      grid-template-columns: 13rem 1fr;
+      align-items: baseline;
+    }
+  }
+</style>

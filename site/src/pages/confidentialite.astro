@@ -1,0 +1,60 @@
+---
+import Legal from "@/composants/Legal.astro";
+import { CONTACT, EDITEUR } from "@/donnees/editeur";
+---
+
+<Legal titre="Confidentialité" description="Les données traitées par le site lunedy.fr, pourquoi, combien de temps, et vos droits." chemin="/confidentialite">
+  <p class="chapeau">
+    Cette page concerne le site de présentation lunedy.fr. Il ne dépose aucun cookie de mesure ni de publicité, ne charge aucun service extérieur
+    et ne contient aucun formulaire. La signature que vous tracez sur la page reste dans votre navigateur.
+  </p>
+
+  <h2>Responsable</h2>
+  <p>{EDITEUR ? `${EDITEUR.nom}, ${EDITEUR.siege}.` : "À compléter avant l'ouverture."}</p>
+
+  <h2>Ce qui est traité</h2>
+  <ul>
+    <li>
+      <strong>Journal des erreurs</strong> : adresse IP, page demandée et date, seulement quand une page échoue ou en cas d'abus, pour protéger le site
+      (intérêt légitime). Les visites normales ne sont pas enregistrées.
+    </li>
+    <li>
+      <strong>Demande de démo</strong> : nom, adresse e-mail et réponses données en réservant sur Cal.com, pour préparer et tenir le rendez-vous (mesures prises
+      à votre demande avant un contrat).
+    </li>
+    <li><strong>Messages</strong> : votre adresse e-mail et le contenu de ce que vous nous écrivez, pour vous répondre (intérêt légitime).</li>
+  </ul>
+  <p>Les demandes de démo et les messages sont gardés trois ans au plus après le dernier échange. Rien n'est vendu ni loué.</p>
+
+  <h2>Qui y a accès</h2>
+  <p>L'éditeur, et ses prestataires, chacun pour sa seule mission :</p>
+  <ul>
+    <li><strong>Hostinger</strong> héberge le site.</li>
+    <li><strong>Cal.com</strong> prend les rendez-vous.</li>
+    <li><strong>Cloudflare</strong> fait suivre les messages envoyés à notre adresse de contact.</li>
+    <li><strong>Google</strong> porte la messagerie, l'agenda et la visioconférence des démonstrations.</li>
+  </ul>
+  <p>Cal.com, Cloudflare et Google sont des sociétés américaines : leurs conditions encadrent le transfert des données.</p>
+
+  <h2>Les données des organismes et de leurs stagiaires</h2>
+  <p>
+    Dans l'application, chaque organisme de formation reste responsable des données de ses stagiaires. Pour l'offre hébergée, l'éditeur de Lunedy les
+    traite pour son compte, selon un contrat de sous-traitance. Installé sur le serveur de l'organisme, Lunedy ne nous envoie rien.
+  </p>
+
+  <h2>Vos droits</h2>
+  <p>
+    Vous pouvez demander l'accès à vos données, leur correction, leur effacement, leur portabilité, ou vous opposer à leur traitement{
+      CONTACT ? (
+        <>
+          , en écrivant à{" "}
+          <a class="lien" href={`mailto:${CONTACT}`}>
+            {CONTACT}
+          </a>
+        </>
+      ) : (
+        ""
+      )
+    }. Vous pouvez aussi saisir la <a class="lien" href="https://www.cnil.fr/fr/plaintes">CNIL</a>.
+  </p>
+</Legal>

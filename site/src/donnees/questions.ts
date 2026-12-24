@@ -1,3 +1,4 @@
+import { LIEU_DU_SERVEUR } from "./editeur";
 import { euros, INSTALLATION, PALIERS } from "./offres";
 
 export type Question = { question: string; reponse: string };
@@ -26,8 +27,11 @@ export const QUESTIONS: readonly Question[] = [
   },
   {
     question: "Où sont mes données ?",
-    reponse:
-      "Installé chez vous, Lunedy garde tout sur votre serveur et dans l'espace de fichiers que vous choisissez. Pour l'offre hébergée, le lieu d'hébergement sera écrit ici et dans le contrat avant le lancement.",
+    reponse: `Installé chez vous, Lunedy garde tout sur votre serveur et dans l'espace de fichiers que vous choisissez. ${
+      LIEU_DU_SERVEUR
+        ? `Pour l'offre hébergée, l'application et sa base sont sur un serveur Hostinger situé ${LIEU_DU_SERVEUR}.`
+        : "Pour l'offre hébergée, le lieu d'hébergement sera écrit ici et dans le contrat avant le lancement."
+    }`,
   },
   {
     question: "Et si vous arrêtez Lunedy ?",
