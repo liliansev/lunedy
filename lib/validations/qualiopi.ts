@@ -342,6 +342,27 @@ export const signerParLienSchema = z.object({
   trace: traceSignatureSchema,
 });
 
+// Convention ou contrat à signer en ligne : à qui l'envoyer, puis les deux signatures
+const nomSignataire = z.string().trim().min(2, "Indiquez le nom du signataire.").max(120, "Nom trop long.");
+const qualiteSignataire = texteFacultatif(120).transform((v) => v ?? null);
+
+export const demanderSignatureSchema = z.object({
+  inscriptionId: z.string().min(1).max(40),
+  nom: nomSignataire,
+  qualite: qualiteSignataire,
+  email: z.string().trim().toLowerCase().max(200, "Adresse trop longue.").pipe(z.email("Indiquez une adresse e-mail valide.")),
+});
+
+export const signerConventionSchema = z.object({
+  jeton: z.string().min(1).max(80),
+  nom: nomSignataire,
+  qualite: qualiteSignataire,
+  accord: z.literal(true, "Cochez la case pour donner votre accord."),
+  trace: traceSignatureSchema,
+});
+
+export const contresignerSchema = z.object({ id: z.string().min(1).max(40), nom: nomSignataire, qualite: qualiteSignataire, trace: traceSignatureSchema });
+
 export const signerSchema = z.object({ creneauId: z.string().min(1).max(40), trace: traceSignatureSchema });
 
 // ---------- Réclamations et amélioration continue ----------
