@@ -57,6 +57,9 @@ jobs:
       - name: Calculs du jury
         run: pnpm exec tsx scripts/qa/jury-calcul.ts && pnpm exec tsx scripts/qa/jury-creneaux.ts
 
+      - name: Outils de facturation
+        run: pnpm exec tsx scripts/qa/facturation.ts
+
       - name: Achat de bout en bout
         run: pnpm test:achat
         env:

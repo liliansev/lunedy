@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { EntetePage } from "@/components/admin/entete-page";
 import { type EpreuveVue, OngletJury, type PassageVue } from "@/components/admin/qualiopi/jury/onglet-jury";
 import { type CreneauLigne, Emargement } from "@/components/admin/qualiopi/sessions/emargement";
+import { SectionFacturation } from "@/components/admin/qualiopi/sessions/facturation";
 import { MenuSession } from "@/components/admin/qualiopi/sessions/fenetre-session";
 import { heure, heures as ecrireHeures, jourAvecAnnee, jourCourt, jourSemaine, periode, plageHoraire } from "@/components/admin/qualiopi/sessions/format";
 import { OngletsSession } from "@/components/admin/qualiopi/sessions/onglets";
@@ -16,6 +17,7 @@ import { type LigneStagiaire, ListeStagiaires } from "@/components/admin/qualiop
 import { ilYa } from "@/lib/date-relative";
 import { prisma } from "@/lib/db";
 import { adresseSansEnvoi } from "@/lib/email";
+import { facturationSession } from "@/lib/facturation";
 import { partiesParis } from "@/lib/heure-paris";
 import { type EpreuveSession, epreuvesDeSession, grillesProposees, juresChoix, type PassageAdmin } from "@/lib/qualiopi/jury/epreuves";
 import { detailSession, formateursChoix, formationsChoix, livesChoix, satisfactionDe } from "@/lib/qualiopi/sessions";
@@ -44,7 +46,7 @@ const PASTILLE = {
 
 // Valeur de l'en-tête qui porte un lien : la ligne tronque, et rognerait la zone de toucher du lien ; elle est rembourrée au doigt.
 const DD_LIEN = "min-w-0 truncate pointer-coarse:-my-3.5 pointer-coarse:py-3.5";
-const ONGLETS = ["stagiaires", "emargement", "jury", "suivi", "evaluations", "satisfaction", "documents"] as const;
+const ONGLETS = ["stagiaires", "emargement", "jury", "suivi", "evaluations", "satisfaction", "documents", "facturation"] as const;
 
 // Une ligne du planning du jury, textes écrits ici en heure de Paris ; `aVenir` lu après connection()
 function vuePassage(p: PassageAdmin, maintenant: Date): PassageVue {
@@ -128,7 +130,7 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
   await exigerAdmin();
   await connection();
   const [{ id }, recherche] = await Promise.all([params, searchParams]);
-  const [s, formations, lives, aRelancer, comptes, epreuves, grilles, jures] = await Promise.all([
+  const [s, formations, lives, aRelancer, comptes, epreuves, grilles, jures, facturation] = await Promise.all([
     detailSession(id),
     formationsChoix(),
     livesChoix(),
@@ -137,6 +139,7 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
     epreuvesDeSession(id),
     grillesProposees(id),
     juresChoix(),
+    facturationSession(id),
   ]);
   if (!s) notFound();
   // Choix des formateurs : les comptes FORMATEUR et ADMIN, plus ceux déjà confiés (même s'ils ont perdu ce rôle, pour les retirer)
@@ -361,6 +364,11 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
                 }))}
               />
             ),
+          },
+          {
+            cle: "facturation",
+            libelle: "Facturation",
+            contenu: <SectionFacturation sessionId={s.id} donnees={facturation} />,
           },
         ]}
       />

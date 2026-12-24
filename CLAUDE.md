@@ -17,6 +17,7 @@ Application de gestion et de formation pour organismes de formation. Installatio
 
 - `app/(eleve)`, `app/(lecon)`, `app/(admin)`, `app/(formateur)` : les espaces. `app/api` : webhooks, API d'accès, fichiers.
 - `lib/qualiopi/` : sessions, émargement, questionnaires, documents PDF, indicateurs. `lib/qualiopi/jury/` : épreuves, grilles, signatures.
+- `lib/facturation/` : brouillons de facture dans l'outil relié par l'organisme (Pennylane, Qonto) ; Lunedy n'émet ni devis ni facture. Un outil de plus : sa fiche dans `outils.ts`, l'énumération `OutilFacturation`, un adaptateur. Essais contre `scripts/qa/fausse-facturation.ts` seulement, jamais un vrai compte.
 - `lib/fonctions-base.ts` : fonctions que l'administration allume ou coupe.
 - `lib/organisme/` et `scripts/orgs/` : plusieurs organismes sur un même serveur, une base chacun ; écrit mais pas encore éprouvé.
 - `site/` : site de présentation, projet à part, hors des types et du lint de l'application.
