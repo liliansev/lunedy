@@ -71,6 +71,14 @@ const { couleur, premier, second, class: classe } = Astro.props;
     transition-delay: 140ms;
   }
 
+  @media (max-width: 359px) {
+    .double {
+      padding-inline: 16px;
+      font-size: 0.8125rem;
+      white-space: nowrap;
+    }
+  }
+
   /* Caché tant que rien n'est fait, pour l'œil comme pour la lecture d'écran */
   .liasse:not([data-fait]) .double {
     color: transparent;

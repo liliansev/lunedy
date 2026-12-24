@@ -42,9 +42,15 @@ const presents = [
         })
       }
     </ul>
-    <div class="vous">
+    <div class="vous" data-vous>
       <div class="vous-tete">
-        <p><span class="nom">Vous</span> <span class="role" data-consigne>Signez dans le cadre, au doigt ou à la souris</span></p>
+        <div>
+          <p class="nom">Vous</p>
+          <p class="role a-la-souris">Signez dans le cadre</p>
+          <p class="role au-doigt">Touchez le cadre, puis signez</p>
+          <p class="role arme">À vous, signez au doigt</p>
+          <p class="role signe">Rien n'est envoyé</p>
+        </div>
         <span class="heure" data-heure hidden>9 h 03</span>
       </div>
       <div class="cadre-signature" data-cadre>
@@ -53,7 +59,7 @@ const presents = [
       </div>
       <div class="outils">
         <button type="button" data-sans-tracer>Signer sans tracer</button>
-        <button type="button" data-effacer hidden>Effacer et recommencer</button>
+        <button type="button" data-effacer hidden>Effacer</button>
         <p class="compte" role="status" data-compte>3 sur 4 ont signé</p>
       </div>
     </div>
@@ -114,8 +120,8 @@ const presents = [
     grid-template-columns: 46px 1fr 132px 60px;
     align-items: center;
     gap: 14px;
-    height: 68px;
-    padding: 0 20px;
+    min-height: 68px;
+    padding: 8px 20px;
     border-bottom: 1px solid var(--filet);
   }
 
@@ -170,9 +176,36 @@ const presents = [
     border-radius: var(--coin-tuile);
     background: linear-gradient(var(--filet-appui), var(--filet-appui)) 20px calc(100% - 30px) / calc(100% - 40px) 1.5px no-repeat var(--lavande);
     cursor: crosshair;
-    touch-action: none;
+    touch-action: pan-y pinch-zoom;
     user-select: none;
     -webkit-user-select: none;
+  }
+
+  .cadre-signature[data-arme] {
+    background-color: var(--papier);
+    box-shadow: 0 0 0 4px var(--voile);
+    touch-action: none;
+  }
+
+  /* Une seule consigne à la fois : à la souris, au doigt, cadre touché, signé */
+  .vous-tete .role {
+    display: none;
+  }
+
+  .vous:not([data-signe], :has([data-arme])) .a-la-souris,
+  .vous:not([data-signe]):has([data-arme]) .arme,
+  .vous[data-signe] .signe {
+    display: block;
+  }
+
+  @media (pointer: coarse) {
+    .vous:not([data-signe], :has([data-arme])) .a-la-souris {
+      display: none;
+    }
+
+    .vous:not([data-signe], :has([data-arme])) .au-doigt {
+      display: block;
+    }
   }
 
   /* La croix au bout de la ligne, comme sur un contrat papier */
@@ -236,6 +269,7 @@ const presents = [
     text-decoration: underline;
     text-decoration-thickness: 1.5px;
     text-underline-offset: 0.22em;
+    white-space: nowrap;
   }
 
   .outils button:hover {
@@ -246,6 +280,7 @@ const presents = [
     font-weight: 600;
     font-size: var(--t-petit);
     text-align: right;
+    white-space: nowrap;
   }
 
   @container (max-width: 460px) {
@@ -300,11 +335,26 @@ const presents = [
       padding-inline: 16px;
     }
   }
+
+  @container (max-width: 290px) {
+    li {
+      grid-template-columns: 42px 1fr 70px;
+      gap: 0 10px;
+    }
+
+    .outils {
+      gap: 0;
+    }
+
+    .outils button,
+    .compte {
+      font-size: 0.8125rem;
+    }
+  }
 </style>
 
 <script>
   import { prochainLundi } from "@/lib/lundi";
-  import { typo } from "@/lib/typo";
   import { brancherSignature } from "@/scripts/signature";
 
   const feuille = document.querySelector<HTMLElement>("[data-emargement]");
@@ -322,9 +372,7 @@ const presents = [
       auChangement(signe) {
         feuille.closest("[data-liasse]")!.toggleAttribute("data-fait", signe);
         trouver<HTMLElement>("heure").hidden = !signe;
-        trouver<HTMLElement>("consigne").textContent = signe
-          ? typo("Rien n'est envoyé, le trait reste ici")
-          : "Signez dans le cadre, au doigt ou à la souris";
+        trouver<HTMLElement>("vous").toggleAttribute("data-signe", signe);
         trouver<HTMLElement>("compte").textContent = signe ? "4 sur 4 ont signé" : "3 sur 4 ont signé";
       },
     });

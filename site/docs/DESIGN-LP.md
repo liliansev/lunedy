@@ -84,7 +84,7 @@ Cinq règles :
 
 - largeurs 320, 360, 390, 600, 768, 1024, 1280, 1440 et 1920 px : trois lignes de titre, aucun défilement horizontal, aucun chevauchement ;
 - contraste d'au moins 4,5:1 pour tout texte ;
-- signature à la souris, au doigt et sans tracer ; onglets et grille au clavier ;
+- signature à la souris, au doigt et sans tracer ; au doigt, glisser vers le haut ou le bas depuis le cadre fait défiler la page tant qu'on ne l'a pas touché ; onglets et grille au clavier ;
 - mouvement réduit.
 
 ## Références consultées sur Mobbin

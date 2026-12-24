@@ -11,6 +11,7 @@ export const lireTrace = () => trace;
 const SVG = "http://www.w3.org/2000/svg";
 const LONGUEUR_MIN = 70;
 const REPOS_MS = 650;
+const VEILLE_MS = 4000;
 
 type Reglages = {
   cadre: HTMLElement;
@@ -61,39 +62,69 @@ export function brancherSignature({ cadre, dessin, sansTracer, effacer, auChange
     return d;
   };
 
+  // Au doigt, glisser vers le haut ou le bas doit faire défiler la page : le cadre ne la retient (data-arme) qu'après un
+  // premier contact voulu, et la relâche au bout de quelques secondes ou dès qu'on touche ailleurs.
+  let veille = 0;
+  const armer = (arme: boolean) => {
+    clearTimeout(veille);
+    cadre.toggleAttribute("data-arme", arme);
+    if (arme) veille = window.setTimeout(() => armer(false), VEILLE_MS);
+  };
+  document.addEventListener("pointerdown", (e) => {
+    if (!cadre.contains(e.target as Node)) armer(false);
+  });
+
+  let enCours = false;
+  let muet = false;
+  let longueur = 0;
+
   cadre.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
-    // Une signature posée sans tracer laisse la place au vrai trait
-    if (dessin.querySelector("[pathLength]")) {
-      vider();
-      publier(null);
-    }
+    enCours = true;
+    // Une signature déjà posée ne change pas quand le doigt ne fait que passer
+    muet = trace !== null && e.pointerType !== "mouse" && !cadre.hasAttribute("data-arme");
+    clearTimeout(veille);
     clearTimeout(minuteur);
     cadre.setPointerCapture(e.pointerId);
-    dessin.removeAttribute("viewBox");
+    longueur = 0;
     points = [position(e)];
-    chemin = document.createElementNS(SVG, "path");
-    dessin.append(chemin);
   });
 
   cadre.addEventListener("pointermove", (e) => {
-    if (!chemin) return;
+    if (!enCours || muet) return;
     for (const brut of e.getCoalescedEvents?.() ?? [e]) {
       const p = position(brut);
       const [x, y] = points.at(-1)!;
       const pas = Math.hypot(p[0] - x, p[1] - y);
       if (pas < 1.5) continue;
-      parcouru += pas;
+      longueur += pas;
       points.push(p);
+    }
+    if (points.length < 2) return;
+    if (!chemin) {
+      // Une signature posée sans tracer laisse la place au vrai trait
+      if (dessin.querySelector("[pathLength]")) {
+        vider();
+        publier(null);
+      }
+      dessin.removeAttribute("viewBox");
+      chemin = document.createElementNS(SVG, "path");
+      dessin.append(chemin);
     }
     chemin.setAttribute("d", enCourbe(points));
   });
 
-  const lever = () => {
-    if (!chemin) return;
-    if (points.length > 1) traits.push(enCourbe(points));
-    else chemin.remove();
+  const lever = (e: PointerEvent) => {
+    if (!enCours) return;
+    enCours = false;
+    const defile = e.type === "pointercancel";
+    if (chemin && defile) chemin.remove();
+    else if (chemin) {
+      traits.push(enCourbe(points));
+      parcouru += longueur;
+    }
     chemin = null;
+    armer(e.pointerType !== "mouse" && !defile);
     if (parcouru < LONGUEUR_MIN) return;
     // On attend que la main se repose : une signature a souvent plusieurs traits
     minuteur = window.setTimeout(() => publier({ l: cadre.clientWidth, h: cadre.clientHeight, traits: [...traits] }), REPOS_MS);

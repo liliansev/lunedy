@@ -44,7 +44,7 @@
   --t-h2: clamp(1.5rem, 1.1rem + 2.15vw, 3.125rem);
 
   --bord: 20px;
-  --section: clamp(72px, 9vw, 128px);
+  --section: clamp(56px, 9vw, 128px);
   --tete: clamp(32px, 4vw, 56px);
   --coin-panneau: 20px;
   --coin: 18px;
