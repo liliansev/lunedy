@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { detailMois, moisCourant, suiviActifs } from "@/lib/inscrits-actifs";
 import type { EtatInscrit, MotifActif } from "@/lib/inscrits-actifs-regle";
 import { organismeCourant } from "@/lib/organisme/contexte";
-import { estOffreHebergee, OFFRES_HEBERGEES, palierDe } from "@/lib/organisme/offre-hebergee";
+import { estOffreHebergee, OFFRES_HEBERGEES, palierDe, PALIERS_ACTIFS } from "@/lib/organisme/offre-hebergee";
 import { exigerAdmin } from "@/lib/session";
 import { dateInsecable, FINE, formaterNombre } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
@@ -96,7 +96,7 @@ async function Actifs({ searchParams }: { searchParams: PageProps<"/admin/actifs
 
       <div className={COLONNES}>
         <div className={COTE}>
-          <Offre base={suivi.base} moisDeBase={suivi.moisDeBase} enCours={suivi.actifs} />
+          {mois === courant ? <Offre base={suivi.base} moisDeBase={suivi.moisDeBase} enCours={suivi.actifs} /> : null}
           <section aria-label={`Inscrits en ${nomMois(mois)}`} className={CADRE}>
             <dl>
               {ETATS.map(({ etat, libelle, dit }) => (
@@ -191,7 +191,12 @@ async function Actifs({ searchParams }: { searchParams: PageProps<"/admin/actifs
   );
 }
 
-// Offre hébergée : son nom, son palier et la moyenne dont il vient. Un mois en cours plus haut que le palier est dit sans
+const plage = (palier: number) => {
+  const dessous = PALIERS_ACTIFS.findLast((p) => p < palier);
+  return dessous ? `${formaterNombre(dessous + 1)} à ${formaterNombre(palier)} actifs` : `jusqu’à ${formaterNombre(palier)} actifs`;
+};
+
+// Offre hébergée : son nom, son palier et la moyenne dont il vient, sous le mois en cours seulement. Un mois en cours plus haut que le palier est dit sans
 // alarme : le palier suit la moyenne des mois terminés, et aucun accès ne se ferme. Rien sur une installation à un seul organisme.
 function Offre({ base, moisDeBase, enCours }: { base: number | null; moisDeBase: number; enCours: number }) {
   const { unique, plan } = organismeCourant();
@@ -201,7 +206,7 @@ function Offre({ base, moisDeBase, enCours }: { base: number | null; moisDeBase:
     <section aria-label="Votre offre" className={cn(CADRE, "grid gap-1 px-4 py-3.5")}>
       <p className="text-sm font-semibold text-ink">
         Offre {OFFRES_HEBERGEES[plan]}
-        {base === null ? null : palier ? `, palier de ${formaterNombre(palier)} actifs` : ", sur devis"}
+        {base === null ? null : palier ? `, ${plage(palier)}` : ", sur devis"}
       </p>
       <p className="texte-meta text-pretty text-ink-3">
         {base === null
