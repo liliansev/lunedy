@@ -49,14 +49,14 @@ export function SqueletteSession() {
           </div>
           <Skeleton className="size-10 @max-[560px]:size-9" />
         </div>
-        <div className="flex gap-4 border-b border-line pb-3">
+        <div className="flex gap-4 overflow-hidden border-b border-line pb-3">
           {[0, 1, 2, 3, 4].map((i) => (
             <Skeleton key={i} className="h-5 w-24" />
           ))}
         </div>
         <div className={cn(cardVariants({ variant: "cadre" }), "dark:border-line-strong")}>
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="grid grid-cols-[minmax(0,1fr)_auto] gap-4 border-t border-line px-ligne py-4 first:border-t-0">
+            <div key={i} className="grid grid-cols-[minmax(0,1fr)_auto] gap-4 border-t border-line px-ligne py-3 first:border-t-0">
               <div className="grid gap-2">
                 <Skeleton className="h-4 w-48" />
                 <Skeleton className="h-3 w-72 max-w-full" />

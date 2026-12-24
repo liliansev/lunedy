@@ -133,7 +133,7 @@ export function ListeStagiaires({
             </span>
           </p>
         ) : null}
-        <BoutonAjouterStagiaires sessionId={sessionId} />
+        <BoutonAjouterStagiaires sessionId={sessionId} principal={!affichees.length} />
       </div>
 
       <div className={cn(cardVariants({ variant: "cadre" }), "dark:border-line-strong")}>
@@ -144,7 +144,7 @@ export function ListeStagiaires({
                 <button
                   type="button"
                   onClick={() => setOuverte(l.id)}
-                  className="grid w-full grid-cols-[minmax(0,1fr)] gap-2 px-ligne py-3.5 text-left anneau-dedans transition-colors hover:bg-hover focus-visible:bg-hover @min-[720px]:grid-cols-[minmax(0,1.15fr)_minmax(0,1.1fr)_minmax(0,1fr)] @min-[720px]:items-center @min-[720px]:gap-x-5"
+                  className="grid w-full grid-cols-[minmax(0,1fr)] gap-0.5 px-ligne py-2.5 text-left anneau-dedans transition-colors hover:bg-hover focus-visible:bg-hover @min-[720px]:grid-cols-[minmax(0,1.15fr)_minmax(0,1.1fr)_minmax(0,1fr)] @min-[720px]:items-center @min-[720px]:gap-x-5 @min-[720px]:py-3.5"
                   aria-label={`Modifier l’inscription ${deNom(l.nom)}`}
                 >
                   <span className="grid min-w-0 gap-0.5">
@@ -156,30 +156,35 @@ export function ListeStagiaires({
                           Sans accès
                         </span>
                       )}
+                      <Etat ton={TON_STATUT[l.statut]} className="ml-auto flex-none @min-[720px]:hidden">
+                        {LIBELLES_STATUT_INSCRIPTION[l.statut]}
+                      </Etat>
                     </span>
-                    <span className="texte-meta truncate text-ink-3">{l.email}</span>
+                    <span className="texte-meta truncate text-ink-3 @max-[719px]:hidden">{l.email}</span>
                   </span>
-                  <span className="texte-meta flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-3">
-                    <Etat ton={TON_STATUT[l.statut]}>{LIBELLES_STATUT_INSCRIPTION[l.statut]}</Etat>
+                  <span className="texte-meta flex flex-wrap items-center gap-x-3 gap-y-0.5 text-ink-3">
+                    <Etat ton={TON_STATUT[l.statut]} className="@max-[719px]:hidden">
+                      {LIBELLES_STATUT_INSCRIPTION[l.statut]}
+                    </Etat>
                     <span>{LIBELLES_FINANCEMENT[l.financement]}</span>
                     <span>
-                      <span className="donnee text-ink-2">
+                      <span className="text-ink-2 tabular-nums">
                         {formaterNombre(l.progression.terminees)}/{formaterNombre(l.progression.total)}
                       </span>{" "}
                       leçons
                     </span>
                     {l.heures === null ? (
-                      <span>Heures non calculées</span>
+                      <span className="@max-[719px]:hidden">Heures non calculées</span>
                     ) : (
                       <span>
-                        <span className="donnee text-ink-2">{nombreHeures(l.heures)}</span>
-                        {INSECABLE}h {l.saisie ? "saisies" : "calculées"}
+                        <span className="text-ink-2 tabular-nums">{nombreHeures(l.heures)}</span>
+                        {INSECABLE}h<span className="@max-[719px]:sr-only"> {l.saisie ? "saisies" : "calculées"}</span>
                       </span>
                     )}
                   </span>
-                  <span className="texte-meta grid gap-0.5 text-ink-3 @min-[720px]:justify-items-end @min-[720px]:text-right">
+                  <span className="texte-meta flex min-w-0 flex-wrap items-center gap-x-3 text-ink-3 @min-[720px]:grid @min-[720px]:justify-items-end @min-[720px]:gap-0.5 @min-[720px]:text-right">
                     {l.questionnaires.length ? <Questionnaires questionnaires={l.questionnaires} /> : null}
-                    <span className="whitespace-nowrap">{l.derniereActivite ?? "Jamais venu"}</span>
+                    <span className="whitespace-nowrap @max-[719px]:hidden">{l.derniereActivite ?? "Jamais venu"}</span>
                   </span>
                 </button>
               </li>
@@ -201,27 +206,21 @@ export function ListeStagiaires({
   );
 }
 
-// Questionnaires d'un stagiaire : le compte, et seulement ceux qui manquent (« 3/5 questionnaires · manquent Sortie,
-// À froid ») ; un questionnaire pas encore dû manque aussi, en ton neutre, puisque rien ne dit ici qu'il est en retard.
-// Tous remplis : une coche.
+// Questionnaires d'un stagiaire : le compte, et seulement ceux qui manquent (« 3/5 questionnaires, manquent Sortie, À
+// froid ») ; un questionnaire pas encore dû manque aussi, en ton neutre, puisque rien ne dit ici qu'il est en retard. Tous
+// remplis : une coche.
 function Questionnaires({ questionnaires }: { questionnaires: LigneStagiaire["questionnaires"] }) {
   const remplis = questionnaires.filter((q) => q.rempli).length;
   // Aucun rempli : le compte suffit (la liste des cinq ne dirait rien de plus)
   const manquants = remplis ? questionnaires.filter((q) => !q.rempli).map((q) => q.libelle) : [];
   return (
-    <span className="inline-flex flex-wrap items-center gap-x-1.5 @min-[720px]:justify-end">
-      {remplis < questionnaires.length ? null : <Check className="size-3.5 flex-none text-success-text" strokeWidth={2} aria-hidden="true" />}
-      <span>
-        <span className="donnee text-ink-2">
-          {formaterNombre(remplis)}/{formaterNombre(questionnaires.length)}
-        </span>{" "}
-        questionnaires{manquants.length ? `${INSECABLE}·` : ""}
-      </span>
-      {manquants.length ? (
-        <span>
-          {manquants.length > 1 ? "manquent" : "manque"} {manquants.join(", ")}
-        </span>
-      ) : null}
+    <span className="min-w-0">
+      {remplis < questionnaires.length ? null : <Check className="mr-1 inline size-3.5 align-[-0.15em] text-success-text" strokeWidth={2} aria-hidden="true" />}
+      <span className="text-ink-2 tabular-nums">
+        {formaterNombre(remplis)}/{formaterNombre(questionnaires.length)}
+      </span>{" "}
+      questionnaires
+      {manquants.length ? `, ${manquants.length > 1 ? "manquent" : "manque"} ${manquants.join(", ")}` : null}
     </span>
   );
 }
@@ -230,11 +229,11 @@ function Questionnaires({ questionnaires }: { questionnaires: LigneStagiaire["qu
 
 type Compte = { id: string; name: string; email: string };
 
-function BoutonAjouterStagiaires({ sessionId }: { sessionId: string }) {
+function BoutonAjouterStagiaires({ sessionId, principal }: { sessionId: string; principal: boolean }) {
   const [ouvert, setOuvert] = useState(false);
   return (
     <>
-      <Button variant="outline" onClick={() => setOuvert(true)}>
+      <Button variant={principal ? "default" : "outline"} onClick={() => setOuvert(true)}>
         <UserPlus strokeWidth={1.75} aria-hidden="true" />
         Ajouter des stagiaires
       </Button>

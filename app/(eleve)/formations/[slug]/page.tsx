@@ -187,8 +187,8 @@ export default async function PageFormation({ params, searchParams }: PageProps<
       {formation.description ? <p className="max-w-texte text-ink-2">{formation.description}</p> : null}
 
       {/* Au-delà de 1 000 px de contenu, « Ce qui reste » reste à droite du programme pendant qu'on le parcourt (lignes de
-          860 px au plus : l'œil suit la ligne jusqu'au bout). En dessous (téléphone), il vient juste sous l'en-tête, avant
-          le programme : avec 94 leçons, sous le programme, personne ne le verrait. L'ordre du document suit l'ordre lu. */}
+          860 px au plus : l'œil suit la ligne jusqu'au bout). En dessous (téléphone), il vient juste sous l'en-tête, réduit
+          à ses lignes : avec 94 leçons, sous le programme, personne ne le verrait. L'ordre du document suit l'ordre lu. */}
       <div className={cn("grid items-start gap-carte", aDire && "@min-[1000px]:grid-cols-[minmax(0,1fr)_320px]")}>
         {reste && aDire ? (
           <CarteCeQuiReste
@@ -201,7 +201,10 @@ export default async function PageFormation({ params, searchParams }: PageProps<
             )}
           />
         ) : null}
-        <section aria-labelledby="titre-programme" className="programme-formation grid min-w-0 gap-3.5 pt-1 @min-[1000px]:col-start-1 @min-[1000px]:row-start-1">
+        <section
+          aria-labelledby="titre-programme"
+          className="programme-formation grid min-w-0 gap-3.5 pt-1 @min-[1000px]:col-start-1 @min-[1000px]:row-start-1"
+        >
           <div className="grid gap-1">
             <div className="flex flex-wrap items-center justify-between gap-x-3">
               <h2 id="titre-programme" className="titre-section">

@@ -50,8 +50,11 @@ export function Etat({
   }
   return (
     <span className={cn("texte-meta inline-flex min-w-0 items-center gap-2 whitespace-nowrap text-ink", className)}>
-      {point}
-      <span className="min-w-0 self-baseline truncate">{children}</span>
+      {/* Point et mot d'un seul tenant : quand l'état se replie, seul le détail passe à la ligne */}
+      <span className="inline-flex min-w-0 items-center gap-2">
+        {point}
+        <span className="min-w-0 self-baseline truncate">{children}</span>
+      </span>
       {detail ? <small className="texte-meta text-ink-3">{detail}</small> : null}
     </span>
   );

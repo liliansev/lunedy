@@ -71,7 +71,8 @@ export function SectionFacturation({ sessionId, donnees }: { sessionId: string; 
         </Alert>
       ) : null}
 
-      <h2 className="titre-carte text-ink">À facturer</h2>
+      {/* L'onglet dit déjà « Facturation » : le titre ne sert qu'à distinguer des factures déjà préparées */}
+      <h2 className={cn("titre-carte text-ink", !factures.length && "sr-only")}>À facturer</h2>
       <div className={CADRE}>
         {payeurs.length ? (
           <ul aria-label="Payeurs à facturer">

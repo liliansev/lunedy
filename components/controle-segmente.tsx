@@ -34,6 +34,9 @@ export type ElementSegmente = {
   compteur?: number | string;
   // Nom accessible complet si le libellé seul est ambigu (« 12 » ne dit pas ce qu'il compte) : remplace libellé et compteur.
   etiquette?: string;
+  // Du travail attend derrière ce choix : point de 6 px, dit par `pointLu` aux lecteurs d'écran
+  point?: boolean;
+  pointLu?: string;
   href?: string;
   // Sous cette largeur de conteneur, l'élément n'est plus proposé (« Côte à côte » au téléphone), sauf s'il est l'actif.
   masquerSous?: Seuil;
@@ -145,6 +148,17 @@ function Contenu({ element, sansIcone }: { element: ElementSegmente; sansIcone?:
         <span>{element.libelle}</span>
       </span>
       {element.compteur !== undefined ? <span className={COMPTEUR}>{element.compteur}</span> : null}
+      <PointAttente element={element} />
+    </>
+  );
+}
+
+function PointAttente({ element }: { element: ElementSegmente }) {
+  if (!element.point) return null;
+  return (
+    <>
+      <span className="size-1.5 shrink-0 rounded-full bg-marque-trait" aria-hidden="true" />
+      {element.pointLu ? <span className="sr-only">{`, ${element.pointLu}`}</span> : null}
     </>
   );
 }
@@ -222,6 +236,7 @@ export function ControleSegmente(props: PropsLiens | PropsBoutons) {
       {e.icone ? <MenuItemIcon>{e.icone}</MenuItemIcon> : null}
       <span className="flex-1">{e.libelle}</span>
       {e.compteur !== undefined ? <span className={COMPTEUR}>{e.compteur}</span> : null}
+      <PointAttente element={e} />
     </>
   );
   const racine = cn(seuilMenu && "inline-flex max-w-full", seuilMenu && pleineLargeur && "flex w-full", className);

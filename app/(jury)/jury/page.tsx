@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { EntetePage } from "@/components/admin/entete-page";
 import { EtatVide } from "@/components/etat-vide";
-import { GroupePassages } from "@/components/jury/liste-passages";
+import { GroupePassages, PassageAFaire } from "@/components/jury/liste-passages";
 import { SqueletteMesPassages } from "@/components/jury/squelettes";
 import { cardVariants } from "@/components/ui/card";
 import { mesPassages, resteAFaire } from "@/lib/qualiopi/jury/mes-passages";
@@ -15,11 +15,12 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = { title: "Mes passages" };
 
 // Accueil de l'espace jury : les passages où le compte est juré, ceux du jour d'abord (dans l'ordre de passage), puis
-// à venir, à noter (jours passés, grille pas encore signée par lui) et terminés. Le chapô ne parle que d'une exception
-// (des grilles à finir) ; le titre suffit sinon.
+// à noter (jours passés, grille pas encore signée par lui), à venir et terminés. Le chapô ne parle que d'une exception
+// (des grilles à finir) ; le titre suffit sinon. La première grille qui attend ce juré est portée en tête, sur la
+// couverture ; les passages terminés sont repliés dès qu'il y a autre chose à voir.
 export default function PageMesPassages() {
   return (
-    <main className="grid mx-auto w-full max-w-page-fiche content-start gap-5 px-4 py-contenu sm:px-5">
+    <main className="mx-auto grid w-full max-w-page-fiche grid-cols-1 content-start gap-5 px-4 py-contenu sm:px-5">
       <Suspense fallback={<SqueletteMesPassages />}>
         <MesPassages />
       </Suspense>
@@ -33,6 +34,7 @@ async function MesPassages() {
   const p = await mesPassages(utilisateur.id, new Date());
   const total = p.aujourdhui.length + p.aVenir.length + p.aNoter.length + p.termines.length;
   const aFinir = [...p.aujourdhui, ...p.aNoter].filter((x) => resteAFaire(x.etat)).length;
+  const suivant = p.aujourdhui.find((x) => resteAFaire(x.etat)) ?? p.aNoter[0];
 
   return (
     <>
@@ -42,10 +44,11 @@ async function MesPassages() {
       />
       {total ? (
         <>
+          {suivant ? <PassageAFaire p={suivant} aujourdhui={p.aujourdhui.includes(suivant)} /> : null}
           <GroupePassages cle="aujourdhui" titre="Aujourd’hui" passages={p.aujourdhui} horaireSeul />
-          <GroupePassages cle="a-venir" titre="À venir" passages={p.aVenir} />
           <GroupePassages cle="a-noter" titre="À noter" passages={p.aNoter} />
-          <GroupePassages cle="termines" titre="Terminés" passages={p.termines} />
+          <GroupePassages cle="a-venir" titre="À venir" passages={p.aVenir} />
+          <GroupePassages cle="termines" titre="Terminés" passages={p.termines} replie={p.termines.length < total} />
         </>
       ) : (
         <div className={cn(cardVariants(), "dark:border-line-strong")}>

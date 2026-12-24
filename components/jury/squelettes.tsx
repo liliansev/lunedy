@@ -9,10 +9,12 @@ function CadreLignes({ lignes = 3 }: { lignes?: number }) {
   return (
     <div className={cn(cardVariants({ variant: "cadre" }), "dark:border-line-strong")}>
       {Array.from({ length: lignes }, (_, i) => (
-        <div key={i} className="grid gap-2 border-t border-line px-ligne py-4 first:border-t-0">
-          <Skeleton className="h-4 w-56 max-w-full" />
-          <Skeleton className="h-3 w-80 max-w-full" />
-          <Skeleton className="h-3 w-48 max-w-full" />
+        <div key={i} className="flex min-h-14 items-center gap-3 border-t border-line px-ligne py-2.5 first:border-t-0">
+          <Skeleton className="size-11 flex-none rounded-tuile" />
+          <div className="grid flex-1 gap-1.5">
+            <Skeleton className="h-4 w-48 max-w-full" />
+            <Skeleton className="h-3 w-64 max-w-full" />
+          </div>
         </div>
       ))}
     </div>
@@ -27,7 +29,8 @@ export function SqueletteMesPassages() {
       </p>
       <div className="grid gap-5" aria-hidden="true">
         <Skeleton className="h-8 w-48" />
-        <Skeleton className="mt-2 h-4 w-28" />
+        <Skeleton className="h-[104px] w-full rounded-panneau" />
+        <Skeleton className="h-4 w-28" />
         <CadreLignes lignes={3} />
         <Skeleton className="mt-2 h-4 w-20" />
         <CadreLignes lignes={2} />

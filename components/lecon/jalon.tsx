@@ -10,18 +10,12 @@ import type { LeconDuFil } from "@/lib/formation";
 import { FINE as NB, INSECABLE, typographie } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
 
-// Nœud du jalon, posé sur la scène compacte de la bande sombre (SceneLecon) : rond pointillé tant que le module n'est pas
-// fini, disque nacré à coche encre une fois atteint (la place du bouton de lecture d’une vidéo, même dessin).
-export function NoeudJalon({ atteint }: { atteint: boolean }) {
+// Nœud d'un jalon à venir, posé sur la scène compacte de la bande sombre (SceneLecon) : rond pointillé. Atteint, le
+// jalon n'a plus de bande : ModuleAccompli porte la seule couverture de l'écran.
+export function NoeudJalon() {
   return (
-    <span
-      className={cn(
-        REPERE_AFFICHE,
-        "grid place-items-center rounded-full",
-        atteint ? "bg-lecture text-on-lecture shadow-bouton-lecture" : "border-2 border-dashed border-on-canvas/30 text-on-canvas-2",
-      )}
-    >
-      {atteint ? <Check strokeWidth={2.25} /> : <Flag strokeWidth={1.75} />}
+    <span className={cn(REPERE_AFFICHE, "grid place-items-center rounded-full border-2 border-dashed border-on-canvas/30 text-on-canvas-2")}>
+      <Flag strokeWidth={1.75} />
     </span>
   );
 }
@@ -147,7 +141,7 @@ function ModuleAccompli({
       <div className="grid gap-3">
         {comptees ? <FilDuModule lecons={comptees} /> : null}
         <h2 className="mt-2 titre-page titres-denses text-balance text-on-canvas">
-          {typographie(titre)}
+          {finie ? "Formation terminée" : typographie(titre)}
           <span className="sr-only">
             {NB}: {comptees} leçon{comptees > 1 ? "s" : ""} faite{comptees > 1 ? "s" : ""}
           </span>
@@ -171,12 +165,12 @@ function ModuleAccompli({
         </section>
       ) : null}
 
-      {/* Action principale de la page : noire sur la scène claire, jaune sur la scène sombre (variante principale). */}
+      {/* La seule action jaune de la page : la suite, ou l'attestation une fois la formation finie */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-canvas-line pt-5">
         {moduleSuivant && !finie ? (
           moduleSuivant.ouvreLe ? (
             <>
-              <Button size="lg" disabled>
+              <Button variant="scene" size="lg" disabled>
                 Module suivant
                 <ArrowRight strokeWidth={1.75} aria-hidden="true" />
               </Button>
@@ -184,7 +178,7 @@ function ModuleAccompli({
             </>
           ) : (
             <>
-              <Link href={`/formations/${slugFormation}/${moduleSuivant.slug}`} className={buttonVariants({ size: "lg" })}>
+              <Link href={`/formations/${slugFormation}/${moduleSuivant.slug}`} className={buttonVariants({ variant: "jaune", size: "lg" })}>
                 Module suivant
                 <ArrowRight strokeWidth={1.75} aria-hidden="true" />
               </Link>
@@ -192,10 +186,17 @@ function ModuleAccompli({
             </>
           )
         ) : (
-          <Link href={`/formations/${slugFormation}`} className={buttonVariants({ variant: finie ? "default" : "scene", size: "lg" })}>
-            Revenir à la formation
-            <ArrowRight strokeWidth={1.75} aria-hidden="true" />
-          </Link>
+          <>
+            {finie ? (
+              <Link href="/compte/attestations" className={buttonVariants({ variant: "jaune", size: "lg" })}>
+                Obtenir mon attestation
+                <ArrowRight strokeWidth={1.75} aria-hidden="true" />
+              </Link>
+            ) : null}
+            <Link href={`/formations/${slugFormation}`} className={buttonVariants({ variant: "scene", size: "lg" })}>
+              Revenir à la formation
+            </Link>
+          </>
         )}
       </div>
     </Scene>

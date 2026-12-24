@@ -304,9 +304,7 @@ export function FormulesOffre({
         <div className="border-b border-line px-4 py-3">
           <Alert variant="attention">
             <TriangleAlert strokeWidth={1.75} aria-hidden="true" />
-            <AlertDescription>
-              Vente indisponible{FINE}: aucune clé de paiement n’est configurée sur ce serveur (CREEM_API_KEY ou STRIPE_SECRET_KEY).
-            </AlertDescription>
+            <AlertDescription>Aucun moyen de paiement n’est relié. Vos formules sont gardées, elles se vendront dès qu’il le sera.</AlertDescription>
           </Alert>
         </div>
       )}
@@ -501,7 +499,11 @@ function LigneFormule({
       Retirée
     </Etat>
   ) : inscriptions.ouvertes ? (
-    <Etat ton="succes">En vente</Etat>
+    disponible ? (
+      <Etat ton="succes">En vente</Etat>
+    ) : (
+      <Etat ton="neutre">Prête</Etat>
+    )
   ) : lectureSeule ? (
     <Etat ton="neutre">En pause</Etat>
   ) : null;

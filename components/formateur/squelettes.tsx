@@ -8,7 +8,7 @@ function CadreLignes({ lignes = 3 }: { lignes?: number }) {
   return (
     <div className={cn(cardVariants({ variant: "cadre" }), "dark:border-line-strong")}>
       {Array.from({ length: lignes }, (_, i) => (
-        <div key={i} className="grid gap-2 border-t border-line px-ligne py-4 first:border-t-0">
+        <div key={i} className="grid gap-1.5 border-t border-line px-ligne py-3 first:border-t-0">
           <Skeleton className="h-4 w-72 max-w-full" />
           <Skeleton className="h-3 w-80 max-w-full" />
           <Skeleton className="h-3 w-56 max-w-full" />

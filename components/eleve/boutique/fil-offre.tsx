@@ -47,7 +47,19 @@ const PLAFONDS: Record<"carte" | "entete", Record<NatureFil, number>> = {
 // Fil d'une offre (cartes du catalogue, en-tête de la vitrine) : les nœuds de chaque nature, reliés par un rail qui
 // s'étire sur toute la largeur, puis la légende (forme, total). Décoratif : la légende dit tout en texte, et la carte
 // ou l'en-tête le redisent. Un seul nœud ne se relie à rien : la légende suffit.
-export function FilOffre({ groupes, taille = "carte", className }: { groupes: GroupeFil[]; taille?: "carte" | "entete"; className?: string }) {
+// `sur="page"` : posé sur un fond clair (bandeau d'une carte).
+export function FilOffre({
+  groupes,
+  taille = "carte",
+  sur = "scene",
+  className,
+}: {
+  groupes: GroupeFil[];
+  taille?: "carte" | "entete";
+  sur?: "scene" | "page";
+  className?: string;
+}) {
+  const page = sur === "page";
   if (!groupes.length) return null;
   const noeuds = groupes.flatMap((g) =>
     g.total
@@ -61,21 +73,21 @@ export function FilOffre({ groupes, taille = "carte", className }: { groupes: Gr
         <ol aria-hidden="true" className="flex w-full items-center">
           {noeuds.map((noeud, i) => (
             <li key={i} className={cn("flex items-center", i ? "min-w-3 flex-1" : "flex-none")}>
-              {i ? <span className="h-[1.5px] min-w-1.5 flex-1 bg-canvas-buffer" /> : null}
-              <FormeNoeud nature={noeud.nature} vide={noeud.vide} />
+              {i ? <span className={cn("h-[1.5px] min-w-1.5 flex-1", page ? "bg-control-line" : "bg-canvas-buffer")} /> : null}
+              <FormeNoeud nature={noeud.nature} vide={noeud.vide} sur={sur} />
             </li>
           ))}
           {coupe ? (
             <li className="flex w-6 flex-none items-center">
-              <span className="h-[1.5px] flex-1 bg-linear-to-r from-canvas-buffer to-transparent" />
+              <span className={cn("h-[1.5px] flex-1 bg-linear-to-r to-transparent", page ? "from-control-line" : "from-canvas-buffer")} />
             </li>
           ) : null}
         </ol>
       ) : null}
-      <ul className="texte-meta flex flex-wrap items-center gap-x-4 gap-y-1 text-on-canvas-2">
+      <ul className={cn("texte-meta flex flex-wrap items-center gap-x-4 gap-y-1", page ? "text-ink-2" : "text-on-canvas-2")}>
         {groupes.map((g) => (
           <li key={g.nature} className="inline-flex items-center gap-1.5 whitespace-nowrap">
-            <FormeNoeud nature={g.nature} vide={!g.total} petite />
+            <FormeNoeud nature={g.nature} vide={!g.total} petite sur={sur} />
             <span>
               <Mesure texte={g.libelle} />
             </span>

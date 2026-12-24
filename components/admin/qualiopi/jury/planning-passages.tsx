@@ -1,16 +1,16 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CircleAlert, Trash2, Users } from "lucide-react";
+import { ChevronDown, CircleAlert, Trash2, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { type ReactNode, useId, useState, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "@ui-sdk/react/toast";
 import { modifierPassageAction, supprimerPassageAction } from "@/app/(admin)/admin/jury/actions";
 import { type FormulaireHoraire, formulaireHoraireSchema } from "@/app/(admin)/admin/jury/schemas";
 import { Button } from "@/components/admin/controles";
 import type { CibleJures } from "@/components/admin/qualiopi/jury/affecter-jures";
-import { CartePassage, type FenetrePassage, LignePassage } from "@/components/admin/qualiopi/jury/ligne-passage";
+import { type FenetrePassage, LigneCompacte, LignePassage } from "@/components/admin/qualiopi/jury/ligne-passage";
 import { ERREUR_RESEAU, type EpreuveVue, type PassageVue, pluriel } from "@/components/admin/qualiopi/jury/onglet-jury";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
@@ -28,12 +28,13 @@ import { DatePicker, DatePickerContent, DatePickerInput, DatePickerTrigger } fro
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { InputGroup } from "@/components/ui/input-group";
-import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TimeInput } from "@/components/ui/time-input";
 import { deNom, FINE, nomCite } from "@/lib/typographie";
+import { cn } from "@/lib/utils";
 
-// Planning d'une épreuve, jour par jour (heure de Paris), comme la feuille de logistique : un tableau dès 860 px de
-// conteneur, une carte par passage en dessous. Les passages sans horaire viennent en dernier. Les fenêtres d'un passage
+// Planning d'une épreuve, jour par jour (heure de Paris), comme la feuille de logistique : un seul tableau dès 1 060 px
+// de conteneur, une rangée par journée ; plus étroit, une ligne par passage qui s'ouvre au toucher. Les passages sans horaire viennent en dernier. Les fenêtres d'un passage
 // (horaire, retrait) sont montées une seule fois ici.
 
 type Journee = { cle: string; libelle: string; jour: string | null; passages: PassageVue[] };
@@ -56,6 +57,52 @@ function juresDuJour(passages: PassageVue[]) {
   return [...n.values()].map((j) => (j.n === passages.length ? j.nom : `${j.nom} (${j.n}/${passages.length})`));
 }
 
+const jugee = (j: Journee) => j.passages.every((p) => p.fige || p.statut === "ABSENT");
+
+// Jurés d'un passage qui ne sont pas ceux de sa journée : à redire sur sa ligne
+function juresAPart(p: PassageVue, passages: PassageVue[]) {
+  const cle = (x: PassageVue) =>
+    x.jures
+      .map((j) => j.userId)
+      .sort()
+      .join();
+  return passages.some((x) => cle(x) !== cle(p));
+}
+
+// « jeu. 5 nov.  8 candidats  Jurés : Marc Leroy, Sofia Haddad »
+function ResumeJournee({ journee: j }: { journee: Journee }) {
+  const jures = juresDuJour(j.passages);
+  return (
+    <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
+      <span className="text-sm font-semibold text-ink">{j.libelle}</span>
+      <span className="texte-meta text-ink-3">{pluriel(j.passages.length, "candidat", "candidats")}</span>
+      {j.jour ? <span className="texte-meta min-w-0 text-ink-3">{jures.length ? `Jurés${FINE}: ${jures.join(", ")}` : "Aucun juré"}</span> : null}
+    </span>
+  );
+}
+
+function JourneeCompacte({ journee: j, repliee, children }: { journee: Journee; repliee: boolean; children: ReactNode }) {
+  const [ouverte, setOuverte] = useState(!repliee);
+  const id = useId();
+  return (
+    <section aria-label={j.libelle} className="grid min-w-0 border-t border-line first:border-t-0">
+      <button
+        type="button"
+        aria-expanded={ouverte}
+        aria-controls={id}
+        onClick={() => setOuverte((o) => !o)}
+        className="anneau-dedans flex min-h-11 items-center justify-between gap-3 bg-surface-2 px-4 py-2 text-left transition-colors hover:bg-hover"
+      >
+        <ResumeJournee journee={j} />
+        <ChevronDown className={cn("size-4 flex-none text-ink-3 transition-transform", ouverte && "rotate-180")} strokeWidth={1.75} aria-hidden="true" />
+      </button>
+      <ul id={id} hidden={!ouverte} aria-label={`Passages, ${j.libelle}`}>
+        {children}
+      </ul>
+    </section>
+  );
+}
+
 // « 09:00 » + minutes, borné à 23:59
 function ajouterMinutes(heure: string, minutes: number) {
   const [h, m] = heure.split(":").map(Number);
@@ -69,63 +116,66 @@ export function PlanningPassages({ epreuve, affecterJures }: { epreuve: EpreuveV
   const jours = journees(epreuve.passages);
   const proprietes = (p: PassageVue) => ({ passage: p, epreuveId: epreuve.id, ouvrir: setFenetre, affecterJures });
 
+  // Une journée jugée se replie au téléphone, tant qu'une autre attend encore
+  const resteAJuger = jours.some((j) => !jugee(j));
+
   return (
     <div className="grid">
-      {jours.map((j) => {
-        const jures = juresDuJour(j.passages);
-        return (
-          <section key={j.cle} aria-label={j.libelle} className="grid min-w-0 border-t border-line first:border-t-0">
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 bg-surface-2 px-4 py-2.5">
-              <p className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                <span className="text-sm font-semibold text-ink">{j.libelle}</span>
-                <span className="texte-meta text-ink-3">{pluriel(j.passages.length, "candidat", "candidats")}</span>
-                {j.jour ? <span className="texte-meta min-w-0 text-ink-3">{jures.length ? `Jurés${FINE}: ${jures.join(", ")}` : "Aucun juré"}</span> : null}
-              </p>
-              {j.jour && j.passages.some((p) => !p.fige) ? (
-                <Button variant="ghost" size="sm" onClick={() => affecterJures({ type: "jour", jour: j.jour! })}>
-                  <Users strokeWidth={1.75} aria-hidden="true" />
-                  Jurés du jour
-                </Button>
-              ) : null}
-            </div>
-            <div className="hidden @min-[960px]:block">
-              <Table etiquette={`Passages, ${j.libelle}`} className="min-w-[960px] table-fixed">
-                <TableHeader>
-                  <TableRow className="hover:bg-transparent">
-                    <TableHead scope="col" className="w-[116px] px-4">
-                      Horaire
-                    </TableHead>
-                    <TableHead scope="col">Candidat</TableHead>
-                    <TableHead scope="col">Jurés</TableHead>
-                    <TableHead scope="col">Statut</TableHead>
-                    <TableHead scope="col">Convocation</TableHead>
-                    <TableHead scope="col" className="w-[148px]">
-                      Livrable
-                    </TableHead>
-                    <TableHead scope="col" className="w-[76px] text-right">
-                      Score
-                    </TableHead>
-                    <TableHead scope="col">Décision</TableHead>
-                    <TableHead scope="col" className="w-[52px] px-2">
-                      <span className="sr-only">Actions</span>
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {j.passages.map((p) => (
-                    <LignePassage key={p.id} {...proprietes(p)} />
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-            <ul className="grid @min-[960px]:hidden" aria-label={`Passages, ${j.libelle}`}>
+      <div className="hidden @min-[1060px]:block">
+        <Table etiquette={`Passages${FINE}: ${epreuve.titre}`} className="table-fixed">
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead scope="col" className="w-[124px] px-4">
+                Horaire
+              </TableHead>
+              <TableHead scope="col">Candidat</TableHead>
+              <TableHead scope="col">Jurés</TableHead>
+              <TableHead scope="col">Statut</TableHead>
+              <TableHead scope="col">Convocation</TableHead>
+              <TableHead scope="col" className="w-[148px]">
+                Livrable
+              </TableHead>
+              <TableHead scope="col" className="w-[76px] text-right">
+                Score
+              </TableHead>
+              <TableHead scope="col">Décision</TableHead>
+              <TableHead scope="col" className="w-[52px] px-2">
+                <span className="sr-only">Actions</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          {jours.map((j) => (
+            <TableBody key={j.cle}>
+              <TableRow className="border-t bg-surface-2 hover:bg-surface-2">
+                <TableCell colSpan={9} className="px-4 py-2">
+                  <div className="flex min-h-8 items-center justify-between gap-4">
+                    <ResumeJournee journee={j} />
+                    {j.jour && j.passages.some((p) => !p.fige) ? (
+                      <Button variant="ghost" size="sm" onClick={() => affecterJures({ type: "jour", jour: j.jour! })}>
+                        <Users strokeWidth={1.75} aria-hidden="true" />
+                        Jurés du jour
+                      </Button>
+                    ) : null}
+                  </div>
+                </TableCell>
+              </TableRow>
               {j.passages.map((p) => (
-                <CartePassage key={p.id} {...proprietes(p)} />
+                <LignePassage key={p.id} {...proprietes(p)} />
               ))}
-            </ul>
-          </section>
-        );
-      })}
+            </TableBody>
+          ))}
+        </Table>
+      </div>
+
+      <div className="grid @min-[1060px]:hidden">
+        {jours.map((j) => (
+          <JourneeCompacte key={j.cle} journee={j} repliee={resteAJuger && jugee(j)}>
+            {j.passages.map((p) => (
+              <LigneCompacte key={p.id} {...proprietes(p)} juresAPart={juresAPart(p, j.passages)} />
+            ))}
+          </JourneeCompacte>
+        ))}
+      </div>
 
       <Dialog open={fenetre?.type === "horaire"} onOpenChange={(o) => (o ? null : setFenetre(null))}>
         <DialogContent>

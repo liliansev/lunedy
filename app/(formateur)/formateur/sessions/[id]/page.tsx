@@ -1,4 +1,4 @@
-import { ArrowLeft, Download, UserCheck, Users } from "lucide-react";
+import { ArrowLeft, ChevronDown, Download, UserCheck, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -45,7 +45,7 @@ const TON_STATUT: Record<SessionPourFormateur["stagiaires"][number]["statut"], T
 
 export default function PageSessionFormateur({ params, searchParams }: PageProps<"/formateur/sessions/[id]">) {
   return (
-    <main className="grid mx-auto w-full max-w-page-fiche content-start gap-5 px-4 py-contenu sm:px-5">
+    <main className="mx-auto grid w-full max-w-page-fiche grid-cols-1 content-start gap-5 px-4 py-contenu max-sm:gap-3 sm:px-5">
       <Link href="/formateur" className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-3 w-fit")}>
         <ArrowLeft data-icon="inline-start" strokeWidth={1.75} aria-hidden="true" />
         Mes sessions
@@ -54,6 +54,55 @@ export default function PageSessionFormateur({ params, searchParams }: PageProps
         <Session params={params} searchParams={searchParams} />
       </Suspense>
     </main>
+  );
+}
+
+// Repères de la session : en ligne sous le titre sur ordinateur, repliés sous une ligne de résumé au téléphone
+function Reperes({ s, moi, className }: { s: SessionPourFormateur; moi: string; className: string }) {
+  return (
+    <dl className={cn("texte-meta text-ink-3", className)}>
+      <div className="flex min-w-0 gap-1.5">
+        <dt className="flex-none">Formation</dt>
+        <dd className="min-w-0 text-ink-2">{typographie(s.formation)}</dd>
+      </div>
+      {s.horaires ? (
+        <div className="flex min-w-0 gap-1.5">
+          <dt className="flex-none">Horaires</dt>
+          <dd className="text-ink-2">{typographie(s.horaires)}</dd>
+        </div>
+      ) : null}
+      {s.dureeHeures !== null ? (
+        <div className="flex min-w-0 gap-1.5">
+          <dt className="flex-none">Durée prévue</dt>
+          <dd className="text-ink-2">{ecrireHeures(s.dureeHeures)}</dd>
+        </div>
+      ) : null}
+      {s.lieu ? (
+        <div className="flex min-w-0 gap-1.5">
+          <dt className="flex-none">Lieu</dt>
+          <dd className="text-ink-2">{typographie(s.lieu)}</dd>
+        </div>
+      ) : null}
+      {s.lienVisio ? (
+        <div className="flex min-w-0 gap-1.5">
+          <dt className="flex-none">Classe virtuelle</dt>
+          <dd className="min-w-0 truncate pointer-coarse:-my-3.5 pointer-coarse:py-3.5">
+            <a href={s.lienVisio} target="_blank" rel="noopener noreferrer" className="relative cible-tactile text-accent-text hover:underline">
+              {new URL(s.lienVisio).host}
+            </a>
+          </dd>
+        </div>
+      ) : null}
+      {/* La personne connectée se connaît : la ligne ne s'écrit que si la session a quelqu'un d'autre (ou personne) */}
+      {s.formateurs.some((f) => f.id !== moi) || !s.formateurs.length ? (
+        <div className="flex min-w-0 gap-1.5">
+          <dt className="flex-none">{s.formateurs.length > 1 ? "Formateurs" : "Formateur"}</dt>
+          <dd className="min-w-0 text-ink-2">
+            {s.formateurs.map((f) => (f.referent && s.formateurs.length > 1 ? `${f.nom} (référent)` : f.nom)).join(", ") || "Aucun"}
+          </dd>
+        </div>
+      ) : null}
+    </dl>
   );
 }
 
@@ -116,57 +165,25 @@ async function Session({ params, searchParams }: PageProps<"/formateur/sessions/
           une erreur s'affiche en clair au lieu d'« Échec du téléchargement ». */}
       <EntetePage
         titre={typographie(s.nom)}
-        description={`${periode(s.debut, s.fin)} · ${LIBELLES_MODALITE[s.modalite]}`}
+        description={<span className="@max-[559px]:hidden">{`${periode(s.debut, s.fin)} · ${LIBELLES_MODALITE[s.modalite]}`}</span>}
         action={
-          <a href={`/api/qualiopi/sessions/${s.id}/emargement`} className={buttonVariants({ variant: "outline" })}>
+          <a
+            href={`/api/qualiopi/sessions/${s.id}/emargement`}
+            className={cn(buttonVariants({ variant: "outline" }), "relative cible-tactile @max-[560px]:size-9 @max-[560px]:gap-0 @max-[560px]:px-0")}
+          >
             <Download strokeWidth={1.75} aria-hidden="true" />
-            Feuille d’émargement
+            <span className="@max-[560px]:sr-only">Feuille d’émargement</span>
           </a>
         }
       />
-      <dl className="texte-meta -mt-2 flex flex-wrap gap-x-5 gap-y-1 text-ink-3">
-        <div className="flex min-w-0 gap-1.5">
-          <dt>Formation</dt>
-          <dd className="min-w-0 text-ink-2">{typographie(s.formation)}</dd>
-        </div>
-        {s.horaires ? (
-          <div className="flex gap-1.5">
-            <dt>Horaires</dt>
-            <dd className="text-ink-2">{typographie(s.horaires)}</dd>
-          </div>
-        ) : null}
-        {s.dureeHeures !== null ? (
-          <div className="flex gap-1.5">
-            <dt>Durée prévue</dt>
-            <dd className="text-ink-2">{ecrireHeures(s.dureeHeures)}</dd>
-          </div>
-        ) : null}
-        {s.lieu ? (
-          <div className="flex gap-1.5">
-            <dt>Lieu</dt>
-            <dd className="text-ink-2">{typographie(s.lieu)}</dd>
-          </div>
-        ) : null}
-        {s.lienVisio ? (
-          <div className="flex min-w-0 gap-1.5">
-            <dt>Classe virtuelle</dt>
-            <dd className="min-w-0 truncate pointer-coarse:-my-3.5 pointer-coarse:py-3.5">
-              <a href={s.lienVisio} target="_blank" rel="noopener noreferrer" className="relative cible-tactile text-accent-text hover:underline">
-                {new URL(s.lienVisio).host}
-              </a>
-            </dd>
-          </div>
-        ) : null}
-        {/* La personne connectée se connaît : la ligne ne s'écrit que si la session a quelqu'un d'autre (ou personne) */}
-        {s.formateurs.some((f) => f.id !== utilisateur.id) || !s.formateurs.length ? (
-          <div className="flex min-w-0 gap-1.5">
-            <dt>{s.formateurs.length > 1 ? "Formateurs" : "Formateur"}</dt>
-            <dd className="min-w-0 text-ink-2">
-              {s.formateurs.map((f) => (f.referent && s.formateurs.length > 1 ? `${f.nom} (référent)` : f.nom)).join(", ") || "Aucun"}
-            </dd>
-          </div>
-        ) : null}
-      </dl>
+      <details className="group/reperes -mt-4 @min-[560px]:hidden">
+        <summary className="texte-meta flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-ink-3 [&::-webkit-details-marker]:hidden">
+          <span className="min-w-0 truncate">{`${periode(s.debut, s.fin)} · ${LIBELLES_MODALITE[s.modalite]} · ${typographie(s.formation)}`}</span>
+          <ChevronDown className="size-4 flex-none transition-transform duration-150 group-open/reperes:rotate-180" strokeWidth={1.75} aria-hidden="true" />
+        </summary>
+        <Reperes s={s} moi={utilisateur.id} className="grid gap-1 pb-2" />
+      </details>
+      <Reperes s={s} moi={utilisateur.id} className="-mt-2 flex flex-wrap gap-x-5 gap-y-1 @max-[559px]:hidden" />
 
       <OngletsSession
         initial={initial}
@@ -175,7 +192,8 @@ async function Session({ params, searchParams }: PageProps<"/formateur/sessions/
           {
             cle: "emargement",
             libelle: "Émargement",
-            compteur: aSigner || undefined,
+            point: aSigner > 0,
+            pointLu: aSigner > 1 ? `${aSigner} créneaux à signer` : "un créneau à signer",
             contenu: (
               <EmargementFormateur
                 sessionId={s.id}
@@ -219,7 +237,7 @@ function Stagiaires({ s }: { s: SessionPourFormateur }) {
                     <Etat ton={TON_STATUT[st.statut]}>{LIBELLES_STATUT_INSCRIPTION[st.statut]}</Etat>
                     {attendus.length ? (
                       <span>
-                        <span className="donnee text-ink-2">
+                        <span className="text-ink-2 tabular-nums">
                           {formaterNombre(presents)}/{formaterNombre(attendus.length)}
                         </span>{" "}
                         {attendus.length > 1 ? "créneaux signés" : "créneau signé"}

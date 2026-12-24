@@ -6,11 +6,11 @@ import { MotTitre } from "@/components/eleve/couverture";
 import { dateCourte, heure, insecable, metaFormation, pluriel, suite } from "@/components/eleve/format";
 import { Mesure } from "@/components/eleve/mesure";
 import { Etat } from "@/components/etat";
-import { Scene } from "@/components/scene";
 import { cardVariants } from "@/components/ui/card";
 import type { OffreBoutique } from "@/lib/boutique";
 import { formaterMinutes } from "@/lib/duree";
 import { libelleDuree } from "@/lib/durees-offre";
+import { styleMatiere } from "@/lib/matiere";
 import { cn } from "@/lib/utils";
 
 const minuscule = (texte: string) => texte.charAt(0).toLowerCase() + texte.slice(1);
@@ -45,13 +45,12 @@ function apercuParcours(offre: OffreBoutique, n = 3): Etape[] {
   return (contenus.length ? contenus : lives).slice(0, n);
 }
 
-// Carte d'une offre : la scène dit ce qu'elle est (titre, dates ou durée d'accès, son parcours en fil avec la légende),
+// Carte d'une offre : un bandeau à la teinte pâle des offres (la couverture violette reste à ce qu'il y a à faire) dit ce qu'elle est (titre, dates ou durée d'accès, son parcours en fil avec la légende),
 // la carte dit ce qu'il faut savoir pour choisir (mesure, inscriptions ou accès en cours) et le pied le prix d'appel et
 // « Découvrir ». Toute la carte mène à la vitrine ; trois changements au survol (Card interactive). - `carte` (accueil,
 // page d'une formation) : en colonne, pour une grille ou un carrousel ; - `ligne` (catalogue) : dès 760 px de contenu,
-// la scène à gauche et, à droite, les trois premières étapes du parcours ; en colonne en dessous, avec deux étapes. La
-// scène a une hauteur minimale qui tient un titre de deux lignes (MotTitre s'arrête à deux) : dans le carrousel de
-// l'accueil, le fil, le corps et le pied des cartes voisines restent à la même hauteur. Pas d'accroche. Offre que
+// le bandeau à gauche et, à droite, les trois premières étapes du parcours ; en colonne en dessous, avec deux étapes.
+// Pas d'accroche. Offre que
 // l'élève a en cours et qui se reprend pour prolonger (`finAcces`) : jusqu'à quand son accès court, et « Prolonger ».
 export function CarteOffre({ offre, disposition = "carte", className }: { offre: OffreBoutique; disposition?: "carte" | "ligne"; className?: string }) {
   const fait = faitCle(offre);
@@ -85,23 +84,22 @@ export function CarteOffre({ offre, disposition = "carte", className }: { offre:
         className,
       )}
     >
-      <Scene
-        coins="aucun"
-        reliure
+      <div
         aria-hidden="true"
+        style={styleMatiere("violet")}
         className={cn(
-          "flex min-h-[188px] min-w-0 flex-col justify-between gap-5 px-5 pt-[18px] pb-4",
-          ligne && "@min-[760px]:row-span-2 @min-[760px]:min-h-[208px] @min-[760px]:px-6 @min-[760px]:pt-6 @min-[760px]:pb-5",
+          "fond-matiere @container flex min-w-0 flex-col justify-between gap-4 px-4 py-4 sm:px-5",
+          ligne && "@min-[760px]:row-span-2 @min-[760px]:px-6 @min-[760px]:py-5",
         )}
       >
         <div className="grid min-w-0 gap-1.5">
-          <MotTitre className={complet ? "text-on-canvas-2" : undefined}>{offre.titre}</MotTitre>
-          {fait ? <p className="texte-meta truncate text-on-canvas-2">{fait}</p> : null}
+          <MotTitre className={complet ? "text-ink-3" : "text-ink"}>{offre.titre}</MotTitre>
+          {fait ? <p className="texte-meta truncate text-ink-2">{fait}</p> : null}
         </div>
-        <FilOffre groupes={groupesFil(offre)} className={complet ? "opacity-70" : undefined} />
-      </Scene>
+        <FilOffre groupes={groupesFil(offre)} sur="page" />
+      </div>
 
-      <div className={cn("grid content-start gap-2.5 px-5 pt-4 pb-[18px]", ligne && "@min-[760px]:gap-4 @min-[760px]:px-6 @min-[760px]:pt-5")}>
+      <div className={cn("grid content-start gap-2.5 px-4 py-3.5 sm:px-5", ligne && "@min-[760px]:gap-4 @min-[760px]:px-6 @min-[760px]:pt-5")}>
         <h3 className="sr-only">{offre.titre}</h3>
         {etapes.length ? (
           <ol className="grid gap-2">
@@ -137,7 +135,7 @@ export function CarteOffre({ offre, disposition = "carte", className }: { offre:
           </Etat>
         ) : null}
       </div>
-      <div className={cn("flex min-w-0 items-center justify-between gap-3 border-t border-line px-5 py-3 text-sm", ligne && "@min-[760px]:px-6")}>
+      <div className={cn("flex min-w-0 items-center justify-between gap-3 border-t border-line px-4 py-3 text-sm sm:px-5", ligne && "@min-[760px]:px-6")}>
         {prix ? <span className="min-w-0 font-semibold text-ink tabular-nums">{prix}</span> : <span />}
         <span className="inline-flex flex-none items-center gap-1.5 font-semibold text-ink">
           {offre.finAcces ? "Prolonger" : "Découvrir"}

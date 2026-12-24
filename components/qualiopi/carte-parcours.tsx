@@ -8,7 +8,7 @@ import { Scene } from "@/components/scene";
 import { buttonVariants } from "@/components/ui/button";
 import { cardVariants } from "@/components/ui/card";
 import { Progress, ProgressIndicator, ProgressTrack } from "@/components/ui/progress";
-import type { CreneauParcours, Etape, ParcoursInscription } from "@/lib/qualiopi/parcours";
+import { type CreneauParcours, entreeDepassee, type Etape, type ParcoursInscription } from "@/lib/qualiopi/parcours";
 import { styleMatiere } from "@/lib/matiere";
 import { INSECABLE, typographie } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
@@ -32,7 +32,7 @@ export function CarteParcours({ parcours, principale = false }: { parcours: Parc
   // Une salle ouverte se rejoint depuis toute carte ; une simple étape ne prend la couverture que sur la première
   const vedette = enCours ? <CreneauEnCours creneau={enCours} /> : actif && principale && prochaine?.href ? <EtapeEnCours etape={prochaine} /> : null;
 
-  const etapes = parcours.etapes.filter((e) => e.cle !== "documents");
+  const etapes = parcours.etapes.filter((e) => e.cle !== "documents" && !entreeDepassee(e, parcours.statut));
   const creneaux = parcours.etapes.flatMap((e) => e.creneaux ?? []);
   const passages = parcours.etapes.flatMap((e) => e.passages ?? []);
   // Chaque créneau et chaque épreuve compte à sa place, avec les rendez-vous : les étapes « Émargement » et « Épreuve » ne
@@ -297,8 +297,8 @@ function Jour({ date }: { date: Date | null }) {
       style={styleMatiere("bleu")}
       className="grid w-10 flex-none justify-items-center gap-0.5 rounded-md bg-(--matiere) py-1.5 leading-none text-encre-matiere"
     >
+      <span className="text-xs leading-none font-medium">{mois?.replace(".", "")}</span>
       <span className="text-base leading-none font-semibold tabular-nums">{numero}</span>
-      <span className="text-xs leading-none">{mois?.replace(".", "")}</span>
     </span>
   );
 }

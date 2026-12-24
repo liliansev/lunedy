@@ -260,6 +260,7 @@ function Cellule({ stagiaire, creneau }: { stagiaire: StagiaireEmargementFormate
       heure={stagiaire.signatures[creneau.id]}
       absence={creneau.absences[stagiaire.id]?.etat}
       attendu={!creneau.nonAttendus.includes(stagiaire.id)}
+      aVenir={creneau.moment === "a_venir"}
     />
   );
 }
