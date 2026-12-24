@@ -91,7 +91,7 @@ function LigneSession({ s }: { s: SessionFormateur }) {
         href={`/formateur/sessions/${s.id}`}
         className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-ligne py-4 anneau-dedans transition-colors hover:bg-hover focus-visible:bg-hover"
       >
-        <div className="grid min-w-0 gap-1.5">
+        <div className="grid min-w-0 grid-cols-1 gap-1.5">
           <span className="titre-carte min-w-0 truncate text-ink">{typographie(s.nom)}</span>
           {/* La formation sous le nom de la session, jamais au-dessus */}
           <span className="texte-meta flex flex-wrap items-center gap-x-3.5 gap-y-1 text-ink-3">
