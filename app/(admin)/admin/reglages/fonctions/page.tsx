@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { type ReactNode, Suspense } from "react";
 import { EntetePage } from "@/components/admin/entete-page";
 import { InterrupteursFonctions } from "@/components/admin/reglages/fonctions";
-import { Bulle, Calendrier, Sceau } from "@/components/icones";
+import { Bulle, Calendrier, Outil, Sceau } from "@/components/icones";
 import { cardVariants } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { type CleFonction, FONCTIONS } from "@/lib/fonctions-base";
@@ -14,8 +14,8 @@ export const metadata: Metadata = { title: "Fonctions" };
 
 const CADRE = cn(cardVariants({ variant: "cadre" }), "dark:border-line-strong");
 
-// L'icône de chaque fonction : celle de son entrée dans la barre latérale (app/(admin)/admin/layout.tsx)
-const ICONES: Record<CleFonction, ReactNode> = { lives: <Calendrier />, qualiopi: <Sceau />, chat: <Bulle /> };
+// L'icône de chaque fonction : celle de son entrée dans la barre latérale, quand elle en a une (app/(admin)/admin/layout.tsx)
+const ICONES: Record<CleFonction, ReactNode> = { lives: <Calendrier />, qualiopi: <Sceau />, chat: <Bulle />, bacASable: <Outil /> };
 
 // Fonctions de la plateforme : un onglet des Réglages, un interrupteur par fonction (lib/fonctions-base.ts). Couper une
 // fonction la cache de l'admin et de l'espace élève sans rien effacer. Même colonne étroite que l'onglet Équipe.

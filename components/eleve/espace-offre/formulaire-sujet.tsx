@@ -129,7 +129,7 @@ export function FormulaireSujet({ cle, sujet, modifiable, depasse }: { cle: stri
             <Textarea
               rows={7}
               maxLength={SUJET_MAX}
-              placeholder={`Le processus que vous voulez automatiser, les outils en jeu, le résultat attendu${FINE}…`}
+              placeholder={`Le projet que vous voulez mener, votre point de départ, le résultat attendu${FINE}…`}
               className="min-h-40"
               {...form.register("texte")}
             />

@@ -17,6 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ChevronLeft } from "lucide-react";
 import { contenuManquantCourt, leconEditeur } from "@/lib/constructeur";
 import { prisma } from "@/lib/db";
+import { fonctionActive } from "@/lib/fonctions";
 import { exigerAdmin } from "@/lib/session";
 import { donneesAtelierSchema } from "@/lib/validations/atelier";
 import { chapitresDe } from "@/lib/validations/chapitres";
@@ -60,7 +61,7 @@ function TitreSection({ id, titre, aide }: { id: string; titre: string; aide: st
 async function Editeur({ params }: Pick<PageProps<"/admin/formations/[id]/lecons/[leconId]">, "params">) {
   await exigerAdmin();
   const { id, leconId } = await params;
-  const [lecon, plan] = await Promise.all([
+  const [lecon, plan, bacASable] = await Promise.all([
     leconEditeur(id, leconId),
     // Ordre de la formation, tous modules : leçons précédente et suivante, numéro du module.
     prisma.lecon.findMany({
@@ -68,6 +69,7 @@ async function Editeur({ params }: Pick<PageProps<"/admin/formations/[id]/lecons
       orderBy: [{ module: { position: "asc" } }, { module: { createdAt: "asc" } }, { position: "asc" }, { createdAt: "asc" }],
       select: { id: true, titre: true, moduleId: true },
     }),
+    fonctionActive("bacASable"),
   ]);
   if (!lecon) notFound();
   const { formation } = lecon.module;
@@ -128,6 +130,7 @@ async function Editeur({ params }: Pick<PageProps<"/admin/formations/[id]/lecons
           nom="le texte"
           libelle="Contenu de la leçon en Markdown"
           fichiers
+          bacASable={bacASable}
         />
       ) : null}
 
@@ -152,6 +155,7 @@ async function Editeur({ params }: Pick<PageProps<"/admin/formations/[id]/lecons
               libelle="Description sous la vidéo, en Markdown"
               compact
               fichiers
+              bacASable={bacASable}
               placeholder="Ce que l’élève lit sous la vidéo"
             />
           </section>
@@ -164,6 +168,7 @@ async function Editeur({ params }: Pick<PageProps<"/admin/formations/[id]/lecons
           version={lecon.contenuMd}
           contenuInitial={lecon.contenuMd ?? ""}
           aide={`Facultative, au-dessus ${lecon.type === "QUIZ" ? "des questions" : lecon.type === "CHECKLIST" ? "des étapes" : "de la consigne"}`}
+          bacASable={bacASable}
         />
       ) : null}
 

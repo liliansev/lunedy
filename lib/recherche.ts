@@ -2,7 +2,9 @@ import "server-only";
 import { cache } from "react";
 import type { TypeLecon } from "@/generated/prisma/enums";
 import { accesActif } from "@/lib/acces";
+import { sansBacsASable } from "@/lib/bac-a-sable/retrait";
 import { prisma } from "@/lib/db";
+import { fonctionActive } from "@/lib/fonctions";
 import { idOrganisme } from "@/lib/organisme/contexte";
 import { dateLongue, numeroDuModule } from "@/lib/formation";
 import { PARAMETRE_TEMPS as PARAMETRE_TEMPS_LECTEUR } from "@/lib/lecon-suite";
@@ -392,7 +394,7 @@ async function construireIndex(utilisateur: UtilisateurCourant): Promise<Index> 
     take: 200,
     select: { id: true, titre: true, description: true, debut: true, rediffusionLeconId: true },
   });
-  const [formations, lives] = await Promise.all([lireFormations, lireLives]);
+  const [formations, lives, bacs] = await Promise.all([lireFormations, lireLives, fonctionActive("bacASable")]);
 
   const index: Index = { formations: [], modules: [], lecons: [], rediffusions: [] };
   let ordre = 0;
@@ -455,7 +457,7 @@ async function construireIndex(utilisateur: UtilisateurCourant): Promise<Index> 
           slug: l.slug,
           type: l.type,
           titre: champ(typographie(l.titre)),
-          texte: ouverte && l.contenuMd ? champ(texteBrut(l.contenuMd)) : null,
+          texte: ouverte && l.contenuMd ? champ(texteBrut(bacs ? l.contenuMd : sansBacsASable(l.contenuMd))) : null,
           chapitres: ouverte && l.type === "VIDEO" ? chapitresDe(l.donnees).map((c) => ({ debut: c.debut, titre: champ(typographie(c.titre)) })) : [],
           module: mod,
           apres,

@@ -8,7 +8,7 @@
 export function aideParDefaut(_contact?: string, { espace = true, lives = true }: { espace?: boolean; lives?: boolean } = {}) {
   const questions = `## Où poser une question ?
 
-Sous la leçon concernée, dans l’onglet **Questions**. Votre question reste à côté de la vidéo, et les élèves qui bloquent au même endroit trouvent la réponse. Joignez une capture d’écran de votre scénario ou de votre workflow : nous comprenons tout de suite où vous en êtes.
+Sous la leçon concernée, dans l’onglet **Questions**. Votre question reste à côté de la vidéo, et les élèves qui bloquent au même endroit trouvent la réponse. Joignez une capture d’écran de ce qui vous bloque : nous comprenons tout de suite où vous en êtes.
 `;
   const texte = lives
     ? `${questions}

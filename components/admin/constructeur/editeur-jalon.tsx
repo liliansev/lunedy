@@ -72,7 +72,7 @@ export function EditeurJalon({ leconId, competences, version }: { leconId: strin
         />
       </div>
       {/* Exemple seulement tant qu'aucune compétence n'est écrite */}
-      {remplies ? null : <FieldExemple>Recevoir et vérifier un webhook</FieldExemple>}
+      {remplies ? null : <FieldExemple>Mener un entretien de découverte</FieldExemple>}
     </section>
   );
 }

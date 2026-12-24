@@ -1,5 +1,9 @@
 import type { NextConfig } from "next";
 
+// Les heures se lisent à Paris, quel que soit le fuseau de la machine (le Dockerfile pose déjà TZ ; `pnpm dev` et
+// `pnpm start` le tiennent d'ici).
+process.env.TZ ||= "Europe/Paris";
+
 // Marque blanche : valeurs de la construction, recopiées pour les modules qui n'ont ni le serveur ni le contexte de la
 // marque (lib/marque-base.ts, marqueDuBuild). Aucune n'est un secret. Le Dockerfile les reçoit en arguments de construction.
 const MARQUE = /^(MARQUE_|FONCTION_)|^(STRIPE_PORTAIL_URL|BETTER_AUTH_URL|EMAIL_FROM)$/;

@@ -368,7 +368,7 @@ export function EditeurGrille({ grille }: { grille: GrilleAEditer }) {
             {champ("certificationCode", entete.certificationType === "AUTRE" ? "Code" : "Numéro", {
               max: 20,
               mono: true,
-              exemple: entete.certificationType === "AUTRE" ? undefined : "41143",
+              exemple: entete.certificationType === "AUTRE" ? undefined : "12345",
             })}
           </div>
           {champ("certificationIntitule", "Intitulé de la certification")}

@@ -2,8 +2,10 @@ import "server-only";
 import { cache } from "react";
 import type { Prisma, TypeLecon } from "@/generated/prisma/client";
 import { accesActif } from "@/lib/acces";
+import { sansBacsASable } from "@/lib/bac-a-sable/retrait";
 import { prisma } from "@/lib/db";
 import { estimerQuiz } from "@/lib/duree";
+import { fonctionActive } from "@/lib/fonctions";
 import { debutAccesFormation, fermeJusquau } from "@/lib/ouverture";
 import { compteeDansLaFormation } from "@/lib/lecons-comptees";
 import { appliquerOrdre, bloquanteAvant, leconAReprendre, type LeconBloquante } from "@/lib/ordre-lecons";
@@ -347,6 +349,7 @@ export async function leconDetail(utilisateur: UtilisateurCourant, slugFormation
     formation,
     lecon: {
       ...lecon,
+      contenuMd: lecon.contenuMd && !(await fonctionActive("bacASable")) ? sansBacsASable(lecon.contenuMd) : lecon.contenuMd,
       module: fil[index].module,
       // Module pas encore ouvert : la page montre la date d'ouverture à la place du contenu.
       fermeJusquau: fil[index].fermeJusquau,

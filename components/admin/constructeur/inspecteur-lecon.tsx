@@ -18,7 +18,7 @@ import { TitreEmoji } from "@/components/titre-emoji";
 import type { StatutPublication } from "@/generated/prisma/enums";
 import { formaterDuree } from "@/lib/duree";
 import { moment } from "@/lib/temps";
-import { FINE, formaterNombre } from "@/lib/typographie";
+import { enMinuscule, FINE, formaterNombre } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
 import { indexChapitre } from "@/lib/validations/chapitres";
 
@@ -147,7 +147,7 @@ export function InspecteurLecon({
           />
           {lecon.aFaire ? (
             <p id={idRaison} className="texte-meta text-warn-text">
-              {statut === "PUBLIEE" ? `Publiée, mais ${lecon.aFaire.toLowerCase()}` : `À préparer${FINE}: ${lecon.aFaire.toLowerCase()}`}
+              {statut === "PUBLIEE" ? `Publiée, mais ${enMinuscule(lecon.aFaire)}` : `À préparer${FINE}: ${enMinuscule(lecon.aFaire)}`}
             </p>
           ) : null}
         </dd>

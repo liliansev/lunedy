@@ -200,7 +200,7 @@ export function ConsigneAtelier({ atelier }: { atelier: Pick<DonneesAtelier, "ob
   );
 }
 
-// Livrable attendu, saisi par l'admin (« le JSON du scénario ») : il ouvre une ligne, donc une majuscule à l'affichage.
+// Livrable attendu, saisi par l'admin (« le plan d’entretien en PDF ») : il ouvre une ligne, donc une majuscule à l'affichage.
 const majuscule = (texte: string) => texte.charAt(0).toLocaleUpperCase("fr-FR") + texte.slice(1);
 
 // Où en est le dépôt : à déposer, puis déposé et en correction (un dépôt attend le retour de l'équipe), puis corrigé.

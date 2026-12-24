@@ -159,7 +159,7 @@ export function ReglagesFormation({
               {/* Le compteur dit la limite (2026-11-13 : plus de phrase « Une ligne : 60 caractères au plus ») ; l'exemple
                   seulement tant que le champ est vide. */}
               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                {longueurSousTitre ? <span /> : <FieldExemple>Automatisez votre activité sans écrire de code</FieldExemple>}
+                {longueurSousTitre ? <span /> : <FieldExemple>Prenez la parole en public avec assurance</FieldExemple>}
                 <FieldDescription className={cn("whitespace-nowrap", longueurSousTitre > SOUS_TITRE_MAX && "text-error")}>
                   <span className="donnee text-xs">{formaterNombre(longueurSousTitre)}</span>
                   {FINE}/{FINE}

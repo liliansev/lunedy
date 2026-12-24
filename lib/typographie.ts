@@ -40,6 +40,11 @@ export function typographie(texte: string) {
 
 const NOMBRE = new Intl.NumberFormat("fr-FR");
 
+// Texte placé au milieu d'une phrase : seule la première lettre baisse, un nom propre garde la sienne (« lien Vimeo »).
+export function enMinuscule(texte: string) {
+  return texte.charAt(0).toLowerCase() + texte.slice(1);
+}
+
 // Nombre à la française : « 1 240 » (espace fine insécable entre les milliers). À poser en mono (classe donnee).
 export function formaterNombre(n: number) {
   return NOMBRE.format(n);
