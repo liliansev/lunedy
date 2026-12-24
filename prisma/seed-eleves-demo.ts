@@ -8,8 +8,8 @@ import { PrismaClient } from "../generated/prisma/client";
 config({ path: ".env.local" });
 
 const url = process.env.DATABASE_URL ?? "";
-if (!/\/lms_(dev|qualiopi)(\?|$)/.test(url)) {
-  console.error("seed-eleves-demo refuse de tourner hors des bases lms_dev et lms_qualiopi (démo Qualiopi).");
+if (!/\/(lms_dev|lms_qualiopi|lunedy_demo)(\?|$)/.test(url)) {
+  console.error("seed-eleves-demo refuse de tourner hors des bases lms_dev, lms_qualiopi et lunedy_demo.");
   process.exit(1);
 }
 
