@@ -1,4 +1,5 @@
 import "server-only";
+import { reunionsDuStagiaire } from "@/lib/qualiopi/salles";
 import { strToU8, type Zippable, zipSync } from "fflate";
 import { prisma } from "@/lib/db";
 import { pdfAttestation } from "@/lib/qualiopi/documents/attestation";
@@ -101,7 +102,7 @@ export async function dossierAudit(sessionId: string, maintenant = new Date()) {
       }
     }
     if (organisme.raisonSociale) {
-      const convocation = await pdfConvocation(ctx, infosConvocation, maintenant);
+      const convocation = await pdfConvocation(ctx, { ...infosConvocation, reunions: await reunionsDuStagiaire(ctx.inscription.id, new Date(0)) }, maintenant);
       pdf(`stagiaires/${dossier}/${convocation.fichier}`, convocation.buffer);
       pieces.push("convocation");
     }
@@ -319,7 +320,7 @@ export async function dossierAudit(sessionId: string, maintenant = new Date()) {
 
   // ---------- Intervenants de la session (indicateur 21) ----------
   const intervenants = await prisma.user.findMany({
-    where: { sessionsAnimees: { some: { id: sessionId } } },
+    where: { sessionsAnimees: { some: { sessionId } } },
     orderBy: { name: "asc" },
     select: {
       id: true,
@@ -335,7 +336,7 @@ export async function dossierAudit(sessionId: string, maintenant = new Date()) {
       prisma.reponseQuestionnaire.aggregate({
         _avg: { note: true },
         _count: { note: true },
-        where: { note: { not: null }, questionnaire: { type: "SATISFACTION_CHAUD" }, inscription: { session: { formateurs: { some: { id: i.id } } } } },
+        where: { note: { not: null }, questionnaire: { type: "SATISFACTION_CHAUD" }, inscription: { session: { formateurs: { some: { userId: i.id } } } } },
       }),
     ),
   );

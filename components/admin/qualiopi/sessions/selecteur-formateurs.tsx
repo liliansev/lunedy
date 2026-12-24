@@ -15,6 +15,8 @@ import {
 
 // Compte à qui une session peut être confiée (rôle FORMATEUR ou ADMIN, lib/qualiopi/sessions.ts, formateursChoix)
 export type FormateurChoix = { id: string; nom: string; email: string; admin: boolean };
+// Toute personne à choisir par son nom : un formateur, ou un stagiaire d'une salle de réunion
+export type PersonneChoix = { id: string; nom: string; email?: string; admin?: boolean };
 
 // Sans accents ni casse : « helene » trouve « Hélène ».
 const normaliser = (texte: string) => texte.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
@@ -27,17 +29,19 @@ export function SelecteurFormateurs({
   valeur,
   onChange,
   invalide,
+  vide = "Aucun formateur ne correspond.",
 }: {
-  formateurs: FormateurChoix[];
+  formateurs: PersonneChoix[];
   valeur: string[];
   onChange: (ids: string[]) => void;
   invalide?: boolean;
+  vide?: string;
 }) {
   const parId = new Map(formateurs.map((f) => [f.id, f]));
   const [saisie, setSaisie] = useState("");
   const choisis = valeur.filter((id) => parId.has(id));
   const requete = normaliser(saisie);
-  const visibles = requete ? formateurs.filter((f) => normaliser(f.nom).includes(requete) || normaliser(f.email).includes(requete)) : formateurs;
+  const visibles = requete ? formateurs.filter((f) => normaliser(f.nom).includes(requete) || normaliser(f.email ?? "").includes(requete)) : formateurs;
 
   return (
     <Combobox
@@ -66,16 +70,18 @@ export function SelecteurFormateurs({
         <ComboboxInput className="min-w-[min(100%,11rem)]" placeholder={choisis.length ? "Ajouter…" : "Tapez un nom…"} aria-invalid={invalide || undefined} />
       </ComboboxChips>
       <ComboboxContent>
-        <ComboboxEmpty>Aucun formateur ne correspond.</ComboboxEmpty>
+        <ComboboxEmpty>{vide}</ComboboxEmpty>
         <ComboboxList>
           {visibles.map((f) => (
             <ComboboxItem key={f.id} value={f.id} label={f.nom} className="items-start py-2">
               <span className="grid min-w-0 gap-0.5">
                 <span className="truncate text-sm text-ink">{f.nom}</span>
-                <span className="texte-meta truncate text-ink-3">
-                  {f.email}
-                  {f.admin ? " · Équipe" : ""}
-                </span>
+                {f.email ? (
+                  <span className="texte-meta truncate text-ink-3">
+                    {f.email}
+                    {f.admin ? " · Équipe" : ""}
+                  </span>
+                ) : null}
               </span>
             </ComboboxItem>
           ))}

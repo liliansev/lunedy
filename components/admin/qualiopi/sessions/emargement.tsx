@@ -1,18 +1,18 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, CircleAlert, MonitorPlay, MoreHorizontal, PenLine, Plus, Signature, Trash2 } from "lucide-react";
+import { Check, MonitorPlay, MoreHorizontal, PenLine, Plus, Signature, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "@ui-sdk/react/toast";
 import { enregistrerCreneau, signerCreneauFormateur, supprimerCreneau } from "@/app/(admin)/admin/sessions/actions";
-import { Button, Input } from "@/components/admin/controles";
+import { Button } from "@/components/admin/controles";
+import { FormulaireCreneauDialog, type LiveChoix } from "@/components/admin/qualiopi/sessions/creneau-dialog";
+import { ReunionsCreneau, type SalleLigne } from "@/components/admin/qualiopi/sessions/reunions-creneau";
+import type { PersonneChoix } from "@/components/admin/qualiopi/sessions/selecteur-formateurs";
 import { SignatureFormateur } from "@/components/admin/qualiopi/sessions/signature-formateur";
-import { type FormulaireCreneau, formulaireCreneauSchema } from "@/components/admin/qualiopi/sessions/schemas";
+import type { FormulaireCreneau } from "@/components/admin/qualiopi/sessions/schemas";
 import { EtatVide } from "@/components/etat-vide";
 import { Etat } from "@/components/etat";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogBody,
@@ -25,20 +25,13 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { cardVariants } from "@/components/ui/card";
-import { DatePicker, DatePickerContent, DatePickerInput, DatePickerTrigger } from "@/components/ui/date-picker";
-import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Field, FieldDescription, FieldError, FieldExemple, FieldLabel } from "@/components/ui/field";
-import { InputGroup } from "@/components/ui/input-group";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Menu, MenuContent, MenuItem, MenuItemIcon, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableHead, TableHeader, TableRow, TableCell } from "@/components/ui/table";
-import { TimeInput } from "@/components/ui/time-input";
-import { dateParis } from "@/lib/heure-paris";
 import { FINE, formaterNombre, INSECABLE, typographie } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
 
 const ERREUR_RESEAU = "L’action n’a pas abouti. Vérifiez votre connexion puis réessayez.";
-const SANS_LIVE = "aucun";
 
 export type CreneauLigne = {
   id: string;
@@ -52,16 +45,20 @@ export type CreneauLigne = {
   // Le créneau a commencé : la signature du formateur est attendue (bouton « Signer » sur la ligne)
   commence: boolean;
   signatures: number;
+  // Formateurs affectés (vide : tous ceux de la session), salles, et ce qui est à revoir, déjà écrit
+  animateurs: string[];
+  salles: SalleLigne[];
+  alertes: string[];
   valeurs: FormulaireCreneau;
 };
 export type StagiaireEmargement = { id: string; nom: string; signatures: Record<string, string> };
-export type LiveChoix = { id: string; libelle: string };
 
 export function Emargement({
   sessionId,
   creneaux,
   stagiaires,
   lives,
+  formateurs,
   formateurParDefaut,
   jourParDefaut,
 }: {
@@ -69,10 +66,12 @@ export function Emargement({
   creneaux: CreneauLigne[];
   stagiaires: StagiaireEmargement[];
   lives: LiveChoix[];
+  formateurs: PersonneChoix[];
   formateurParDefaut: string;
   jourParDefaut: string;
 }) {
   const [nouveau, setNouveau] = useState(false);
+  const inscrits = stagiaires.map((s) => ({ id: s.id, nom: s.nom }));
   return (
     <>
       <div className="flex flex-wrap items-center justify-end gap-3">
@@ -87,7 +86,10 @@ export function Emargement({
             <FormulaireCreneauDialog
               sessionId={sessionId}
               lives={lives}
-              valeurs={{ jour: jourParDefaut, debut: "09:00", fin: "12:30", intitule: "", evenementId: "" }}
+              formateurs={formateurs}
+              stagiaires={inscrits}
+              enregistrer={enregistrerCreneau}
+              valeurs={{ jour: jourParDefaut, debut: "09:00", fin: "12:30", intitule: "", evenementId: "", formateursIds: [], salles: [] }}
               fermer={() => setNouveau(false)}
             />
           ) : null}
@@ -133,8 +135,16 @@ export function Emargement({
                       </span>
                     ) : null}
                   </span>
+                  <ReunionsCreneau animateurs={c.animateurs} salles={c.salles} alertes={c.alertes} />
                 </div>
-                <ActionsCreneau sessionId={sessionId} creneau={c} lives={lives} formateurParDefaut={formateurParDefaut} />
+                <ActionsCreneau
+                  sessionId={sessionId}
+                  creneau={c}
+                  lives={lives}
+                  formateurs={formateurs}
+                  stagiaires={inscrits}
+                  formateurParDefaut={formateurParDefaut}
+                />
               </li>
             ))}
           </ul>
@@ -250,11 +260,15 @@ function ActionsCreneau({
   sessionId,
   creneau,
   lives,
+  formateurs,
+  stagiaires,
   formateurParDefaut,
 }: {
   sessionId: string;
   creneau: CreneauLigne;
   lives: LiveChoix[];
+  formateurs: PersonneChoix[];
+  stagiaires: PersonneChoix[];
   formateurParDefaut: string;
 }) {
   const router = useRouter();
@@ -323,6 +337,9 @@ function ActionsCreneau({
               id={creneau.id}
               sessionId={sessionId}
               lives={lives}
+              formateurs={formateurs}
+              stagiaires={stagiaires}
+              enregistrer={enregistrerCreneau}
               valeurs={creneau.valeurs}
               signatures={creneau.signatures}
               fermer={() => setModifier(false)}
@@ -388,147 +405,5 @@ function ActionsCreneau({
         </AlertDialogContent>
       </AlertDialog>
     </div>
-  );
-}
-
-function FormulaireCreneauDialog({
-  id,
-  sessionId,
-  lives,
-  valeurs,
-  signatures = 0,
-  fermer,
-}: {
-  id?: string;
-  sessionId: string;
-  lives: LiveChoix[];
-  valeurs: FormulaireCreneau;
-  signatures?: number;
-  fermer: () => void;
-}) {
-  const router = useRouter();
-  const [erreurServeur, setErreurServeur] = useState<string | null>(null);
-  const form = useForm<FormulaireCreneau>({ resolver: zodResolver(formulaireCreneauSchema), defaultValues: valeurs });
-  const { errors, isSubmitting } = form.formState;
-  const intitule = useWatch({ control: form.control, name: "intitule" });
-  const choixLives = [{ value: SANS_LIVE, label: "Aucun live" }, ...lives.map((l) => ({ value: l.id, label: l.libelle }))];
-
-  async function envoyer(v: FormulaireCreneau) {
-    setErreurServeur(null);
-    try {
-      const r = await enregistrerCreneau({
-        id,
-        sessionId,
-        debut: dateParis(v.jour, v.debut).toISOString(),
-        fin: dateParis(v.jour, v.fin).toISOString(),
-        intitule: v.intitule,
-        evenementId: v.evenementId || null,
-      });
-      if (!r.ok) return setErreurServeur(r.erreur);
-      fermer();
-      toast.success(id ? "Créneau modifié." : "Créneau ajouté.");
-      router.refresh();
-    } catch (e) {
-      console.error(e);
-      setErreurServeur(ERREUR_RESEAU);
-    }
-  }
-
-  return (
-    <form onSubmit={form.handleSubmit(envoyer)} noValidate className="contents">
-      <DialogHeader>
-        <DialogTitle>{id ? "Modifier le créneau" : "Nouveau créneau"}</DialogTitle>
-        <DialogDescription>Heure de Paris</DialogDescription>
-      </DialogHeader>
-      <DialogBody>
-        {signatures ? (
-          <Alert variant="attention">
-            <CircleAlert strokeWidth={1.75} aria-hidden="true" />
-            <AlertDescription>
-              {formaterNombre(signatures)}
-              {INSECABLE}
-              {signatures > 1 ? "stagiaires ont" : "stagiaire a"} déjà signé ce créneau{FINE}: ne changez ses heures que pour corriger une erreur de saisie.
-            </AlertDescription>
-          </Alert>
-        ) : null}
-        <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] gap-2.5 max-[420px]:grid-cols-2">
-          <Field invalid={errors.jour ? true : undefined} className="gap-1.5 max-[420px]:col-span-2">
-            <FieldLabel>Date</FieldLabel>
-            <Controller
-              control={form.control}
-              name="jour"
-              render={({ field }) => (
-                <DatePicker timeZone="Europe/Paris" value={field.value || null} onValueChange={(v) => field.onChange(typeof v === "string" ? v : "")}>
-                  <InputGroup className="pr-1">
-                    <DatePickerInput onBlur={field.onBlur} />
-                    <DatePickerTrigger />
-                  </InputGroup>
-                  <DatePickerContent />
-                </DatePicker>
-              )}
-            />
-            <FieldError match>{errors.jour?.message}</FieldError>
-          </Field>
-          <Field invalid={errors.debut ? true : undefined} className="gap-1.5">
-            <FieldLabel>Début</FieldLabel>
-            <Controller
-              control={form.control}
-              name="debut"
-              render={({ field }) => <TimeInput value={field.value || null} onValueChange={(v) => field.onChange(v ?? "")} onBlur={field.onBlur} />}
-            />
-            <FieldError match>{errors.debut?.message}</FieldError>
-          </Field>
-          <Field invalid={errors.fin ? true : undefined} className="gap-1.5">
-            <FieldLabel>Fin</FieldLabel>
-            <Controller
-              control={form.control}
-              name="fin"
-              render={({ field }) => <TimeInput value={field.value || null} onValueChange={(v) => field.onChange(v ?? "")} onBlur={field.onBlur} />}
-            />
-            <FieldError match>{errors.fin?.message}</FieldError>
-          </Field>
-        </div>
-        <Field invalid={errors.intitule ? true : undefined} className="gap-1.5">
-          <FieldLabel>Intitulé (facultatif)</FieldLabel>
-          <Input autoComplete="off" {...form.register("intitule")} />
-          {intitule ? null : <FieldExemple>Classe virtuelle 1</FieldExemple>}
-          <FieldError match>{errors.intitule?.message}</FieldError>
-        </Field>
-        <Field className="gap-1.5">
-          <FieldLabel>Live lié</FieldLabel>
-          <Controller
-            control={form.control}
-            name="evenementId"
-            render={({ field }) => (
-              <Select items={choixLives} value={field.value || SANS_LIVE} onValueChange={(v) => field.onChange(!v || v === SANS_LIVE ? "" : v)}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="max-h-80">
-                  {choixLives.map((l) => (
-                    <SelectItem key={l.value} value={l.value}>
-                      {l.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          />
-          <FieldDescription>Pour une classe virtuelle</FieldDescription>
-        </Field>
-        {erreurServeur ? (
-          <Alert variant="erreur">
-            <CircleAlert strokeWidth={1.75} aria-hidden="true" />
-            <AlertDescription>{erreurServeur}</AlertDescription>
-          </Alert>
-        ) : null}
-      </DialogBody>
-      <DialogFooter>
-        <DialogClose render={<Button variant="ghost" type="button" />}>Annuler</DialogClose>
-        <Button type="submit" chargement={isSubmitting}>
-          {id ? "Enregistrer" : "Ajouter le créneau"}
-        </Button>
-      </DialogFooter>
-    </form>
   );
 }

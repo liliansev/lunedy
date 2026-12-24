@@ -1,7 +1,8 @@
 import { unstable_rethrow } from "next/navigation";
-import { rejoindreLive, type RetourRejoindre } from "@/lib/evenements";
+import { lienRejoindre, rejoindreLive, type RetourRejoindre } from "@/lib/evenements";
 import { utilisateurCourant } from "@/lib/session";
 import { idLiveSchema } from "@/lib/validations/espace-offre";
+import { choixSalleSchema } from "@/lib/validations/salles";
 import { urlApp } from "@/lib/organisme/contexte";
 
 // Redirection 303 qui ne se garde nulle part : elle mène à la visio d'un élève précis, à un moment précis. Un chemin
@@ -37,16 +38,17 @@ export async function GET(requete: Request, { params }: RouteContext<"/lives/[id
   const { id } = await params;
   if (estUnPrechargement(requete)) return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
   const v = idLiveSchema.safeParse(id);
+  const salle = choixSalleSchema.parse(new URL(requete.url).searchParams.get("salle"));
   try {
     const utilisateur = await utilisateurCourant();
     if (!utilisateur) {
       const connexion = new URL("/connexion", urlApp());
-      connexion.searchParams.set("suite", `/lives/${encodeURIComponent(id)}/rejoindre`);
+      connexion.searchParams.set("suite", lienRejoindre(id, salle ?? undefined));
       return rediriger(connexion);
     }
     if (!v.success) return rediriger("/evenements?rejoindre=reserve");
     if (requete.headers.get("sec-fetch-site") === "cross-site") return retourLives("confirmer", v.data);
-    const issue = await rejoindreLive(utilisateur, v.data);
+    const issue = await rejoindreLive(utilisateur, v.data, salle);
     if (issue.ok) return rediriger(new URL(issue.lien));
     // Un live réservé à d'autres n'est pas dans la liste de l'élève : pas d'ancre.
     if (issue.raison === "reserve") return rediriger("/evenements?rejoindre=reserve");

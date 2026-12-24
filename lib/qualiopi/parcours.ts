@@ -5,7 +5,8 @@ import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { leconsComptees } from "@/lib/lecons-comptees";
 import { fonctionActive } from "@/lib/fonctions";
-import { type EtatCreneau, etatCreneau, fenetreSignature } from "@/lib/qualiopi/emargement";
+import { creneauOuvert, type EtatCreneau, etatCreneau, fenetreSignature } from "@/lib/qualiopi/emargement";
+import { SELECTION_LIVE_SALLES, SELECTION_SALLES, sallesDuCreneau, sallesDuStagiaire } from "@/lib/qualiopi/salles";
 import { lireReglagesQualiopi, manquesOrganisme, type ReglagesQualiopi } from "@/lib/qualiopi/organisme";
 import { modeleConvention } from "@/lib/validations/qualiopi";
 import { questionnairePour } from "@/lib/qualiopi/questionnaires";
@@ -64,6 +65,9 @@ export type CreneauParcours = {
   ouvre: Date;
   signeLe: Date | null;
   href: string;
+  // Salles de réunion du stagiaire. `rejoindre` : l'adresse de « Rejoindre », seulement de 15 min avant le début à 30 min
+  // après la fin ; le lien de la réunion lui-même n'est jamais envoyé à la page.
+  salles: { id: string; libelle: string; formateur: string | null; rejoindre: string | null }[];
 };
 
 export type Etape = {
@@ -142,8 +146,12 @@ const selectionInscription = {
       fin: true,
       modalite: true,
       lieu: true,
+      lienVisio: true,
       formation: { select: { id: true, slug: true, titre: true } },
-      creneaux: { orderBy: { debut: "asc" }, select: { id: true, debut: true, fin: true, intitule: true } },
+      creneaux: {
+        orderBy: { debut: "asc" },
+        select: { id: true, debut: true, fin: true, intitule: true, salles: SELECTION_SALLES, evenement: SELECTION_LIVE_SALLES },
+      },
     },
   },
   reponses: { select: { moment: true, score: true, createdAt: true, questionnaire: { select: { type: true } } } },
@@ -296,7 +304,19 @@ async function construire(inscription: InscriptionLue, reglages: ReglagesQualiop
   if (session.creneaux.length) {
     const signes = new Map(inscription.signatures.map((s) => [s.creneauId, s.signeLe]));
     const creneaux: CreneauParcours[] = session.creneaux.map((c) => ({
-      ...c,
+      id: c.id,
+      debut: c.debut,
+      fin: c.fin,
+      intitule: c.intitule,
+      salles: sallesDuStagiaire(sallesDuCreneau(c, session).salles, inscription.id).map((s) => ({
+        id: s.id,
+        libelle: s.libelle,
+        formateur: s.formateur,
+        rejoindre:
+          inscription.statut !== "ABANDON" && creneauOuvert(c, maintenant)
+            ? `/parcours/${inscription.id}/emargement/${c.id}/rejoindre?salle=${encodeURIComponent(s.id)}`
+            : null,
+      })),
       etat: etatCreneau(c, signes.has(c.id), maintenant),
       ouvre: fenetreSignature(c).ouvre,
       signeLe: signes.get(c.id) ?? null,

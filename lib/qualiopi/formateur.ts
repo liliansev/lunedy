@@ -1,8 +1,11 @@
 import "server-only";
 import { prisma } from "@/lib/db";
+import { attendusParmi, peutSignerCreneau, SELECTION_AFFECTES, versFormateurs } from "@/lib/qualiopi/affectations";
 import { etatCreneau, type EtatCreneau, traceSuffisant } from "@/lib/qualiopi/emargement";
+import { type Salle, SELECTION_LIVE_SALLES, SELECTION_SALLES, sallesAMontrer, sallesPourFormulaire } from "@/lib/qualiopi/salles";
 import { etatSession, type EtatSession } from "@/lib/qualiopi/sessions";
 import type { UtilisateurReel } from "@/lib/session";
+import type { SalleCreneauInput } from "@/lib/validations/salles";
 
 // Espace formateur (pack Qualiopi, app/(formateur)) : lectures des sessions confiées à un compte FORMATEUR (ou ADMIN qui
 // anime), et signature du formateur sur un créneau. Les droits se vérifient avant (exigerFormateur, peutAnimerSession,
@@ -13,7 +16,7 @@ export const ACTIVITE_SIGNATURE_FORMATEUR = "qualiopi.emargement.formateur";
 
 // Sessions confiées au compte : celles dont il est l'un des formateurs (un admin aussi : son espace formateur montre les
 // sessions qu'il anime, pas toutes)
-const confieesA = (userId: string) => ({ formateurs: { some: { id: userId } } });
+const confieesA = (userId: string) => ({ formateurs: { some: { userId } } });
 
 export type SessionFormateur = {
   id: string;
@@ -25,7 +28,7 @@ export type SessionFormateur = {
   formation: string;
   stagiaires: number;
   etat: EtatSession;
-  // Premier créneau pas encore fini
+  // Premier créneau pas encore fini qui lui revient (affecté, ou sans affectation), comme les deux comptes qui suivent
   prochain: { debut: Date; fin: Date } | null;
   // Créneaux que le formateur peut signer maintenant (fenêtre ouverte, pas encore signés)
   aSigner: number;
@@ -46,12 +49,13 @@ export async function mesSessions(userId: string, maintenant = new Date()): Prom
       lieu: true,
       formation: { select: { titre: true } },
       _count: { select: { inscriptions: true } },
-      creneaux: { orderBy: { debut: "asc" }, select: { debut: true, fin: true, formateurSigneLe: true } },
+      creneaux: { orderBy: { debut: "asc" }, select: { debut: true, fin: true, formateurSigneLe: true, formateurs: { select: { userId: true } } } },
     },
   });
   return sessions.map((s) => {
-    const etats = s.creneaux.map((c) => etatCreneau(c, c.formateurSigneLe !== null, maintenant));
-    const prochain = s.creneaux.find((c) => c.fin >= maintenant) ?? null;
+    const siens = s.creneaux.filter((c) => !c.formateurs.length || c.formateurs.some((f) => f.userId === userId));
+    const etats = siens.map((c) => etatCreneau(c, c.formateurSigneLe !== null, maintenant));
+    const prochain = siens.find((c) => c.fin >= maintenant) ?? null;
     return {
       id: s.id,
       nom: s.nom,
@@ -79,6 +83,12 @@ export type CreneauFormateur = {
   // Signature du formateur : nom signé, compte qui a signé (s'il est connu), date
   signature: { nom: string | null; par: string | null; le: Date } | null;
   signatures: number;
+  // Formateurs attendus (affectés au créneau, sinon tous ceux de la session) ; `affectes` : seulement les premiers
+  attendus: { id: string; nom: string }[];
+  affectes: string[];
+  salles: Salle[];
+  // Salles propres au créneau, pour le formulaire du référent
+  sallesPropres: SalleCreneauInput[];
 };
 
 export type StagiaireFormateur = {
@@ -105,7 +115,7 @@ export async function sessionPourFormateur(id: string, maintenant = new Date()) 
       lienVisio: true,
       dureeHeures: true,
       formation: { select: { titre: true } },
-      formateurs: { orderBy: { name: "asc" }, select: { id: true, name: true } },
+      formateurs: { orderBy: { user: { name: "asc" } }, select: { droit: true, user: { select: { id: true, name: true, email: true, role: true } } } },
       inscriptions: {
         orderBy: { createdAt: "asc" },
         select: {
@@ -126,7 +136,9 @@ export async function sessionPourFormateur(id: string, maintenant = new Date()) 
           formateurNom: true,
           formateurSigneLe: true,
           formateurSignePar: { select: { name: true } },
-          evenement: { select: { titre: true } },
+          evenement: SELECTION_LIVE_SALLES,
+          formateurs: SELECTION_AFFECTES,
+          salles: SELECTION_SALLES,
           _count: { select: { signatures: true } },
         },
       },
@@ -142,6 +154,10 @@ export async function sessionPourFormateur(id: string, maintenant = new Date()) 
     etat: etatCreneau(c, c.formateurSigneLe !== null, maintenant),
     signature: c.formateurSigneLe ? { nom: c.formateurNom, par: c.formateurSignePar?.name ?? null, le: c.formateurSigneLe } : null,
     signatures: c._count.signatures,
+    attendus: versFormateurs(attendusParmi(c.formateurs, s.formateurs)),
+    affectes: c.formateurs.map((f) => f.user.id),
+    salles: sallesAMontrer(c, s),
+    sallesPropres: sallesPourFormulaire(c.salles),
   }));
   const stagiaires: StagiaireFormateur[] = s.inscriptions.map((i) => ({
     id: i.id,
@@ -161,7 +177,13 @@ export async function sessionPourFormateur(id: string, maintenant = new Date()) 
     lienVisio: s.lienVisio,
     dureeHeures: s.dureeHeures,
     formation: s.formation.titre,
-    formateurs: s.formateurs.map((f) => ({ id: f.id, nom: f.name })),
+    formateurs: s.formateurs.map((f) => ({
+      id: f.user.id,
+      nom: f.user.name,
+      email: f.user.email,
+      admin: f.user.role === "ADMIN",
+      referent: f.droit === "REFERENT",
+    })),
     etat: etatSession(s, maintenant),
     creneaux,
     stagiaires,
@@ -180,7 +202,7 @@ export async function signerCommeFormateur({
   creneauId,
   trace,
 }: {
-  utilisateur: Pick<UtilisateurReel, "id" | "nom">;
+  utilisateur: Pick<UtilisateurReel, "id" | "nom" | "role">;
   sessionId: string;
   creneauId: string;
   trace: string;
@@ -190,6 +212,7 @@ export async function signerCommeFormateur({
     select: { id: true, sessionId: true, debut: true, fin: true, formateurSigneLe: true },
   });
   if (!creneau || creneau.sessionId !== sessionId) return { ok: false, erreur: "Ce créneau n’est plus dans la session. Rechargez la page." };
+  if (!(await peutSignerCreneau(utilisateur, creneauId))) return { ok: false, erreur: "Ce créneau est confié à un autre formateur." };
   const maintenant = new Date();
   const etat = etatCreneau(creneau, creneau.formateurSigneLe !== null, maintenant);
   if (etat === "signe") return { ok: false, erreur: "Ce créneau est déjà signé par un formateur." };

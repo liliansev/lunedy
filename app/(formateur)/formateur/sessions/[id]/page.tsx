@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { buttonVariants } from "@/components/admin/controles";
 import { EntetePage } from "@/components/admin/entete-page";
 import { heure, heures as ecrireHeures, jourAvecAnnee, jourSemaine, periode, plageHoraire } from "@/components/admin/qualiopi/sessions/format";
+import { alerteSansSalle, versSallesLigne } from "@/components/admin/qualiopi/sessions/reunions-creneau";
 import { OngletsSession } from "@/components/admin/qualiopi/sessions/onglets";
 import { Etat, type TonEtat } from "@/components/etat";
 import { EtatVide } from "@/components/etat-vide";
@@ -15,6 +16,7 @@ import { SqueletteSessionFormateur } from "@/components/formateur/squelettes";
 import { cardVariants } from "@/components/ui/card";
 import { ilYa } from "@/lib/date-relative";
 import { prisma } from "@/lib/db";
+import { partiesParis } from "@/lib/heure-paris";
 import { fenetreSignature } from "@/lib/qualiopi/emargement";
 import { sessionPourFormateur, type SessionPourFormateur } from "@/lib/qualiopi/formateur";
 import { JOURS_SANS_ACTIVITE, stagiairesSansActivite, type StagiaireARelancer } from "@/lib/qualiopi/suivi";
@@ -65,6 +67,8 @@ async function Session({ params, searchParams }: PageProps<"/formateur/sessions/
   const [s, inactifs] = await Promise.all([sessionPourFormateur(id, maintenant), stagiairesSansActivite(id, maintenant)]);
   if (!s) notFound();
 
+  // Référent de la session (ou admin) : il organise les créneaux, les affectations et les salles
+  const organise = utilisateur.role === "ADMIN" || s.formateurs.some((f) => f.id === utilisateur.id && f.referent);
   const creneaux: CreneauFormateurLigne[] = s.creneaux.map((c) => ({
     id: c.id,
     jour: jourSemaine(c.debut),
@@ -77,8 +81,28 @@ async function Session({ params, searchParams }: PageProps<"/formateur/sessions/
       : null,
     ouvre: heure(fenetreSignature(c).ouvre),
     signatures: c.signatures,
+    // Même règle que peutSignerCreneau (lib/qualiopi/affectations.ts), que l'action revérifie
+    aMoi: utilisateur.role === "ADMIN" || c.attendus.some((f) => f.id === utilisateur.id),
+    animateurs: s.formateurs.length > 1 ? c.attendus.filter((f) => c.affectes.includes(f.id)).map((f) => f.nom) : [],
+    salles: versSallesLigne(c.salles),
+    alertes:
+      organise && c.fin > maintenant
+        ? alerteSansSalle(
+            c.salles,
+            s.stagiaires.filter((st) => st.statut !== "ABANDON").map((st) => st.id),
+          )
+        : [],
+    valeurs: {
+      jour: partiesParis(c.debut).jour,
+      debut: partiesParis(c.debut).heure,
+      fin: partiesParis(c.fin).heure,
+      intitule: c.intitule ?? "",
+      evenementId: "",
+      formateursIds: c.affectes,
+      salles: c.sallesPropres,
+    },
   }));
-  const aSigner = creneaux.filter((c) => c.etat === "a_signer").length;
+  const aSigner = creneaux.filter((c) => c.aMoi && c.etat === "a_signer").length;
   const demande = premier(recherche.onglet);
   const initial = ONGLETS.find((o) => o === demande) ?? (aSigner ? "emargement" : "stagiaires");
 
@@ -150,6 +174,9 @@ async function Session({ params, searchParams }: PageProps<"/formateur/sessions/
               <EmargementFormateur
                 sessionId={s.id}
                 nom={utilisateur.nom}
+                organise={organise}
+                formateurs={s.formateurs}
+                jourParDefaut={partiesParis(s.debut > maintenant ? s.debut : maintenant).jour}
                 creneaux={creneaux}
                 stagiaires={s.stagiaires.map((st) => ({
                   id: st.id,

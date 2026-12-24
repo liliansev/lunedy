@@ -7,7 +7,7 @@ Projet en construction : première base de l'application, pas encore une version
 ## Ce que fait l'application
 
 - **Cours en ligne** : modules et leçons (vidéo, texte, quiz, check-list, atelier corrigé, jalon), progression, notes, questions sous les leçons.
-- **Sessions de formation** : inscriptions, un ou plusieurs formateurs, émargement signé par créneau, conventions, contrats, convocations et attestations en PDF.
+- **Sessions de formation** : inscriptions, un ou plusieurs formateurs (référent ou intervenant), plusieurs salles de réunion par créneau, émargement signé par créneau, conventions, contrats, convocations et attestations en PDF.
 - **Qualité** : questionnaires, réclamations, actions d'amélioration, veille, tableau des indicateurs Qualiopi, dossier d'audit, bilan pédagogique et financier.
 - **Jurys** : épreuves, passages, grilles d'évaluation, notes et signatures des jurés.
 - **Accès et ventes** : groupes d'accès, offres, paiement par Stripe ou Creem, automatisations.
