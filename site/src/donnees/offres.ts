@@ -1,5 +1,5 @@
 // Source unique des prix : la section Tarifs, la ligne du haut de page et les questions lisent ce fichier.
-// Hors taxes, en euros. Grille Formation et Qualiopi, puis maintenance de l'installation : fixées le 24 décembre 2026.
+// Hors taxes, en euros. Grille Formation et Qualiopi, installation, maintenance et support : fixés le 24 décembre 2026.
 
 export type CleOffre = "formation" | "qualiopi";
 
@@ -44,8 +44,12 @@ export const OFFRES: Record<CleOffre, { nom: string; pour: string; compris: read
 
 export const HEBERGEMENT_COMPREND = "Hébergement, mises à jour, sauvegardes et réponse par e-mail compris. Sans engagement.";
 
-// Lunedy installé sur le serveur du client : un prix une fois, puis la maintenance chaque mois. Au-delà : sur devis.
+// Lunedy sur le serveur du client. Installé par lui : gratuit. Installé par nous : un prix une fois, puis la maintenance
+// chaque mois (vérification et garantie de fonctionnement, pas de support), jusqu'à ce nombre d'actifs, puis sur devis.
 export const INSTALLATION = { prix: 2900, maintenance: 190, jusqua: 500 };
+
+// En option, en plus de la maintenance
+export const SUPPORT = { prix: 590, delai: "24 h" };
 
 export const PREMIER_PRIX = Math.min(...PALIERS.map((p) => p.formation));
 

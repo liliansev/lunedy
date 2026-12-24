@@ -22,7 +22,7 @@ export const QUESTIONS: readonly Question[] = [
   {
     question: "Faites-vous les devis, les factures et le CPF ?",
     reponse:
-      "Non. Vos devis et vos factures restent dans votre outil de facturation. Un lien avec Pennylane, Qonto, Abby et Sellsy est en cours d'essai : Lunedy y prépare un brouillon depuis la session, vous le validez et l'envoyez de là-bas. Lunedy n'est pas relié à Mon Compte Formation.",
+      "Non. Vos devis et vos factures restent dans votre outil de facturation. Si vous êtes chez Qonto, Lunedy y prépare un brouillon depuis la session, vous le validez et l'envoyez de là-bas. Pennylane, Abby et Sellsy sont à venir. Lunedy n'est pas relié à Mon Compte Formation.",
   },
   {
     question: "Où sont mes données ?",

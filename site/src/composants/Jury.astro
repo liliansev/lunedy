@@ -26,7 +26,14 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
           <p class="candidat">{yanis.nom}, candidat</p>
         </div>
         <ol class="aide" start="0">
-          {LIBELLES_NOTES.map((l, n) => <li><strong>{n}</strong> {l.toLowerCase()}</li>)}
+          {
+            LIBELLES_NOTES.map((l, n) => (
+              <li>
+                <strong>{n}</strong> <span class="entier">{l.toLowerCase()}</span>
+                <span class="bref">{l.toLowerCase().replace("partiellement acquis", "en partie")}</span>
+              </li>
+            ))
+          }
         </ol>
       </div>
 
@@ -141,7 +148,6 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
 
   .competence header {
     display: flex;
-    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
     gap: 0 16px;
@@ -153,6 +159,7 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
   }
 
   .competence header p {
+    flex: none;
     font-size: var(--t-petit);
     font-variant-numeric: tabular-nums;
   }
@@ -300,6 +307,10 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
     font-size: 0.875rem;
   }
 
+  .bref {
+    display: none;
+  }
+
   .aide strong {
     color: var(--violet-trait);
   }
@@ -332,6 +343,24 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
 
     .decision[data-etat="en-cours"] .signe {
       display: none;
+    }
+  }
+
+  @media (max-width: 359px) {
+    h3 {
+      font-size: 1.0625rem;
+    }
+
+    .competence header {
+      gap: 0 8px;
+    }
+
+    .entier {
+      display: none;
+    }
+
+    .bref {
+      display: inline;
     }
   }
 

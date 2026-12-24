@@ -21,7 +21,7 @@ Direction « Les protège-cahiers », choisie par Lilian le 24 décembre 2026 po
 | Indicateurs | Qu'est-ce que Lunedy couvre de Qualiopi ? | Les 33 indicateurs, un par un, avec ce que Lunedy garde et ce qui reste à prouver |
 | Jury | Comment se décide une validation ? | Une vraie grille, à remplir |
 | Code | Et si je veux partir ? | L'argument d'abord, la ligne de code qui protège une signature ensuite, puis ce qui est déjà prêt et ce qui arrive |
-| Tarifs | Combien ? | Un seul tableau, deux offres, cinq paliers |
+| Tarifs | Combien ? | Un seul tableau, deux offres hébergées, cinq paliers ; puis deux offres auto-hébergées, mêmes lignes (compris, à votre charge, support) |
 | Questions | Et si… ? | Les objections qui restent |
 | Dernier appel | Je m'y mets ? | Lundi prochain, avec la signature du visiteur |
 
@@ -84,7 +84,7 @@ Cinq règles :
 
 - largeurs 320, 360, 390, 600, 768, 1024, 1280, 1440 et 1920 px : trois lignes de titre, aucun défilement horizontal, aucun chevauchement ;
 - contraste d'au moins 4,5:1 pour tout texte ;
-- signature à la souris, au doigt et sans tracer ; au doigt, glisser vers le haut ou le bas depuis le cadre fait défiler la page tant qu'on ne l'a pas touché ; onglets et grille au clavier ;
+- signature à la souris, au doigt et sans tracer ; au doigt, glisser vers le haut ou le bas depuis le cadre fait défiler la page, avant comme après la signature, et ne trace rien ; onglets et grille au clavier ;
 - mouvement réduit.
 
 ## Références consultées sur Mobbin

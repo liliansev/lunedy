@@ -1,5 +1,5 @@
 ---
-import { enChiffres, euros, HEBERGEMENT_COMPREND, INSTALLATION, MOIS_PAYES_A_LANNEE, OFFRES, PALIER_PAR_DEFAUT, PALIERS, type CleOffre } from "@/donnees/offres";
+import { enChiffres, euros, HEBERGEMENT_COMPREND, INSTALLATION, MOIS_PAYES_A_LANNEE, OFFRES, PALIER_PAR_DEFAUT, PALIERS, SUPPORT, type CleOffre } from "@/donnees/offres";
 import { ACTION, LIEN_CODE, LIEN_DEMO } from "@/donnees/site";
 
 const cles = Object.keys(OFFRES) as CleOffre[];
@@ -12,6 +12,7 @@ const dernier = PALIERS.at(-1)!;
     <header class="tete">
       <h2 id="titre-tarifs">Vous payez pour les stagiaires qui se forment</h2>
       <p class="chapo">Les inscrits qui ne viennent jamais ne comptent pas. Votre équipe, vos formateurs et vos jurés non plus.</p>
+      <p class="renvoi">Vous avez un serveur ? <a class="lien" href="#auto-heberge">Lunedy y est gratuit</a></p>
     </header>
 
     <div class="heberge" data-tarifs>
@@ -97,25 +98,55 @@ const dernier = PALIERS.at(-1)!;
       </p>
     </div>
 
-    <h3 class="chez-vous">Ou sur votre propre serveur</h3>
-    <div class="autres">
-      <article>
-        <h4>Installé par nous</h4>
-        <p class="montant">{euros(INSTALLATION.prix)} HT <small>une fois, puis {euros(INSTALLATION.maintenance)} HT par mois de maintenance</small></p>
-        <p>
-          Un serveur, votre domaine, une prise en main et 30 jours de corrections. Toutes les fonctions, jusqu'à {INSTALLATION.jusqua} stagiaires
-          actifs, puis sur devis.
-        </p>
-      </article>
-      <article>
-        <h4>Installé par vous</h4>
-        <p class="montant">{euros(0)} <small>tout le code, sans limite</small></p>
-        <p>
-          Le serveur, les e-mails, les mises à jour et les sauvegardes sont à votre charge. L'entraide se fait en public,{" "}
-          <a class="lien" href={LIEN_CODE}>sur GitHub</a>.
-        </p>
-      </article>
-    </div>
+    <section class="chez-vous" id="auto-heberge" aria-labelledby="titre-auto-heberge">
+      <h3 id="titre-auto-heberge">Ou sur votre propre serveur</h3>
+      <p>Les deux offres auto-hébergées ont toutes les fonctions, Qualiopi compris.</p>
+      <div class="autres">
+        <article>
+          <h4>Installé par vous</h4>
+          <p class="montant">Gratuit <small>tout le code, sans limite de stagiaires</small></p>
+          <dl>
+            <div>
+              <dt>Compris</dt>
+              <dd>Lunedy en entier, avec son code.</dd>
+            </div>
+            <div>
+              <dt>À votre charge</dt>
+              <dd>Le serveur, l'installation, les e-mails, les mises à jour et les sauvegardes.</dd>
+            </div>
+            <div>
+              <dt>Support</dt>
+              <dd>Entraide en public, <a class="lien" href={LIEN_CODE}>sur GitHub</a>.</dd>
+            </div>
+          </dl>
+        </article>
+        <article>
+          <h4>Installé et maintenu par nous</h4>
+          <p class="montant">
+            {euros(INSTALLATION.prix)} HT <small>une fois, puis {euros(INSTALLATION.maintenance)} HT par mois de maintenance</small>
+          </p>
+          <dl>
+            <div>
+              <dt>Compris</dt>
+              <dd>
+                L'installation à votre nom de domaine et une prise en main. Puis la maintenance : nous vérifions que Lunedy marche et nous garantissons
+                son fonctionnement.
+              </dd>
+            </div>
+            <div>
+              <dt>À votre charge</dt>
+              <dd>Le serveur. Au-delà de {INSTALLATION.jusqua} stagiaires actifs, la maintenance est sur devis.</dd>
+            </div>
+            <div>
+              <dt>Support</dt>
+              <dd>
+                Pas compris dans la maintenance. En option, <strong>{euros(SUPPORT.prix)} HT par mois</strong> : une réponse sous {SUPPORT.delai}.
+              </dd>
+            </div>
+          </dl>
+        </article>
+      </div>
+    </section>
   </div>
 </section>
 
@@ -328,8 +359,27 @@ const dernier = PALIERS.at(-1)!;
     line-height: 1.45;
   }
 
+  .renvoi {
+    margin-top: 14px;
+  }
+
+  .renvoi a {
+    padding-block: 12px;
+  }
+
   .chez-vous {
-    margin: clamp(48px, 6vw, 72px) 0 20px;
+    margin-top: clamp(48px, 6vw, 72px);
+    scroll-margin-top: 32px;
+  }
+
+  .chez-vous h3 {
+    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+    letter-spacing: -0.015em;
+  }
+
+  .chez-vous > p {
+    margin: 6px 0 20px;
+    color: var(--encre-2);
   }
 
   .autres {
@@ -338,7 +388,7 @@ const dernier = PALIERS.at(-1)!;
   }
 
   .autres article {
-    padding: 22px 20px 24px;
+    padding: 22px 20px 10px;
     border-radius: var(--coin);
     background: var(--papier);
   }
@@ -346,10 +396,11 @@ const dernier = PALIERS.at(-1)!;
   h4 {
     margin: 0;
     font: 700 1.1875rem / 1.3 var(--titres);
+    text-wrap: balance;
   }
 
   .montant {
-    margin: 8px 0 12px;
+    margin: 8px 0 18px;
     font: 700 2.125rem / 1.2 var(--titres);
     letter-spacing: -0.015em;
   }
@@ -358,10 +409,29 @@ const dernier = PALIERS.at(-1)!;
     display: block;
   }
 
-  .autres article > p:last-child {
-    color: var(--encre-2);
+  dl {
+    margin: 0;
+  }
+
+  dl > div {
+    padding-block: 12px;
+    border-top: 1px solid var(--filet);
     font-size: 1rem;
     line-height: 1.5;
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--encre-2);
+  }
+
+  dd strong {
+    color: var(--encre);
+    font-weight: 600;
   }
 
   .autres .lien {
@@ -442,7 +512,20 @@ const dernier = PALIERS.at(-1)!;
   @media (min-width: 768px) {
     .autres {
       grid-template-columns: 1fr 1fr;
-      gap: 32px;
+      grid-template-rows: repeat(5, auto);
+      gap: 0 32px;
+    }
+
+    /* Les mêmes lignes à la même hauteur dans les deux offres */
+    .autres article,
+    dl {
+      display: grid;
+      grid-row: span 5;
+      grid-template-rows: subgrid;
+    }
+
+    dl {
+      grid-row: span 3;
     }
   }
 

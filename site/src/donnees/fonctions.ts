@@ -21,10 +21,12 @@ export const DISPONIBLES: readonly Disponible[] = [
   { nom: "Automatisations", detail: "Relances, e-mails, accès donnés ou retirés", icone: "automatisation", couleur: "orange" },
   { nom: "Plusieurs formateurs", detail: "Chacun sa salle de visio, ses stagiaires, sa signature", icone: "formateurs", couleur: "vert" },
   { nom: "Questionnaires", detail: "Besoins, acquis, satisfaction à chaud et à froid", icone: "questionnaire", couleur: "menthe" },
-  { nom: "Bilan pédagogique et financier", detail: "Les cadres calculables sont remplis", icone: "courbe", couleur: "menthe" },
+  { nom: "Brouillons de facture", detail: "Dans Qonto, depuis la session, un par payeur", icone: "vente", couleur: "lilas" },
+  { nom: "Bilan pédagogique et financier", detail: "Les cadres calculables sont remplis", icone: "document", couleur: "menthe" },
+  { nom: "Stagiaires actifs", detail: "Et ceux qui ne sont jamais venus, ou ont abandonné", icone: "courbe", couleur: "vert" },
 ];
 
 export const A_VENIR: readonly AVenir[] = [
-  { nom: "Factures dans votre outil", detail: "Un brouillon par entreprise dans Pennylane, Qonto, Abby ou Sellsy. En cours d'essai" },
+  { nom: "Factures dans d'autres outils", detail: "Le même brouillon dans Pennylane, Abby et Sellsy" },
   { nom: "Reprise depuis un tableur", detail: "Pour arriver avec tous vos stagiaires" },
 ];

@@ -13,7 +13,7 @@ pnpm build    # vérifie les types, puis écrit dist/
 
 | Ce qui change | Fichier |
 | --- | --- |
-| Prix, paliers, installation, maintenance | `src/donnees/offres.ts` |
+| Prix, paliers, installation, maintenance, support | `src/donnees/offres.ts` |
 | Fonctions disponibles et à venir | `src/donnees/fonctions.ts` |
 | Nom, titre, description, lien de la démo | `src/donnees/site.ts` |
 | Questions fréquentes | `src/donnees/questions.ts` |

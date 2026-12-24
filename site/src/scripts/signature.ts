@@ -11,7 +11,10 @@ export const lireTrace = () => trace;
 const SVG = "http://www.w3.org/2000/svg";
 const LONGUEUR_MIN = 70;
 const REPOS_MS = 650;
+const REPOS_DOIGT_MS = 900;
 const VEILLE_MS = 4000;
+const ELAN_MS = 250;
+const DEBORD = 24;
 
 type Reglages = {
   cadre: HTMLElement;
@@ -63,7 +66,8 @@ export function brancherSignature({ cadre, dessin, sansTracer, effacer, auChange
   };
 
   // Au doigt, glisser vers le haut ou le bas doit faire défiler la page : le cadre ne la retient (data-arme) qu'après un
-  // premier contact voulu, et la relâche au bout de quelques secondes ou dès qu'on touche ailleurs.
+  // premier contact voulu, et la relâche dès que la signature est posée, que la page bouge, qu'on touche ailleurs ou au
+  // bout de quelques secondes.
   let veille = 0;
   const armer = (arme: boolean) => {
     clearTimeout(veille);
@@ -73,16 +77,30 @@ export function brancherSignature({ cadre, dessin, sansTracer, effacer, auChange
   document.addEventListener("pointerdown", (e) => {
     if (!cadre.contains(e.target as Node)) armer(false);
   });
+  let defilement = -ELAN_MS;
+  document.addEventListener(
+    "scroll",
+    () => {
+      defilement = performance.now();
+      if (cadre.hasAttribute("data-arme")) armer(false);
+    },
+    { passive: true },
+  );
 
   let enCours = false;
   let muet = false;
+  let elan = false;
+  let sorti: number | null = null;
   let longueur = 0;
 
   cadre.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
     enCours = true;
     // Une signature déjà posée ne change pas quand le doigt ne fait que passer
-    muet = trace !== null && e.pointerType !== "mouse" && !cadre.hasAttribute("data-arme");
+    muet = trace !== null && e.pointerType !== "mouse";
+    // Un doigt qui arrête la page dans son élan ne vient pas signer
+    elan = performance.now() - defilement < ELAN_MS;
+    sorti = null;
     clearTimeout(veille);
     clearTimeout(minuteur);
     cadre.setPointerCapture(e.pointerId);
@@ -91,7 +109,21 @@ export function brancherSignature({ cadre, dessin, sansTracer, effacer, auChange
   });
 
   cadre.addEventListener("pointermove", (e) => {
-    if (!enCours || muet) return;
+    if (!enCours) return;
+    if (sorti !== null) {
+      window.scrollBy({ top: sorti - e.clientY, behavior: "instant" });
+      sorti = e.clientY;
+      return;
+    }
+    if (muet) return;
+    // Le trait quitte le cadre par le haut ou par le bas : c'était un défilement, la page prend le relais
+    const r = cadre.getBoundingClientRect();
+    if (e.pointerType !== "mouse" && (e.clientY < r.top - DEBORD || e.clientY > r.bottom + DEBORD)) {
+      chemin?.remove();
+      chemin = null;
+      sorti = e.clientY;
+      return;
+    }
     for (const brut of e.getCoalescedEvents?.() ?? [e]) {
       const p = position(brut);
       const [x, y] = points.at(-1)!;
@@ -117,17 +149,23 @@ export function brancherSignature({ cadre, dessin, sansTracer, effacer, auChange
   const lever = (e: PointerEvent) => {
     if (!enCours) return;
     enCours = false;
-    const defile = e.type === "pointercancel";
+    const defile = e.type === "pointercancel" || sorti !== null;
     if (chemin && defile) chemin.remove();
     else if (chemin) {
       traits.push(enCourbe(points));
       parcouru += longueur;
     }
     chemin = null;
-    armer(e.pointerType !== "mouse" && !defile);
-    if (parcouru < LONGUEUR_MIN) return;
+    armer(e.pointerType !== "mouse" && !defile && !muet && !elan);
+    if (muet || parcouru < LONGUEUR_MIN) return;
     // On attend que la main se repose : une signature a souvent plusieurs traits
-    minuteur = window.setTimeout(() => publier({ l: cadre.clientWidth, h: cadre.clientHeight, traits: [...traits] }), REPOS_MS);
+    minuteur = window.setTimeout(
+      () => {
+        armer(false);
+        publier({ l: cadre.clientWidth, h: cadre.clientHeight, traits: [...traits] });
+      },
+      e.pointerType === "mouse" ? REPOS_MS : REPOS_DOIGT_MS,
+    );
   };
   cadre.addEventListener("pointerup", lever);
   cadre.addEventListener("pointercancel", lever);

@@ -3,6 +3,7 @@
 
 const FINE = "\u202f";
 const INSECABLE = "\u00a0";
+const SOUDE = "\u2060";
 
 export function typo(texte: string): string {
   return texte
@@ -13,6 +14,7 @@ export function typo(texte: string): string {
     .replace(/ »/g, `${INSECABLE}»`)
     .replace(/(\d) (?=\d{3}(?!\d))/g, `$1${FINE}`)
     .replace(/(\d)[ \u202f](?=(?:€|%|h\b|min\b|mois\b|jours\b|minutes\b|indicateurs\b))/g, `$1${INSECABLE}`)
+    .replace(/\be-(?=mail)/g, `e-${SOUDE}`)
     .replace(/(\bh) (?=\d)/g, `$1${INSECABLE}`)
     .replace(/€ (?=HT\b)/g, `€${INSECABLE}`);
 }
