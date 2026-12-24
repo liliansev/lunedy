@@ -24,7 +24,7 @@ import { RechercheEleves } from "@/components/admin/recherche-eleves";
 import { ControleSegmente } from "@/components/controle-segmente";
 import { Etat } from "@/components/etat";
 import { EtatVide } from "@/components/etat-vide";
-import { GroupeTags } from "@/components/tag";
+import { GroupeTags, TagReste } from "@/components/tag";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cardVariants } from "@/components/ui/card";
 import { Progress, ProgressIndicator, ProgressTrack } from "@/components/ui/progress";
@@ -363,7 +363,10 @@ async function TableauEleves({ recherche, tri, tags, nomTag }: { recherche: Para
               {/* Une seule ligne : groupe, dernière activité, progression (la formation suivie se lit sur la fiche) */}
               <div className="flex min-w-0 items-center gap-2.5">
                 {puces.length ? (
-                  <GroupeTags tags={pastilles(puces)} max={1} className="min-w-0 flex-nowrap [&>*]:min-w-0" />
+                  <span className="flex min-w-0 items-center gap-1">
+                    <GroupeTags tags={pastilles(puces.slice(0, 1))} className="min-w-0 flex-nowrap [&>*]:min-w-0" />
+                    {puces.length > 1 ? <TagReste noms={puces.slice(1).map((a) => a.tag.nom)} /> : null}
+                  </span>
                 ) : (
                   <span className="texte-meta min-w-0 truncate text-ink-3">Aucun groupe d’accès</span>
                 )}

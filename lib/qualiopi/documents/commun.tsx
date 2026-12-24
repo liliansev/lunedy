@@ -47,10 +47,10 @@ enregistrerPolices();
 // la taille. Aucune couleur de marque (marque blanche : le document est celui de l'organisme, pas de la plateforme) ;
 // l'alerte ne sert qu'à « Absent », toujours écrit.
 export const COULEURS = {
-  encre: "#1c1a17",
-  doux: "#5d5850",
-  filet: "#d9d4cc",
-  fond: "#f5f2ec",
+  encre: "#1b1a1f",
+  doux: "#57555e",
+  filet: "#d7d5dc",
+  fond: "#f4f3f6",
   alerte: "#9a3412",
 };
 
