@@ -23,7 +23,7 @@ import { OngletsSession } from "@/components/admin/qualiopi/sessions/onglets";
 import { SectionDocuments, SectionEvaluations, SectionSatisfaction, SectionSuivi } from "@/components/admin/qualiopi/sessions/sections";
 import { SqueletteSession } from "@/components/admin/qualiopi/sessions/squelettes";
 import { type LigneStagiaire, ListeStagiaires } from "@/components/admin/qualiopi/sessions/stagiaires";
-import { ilYa } from "@/lib/date-relative";
+import { auJourPres, ilYa } from "@/lib/date-relative";
 import { prisma } from "@/lib/db";
 import { adresseSansEnvoi } from "@/lib/email";
 import { partiesParis } from "@/lib/heure-paris";
@@ -177,7 +177,7 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
     heures: st.heures?.heures ?? null,
     saisie: st.heures?.saisie ?? false,
     progression: st.progression,
-    derniereActivite: st.derniereActivite ? `Activité ${ilYa(st.derniereActivite, maintenant)}` : null,
+    derniereActivite: st.derniereActivite ? `Activité ${ilYa(st.derniereActivite, maintenant, { precise: !auJourPres(st.derniereActivite) })}` : null,
     accesActif: st.accesActif,
     questionnaires: st.questionnaires.map((q) => ({
       cle: `${q.type}-${q.moment}`,

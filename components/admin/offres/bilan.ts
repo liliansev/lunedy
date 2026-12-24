@@ -35,9 +35,7 @@ export function bilanOffre(offre: OffreDetail, { venteDisponible }: { venteDispo
     if (offre.tags.length) {
       lignes.push({ ton: "fait", texte: `${pluriel(offre.tags.length, "groupe")} d’accès${FINE}: ${offre.tags.map((t) => t.nom).join(", ")}` });
       if (offre.formations.length) {
-        const dont = brouillons
-          ? `, dont ${formaterNombre(brouillons)} en brouillon (les élèves ne ${brouillons > 1 ? "les" : "la"} voient pas encore)`
-          : "";
+        const dont = brouillons ? `, dont ${formaterNombre(brouillons)} en brouillon (les élèves ne ${brouillons > 1 ? "les" : "la"} voient pas encore)` : "";
         lignes.push({ ton: "fait", texte: `Ouvre ${pluriel(offre.formations.length, "formation")}${dont}` });
       } else lignes.push({ ton: "manque", texte: "Ses groupes n’ouvrent aucune formation (lives et réglages seulement)" });
     } else {
@@ -72,10 +70,10 @@ export function bilanOffre(offre: OffreDetail, { venteDisponible }: { venteDispo
     const retirees = offre.formules.length - enVente.length;
     if (enVente.length && retirees)
       lignes.push({ ton: "fait", texte: `${pluriel(retirees, "formule retirée", "formules retirées")}, leurs abonnés gardent leur prix` });
-    if (ecarts.length) lignes.push({ ton: "corriger", texte: `${pluriel(ecarts.length, "lien")} de paiement à réaligner chez Stripe` });
-    if (!venteDisponible) lignes.push({ ton: "corriger", texte: "Aucune clé Stripe sur ce serveur (STRIPE_SECRET_KEY)" });
+    if (ecarts.length) lignes.push({ ton: "corriger", texte: `${pluriel(ecarts.length, "lien")} de paiement à réaligner` });
+    if (!venteDisponible) lignes.push({ ton: "corriger", texte: "Aucune clé de paiement sur ce serveur (CREEM_API_KEY ou STRIPE_SECRET_KEY)" });
     if (!enVente.length) blocages.push({ cle: "formules", texte: offre.formules.length ? "Aucune formule en vente." : "Aucune formule de paiement." });
-    if (!venteDisponible) blocages.push({ cle: "formules", texte: `Vente indisponible${FINE}: aucune clé Stripe sur ce serveur.` });
+    if (!venteDisponible) blocages.push({ cle: "formules", texte: `Vente indisponible${FINE}: aucune clé de paiement sur ce serveur.` });
     // Un lien voulu actif (formule en vente, offre ouverte) mais éteint chez Stripe (réactivation refusée, lien changé à
     // la main) n'accepte aucun achat : l'offre ne se dit pas « en vente » tant qu'il n'est pas réaligné.
     const eteints = offre.formules.filter((f) => voulu(f) && f.lienActif === false);
@@ -83,7 +81,7 @@ export function bilanOffre(offre: OffreDetail, { venteDisponible }: { venteDispo
       blocages.push({
         cle: "formules",
         partiel: eteints.length < enVente.length,
-        texte: `${eteints.length > 1 ? `${formaterNombre(eteints.length)} liens de paiement éteints` : "Lien de paiement éteint"} chez Stripe alors que l’offre est ouverte${FINE}: réalignez-${eteints.length > 1 ? "les" : "le"} (Réaligner, sous la formule).`,
+        texte: `${eteints.length > 1 ? `${formaterNombre(eteints.length)} liens de paiement éteints` : "Lien de paiement éteint"} alors que l’offre est ouverte${FINE}: réalignez-${eteints.length > 1 ? "les" : "le"} (Réaligner, sous la formule).`,
       });
     // Inscriptions fermées : les formules restent en vente mais leurs liens sont en pause ; le résumé ne dit plus « en vente »
     // (l'en-tête dit l'état de l'offre une fois, 2026-11-13).
@@ -267,7 +265,7 @@ export function verdictListe(offre: OffreListee, { venteDisponible }: { venteDis
   if (!venteDisponible) blocages.push({ cle: "formules", texte: "Vente indisponible." });
   const ouverte = offre.archiveeLe === null && offre.ventes.ouvertes;
   if (ouverte && offre.formulesEteintes)
-    blocages.push({ cle: "formules", partiel: offre.formulesEteintes < offre.formulesEnVente, texte: "Lien de paiement éteint chez Stripe." });
+    blocages.push({ cle: "formules", partiel: offre.formulesEteintes < offre.formulesEnVente, texte: "Lien de paiement éteint." });
   if (offre.ventes.raison === "terminees") blocages.push({ cle: "inscriptions", texte: "Inscriptions closes.", terminee: true });
   else if (offre.ventes.raison === "complet") blocages.push({ cle: "inscriptions", texte: "Inscriptions complètes." });
   const archivee = offre.archiveeLe !== null;
