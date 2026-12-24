@@ -1,3 +1,4 @@
+import { type FenetreEmargement, fenetreSignature } from "@/lib/qualiopi/emargement-regles";
 import { dateInsecable, FINE, INSECABLE } from "@/lib/typographie";
 
 // Écritures des dates des sessions, en heure de Paris (serveur et navigateur).
@@ -48,3 +49,10 @@ export function etatConvention(i: {
 
 // « 47 % »
 export const taux = (n: number, sur: number) => `${sur ? Math.round((n / sur) * 100) : 0}${FINE}%`;
+
+// « Signature ouverte de 8:45 à 12:30 », avec le jour de fermeture s'il n'est pas celui de l'ouverture
+export function phraseOuverture(creneau: { debut: Date; fin: Date }, fenetre: FenetreEmargement) {
+  const { ouvre, ferme } = fenetreSignature(creneau, fenetre);
+  const autreJour = jourAvecAnnee(ouvre) !== jourAvecAnnee(ferme);
+  return `Signature ouverte de ${heure(ouvre)} à ${heure(ferme)}${autreJour ? ` le ${jourAvecAnnee(ferme)}` : ""}`;
+}

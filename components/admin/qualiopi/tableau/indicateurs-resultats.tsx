@@ -26,12 +26,12 @@ function tuiles(ind: IndicateursResultats): Tuile[] {
     ? [
         {
           cle: "certification",
-          libelle: "Blocs validés au jury",
+          libelle: "Réussite au jury",
           valeur: jury.suffisant && jury.valeur !== null ? pourcentage(jury.valeur) : null,
           base: base(jury.echantillon, "passage jugé", "passages jugés"),
           definition: jury.dernierLe
-            ? `Toutes les compétences du bloc validées. Dernier jury le ${dateDuJour(jury.dernierLe)}`
-            : "Passages jugés où toutes les compétences du bloc sont validées",
+            ? `Décisions favorables du jury. Dernier jury le ${dateDuJour(jury.dernierLe)}`
+            : "Passages jugés dont la décision du jury est favorable",
         },
       ]
     : [];

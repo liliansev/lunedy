@@ -27,10 +27,10 @@ export function RejoindreCreneau({ creneau, annonce = false, className }: { cren
         ))}
       </div>
     );
-  if (!annonce || creneau.etat !== "a_venir" || !creneau.salles.length) return null;
+  if (!annonce || !creneau.reunionOuvre || !creneau.salles.length) return null;
   return (
     <p className={cn("texte-meta text-ink-3", className)}>
-      {creneau.salles.length > 1 ? "Réunions ouvertes" : "Réunion ouverte"} dès <span className="donnee text-ink-2">{heure(creneau.ouvre)}</span>
+      {creneau.salles.length > 1 ? "Réunions ouvertes" : "Réunion ouverte"} dès <span className="donnee text-ink-2">{heure(creneau.reunionOuvre)}</span>
     </p>
   );
 }

@@ -8,7 +8,7 @@ import { echecAction } from "@/lib/action-echouee";
 import type { ValeurNote } from "@/lib/qualiopi/jury/calcul";
 import { FINE } from "@/lib/typographie";
 
-// Enregistrement des notes d'une grille, optimiste : - un clic sur 0, 1 ou 2 se peint tout de suite (useOptimistic dans
+// Enregistrement des notes d'une grille, optimiste : - un clic sur une note se peint tout de suite (useOptimistic dans
 // une transition) ; le serveur répond ensuite. Accepté : la note devient celle de l'état de base. Refusé ou en échec :
 // la transition se termine sans rien changer à la base, l'affichage revient seul à la valeur d'avant, et un toast le
 // dit ; - chaque critère a sa file d'envois (un envoi part quand le précédent a répondu : jamais de réponses dans le

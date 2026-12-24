@@ -8,7 +8,10 @@ import { PaveSignature } from "@/components/qualiopi/pave-signature";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { DialogBody, DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import type { FormateurCreneau } from "@/lib/qualiopi/emargement-regles";
 
+const AUTRE = "autre";
 const ERREUR_RESEAU = "L’action n’a pas abouti. Vérifiez votre connexion puis réessayez.";
 
 // Signature du formateur sur un créneau : son nom et son tracé (pavé de signature partagé, components/qualiopi). Jamais
@@ -18,27 +21,34 @@ export function SignatureFormateur({
   titre,
   nomParDefaut,
   nomFixe = false,
+  formateurs = [],
   envoyer,
   fermer,
 }: {
   titre: string;
   nomParDefaut: string;
   nomFixe?: boolean;
-  envoyer: (nom: string, trace: string) => Promise<{ ok: true } | { ok: false; erreur: string }>;
+  // Formateurs qui n'ont pas encore signé : on choisit parmi eux, ou un autre intervenant à nommer
+  formateurs?: FormateurCreneau[];
+  envoyer: (nom: string, trace: string, formateurId: string | null) => Promise<{ ok: true } | { ok: false; erreur: string }>;
   fermer: () => void;
 }) {
   const [nom, setNom] = useState(nomParDefaut);
+  const [choix, setChoix] = useState(formateurs[0]?.id ?? AUTRE);
+  const choisi = formateurs.find((f) => f.id === choix) ?? null;
+  const items = [...formateurs.map((f) => ({ value: f.id, label: f.nom })), { value: AUTRE, label: "Un autre intervenant" }];
   const [trace, setTrace] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
 
   function signer() {
-    if (!nom.trim()) return setErreur("Indiquez le nom du formateur.");
+    const signataire = choisi?.nom ?? nom.trim();
+    if (!signataire) return setErreur("Indiquez le nom du formateur.");
     if (!trace) return setErreur("Signez dans le cadre.");
     setErreur(null);
     demarrer(async () => {
       try {
-        const r = await envoyer(nom.trim(), trace);
+        const r = await envoyer(signataire, trace, choisi?.id ?? null);
         if (!r.ok) return setErreur(r.erreur);
         toast.success("Signature du formateur enregistrée.");
         fermer();
@@ -61,10 +71,31 @@ export function SignatureFormateur({
             Signé au nom de <span className="font-semibold text-ink">{nom}</span>
           </p>
         ) : (
-          <Field className="gap-1.5">
-            <FieldLabel>Nom du formateur</FieldLabel>
-            <Input data-icone="personne" autoComplete="name" value={nom} onChange={(e) => setNom(e.target.value)} />
-          </Field>
+          <>
+            {formateurs.length ? (
+              <Field className="gap-1.5">
+                <FieldLabel>Formateur</FieldLabel>
+                <Select items={items} value={choix} onValueChange={(v) => v && setChoix(v)}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {items.map((i) => (
+                      <SelectItem key={i.value} value={i.value}>
+                        {i.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+            ) : null}
+            {choisi ? null : (
+              <Field className="gap-1.5">
+                <FieldLabel>Nom du formateur</FieldLabel>
+                <Input data-icone="personne" autoComplete="off" value={nom} onChange={(e) => setNom(e.target.value)} />
+              </Field>
+            )}
+          </>
         )}
         <div className="grid gap-1.5">
           <PaveSignature onChange={setTrace} libelle="Signature du formateur" />

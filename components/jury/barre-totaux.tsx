@@ -1,6 +1,6 @@
 import { Etat, type TonEtat } from "@/components/etat";
 import { Progress, ProgressIndicator, ProgressTrack } from "@/components/ui/progress";
-import { type EtatCompetence, libelleDecision, type ResultatGrille } from "@/lib/qualiopi/jury/calcul";
+import { type EtatCompetence, libelleDecision, libelleDecisionCourt, type ObjetEvalue, type ResultatGrille } from "@/lib/qualiopi/jury/calcul";
 import { FINE, formaterNombre } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
 
@@ -12,15 +12,20 @@ import { cn } from "@/lib/utils";
 //   décision prévue) ;
 // - AnnonceTotaux : la même chose pour les lecteurs d'écran, annoncée à chaque changement (aria-live, une seule région
 //   pour ne pas l'annoncer deux fois).
-// Décision : définitive quand tout est noté (libelleDecision) ; avant, « prévue » : non validée dès qu'une compétence ne
-// peut plus l'être, sinon en cours. Jamais la couleur seule : un point puis un mot.
+// Décision : définitive quand tout est noté (libelleDecision) ; avant, « prévue » : non validée dès que la règle
+// de la grille ne peut plus être satisfaite, sinon en cours. Jamais la couleur seule : un point puis un mot.
 
 type Decision = { ton: TonEtat; court: string; long: string };
 
-export function decisionAffichee(r: ResultatGrille): Decision {
-  if (r.decisionPrevue === "VALIDE") return { ton: "succes", court: "Bloc validé", long: libelleDecision({ decision: "VALIDE", aRetravailler: 0 }) };
+export function decisionAffichee(r: ResultatGrille, objet: ObjetEvalue): Decision {
+  if (r.decisionPrevue === "VALIDE")
+    return { ton: "succes", court: libelleDecisionCourt("VALIDE", objet), long: libelleDecision({ decision: "VALIDE", aRetravailler: 0 }, objet) };
   if (r.decisionPrevue === "NON_VALIDE")
-    return { ton: "attention", court: "Bloc non validé", long: libelleDecision({ decision: "NON_VALIDE", aRetravailler: r.aRetravailler }) };
+    return {
+      ton: "attention",
+      court: libelleDecisionCourt("NON_VALIDE", objet),
+      long: libelleDecision({ decision: "NON_VALIDE", aRetravailler: r.aRetravailler }, objet),
+    };
   return { ton: "creux", court: "Décision en cours", long: "Décision en cours" };
 }
 
@@ -42,8 +47,8 @@ const MOT_COMPETENCE: Record<EtatCompetence, string> = {
 
 const fraction = (a: number, b: number) => `${formaterNombre(a)}/${formaterNombre(b)}`;
 
-export function Totaux({ r, fige, className }: { r: ResultatGrille; fige: boolean; className?: string }) {
-  const d = decisionAffichee(r);
+export function Totaux({ r, objet, fige, className }: { r: ResultatGrille; objet: ObjetEvalue; fige: boolean; className?: string }) {
+  const d = decisionAffichee(r, objet);
   const part = r.criteresTotal ? Math.round((r.criteresNotes / r.criteresTotal) * 100) : 0;
   return (
     <div className={cn("grid gap-4", className)}>
@@ -97,8 +102,8 @@ export function Totaux({ r, fige, className }: { r: ResultatGrille; fige: boolea
   );
 }
 
-export function BarreCollante({ r }: { r: ResultatGrille }) {
-  const d = decisionAffichee(r);
+export function BarreCollante({ r, objet }: { r: ResultatGrille; objet: ObjetEvalue }) {
+  const d = decisionAffichee(r, objet);
   return (
     <div
       aria-hidden="true"
@@ -120,8 +125,8 @@ export function BarreCollante({ r }: { r: ResultatGrille }) {
   );
 }
 
-export function AnnonceTotaux({ r }: { r: ResultatGrille }) {
-  const d = decisionAffichee(r);
+export function AnnonceTotaux({ r, objet }: { r: ResultatGrille; objet: ObjetEvalue }) {
+  const d = decisionAffichee(r, objet);
   return (
     <p className="sr-only" aria-live="polite" aria-atomic="true">
       Score {formaterNombre(r.scoreTotal)} sur {formaterNombre(r.scoreMax)}. {formaterNombre(r.competencesValidees)} compétence

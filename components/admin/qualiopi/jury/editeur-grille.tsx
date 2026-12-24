@@ -14,6 +14,7 @@ import {
   type ErreursCompetence,
   seuilLu,
 } from "@/components/admin/qualiopi/jury/competence-editeur";
+import { type BaremeEdition, NotationEditeur, noteMaxEdition, versBareme, versBaremeEdition } from "@/components/admin/qualiopi/jury/notation-editeur";
 import { Accordion } from "@/components/ui/accordion";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
@@ -23,7 +24,6 @@ import { SortableList } from "@/components/ui/sortable-list";
 import { toastAnnulable } from "@/components/ui/toast";
 import { echecAction } from "@/lib/action-echouee";
 import { identifiantCourt } from "@/lib/identifiant";
-import { NOTE_MAX } from "@/lib/qualiopi/jury/calcul";
 import type { GrilleLue } from "@/lib/qualiopi/jury/grilles";
 import { MAX_COMPETENCES, resumeCompetences } from "@/lib/qualiopi/jury/import-tableau";
 import { FINE, formaterNombre, INSECABLE } from "@/lib/typographie";
@@ -51,7 +51,7 @@ type Entete = {
 // Clés de départ déterministes (même rendu au serveur et au navigateur) : les identifiants de la base ; une grille née
 // sans compétence s'ouvre sur une première compétence à écrire, de clés tirées de l'identifiant de la grille. Les
 // éléments ajoutés ensuite tirent les leurs (identifiantCourt), que le serveur garde comme identifiants.
-function versEdition(g: GrilleAEditer): { entete: Entete; competences: CompetenceEdition[] } {
+function versEdition(g: GrilleAEditer): { entete: Entete; bareme: BaremeEdition; competences: CompetenceEdition[] } {
   const entete: Entete = {
     titre: g.titre,
     description: g.description ?? "",
@@ -73,17 +73,18 @@ function versEdition(g: GrilleAEditer): { entete: Entete; competences: Competenc
         criteres: c.criteres.length ? c.criteres.map((cr) => ({ cle: cr.id, texte: cr.texte })) : [{ cle: `${c.id}-1`, texte: "" }],
       }))
     : [{ cle: `${g.id}-c1`, code: "C1", intitule: "", seuil: "", criteres: [{ cle: `${g.id}-c1-1`, texte: "" }] }];
-  return { entete, competences };
+  return { entete, bareme: versBaremeEdition(g.bareme), competences };
 }
 
 // Ce qui part au serveur (entrée de grilleSchema), et pour chaque compétence le rang affiché de chaque critère envoyé
 // (les lignes de critère laissées vides ne partent pas)
-function versDonnees(id: string, version: number, entete: Entete, competences: CompetenceEdition[]) {
+function versDonnees(id: string, version: number, entete: Entete, bareme: BaremeEdition, competences: CompetenceEdition[]) {
   const rangs: number[][] = [];
   const donnees: EntreeGrille = {
     id,
     version,
     ...entete,
+    bareme: versBareme(bareme),
     competences: competences.map((c, i) => {
       rangs[i] = [];
       const criteres = c.criteres.flatMap((cr, j) => {
@@ -142,6 +143,10 @@ function valider(donnees: EntreeGrille, rangs: number[][], competences: Competen
           e[champ] ??= p.message;
           noter(p.message, `Compétence ${i + 1}${FINE}: `);
         }
+      } else if (racine === "bareme") {
+        const cle = p.path.join(".");
+        if (!erreurs.has(cle)) erreurs.set(cle, p.message);
+        noter(p.message, `Notation${FINE}: `);
       } else if (typeof racine === "string") {
         if (!erreurs.has(racine)) erreurs.set(racine, p.message);
         noter(p.message, "");
@@ -160,9 +165,10 @@ function codeSuivant(competences: CompetenceEdition[]) {
 }
 
 // Éditeur d'une grille d'évaluation (/admin/grilles/<id>, à la largeur formulaire) : présentation (titre, mise en
-// situation), certification visée (type, numéro, intitulé, bloc, certificateur, mention de pied), puis les compétences,
+// situation), certification visée (type, numéro, intitulé, bloc, certificateur, mention de pied), notation (échelle, règle de
+// décision, mot employé), puis les compétences,
 // sur le modèle de l'éditeur de questionnaire (liste réordonnable, compétences repliables, contrôle de ligne commun) :
-// code, intitulé, points pour valider (vide : la moitié des points plus un), critères ordonnés. Un seul enregistrement
+// code, intitulé, points pour valider (vide : plus de la moitié des points), critères ordonnés. Un seul enregistrement
 // pour tout l'arbre (bouton ou ⌘S), validé par grilleSchema, avec la version lue à l'ouverture : si la grille a changé
 // ailleurs entre-temps, rien n'est écrit et l'éditeur le dit. Les erreurs s'affichent sous leurs champs après une
 // première tentative, et suivent la saisie.
@@ -170,6 +176,7 @@ export function EditeurGrille({ grille }: { grille: GrilleAEditer }) {
   const router = useRouter();
   const [initial] = useState(() => versEdition(grille));
   const [entete, setEntete] = useState<Entete>(initial.entete);
+  const [bareme, setBareme] = useState<BaremeEdition>(initial.bareme);
   const [competences, setCompetences] = useState<CompetenceEdition[]>(initial.competences);
   const [version, setVersion] = useState(grille.version);
   const [tente, setTente] = useState(false);
@@ -177,9 +184,11 @@ export function EditeurGrille({ grille }: { grille: GrilleAEditer }) {
   const [conflit, setConflit] = useState(false);
   const [enCours, setEnCours] = useState(false);
 
-  const { donnees, rangs } = useMemo(() => versDonnees(grille.id, version, entete, competences), [grille.id, version, entete, competences]);
+  const { donnees, rangs } = useMemo(() => versDonnees(grille.id, version, entete, bareme, competences), [grille.id, version, entete, bareme, competences]);
   const validation = useMemo(() => valider(donnees, rangs, competences), [donnees, rangs, competences]);
-  const [reference, setReference] = useState(() => contenu(versDonnees(grille.id, grille.version, initial.entete, initial.competences).donnees));
+  const [reference, setReference] = useState(() =>
+    contenu(versDonnees(grille.id, grille.version, initial.entete, initial.bareme, initial.competences).donnees),
+  );
   const modifie = contenu(donnees) !== reference;
   const erreurs = tente ? validation : null;
   const message = erreurServeur ?? (tente ? validation.premiere : null);
@@ -209,7 +218,8 @@ export function EditeurGrille({ grille }: { grille: GrilleAEditer }) {
   const [ouvertes, setOuvertes] = useState<ReadonlySet<string>>(() => new Set(initial.competences.length <= 3 ? initial.competences.map((c) => c.cle) : []));
   const toutOuvert = competences.length > 0 && competences.every((c) => ouvertes.has(c.cle));
   const criteresParCompetence = competences.map((c) => criteresEcrits(c).length);
-  const points = NOTE_MAX * criteresParCompetence.reduce((a, b) => a + b, 0);
+  const noteMax = noteMaxEdition(bareme);
+  const points = noteMax * criteresParCompetence.reduce((a, b) => a + b, 0);
 
   function changerEntete<K extends keyof Entete>(cle: K, valeur: Entete[K]) {
     setEntete((avant) => ({ ...avant, [cle]: valeur }));
@@ -368,7 +378,7 @@ export function EditeurGrille({ grille }: { grille: GrilleAEditer }) {
             {champ("certificationCode", entete.certificationType === "AUTRE" ? "Code" : "Numéro", {
               max: 20,
               mono: true,
-              exemple: entete.certificationType === "AUTRE" ? undefined : "41143",
+              exemple: entete.certificationType === "AUTRE" ? undefined : "12345",
             })}
           </div>
           {champ("certificationIntitule", "Intitulé de la certification")}
@@ -388,6 +398,8 @@ export function EditeurGrille({ grille }: { grille: GrilleAEditer }) {
           </Field>
         </Card>
       </section>
+
+      <NotationEditeur bareme={bareme} changer={setBareme} competences={competences.length} points={points} erreurs={erreurs?.erreurs ?? null} />
 
       <section aria-labelledby="titre-competences" className="grid gap-2.5">
         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
@@ -437,6 +449,7 @@ export function EditeurGrille({ grille }: { grille: GrilleAEditer }) {
                       competence={c}
                       index={i}
                       total={competences.length}
+                      noteMax={noteMax}
                       ouverte={ouvertes.has(c.cle)}
                       erreurs={erreurs?.parCompetence.get(i) ?? null}
                       changer={(modif) => changerCompetence(c.cle, modif)}

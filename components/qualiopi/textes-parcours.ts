@@ -3,7 +3,7 @@ import type { TonEtat } from "@/components/etat";
 import type { StatutInscription } from "@/generated/prisma/enums";
 import type { CleEtape, Etape, ParcoursInscription, PassageParcours } from "@/lib/qualiopi/parcours";
 import { FINE, pourcentage } from "@/lib/typographie";
-import { LIBELLES_DECISION_JURY } from "@/lib/validations/jury";
+import { libelleDecisionCourt } from "@/lib/qualiopi/jury/calcul";
 
 // Textes du parcours du stagiaire (pages /parcours et carte de session de la page d'une formation).
 
@@ -59,7 +59,7 @@ export function detailPassage(p: PassageParcours): string {
     case "a_signer":
       return "Résultat à signer";
     case "signe":
-      return [p.decision ? LIBELLES_DECISION_JURY[p.decision] : null, p.signeLe ? `signé ${le(p.signeLe)}` : "signé"].filter(Boolean).join(", ");
+      return [p.decision ? libelleDecisionCourt(p.decision, p.objet) : null, p.signeLe ? `signé ${le(p.signeLe)}` : "signé"].filter(Boolean).join(", ");
     case "absent":
       return "Absent à l’épreuve";
   }

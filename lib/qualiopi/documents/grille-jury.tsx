@@ -1,6 +1,6 @@
 import "server-only";
 import { Document, renderToBuffer, View } from "@react-pdf/renderer";
-import { libelleCompetence, libelleDecision, libelleNote } from "@/lib/qualiopi/jury/calcul";
+import { libelleCompetence, libelleDecision, libelleNote, phraseRegle } from "@/lib/qualiopi/jury/calcul";
 import { empreinteCourte } from "@/lib/qualiopi/jury/empreintes";
 import { libelleCertification } from "@/lib/qualiopi/jury/instantane";
 import { LIBELLES_MODALITE_EPREUVE } from "@/lib/validations/jury";
@@ -52,7 +52,7 @@ function TableauCompetence({ competence, ctx }: { competence: Competence; ctx: C
           <View key={cr.id} style={styles.tableauLigne} wrap={false}>
             <T style={[styles.tableauCellule, { flex: 1 }]}>{cr.texte}</T>
             <T style={[styles.tableauCellule, { width: LARGEUR_NOTE }, valeur === null ? styles.doux : {}]}>
-              {valeur === null ? "Non noté" : `${libelleNote(valeur)} (${valeur})`}
+              {valeur === null ? "Non noté" : `${libelleNote(valeur, ctx.bareme.echelle)} (${valeur})`}
             </T>
             <T style={[styles.tableauCellule, { width: LARGEUR_OBSERVATION }, n?.observation ? {} : styles.doux]}>{n?.observation ?? "Aucune"}</T>
           </View>
@@ -101,7 +101,7 @@ function Paragraphes({ texte }: { texte: string }) {
 }
 
 function GrilleJury({ ctx, maintenant }: { ctx: ContexteGrilleJury; maintenant: Date }) {
-  const { organisme, passage, grille, calcul, jures, candidat, session, epreuve } = ctx;
+  const { organisme, passage, grille, calcul, jures, candidat, session, epreuve, bareme } = ctx;
   const gele = Boolean(passage.figeLe);
   const absent = passage.statut === "ABSENT";
   const resultat = passage.scelle ?? {
@@ -111,7 +111,7 @@ function GrilleJury({ ctx, maintenant }: { ctx: ContexteGrilleJury; maintenant: 
     competencesTotal: calcul.competencesTotal,
     decision: calcul.decision,
   };
-  const decision = libelleDecision({ decision: resultat.decision, aRetravailler: calcul.aRetravailler });
+  const decision = libelleDecision({ decision: resultat.decision, aRetravailler: calcul.aRetravailler }, bareme.objet);
   const bloc = [grille.bloc.code, grille.bloc.intitule].filter(Boolean).join(" · ");
   const date = passage.debut
     ? `${jourLong(passage.debut)}, ${heure(passage.debut)}${passage.fin ? ` à ${heure(passage.fin)}` : ""} (heure de Paris)`
@@ -132,7 +132,10 @@ function GrilleJury({ ctx, maintenant }: { ctx: ContexteGrilleJury; maintenant: 
           <Champ libelle="Candidat" valeur={candidat.nom} />
           <Champ libelle={jures.length > 1 ? "Évaluateurs" : "Évaluateur"} valeur={jures.map((j) => j.nom).join(", ") || "Non désigné"} />
           <Champ libelle="Date de l’épreuve" valeur={date} />
-          <Champ libelle="Épreuve" valeur={`${epreuve.titre} · ${LIBELLES_MODALITE_EPREUVE[epreuve.modalite].toLowerCase()}${epreuve.lieu ? `, ${epreuve.lieu}` : ""}`} />
+          <Champ
+            libelle="Épreuve"
+            valeur={`${epreuve.titre} · ${LIBELLES_MODALITE_EPREUVE[epreuve.modalite].toLowerCase()}${epreuve.lieu ? `, ${epreuve.lieu}` : ""}`}
+          />
           <Champ libelle="Session" valeur={`${session.formation} · ${session.nom}`} />
         </View>
 
@@ -146,8 +149,7 @@ function GrilleJury({ ctx, maintenant }: { ctx: ContexteGrilleJury; maintenant: 
         <View style={styles.section}>
           <T style={styles.sectionTitre}>Évaluation par compétence</T>
           <T style={[styles.petit, styles.doux, { marginBottom: 8 }]}>
-            Chaque critère est noté 0 (non acquis), 1 (partiellement acquis) ou 2 (acquis). Une compétence est validée quand tous ses critères sont
-            notés et que son score atteint son seuil ; le bloc est validé quand toutes ses compétences le sont.
+            {`Échelle de notes : ${bareme.echelle.map((e) => `${e.valeur} (${e.libelle.charAt(0).toLowerCase()}${e.libelle.slice(1)})`).join(", ")}. Une compétence est validée quand tous ses critères sont notés et que son score atteint son seuil. ${phraseRegle(bareme)}`}
           </T>
           {grille.competences.map((c) => (
             <TableauCompetence key={c.id} competence={c} ctx={ctx} />
@@ -179,8 +181,7 @@ function GrilleJury({ ctx, maintenant }: { ctx: ContexteGrilleJury; maintenant: 
           {gele && passage.figeLe ? (
             <T style={[styles.petit, styles.doux, { marginTop: 6 }]}>
               Grille signée le {quand(passage.figeLe)}
-              {passage.contenuEmpreinte ? `, contenu scellé (empreinte ${empreinteCourte(passage.contenuEmpreinte)})` : ""}. Chaque signature scelle ce
-              contenu.
+              {passage.contenuEmpreinte ? `, contenu scellé (empreinte ${empreinteCourte(passage.contenuEmpreinte)})` : ""}. Chaque signature scelle ce contenu.
             </T>
           ) : null}
         </View>

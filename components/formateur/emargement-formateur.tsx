@@ -1,11 +1,14 @@
 "use client";
 
-import { Check, ChevronRight, MonitorPlay, PenLine, Plus, Signature } from "lucide-react";
+import { ChevronRight, MonitorPlay, MoreHorizontal, PenLine, Plus, QrCode, Signature, UserX } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { enregistrerCreneauFormateur, signerCreneau, supprimerCreneauFormateur } from "@/app/(formateur)/formateur/actions";
+import { enregistrerCreneauFormateur, lienSeance, noterAbsencesSeance, signerCreneau, supprimerCreneauFormateur } from "@/app/(formateur)/formateur/actions";
 import { Button } from "@/components/admin/controles";
+import { CellulePresence } from "@/components/admin/qualiopi/sessions/cellule-presence";
 import { FormulaireCreneauDialog } from "@/components/admin/qualiopi/sessions/creneau-dialog";
+import { FenetreAbsences } from "@/components/admin/qualiopi/sessions/fenetre-absences";
+import { FenetreQr } from "@/components/admin/qualiopi/sessions/fenetre-qr";
 import { ReunionsCreneau, type SalleLigne } from "@/components/admin/qualiopi/sessions/reunions-creneau";
 import type { FormulaireCreneau } from "@/components/admin/qualiopi/sessions/schemas";
 import type { PersonneChoix } from "@/components/admin/qualiopi/sessions/selecteur-formateurs";
@@ -15,6 +18,8 @@ import { EtatVide } from "@/components/etat-vide";
 import { cardVariants } from "@/components/ui/card";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Menu, MenuContent, MenuItem, MenuItemIcon, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
+import type { EtatAbsence } from "@/lib/qualiopi/emargement-regles";
 import { formaterNombre, typographie } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
 
@@ -26,10 +31,18 @@ export type CreneauFormateurLigne = {
   intitule: string | null;
   live: string | null;
   etat: "signe" | "a_signer" | "a_venir" | "manque";
-  // « Signé par Hélène Martin », et sa date
-  signature: { qui: string; le: string } | null;
+  // La fenêtre de signature s'est ouverte ; elle est ouverte et la personne connectée n'a pas encore signé
+  ouvert: boolean;
+  peutSigner: boolean;
+  // Signatures des formateurs, avec leur date, et noms encore attendus
+  formateurs: { id: string; nom: string; le: string }[];
+  restants: string[];
   // Ouverture de la signature (« 9:15 »), pour un créneau à venir
   ouvre: string;
+  // « Signature ouverte de 8:45 à 12:30 », sous le QR code
+  ouverture: string;
+  nonAttendus: string[];
+  absences: Record<string, { etat: EtatAbsence; motif: string }>;
   signatures: number;
   // Le créneau revient au compte connecté : il peut le signer
   aMoi: boolean;
@@ -42,7 +55,7 @@ export type CreneauFormateurLigne = {
 export type StagiaireEmargementFormateur = { id: string; nom: string; signatures: Record<string, string> };
 
 // Émargement d'une session vu par un formateur : chaque créneau, qui a signé, et la signature du formateur au nom de son
-// compte quand la fenêtre est ouverte (15 minutes avant le début, jusqu'à 30 minutes après la fin, comme les stagiaires).
+// compte quand la fenêtre de l'organisme est ouverte, comme pour les stagiaires ; le QR code et les absences du créneau.
 // `organise` : un formateur référent ajoute, modifie et supprime aussi les créneaux, répartit les formateurs et règle les
 // salles ; un intervenant les lit. Qui a signé : dès 640 px, la grille créneaux ×
 // stagiaires sous la liste ; en dessous, dans chaque créneau, une liste dépliable (la liste puis une grille par créneau
@@ -65,7 +78,15 @@ export function EmargementFormateur({
   stagiaires: StagiaireEmargementFormateur[];
 }) {
   const router = useRouter();
-  const [aSigner, setASigner] = useState<CreneauFormateurLigne | null>(null);
+  const [fenetre, setFenetre] = useState<{ type: "signer" | "qr" | "absences"; creneau: CreneauFormateurLigne } | null>(null);
+  const sansSignature = (c: CreneauFormateurLigne) => stagiaires.filter((s) => !s.signatures[c.id] && !c.nonAttendus.includes(s.id));
+  const attendus = (c: CreneauFormateurLigne) => stagiaires.filter((s) => s.signatures[c.id] || !c.nonAttendus.includes(s.id)).length;
+  // Des stagiaires ont pu signer pendant que la fenêtre était ouverte
+  const fermer = () => {
+    setFenetre(null);
+    router.refresh();
+  };
+  const titre = fenetre ? `${fenetre.creneau.jour}, ${fenetre.creneau.plage}` : "";
   // Créneau ouvert dans la fenêtre : un existant, ou « nouveau »
   const [edite, setEdite] = useState<CreneauFormateurLigne | "nouveau" | null>(null);
   const inscrits = stagiaires.map((s) => ({ id: s.id, nom: s.nom }));
@@ -97,23 +118,28 @@ export function EmargementFormateur({
                   <span className="texte-meta flex flex-wrap items-center gap-x-3.5 gap-y-1 text-ink-3">
                     <span>
                       <span className="donnee text-ink-2">
-                        {formaterNombre(c.signatures)}/{formaterNombre(stagiaires.length)}
+                        {formaterNombre(c.signatures)}/{formaterNombre(attendus(c))}
                       </span>{" "}
-                      {stagiaires.length > 1 ? "stagiaires ont signé" : "stagiaire a signé"}
+                      {attendus(c) > 1 ? "stagiaires ont signé" : "stagiaire a signé"}
                     </span>
-                    {c.signature ? (
-                      <Etat ton="succes" detail={c.signature.le}>
-                        {c.signature.qui}
+                    {c.formateurs.map((f) => (
+                      <Etat key={f.id} ton="succes" detail={f.le}>
+                        Signé par {f.nom}
                       </Etat>
+                    ))}
+                    {c.etat === "signe" ? (
+                      c.restants.length && (c.formateurs.length || (!c.aMoi && c.ouvert)) ? (
+                        <Etat ton="creux">Attend {c.restants.join(", ")}</Etat>
+                      ) : null
                     ) : c.etat === "a_signer" ? (
-                      <Etat ton={c.aMoi ? "attention" : "creux"}>{c.aMoi ? "À signer maintenant" : "Signature en attente"}</Etat>
+                      <Etat ton="attention">À signer maintenant</Etat>
                     ) : c.etat === "a_venir" ? (
                       <Etat ton="creux" detail={`dès ${c.ouvre}`}>
                         Signature pas encore ouverte
                       </Etat>
                     ) : (
                       // Même ton que la liste des sessions : un manque passé, que l'administration régularise
-                      <Etat ton="creux">Non signé par le formateur</Etat>
+                      <Etat ton="creux">Vous n’avez pas signé</Etat>
                     )}
                     {c.live ? (
                       <span className="inline-flex min-w-0 items-center gap-1.5">
@@ -124,23 +150,52 @@ export function EmargementFormateur({
                   </span>
                   <ReunionsCreneau animateurs={c.animateurs} salles={c.salles} alertes={c.alertes} />
                 </div>
-                {organise || (c.aMoi && c.etat === "a_signer") ? (
-                  <div className="flex items-center gap-1.5">
-                    {c.aMoi && c.etat === "a_signer" ? (
-                      <Button size="sm" onClick={() => setASigner(c)} aria-label={`Signer le créneau du ${c.jour}, ${c.plage}`}>
-                        <Signature strokeWidth={1.75} aria-hidden="true" />
-                        Signer
-                      </Button>
-                    ) : null}
-                    {organise ? (
-                      <Button variant="outline" size="sm" onClick={() => setEdite(c)} aria-label={`Modifier le créneau du ${c.jour}, ${c.plage}`}>
-                        <PenLine strokeWidth={1.75} aria-hidden="true" />
-                        Modifier
-                      </Button>
-                    ) : null}
-                  </div>
-                ) : null}
-                {stagiaires.length && c.etat !== "a_venir" ? (
+                <div className="flex items-center gap-1.5">
+                  {c.peutSigner ? (
+                    <Button
+                      size="sm"
+                      variant={c.etat === "a_signer" ? undefined : "outline"}
+                      onClick={() => setFenetre({ type: "signer", creneau: c })}
+                      aria-label={`Signer le créneau du ${c.jour}, ${c.plage}`}
+                    >
+                      <Signature strokeWidth={1.75} aria-hidden="true" />
+                      Signer
+                    </Button>
+                  ) : null}
+                  <Menu>
+                    <MenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`Actions pour le créneau du ${c.jour}, ${c.plage}`} />}>
+                      <MoreHorizontal strokeWidth={1.75} aria-hidden="true" />
+                    </MenuTrigger>
+                    <MenuContent align="end" className="w-60">
+                      <MenuItem onSelect={() => setFenetre({ type: "qr", creneau: c })}>
+                        <MenuItemIcon>
+                          <QrCode strokeWidth={1.75} aria-hidden="true" />
+                        </MenuItemIcon>
+                        QR code de signature
+                      </MenuItem>
+                      {sansSignature(c).length ? (
+                        <MenuItem onSelect={() => setFenetre({ type: "absences", creneau: c })}>
+                          <MenuItemIcon>
+                            <UserX strokeWidth={1.75} aria-hidden="true" />
+                          </MenuItemIcon>
+                          Noter les absences
+                        </MenuItem>
+                      ) : null}
+                      {organise ? (
+                        <>
+                          <MenuSeparator />
+                          <MenuItem onSelect={() => setEdite(c)}>
+                            <MenuItemIcon>
+                              <PenLine strokeWidth={1.75} aria-hidden="true" />
+                            </MenuItemIcon>
+                            Modifier
+                          </MenuItem>
+                        </>
+                      ) : null}
+                    </MenuContent>
+                  </Menu>
+                </div>
+                {stagiaires.length && c.ouvert ? (
                   <details className="group/signes col-span-full @min-[640px]:hidden">
                     <summary className="anneau-dedans -mx-2 inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-md px-2 text-sm font-medium text-ink-2 hover:text-ink [&::-webkit-details-marker]:hidden">
                       <ChevronRight className="size-4 transition-transform duration-150 group-open/signes:rotate-90" strokeWidth={1.75} aria-hidden="true" />
@@ -150,7 +205,7 @@ export function EmargementFormateur({
                       {stagiaires.map((st) => (
                         <li key={st.id} className="flex items-center justify-between gap-3 border-t border-line px-3 py-2.5 first:border-t-0">
                           <span className="min-w-0 truncate text-sm">{st.nom}</span>
-                          <CelluleSignature heure={st.signatures[c.id]} />
+                          <Cellule stagiaire={st} creneau={c} />
                         </li>
                       ))}
                     </ul>
@@ -182,10 +237,12 @@ export function EmargementFormateur({
                   : edite.valeurs
               }
               signatures={edite === "nouveau" ? 0 : edite.signatures}
-              horairesFiges={edite !== "nouveau" && (edite.signatures > 0 || edite.signature !== null)}
+              horairesFiges={edite !== "nouveau" && (edite.signatures > 0 || edite.formateurs.length > 0)}
               enregistrer={enregistrerCreneauFormateur}
               supprimer={
-                edite !== "nouveau" && !edite.signatures && !edite.signature ? () => supprimerCreneauFormateur({ sessionId, creneauId: edite.id }) : undefined
+                edite !== "nouveau" && !edite.signatures && !edite.formateurs.length
+                  ? () => supprimerCreneauFormateur({ sessionId, creneauId: edite.id })
+                  : undefined
               }
               fermer={() => setEdite(null)}
             />
@@ -193,18 +250,27 @@ export function EmargementFormateur({
         </DialogContent>
       </Dialog>
 
-      <Dialog open={aSigner !== null} onOpenChange={(o) => (o ? null : setASigner(null))}>
+      <Dialog open={fenetre !== null} onOpenChange={(o) => (o ? null : fermer())}>
         <DialogContent>
-          {aSigner ? (
+          {fenetre?.type === "qr" ? (
+            <FenetreQr titre={titre} ouverture={fenetre.creneau.ouverture} charger={() => lienSeance({ sessionId, creneauId: fenetre.creneau.id })} />
+          ) : null}
+          {fenetre?.type === "absences" ? (
+            <FenetreAbsences
+              titre={titre}
+              stagiaires={sansSignature(fenetre.creneau)}
+              absences={fenetre.creneau.absences}
+              envoyer={(saisies) => noterAbsencesSeance({ sessionId, creneauId: fenetre.creneau.id, saisies })}
+              fermer={fermer}
+            />
+          ) : null}
+          {fenetre?.type === "signer" ? (
             <SignatureFormateur
-              titre={`${aSigner.jour}, ${aSigner.plage}`}
+              titre={titre}
               nomParDefaut={nom}
               nomFixe
-              envoyer={(_nom, trace) => signerCreneau({ sessionId, creneauId: aSigner.id, trace })}
-              fermer={() => {
-                setASigner(null);
-                router.refresh();
-              }}
+              envoyer={(_nom, trace) => signerCreneau({ sessionId, creneauId: fenetre.creneau.id, trace })}
+              fermer={fermer}
             />
           ) : null}
         </DialogContent>
@@ -213,19 +279,13 @@ export function EmargementFormateur({
   );
 }
 
-// Signé (heure de signature) ou non, dans la grille et dans la liste d'un créneau
-function CelluleSignature({ heure }: { heure: string | undefined }) {
-  return heure ? (
-    <span className="inline-flex items-center gap-1 text-success-text">
-      <Check className="size-3.5" strokeWidth={2} aria-hidden="true" />
-      <span className="donnee text-xs">{heure}</span>
-      <span className="sr-only">signé</span>
-    </span>
-  ) : (
-    <span className="texte-meta text-ink-3">
-      <span aria-hidden="true">·</span>
-      <span className="sr-only">pas signé</span>
-    </span>
+function Cellule({ stagiaire, creneau }: { stagiaire: StagiaireEmargementFormateur; creneau: CreneauFormateurLigne }) {
+  return (
+    <CellulePresence
+      heure={stagiaire.signatures[creneau.id]}
+      absence={creneau.absences[stagiaire.id]?.etat}
+      attendu={!creneau.nonAttendus.includes(stagiaire.id)}
+    />
   );
 }
 
@@ -259,7 +319,7 @@ function Grille({ creneaux, stagiaires }: { creneaux: CreneauFormateurLigne[]; s
                 </TableCell>
                 {creneaux.map((c) => (
                   <TableCell key={c.id} className="px-2 py-2.5 text-center">
-                    <CelluleSignature heure={s.signatures[c.id]} />
+                    <Cellule stagiaire={s} creneau={c} />
                   </TableCell>
                 ))}
               </TableRow>

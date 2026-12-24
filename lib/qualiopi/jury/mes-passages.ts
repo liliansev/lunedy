@@ -2,8 +2,15 @@ import "server-only";
 import { cache } from "react";
 import { prisma } from "@/lib/db";
 import { partiesParis } from "@/lib/heure-paris";
-import { calculerGrille, estValeurNote, type ValeurNote } from "@/lib/qualiopi/jury/calcul";
-import { instantaneDepuisGrille, libelleCertification, lireAutoEvaluation, lireInstantane, SELECTION_GRILLE_SOURCE } from "@/lib/qualiopi/jury/instantane";
+import { BAREME_DEFAUT, calculerGrille, estValeurNote, type ObjetEvalue, type ValeurNote } from "@/lib/qualiopi/jury/calcul";
+import {
+  baremeInstantane,
+  instantaneDepuisGrille,
+  libelleCertification,
+  lireAutoEvaluation,
+  lireInstantane,
+  SELECTION_GRILLE_SOURCE,
+} from "@/lib/qualiopi/jury/instantane";
 import type { InstantaneGrille, MODALITES_EPREUVE, STATUTS_PASSAGE } from "@/lib/validations/jury";
 
 // Lectures de l'espace jury (/jury) : les passages d'un juré et la grille d'un passage à noter. Toujours filtrées sur
@@ -33,7 +40,7 @@ export type PassageJureListe = {
   criteresNotes: number;
   criteresTotal: number;
   // Résultat figé (première signature), sinon null
-  resultat: { scoreTotal: number; scoreMax: number; decision: "VALIDE" | "NON_VALIDE"; aRetravailler: number } | null;
+  resultat: { scoreTotal: number; scoreMax: number; decision: "VALIDE" | "NON_VALIDE"; aRetravailler: number; objet: ObjetEvalue } | null;
   // Les autres jurés du passage
   coJures: string[];
 };
@@ -113,6 +120,8 @@ export async function mesPassages(userId: string, maintenant: Date): Promise<Mes
             scoreMax: p.scoreMax,
             decision: p.decision,
             aRetravailler: Math.max(0, (p.competencesTotal ?? 0) - (p.competencesValidees ?? 0)),
+            // Une grille gelée a toujours sa copie
+            objet: instantane ? baremeInstantane(instantane).objet : BAREME_DEFAUT.objet,
           }
         : null;
     return {
@@ -282,5 +291,5 @@ export async function passagePourNotation(passageId: string, userId: string, mai
 
 // Résultat en cours d'une grille d'après ses notes (pour l'en-tête et la liste) : même calcul que l'écran et le gel
 export function resultatEnCours(p: Pick<PassageNotation, "grille" | "notes">) {
-  return calculerGrille(p.grille.competences, Object.fromEntries(Object.entries(p.notes).map(([id, n]) => [id, n.valeur])));
+  return calculerGrille(p.grille.competences, Object.fromEntries(Object.entries(p.notes).map(([id, n]) => [id, n.valeur])), baremeInstantane(p.grille));
 }

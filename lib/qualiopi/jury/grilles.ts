@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { analyserTableau, type NouvelleGrilleValidee } from "@/lib/qualiopi/jury/import-tableau";
-import { libelleCertification } from "@/lib/qualiopi/jury/instantane";
+import type { Bareme } from "@/lib/qualiopi/jury/calcul";
+import { libelleCertification, lireBareme } from "@/lib/qualiopi/jury/instantane";
 import type { Resultat } from "@/lib/qualiopi/jury/types";
 import { FINE, INSECABLE } from "@/lib/typographie";
 import type { GrilleValidee, TYPES_CERTIFICATION } from "@/lib/validations/jury";
@@ -87,6 +88,7 @@ export type GrilleLue = {
   certificateurNom: string | null;
   certificateurSiret: string | null;
   mentionPied: string | null;
+  bareme: Bareme;
   archiveeLe: Date | null;
   competences: { id: string; code: string; intitule: string; seuil: number | null; criteres: { id: string; texte: string }[] }[];
   // Épreuves qui l'utilisent, et celles qui en ont déjà une copie figée (une note posée)
@@ -111,6 +113,7 @@ export async function lireGrille(id: string): Promise<GrilleLue | null> {
         certificateurNom: true,
         certificateurSiret: true,
         mentionPied: true,
+        bareme: true,
         archiveeLe: true,
         competences: {
           orderBy: { position: "asc" },
@@ -123,7 +126,7 @@ export async function lireGrille(id: string): Promise<GrilleLue | null> {
   ]);
   if (!g) return null;
   const { _count, ...grille } = g;
-  return { ...grille, epreuves: _count.epreuves, epreuvesFigees };
+  return { ...grille, bareme: lireBareme(grille.bareme), epreuves: _count.epreuves, epreuvesFigees };
 }
 
 // Titre seul (nom de l'onglet)
@@ -174,6 +177,7 @@ type Entete = Pick<
   | "certificateurNom"
   | "certificateurSiret"
   | "mentionPied"
+  | "bareme"
 >;
 
 const colonnesEntete = (g: Partial<Entete> & Pick<Entete, "titre" | "certificationType" | "certificationIntitule">) => ({
@@ -187,6 +191,8 @@ const colonnesEntete = (g: Partial<Entete> & Pick<Entete, "titre" | "certificati
   certificateurNom: g.certificateurNom ?? null,
   certificateurSiret: g.certificateurSiret ?? null,
   mentionPied: g.mentionPied ?? null,
+  // Absent : inchangé (barème par défaut pour une grille neuve)
+  bareme: g.bareme,
 });
 
 type CompetenceAEcrire = { code: string; intitule: string; seuil?: number | null; criteres: { texte: string }[] };
@@ -323,6 +329,7 @@ export async function dupliquerGrille(id: string): Promise<Resultat<{ id: string
       certificateurNom: true,
       certificateurSiret: true,
       mentionPied: true,
+      bareme: true,
       competences: {
         orderBy: { position: "asc" },
         select: { code: true, intitule: true, seuil: true, criteres: { orderBy: { position: "asc" }, select: { texte: true } } },
@@ -332,7 +339,10 @@ export async function dupliquerGrille(id: string): Promise<Resultat<{ id: string
   if (!g) return INTROUVABLE;
   const { competences, ...entete } = g;
   const titre = `${g.titre.slice(0, 190)} (copie)`;
-  const copie = await prisma.grilleEvaluation.create({ data: { ...entete, titre, competences: creationArbre(competences) }, select: { id: true } });
+  const copie = await prisma.grilleEvaluation.create({
+    data: { ...entete, bareme: g.bareme ?? Prisma.DbNull, titre, competences: creationArbre(competences) },
+    select: { id: true },
+  });
   return { ok: true, donnees: { id: copie.id, titre } };
 }
 

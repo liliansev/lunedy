@@ -2,10 +2,11 @@ import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { peutSigner, texteOuNull } from "@/components/jury/regles";
 import { prisma } from "@/lib/db";
-import { traceSuffisant } from "@/lib/qualiopi/emargement";
+import { traceSuffisant } from "@/lib/qualiopi/emargement-regles";
 import { ACTIVITE_JURY } from "@/lib/qualiopi/jury/activites";
-import { calculerGrille, estValeurNote, type ValeurNote } from "@/lib/qualiopi/jury/calcul";
+import { calculerGrille, dansEchelle, estValeurNote, type ValeurNote } from "@/lib/qualiopi/jury/calcul";
 import { empreinteContenu, empreinteSignatureJury } from "@/lib/qualiopi/jury/empreintes";
+import { baremeInstantane } from "@/lib/qualiopi/jury/instantane";
 import { assurerInstantane } from "@/lib/qualiopi/jury/instantane-ecriture";
 import type { Resultat } from "@/lib/qualiopi/jury/types";
 import { FINE } from "@/lib/typographie";
@@ -81,7 +82,7 @@ function noteLue(critereId: string, n: NoteSelectionnee | null, maintenant: Date
 
 const criteresDe = (instantane: InstantaneGrille) => new Set(instantane.competences.flatMap((c) => c.criteres.map((cr) => cr.id)));
 
-// Note (0, 1, 2 ou rien) et observation d'un critère. `valeur` ou `observation` absent : inchangé. `versionAttendue` :
+// Note (sur l'échelle de la grille, ou rien) et observation d'un critère. `valeur` ou `observation` absent : inchangé. `versionAttendue` :
 // la version que l'écran connaît (0 : pas encore de note). La première note d'un passage de l'épreuve pose l'instantané
 // de la grille (assurerInstantane) : le critère doit y exister.
 export async function noterCritere(a: {
@@ -107,6 +108,7 @@ export async function noterCritere(a: {
       if (passage.statut === "ABSENT") return ABSENT;
       const instantane = await assurerInstantane(tx, passage.epreuveId, maintenant);
       if (!criteresDe(instantane).has(a.critereId)) return CRITERE_INCONNU;
+      if (a.valeur != null && !dansEchelle(a.valeur, instantane.echelle)) return CRITERE_INCONNU;
 
       const courante = await tx.notePassage.findUnique({ where: cle, select: SELECTION_NOTE });
       if ((courante?.version ?? 0) !== a.versionAttendue) return { ok: false, code: "conflit", courant: noteLue(a.critereId, courante, maintenant) };
@@ -267,7 +269,7 @@ export async function signerCommeJure(a: {
       const notes = (await tx.notePassage.findMany({ where: { passageId: a.passageId }, select: { critereId: true, valeur: true, observation: true } }))
         .filter((n) => ids.has(n.critereId))
         .map((n) => ({ critereId: n.critereId, valeur: valeurLue(n.valeur), observation: n.observation }));
-      const r = calculerGrille(instantane.competences, Object.fromEntries(notes.map((n) => [n.critereId, n.valeur])));
+      const r = calculerGrille(instantane.competences, Object.fromEntries(notes.map((n) => [n.critereId, n.valeur])), baremeInstantane(instantane));
       const verdict = peutSigner(r, passage.statut);
       if (!verdict.ok) return { ok: false as const, erreur: `${verdict.raison}.` };
       if (!r.decision) return { ok: false as const, erreur: "La grille n’est pas complète." };
