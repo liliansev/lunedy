@@ -9,6 +9,7 @@ import { Progress, ProgressIndicator, ProgressTrack } from "@/components/ui/prog
 import { RETRAIT_CARTE_FICHE } from "@/components/admin/eleves/carte-fiche";
 import { buttonVariants } from "@/components/admin/controles";
 import { TitreEmoji } from "@/components/titre-emoji";
+import { pluriel } from "@/components/eleve/format";
 import { pourcentage } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
 
@@ -133,10 +134,10 @@ function LigneFormation({ f }: { f: FormationProgression }) {
       <AccordionHeader>
         <AccordionTrigger
           className={cn(GRILLE, RETRAIT_CARTE_FICHE, "w-full py-3.5 text-left transition-colors duration-150 ease-fil hover:bg-hover")}
-          aria-label={`${f.titre}${f.brouillon ? " (brouillon)" : ""}, ${pourcentage(v)} : ${f.terminees} leçons terminées sur ${f.total}`}
+          aria-label={`${f.titre}${f.brouillon ? " (brouillon)" : ""}, ${pourcentage(v)} : ${pluriel(f.terminees, "leçon terminée", "leçons terminées")} sur ${f.total}`}
         >
           {titre}
-          <Barre valeur={v} libelle={`${f.terminees} leçons terminées sur ${f.total}`} />
+          <Barre valeur={v} libelle={`${pluriel(f.terminees, "leçon terminée", "leçons terminées")} sur ${f.total}`} />
           <span className={cn(NOMBRE, "text-ink")}>{pourcentage(v)}</span>
           <ChevronDown
             data-chevron

@@ -45,7 +45,7 @@ import { Field, FieldDescription, FieldError, FieldExemple, FieldLabel, FieldLeg
 import { InputGroup, InputGroupAddon } from "@/components/ui/input-group";
 import { Menu, MenuContent, MenuItem, MenuItemIcon, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { TimeInput } from "@/components/ui/time-input";
-import { EMAIL, FINE, guillemets, INSECABLE, nomCite } from "@/lib/typographie";
+import { FINE, guillemets, INSECABLE, nomCite } from "@/lib/typographie";
 import { dateParis } from "@/lib/heure-paris";
 import { evenementSchema, type EvenementInput } from "@/lib/validations/evenements";
 import { useMarque } from "@/components/marque";
@@ -468,7 +468,7 @@ function FormulaireEvenement({
           {titre.trim() ? null : (
             <FieldExemple>
               {fonctionLab ? "Live du Lab" : "Live"}
-              {FINE}: un agent qui trie vos {EMAIL}s
+              {FINE}: vos questions sur le module 2
             </FieldExemple>
           )}
           {erreur("titre")}

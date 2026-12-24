@@ -126,6 +126,8 @@ export function ListeModules({
   }
   // Ajout d'un module : une bande en attente jusqu'à ce que la page rechargée montre le nouveau module.
   const [attendu, setAttendu] = useState<number | null>(null);
+  // Module tout juste ajouté : son titre prend le focus, sélectionné, prêt à être remplacé.
+  const [nouveau, setNouveau] = useState<string | null>(null);
   if (attendu !== null && modules.length > attendu) setAttendu(null);
   const ajoutEnCours = attendu !== null;
   const [deplace, setDeplace] = useState<ObjetDeplace | null>(null);
@@ -201,7 +203,8 @@ export function ListeModules({
   async function ajouter() {
     setAttendu(modules.length);
     const r = await suivre(() => ajouterModule({ formationId }));
-    if (!r?.ok) setAttendu(null);
+    if (r?.ok) setNouveau(r.donnees.id);
+    else setAttendu(null);
   }
 
   // ——— Déplacer vers…
@@ -375,6 +378,8 @@ export function ListeModules({
                     ouvert={ouverts.has(m.id)}
                     onOuvertChange={(ouvert) => basculer(m.id, ouvert)}
                     onDeplacer={(sens) => deplacerModuleOptimiste(m.id, sens)}
+                    nouveau={nouveau === m.id}
+                    onNomme={() => setNouveau(null)}
                   />
                 </SortableListItem>
               ) : null;

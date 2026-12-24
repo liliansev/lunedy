@@ -159,6 +159,7 @@ function Formulaire({
         <Field className="gap-1.5">
           <FieldLabel>Tag</FieldLabel>
           <SelecteurEtiquettes
+            seul
             etiquettes={etiquettes}
             valeur={choisi ? [choisi] : []}
             onChange={(ids) => {

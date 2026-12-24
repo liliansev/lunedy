@@ -13,6 +13,9 @@ export type OptionsIlYa = { precise?: boolean; majuscule?: boolean };
 
 const jourParis = (date: Date, precise: boolean) => (precise ? partiesParis(date).jour : date.toISOString().slice(0, 10));
 
+// Vrai pour une date qui ne dit qu'un jour (visite notée à minuit UTC) : à passer à ilYa avec « precise » faux.
+export const auJourPres = (date: Date) => date.getTime() % JOUR === 0;
+
 // Écart en jours de calendrier (heure de Paris) entre une date et maintenant : 0 aujourd'hui, 1 hier.
 export function joursCalendaires(date: Date, maintenant = new Date(), precise = true) {
   return Math.round((Date.parse(`${partiesParis(maintenant).jour}T00:00:00Z`) - Date.parse(`${jourParis(date, precise)}T00:00:00Z`)) / JOUR);

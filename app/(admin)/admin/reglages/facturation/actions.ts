@@ -1,6 +1,7 @@
 "use server";
 
 import * as facturation from "@/lib/facturation";
+import { FICHES, OUTILS_PROPOSES } from "@/lib/facturation/outils";
 import { utilisateurCourant } from "@/lib/session";
 import { cleComplete, ibanSchema, relierSchema } from "@/lib/validations/facturation";
 
@@ -14,6 +15,7 @@ export async function relierOutil(entree: unknown): Promise<Resultat<{ compteNom
   if (!(await admin())) return REFUS;
   const v = relierSchema.safeParse(entree);
   if (!v.success) return premiereErreur(v.error);
+  if (!OUTILS_PROPOSES.includes(v.data.outil)) return { ok: false, erreur: `${FICHES[v.data.outil].nom} n’est pas encore proposé.` };
   return facturation.relier(v.data.outil, cleComplete(v.data));
 }
 

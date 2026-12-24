@@ -217,9 +217,7 @@ export function FormulesOffre({
       const r = await realignerLiensAction({ offreId: offre.id });
       if (!r.ok) return erreur(formule.id, r.erreur);
       const n = r.donnees.eteints + r.donnees.rallumes;
-      toast.success(
-        n ? `${n} lien${n > 1 ? "s" : ""} de paiement réaligné${n > 1 ? "s" : ""} chez Stripe.` : "Les liens de paiement étaient déjà alignés chez Stripe.",
-      );
+      toast.success(n ? `${n} lien${n > 1 ? "s" : ""} de paiement réaligné${n > 1 ? "s" : ""}.` : "Les liens de paiement étaient déjà alignés.");
       router.refresh();
     });
   }
@@ -306,7 +304,9 @@ export function FormulesOffre({
         <div className="border-b border-line px-4 py-3">
           <Alert variant="attention">
             <TriangleAlert strokeWidth={1.75} aria-hidden="true" />
-            <AlertDescription>Vente indisponible{FINE}: aucune clé Stripe n’est configurée sur ce serveur (STRIPE_SECRET_KEY).</AlertDescription>
+            <AlertDescription>
+              Vente indisponible{FINE}: aucune clé de paiement n’est configurée sur ce serveur (CREEM_API_KEY ou STRIPE_SECRET_KEY).
+            </AlertDescription>
           </Alert>
         </div>
       )}
