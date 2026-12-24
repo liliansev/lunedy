@@ -141,7 +141,7 @@ function SqueletteTags() {
         </p>
         <div className="flex items-start justify-between gap-3">
           <Skeleton className="h-8 w-24" />
-          <Skeleton className="h-8 w-32 @max-[560px]:size-11" />
+          <Skeleton className="h-8 w-32 @max-[560px]:size-9" />
         </div>
         <Skeleton className="h-4 w-96 max-w-full" />
       </div>

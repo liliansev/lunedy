@@ -16,9 +16,9 @@ export function Tuile({ k }: { k: Indicateur }) {
   return (
     // Quatre rangées partagées par les tuiles d'une même rangée (subgrid) : libellés, valeurs, comparaisons et définitions
     // s'alignent d'une tuile à l'autre.
-    <div className="row-span-4 grid min-w-0 grid-rows-subgrid gap-y-1 fond-matiere p-4 @min-[600px]:p-6">
+    <div className="row-span-4 grid min-w-0 grid-rows-subgrid gap-y-0.5 fond-matiere p-3 @min-[600px]:p-6">
       <span className="min-w-0 text-sm text-ink-2">{k.libelle}</span>
-      <span className="chiffre-cle mt-2">{formaterNombre(k.valeur)}</span>
+      <span className="chiffre-cle mt-1 @min-[600px]:mt-2">{formaterNombre(k.valeur)}</span>
       {/* La semaine d'avant n'était pas mesurée : rien à comparer. */}
       <span className="texte-meta text-pretty text-ink-2">
         {ecart === null ? (
@@ -32,7 +32,7 @@ export function Tuile({ k }: { k: Indicateur }) {
           </>
         )}
       </span>
-      <p className="mt-2 text-xs text-pretty text-ink-2">{k.contexte}</p>
+      <p className="mt-1 text-xs @min-[600px]:mt-2 text-pretty text-ink-2">{k.contexte}</p>
     </div>
   );
 }

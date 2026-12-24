@@ -187,27 +187,28 @@
   --font-heading: var(--font-titre), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
-  /* Titres fluides ; tout le reste est fixe. Page élève 28 à 40 px (24 à 30 px dans l'admin : utilitaire
-     titres-denses posée par son layout) */
-  --text-page: clamp(1.5rem, 0.8vw + 1.2rem, 1.875rem);
+  /* Titres fluides ; tout le reste est fixe. Titre de page : 22 px au téléphone, 30 au plus (24 dans l'admin :
+     utilitaire titres-denses posée par son layout) */
+  --text-page: clamp(1.375rem, 1.2vw + 1.1rem, 1.875rem);
   --text-cover: clamp(1.625rem, 2.6vw, 2.25rem);
 
-  /* Marges fluides : page élève 18 à 40, contenu et cartes 16 à 28, carte d'accueil 22 à 32,
-     en-tête de formation 18 à 32, blocs du constructeur 14 à 22. Utilitaires p-page, px-bloc… */
-  --spacing-page: clamp(18px, 4vw, 40px);
-  --spacing-contenu: clamp(16px, 3vw, 28px);
-  --spacing-carte: clamp(22px, 3vw, 32px);
-  --spacing-entete: clamp(18px, 3vw, 32px);
-  --spacing-bloc: clamp(14px, 2.5vw, 22px);
-  /* Marge intérieure d'une ligne de liste (lives, commentaires) : 14 à 20 */
-  --spacing-ligne: clamp(14px, 2.5vw, 20px);
-  /* Scène posée en carte (affiche « Reprendre », en-tête de formation, et leurs squelettes) : côtés 22 à 32,
-     haut 26 à 40 (en-tête : 22 à 28), bas 22 à 30 ; encart posé dans la scène (« À suivre ») : marge de 12 à 18.
+  /* Marges fluides, serrées au téléphone pour montrer plus de contenu (premier nombre) : page 16 à 40, contenu et
+     cartes 14 à 28, carte d'accueil 16 à 32, en-tête de formation 16 à 32, blocs du constructeur 12 à 22. Utilitaires
+     p-page, px-bloc… */
+  --spacing-page: clamp(16px, 4vw, 40px);
+  --spacing-contenu: clamp(14px, 3vw, 28px);
+  --spacing-carte: clamp(16px, 3vw, 32px);
+  --spacing-entete: clamp(16px, 3vw, 32px);
+  --spacing-bloc: clamp(12px, 2.5vw, 22px);
+  /* Marge intérieure d'une ligne de liste (lives, commentaires) : 12 à 20 */
+  --spacing-ligne: clamp(12px, 2.5vw, 20px);
+  /* Scène posée en carte (affiche « Reprendre », en-tête de formation, et leurs squelettes) : côtés 16 à 32,
+     haut 18 à 40 (en-tête : 16 à 28), bas 16 à 30 ; encart posé dans la scène (« À suivre ») : marge de 12 à 18.
      Utilitaires px-scene-x, pt-scene-haut, pt-scene-entete, pb-scene-bas, m-scene-encart… */
-  --spacing-scene-x: clamp(22px, 3vw, 32px);
-  --spacing-scene-haut: clamp(26px, 4vw, 40px);
-  --spacing-scene-entete: clamp(22px, 3vw, 28px);
-  --spacing-scene-bas: clamp(22px, 3vw, 30px);
+  --spacing-scene-x: clamp(16px, 3vw, 32px);
+  --spacing-scene-haut: clamp(18px, 4vw, 40px);
+  --spacing-scene-entete: clamp(16px, 3vw, 28px);
+  --spacing-scene-bas: clamp(16px, 3vw, 30px);
   --spacing-scene-encart: clamp(12px, 2vw, 18px);
   /* Page de leçon (et son squelette) : côtés 16 à 28, bandeau sombre haut 14 à 22 et bas 18 à 26, en-tête clair
      20 à 28 ; tuile du jalon 56 à 80 et son icône 22 à 30, selon la largeur de la scène (cqi). */
@@ -695,7 +696,7 @@
 }
 
 /* ── Contrôles : hauteur, texte et ombre en variables ─────────────────────────────────────────────────────────────
-   40 px, 16 px et ombre posée partout ; l'administration les resserre plus bas. L'ombre est un alias : déclarée sur
+   40 px (36 au téléphone), 16 px et ombre posée partout ; l'administration les resserre plus bas. L'ombre est un alias : déclarée sur
    :root et .dark pour suivre le thème d'un sous-arbre sombre (voir « Alias »). */
 :root {
   --h-controle: 2.5rem;
@@ -711,6 +712,14 @@
 :root,
 .dark {
   --ombre-controle: var(--elev-pose);
+}
+
+/* Au téléphone, contrôles de 36 px (demande de Lilian : « trop gros, plus de contenu ») : la zone tactile de 44 px
+   reste (cible-tactile) et le texte des champs reste à 16 px (sinon iOS zoome). */
+@media (max-width: 639.98px) {
+  :root {
+    --h-controle: 2.25rem;
+  }
 }
 
 /* ── Administration ───────────────────────────────────────────────────────── Posé sur :root:has(.espace-admin)
@@ -933,10 +942,10 @@
     line-height: 1.3;
     letter-spacing: 0;
   }
-  /* Valeur d'indicateur : 30 px, chiffres tabulaires */
+  /* Valeur d'indicateur : 24 px au téléphone, 30 ensuite, chiffres tabulaires */
   .chiffre-cle {
     font-family: var(--font-titre), system-ui, sans-serif;
-    font-size: 1.875rem;
+    font-size: clamp(1.5rem, 1.6vw + 1.1rem, 1.875rem);
     font-weight: 700;
     line-height: 1;
     letter-spacing: -0.01em;
@@ -1075,7 +1084,7 @@
    .titre-page et .titre-section : titre de page à 24 px fixes et titre de section à 16 px ; avant, 24 à 30 px fluides
    et 22 px. Les fenêtres, portées hors du cadre, gardent leur titre de 22 px. */
 @utility titres-denses {
-  --text-page: 1.5rem;
+  --text-page: clamp(1.375rem, 0.5vw + 1.2rem, 1.5rem);
   --text-section: 1rem;
 }
 

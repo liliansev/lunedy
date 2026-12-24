@@ -45,7 +45,6 @@ export function ResultatsQuestionnaire({ resultats, type, filtres }: { resultats
             {satisfaction ? (
               <Chiffre
                 libelle="Note moyenne"
-                decimal
                 valeur={
                   resultats.noteMoyenne === null ? (
                     "–"

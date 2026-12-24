@@ -77,7 +77,13 @@ export function RechercheEleves({
     minuterie.current = setTimeout(() => {
       minuterie.current = undefined;
       const { filtre: filtreCourant, tag: tagCourant, etiquette: etiquetteCourante, tri: triCourant } = courant.current;
-      const adresse = adresseEleves({ q: valeur.trim(), filtre: filtreCourant, tag: tagCourant, etiquette: etiquetteCourante, concerne: courant.current.concerne });
+      const adresse = adresseEleves({
+        q: valeur.trim(),
+        filtre: filtreCourant,
+        tag: tagCourant,
+        etiquette: etiquetteCourante,
+        concerne: courant.current.concerne,
+      });
       demarrer(() => router.replace(avecTri(adresse, triCourant), { scroll: false }));
     }, delai);
   }
@@ -105,7 +111,7 @@ export function RechercheEleves({
         placeholder="Nom ou e-mail"
         autoComplete="off"
         spellCheck={false}
-        className="peer h-11 pr-10 placeholder-shown:pr-2 pl-[38px] @min-[560px]:pointer-fine:h-[38px] [&::-webkit-search-cancel-button]:appearance-none"
+        className="peer h-9 pr-10 placeholder-shown:pr-2 pl-[38px] @min-[560px]:pointer-fine:h-[38px] [&::-webkit-search-cancel-button]:appearance-none"
         onValueChange={(valeur) => chercher(valeur)}
         onKeyDown={(e) => {
           if (e.key === "Escape" && e.currentTarget.value) effacer();

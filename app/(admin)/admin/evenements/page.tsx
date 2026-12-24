@@ -262,7 +262,7 @@ function Squelette() {
       <div className="grid gap-5" aria-hidden="true">
         <div className="flex items-start justify-between gap-4">
           <Skeleton className="h-8 w-32" />
-          <Skeleton className="h-8 w-40 @max-[560px]:size-11" />
+          <Skeleton className="h-8 w-40 @max-[560px]:size-9" />
         </div>
         <Skeleton className="-mb-1.5 h-[38px] w-52 max-w-full rounded-controle" />
       </div>

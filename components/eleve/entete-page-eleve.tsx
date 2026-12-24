@@ -31,7 +31,7 @@ export function EntetePageEleve({
   return (
     <header className={cn("grid gap-4", className)}>
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="grid min-w-0 flex-[1_1_20rem] justify-items-start gap-2">
+        <div className="grid min-w-0 flex-[1_1_20rem] justify-items-start gap-2 max-sm:gap-0.5">
           <h1 id={titreId} className="titre-page max-w-full text-balance break-words">
             {titre}
           </h1>

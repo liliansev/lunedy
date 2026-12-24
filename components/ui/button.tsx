@@ -47,14 +47,15 @@ const buttonVariantsCva = cva(
           "border-on-canvas/18 text-on-canvas hover:bg-on-canvas/8 dark:hover:bg-on-canvas/13 active:bg-on-canvas/8 dark:active:bg-on-canvas/13 aria-expanded:bg-on-canvas/8 dark:aria-expanded:bg-on-canvas/13 eteint:border-canvas-line eteint:text-on-canvas-2",
       },
       size: {
-        default: "cible-tactile h-10 gap-2 px-4 text-[0.90625rem] has-data-[icon=inline-end]:pr-3.5 has-data-[icon=inline-start]:pl-3.5",
+        default:
+          "cible-tactile h-10 gap-2 px-4 text-[0.90625rem] max-sm:h-9 max-sm:px-3.5 max-sm:text-sm has-data-[icon=inline-end]:pr-3.5 has-data-[icon=inline-start]:pl-3.5",
         xs: "h-6 gap-1 px-2.5 text-xs has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-3",
         sm: "cible-tactile h-8 gap-1.5 px-3.5 text-[0.8125rem] has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
-        lg: "cible-tactile h-12 gap-2.5 px-[22px] text-[0.96875rem] has-data-[icon=inline-end]:pr-5 has-data-[icon=inline-start]:pl-5",
-        icon: "cible-tactile size-10",
+        lg: "cible-tactile h-12 gap-2.5 px-[22px] text-[0.96875rem] max-sm:h-10 max-sm:px-[18px] max-sm:text-[0.90625rem] has-data-[icon=inline-end]:pr-5 has-data-[icon=inline-start]:pl-5",
+        icon: "cible-tactile size-10 max-sm:size-9",
         "icon-xs": "size-6 [&_svg:not([class*='size-'])]:size-3",
         "icon-sm": "cible-tactile size-8",
-        "icon-lg": "cible-tactile size-12",
+        "icon-lg": "cible-tactile size-12 max-sm:size-11",
       },
     },
     defaultVariants: {

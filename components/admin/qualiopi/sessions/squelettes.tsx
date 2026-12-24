@@ -16,7 +16,7 @@ export function SqueletteListeSessions() {
             <Skeleton className="h-8 w-36" />
             <Skeleton className="h-4 w-64 max-w-full" />
           </div>
-          <Skeleton className="h-10 w-44 @max-[560px]:size-11" />
+          <Skeleton className="h-10 w-44 @max-[560px]:size-9" />
         </div>
         <Skeleton className="-mb-1.5 h-[38px] w-72 max-w-full rounded-controle" />
         <div className={cn(cardVariants({ variant: "cadre" }), "dark:border-line-strong")}>
@@ -47,7 +47,7 @@ export function SqueletteSession() {
             <Skeleton className="h-8 w-72 max-w-full" />
             <Skeleton className="h-4 w-80 max-w-full" />
           </div>
-          <Skeleton className="size-10 @max-[560px]:size-11" />
+          <Skeleton className="size-10 @max-[560px]:size-9" />
         </div>
         <div className="flex gap-4 border-b border-line pb-3">
           {[0, 1, 2, 3, 4].map((i) => (

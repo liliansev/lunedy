@@ -31,7 +31,7 @@ export function TuileDate({
       aria-hidden="true"
       className={cn(
         "grid self-start rounded-tuile border text-center",
-        compacte ? "w-11 gap-0.5 py-1.5" : "w-[60px] gap-1 pt-[7px] pb-1.5",
+        compacte ? "w-11 gap-0.5 py-1.5" : "w-[60px] gap-1 pt-[7px] pb-1.5 max-sm:w-11 max-sm:gap-0.5 max-sm:py-1.5",
         direct
           ? "border-live bg-live text-on-live"
           : passe
@@ -43,7 +43,9 @@ export function TuileDate({
       <span className={cn("text-xs leading-none font-medium", direct ? "font-semibold text-on-live" : passe ? "text-ink-3" : "text-on-canvas-2")}>
         {format(date, "MMM", { locale: fr }).replace(".", "")}
       </span>
-      <span className={cn("leading-none font-semibold tracking-[-0.02em] tabular-nums", compacte ? "text-lg" : "text-2xl")}>{format(date, "d")}</span>
+      <span className={cn("leading-none font-semibold tracking-[-0.02em] tabular-nums", compacte ? "text-lg" : "text-2xl max-sm:text-lg")}>
+        {format(date, "d")}
+      </span>
       {compacte ? null : (
         <span className={cn("text-xs leading-none font-medium", direct ? "font-semibold text-on-live" : passe ? "text-ink-3" : "text-on-canvas-2")}>
           {format(date, "EEE", { locale: fr }).replace(".", "")}
