@@ -1,0 +1,24 @@
+node_modules/
+.next/
+out/
+build/
+coverage/
+.vercel/
+.env
+.env*.local
+.env.*
+!.env.example
+*.log
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+
+# Client Prisma généré
+/generated/
+
+!.env.example
+
+scripts/.verif/
+
+# Fiches de clients : jamais dans le dépôt
+clients/

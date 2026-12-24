@@ -1,0 +1,228 @@
+"use server";
+
+import {
+  chercherComptesSchema,
+  convoquerSchema,
+  idSchema,
+  inscrireSchema,
+  relancerSchema,
+  signerFormateurSchema,
+} from "@/components/admin/qualiopi/sessions/schemas";
+import { Prisma } from "@/generated/prisma/client";
+import { prisma } from "@/lib/db";
+import * as sessions from "@/lib/qualiopi/sessions";
+import { convoquer } from "@/lib/qualiopi/convocation";
+import { relancer } from "@/lib/qualiopi/suivi";
+import { exigerAdmin } from "@/lib/session";
+import { creneauSchema, inscriptionSchema, sessionSchema } from "@/lib/validations/qualiopi";
+
+// Actions des sessions de formation (pack Qualiopi) : l'admin d'abord (exigerAdmin), l'entrée validée par Zod ensuite,
+// les lectures et écritures dans lib/qualiopi/sessions.ts et lib/qualiopi/suivi.ts. La page se relit par router.refresh().
+
+type Resultat<T = null> = { ok: true; donnees: T } | { ok: false; erreur: string };
+
+const premiereErreur = (e: { issues: { message: string }[] }) => ({ ok: false as const, erreur: e.issues[0]?.message ?? "Valeur invalide." });
+const echec = (quoi: string) => ({ ok: false as const, erreur: `${quoi} Réessayez dans un instant.` });
+const SESSION_ABSENTE = { ok: false as const, erreur: "Cette session n’existe plus. Rechargez la page." };
+
+async function formationExiste(id: string) {
+  return (await prisma.formation.count({ where: { id } })) > 0;
+}
+
+export async function enregistrerSession(entree: unknown): Promise<Resultat<{ id: string }>> {
+  await exigerAdmin();
+  const v = sessionSchema.safeParse(entree);
+  if (!v.success) return premiereErreur(v.error);
+  const { id, formateursIds, ...d } = v.data;
+  if (!(await formationExiste(d.formationId))) return { ok: false, erreur: "Cette formation n’existe plus. Rechargez la page." };
+  // Formateurs : seulement des comptes FORMATEUR ou ADMIN existants (un rôle retiré entre-temps est refusé)
+  const formateurs = formateursIds === undefined ? undefined : await sessions.formateursValides(formateursIds);
+  if (formateurs === null) return { ok: false, erreur: "Un des formateurs choisis n’a plus ce rôle. Rechargez la page." };
+  const donnees = {
+    ...d,
+    lieu: d.lieu ?? null,
+    dureeHeures: d.dureeHeures ?? null,
+    formateurNom: d.formateurNom ?? null,
+    horaires: d.horaires ?? null,
+    lienVisio: d.lienVisio ?? null,
+    notes: d.notes ?? null,
+    formateursIds: formateurs,
+  };
+  try {
+    if (id) return (await sessions.modifierSession(id, donnees)) ? { ok: true, donnees: { id } } : SESSION_ABSENTE;
+    return { ok: true, donnees: await sessions.creerSession(donnees) };
+  } catch (erreur) {
+    console.error("[sessions] session non enregistrée", erreur);
+    return echec("La session n’a pas été enregistrée.");
+  }
+}
+
+export async function contenuSession(entree: unknown): Promise<Resultat<Awaited<ReturnType<typeof sessions.contenuSession>>>> {
+  await exigerAdmin();
+  const v = idSchema.safeParse(entree);
+  if (!v.success) return premiereErreur(v.error);
+  return { ok: true, donnees: await sessions.contenuSession(v.data.id) };
+}
+
+export async function supprimerSession(entree: unknown): Promise<Resultat> {
+  await exigerAdmin();
+  const v = idSchema.safeParse(entree);
+  if (!v.success) return premiereErreur(v.error);
+  try {
+    return (await sessions.supprimerSession(v.data.id)) ? { ok: true, donnees: null } : { ok: false, erreur: "Cette session a déjà été supprimée." };
+  } catch (erreur) {
+    console.error(`[sessions] session ${v.data.id} non supprimée`, erreur);
+    return echec("La session n’a pas été supprimée.");
+  }
+}
+
+// ---------- Stagiaires ----------
+
+export async function chercherComptes(entree: unknown): Promise<Resultat<{ id: string; name: string; email: string }[]>> {
+  await exigerAdmin();
+  const v = chercherComptesSchema.safeParse(entree);
+  if (!v.success) return premiereErreur(v.error);
+  return { ok: true, donnees: await sessions.chercherComptes(v.data.sessionId, v.data.q) };
+}
+
+export async function inscrireStagiaires(entree: unknown): Promise<Resultat<{ ajoutes: number; deja: number }>> {
+  const admin = await exigerAdmin();
+  const v = inscrireSchema.safeParse(entree);
+  if (!v.success) return premiereErreur(v.error);
+  try {
+    const r = await sessions.inscrire(v.data.sessionId, [...new Set(v.data.userIds)], admin.email);
+    return r ? { ok: true, donnees: r } : SESSION_ABSENTE;
+  } catch (erreur) {
+    console.error(`[sessions] stagiaires non inscrits (session ${v.data.sessionId})`, erreur);
+    return echec("Les stagiaires n’ont pas été inscrits.");
+  }
+}
+
+export async function modifierInscription(entree: unknown): Promise<Resultat> {
+  const admin = await exigerAdmin();
+  const v = inscriptionSchema.safeParse(entree);
+  if (!v.success) return premiereErreur(v.error);
+  const { id, ...d } = v.data;
+  if (d.entreeLe && d.sortieLe && d.sortieLe < d.entreeLe) return { ok: false, erreur: "La date de sortie précède la date d’entrée." };
+  try {
+    const fait = await sessions.modifierInscription(
+      id,
+      {
+        statut: d.statut,
+        financement: d.financement,
+        numeroDossier: d.numeroDossier ?? null,
+        entreprise: d.entreprise ?? null,
+        entreeLe: d.entreeLe ?? null,
+        sortieLe: d.sortieLe ?? null,
+        motifSortie: d.motifSortie ?? null,
+        besoinsAdaptation: d.besoinsAdaptation ?? null,
+        heuresRealisees: d.heuresRealisees ?? null,
+        typeStagiaire: d.typeStagiaire ?? null,
+        tarifCentimes: d.tarifCentimes ?? null,
+        entrepriseSiret: d.entrepriseSiret ?? null,
+        entrepriseAdresse: d.entrepriseAdresse ?? null,
+        entrepriseContact: d.entrepriseContact ?? null,
+      },
+      admin.email,
+    );
+    return fait ? { ok: true, donnees: null } : { ok: false, erreur: "Ce stagiaire n’est plus inscrit. Rechargez la page." };
+  } catch (erreur) {
+    console.error(`[sessions] inscription ${id} non modifiée`, erreur);
+    return echec("L’inscription n’a pas été modifiée.");
+  }
+}
+
+export async function contenuInscription(entree: unknown): Promise<Resultat<Awaited<ReturnType<typeof sessions.contenuInscription>>>> {
+  await exigerAdmin();
+  const v = idSchema.safeParse(entree);
+  if (!v.success) return premiereErreur(v.error);
+  return { ok: true, donnees: await sessions.contenuInscription(v.data.id) };
+}
+
+export async function retirerInscription(entree: unknown): Promise<Resultat> {
+  const admin = await exigerAdmin();
+  const v = idSchema.safeParse(entree);
+  if (!v.success) return premiereErreur(v.error);
+  try {
+    return (await sessions.retirerInscription(v.data.id, admin.email)) ? { ok: true, donnees: null } : { ok: false, erreur: "Ce stagiaire a déjà été retiré." };
+  } catch (erreur) {
+    console.error(`[sessions] inscription ${v.data.id} non retirée`, erreur);
+    return echec("Le stagiaire n’a pas été retiré.");
+  }
+}
+
+// ---------- Émargement ----------
+
+async function liveExiste(id: string | null | undefined) {
+  return !id || (await prisma.evenement.count({ where: { id } })) > 0;
+}
+
+export async function enregistrerCreneau(entree: unknown): Promise<Resultat> {
+  await exigerAdmin();
+  const v = creneauSchema.safeParse(entree);
+  if (!v.success) return premiereErreur(v.error);
+  const { id, sessionId, ...d } = v.data;
+  if (d.fin.getTime() - d.debut.getTime() > 12 * 3_600_000) return { ok: false, erreur: "Un créneau dure 12 heures au plus." };
+  if (!(await liveExiste(d.evenementId))) return { ok: false, erreur: "Ce live n’existe plus. Choisissez-en un autre." };
+  const donnees = { debut: d.debut, fin: d.fin, intitule: d.intitule ?? null, evenementId: d.evenementId ?? null };
+  try {
+    if (id)
+      return (await sessions.modifierCreneau(id, sessionId, donnees))
+        ? { ok: true, donnees: null }
+        : { ok: false, erreur: "Ce créneau n’existe plus. Rechargez la page." };
+    return (await sessions.creerCreneau(sessionId, donnees)) ? { ok: true, donnees: null } : SESSION_ABSENTE;
+  } catch (erreur) {
+    console.error(`[sessions] créneau non enregistré (session ${sessionId})`, erreur);
+    return echec("Le créneau n’a pas été enregistré.");
+  }
+}
+
+export async function supprimerCreneau(entree: unknown): Promise<Resultat<{ signatures: number }>> {
+  await exigerAdmin();
+  const v = idSchema.safeParse(entree);
+  if (!v.success) return premiereErreur(v.error);
+  try {
+    const r = await sessions.supprimerCreneau(v.data.id);
+    return r ? { ok: true, donnees: r } : { ok: false, erreur: "Ce créneau a déjà été supprimé." };
+  } catch (erreur) {
+    if (erreur instanceof Prisma.PrismaClientKnownRequestError && erreur.code === "P2025") return { ok: false, erreur: "Ce créneau a déjà été supprimé." };
+    console.error(`[sessions] créneau ${v.data.id} non supprimé`, erreur);
+    return echec("Le créneau n’a pas été supprimé.");
+  }
+}
+
+// Signature du formateur sur un créneau (jamais celle d'un stagiaire : l'admin ne signe pas à sa place)
+export async function signerCreneauFormateur(entree: unknown): Promise<Resultat> {
+  const admin = await exigerAdmin();
+  const v = signerFormateurSchema.safeParse(entree);
+  if (!v.success) return premiereErreur(v.error);
+  try {
+    const r = await sessions.signerFormateur(v.data.creneauId, v.data.nom, v.data.trace, admin.id);
+    if (r === "signe") return { ok: true, donnees: null };
+    return { ok: false, erreur: r === "deja" ? "Le formateur a déjà signé ce créneau." : "Ce créneau n’existe plus. Rechargez la page." };
+  } catch (erreur) {
+    console.error(`[sessions] signature du formateur non enregistrée (créneau ${v.data.creneauId})`, erreur);
+    return echec("La signature n’a pas été enregistrée.");
+  }
+}
+
+// ---------- Suivi ----------
+
+export async function relancerStagiaire(entree: unknown): Promise<Resultat<{ email: string }>> {
+  const admin = await exigerAdmin();
+  const v = relancerSchema.safeParse(entree);
+  if (!v.success) return premiereErreur(v.error);
+  const r = await relancer(v.data.inscriptionId, admin.email);
+  return r.ok ? { ok: true, donnees: { email: r.email } } : r;
+}
+
+// ---------- Convocation ----------
+
+// E-mail de convocation au stagiaire (lien vers son espace, où la convocation se télécharge)
+export async function convoquerStagiaire(entree: unknown): Promise<Resultat<{ email: string; envoye: boolean }>> {
+  const admin = await exigerAdmin();
+  const v = convoquerSchema.safeParse(entree);
+  if (!v.success) return premiereErreur(v.error);
+  const r = await convoquer(v.data.inscriptionId, admin.email);
+  return r.ok ? { ok: true, donnees: { email: r.email, envoye: r.envoye } } : r;
+}

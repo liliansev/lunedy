@@ -1,0 +1,1242 @@
+@layer xyflow, ui-sdk;
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+/* La doc et les skills citent des classes en exemple : Tailwind ne doit pas les générer. */
+@source not "../docs";
+
+/* Direction « C · Hybride » (2026-10-29) : application claire et calme, scènes tramées pour les moments
+   d'apprentissage (papier, encre noire, jaune). Depuis le 2026-11-12, la scène suit le thème : blanc cassé en clair,
+   noir neutre en sombre. Couleur : les boutons d'action sont anthracite en clair, blanc cassé en sombre (--cta,
+   l'encre de chaque thème) ; l'accent de la marque (pêche, --marque et ses tons) marque ce qui est choisi, cliquable
+   ou important : menu et onglet choisis, liens, focus, cases et interrupteurs, progression et fil, compteurs, bouton
+   de lecture, logo. Il ne fait jamais le fond d'un bouton d'action. Ne rien inventer ici. */
+
+/* Thème sombre : la classe .dark posée sur <html> (next-themes) ou sur un sous-arbre (barre d'administration, toujours
+   noire) ; tout ce qui est dedans prend les jetons sombres. */
+@custom-variant dark (&:is(.dark *));
+/* Contrôle éteint (revue du 2026-12-04, C2) : `disabled`, ou `aria-disabled` hors attente (un bouton en attente garde son
+   aspect). Les boutons s'éteignent par leurs couleurs (encre 3 sur un fond calme, 4,5:1 au moins), plus par une opacité
+   qui faisait tomber le libellé à 2,9:1 en clair. */
+@custom-variant eteint (&:is(:disabled, [aria-disabled="true"]:not([aria-busy="true"])));
+
+/* Focus au clavier, réservé aux pointeurs fins : même condition que la règle de base plus bas.
+   Pour un style de focus en plus de l'anneau (halo, couleur d'icône) : focus-clavier:… */
+@custom-variant focus-clavier {
+  @media (hover: hover) and (pointer: fine) {
+    &:focus-visible {
+      @slot;
+    }
+  }
+}
+
+/* Retour au toucher (passe du 2026-12-16) : au doigt, le survol n'existe pas et le voile de toucher du navigateur est
+   coupé (-webkit-tap-highlight-color), si bien qu'une ligne ou un lien touché ne répondait pas avant le changement de
+   page. `hover:` garde son sens au pointeur (survol) et vaut l'appui (`:active`) sur un appareil sans survol : le même
+   dessin, le temps du toucher, sans survol qui colle après. Vaut aussi pour group-hover et peer-hover. */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  @media (hover: none) {
+    &:active {
+      @slot;
+    }
+  }
+}
+
+@theme inline {
+  /* Rôles shadcn */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Jetons du produit */
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-sunken: var(--sunken);
+  --color-hover: var(--hover);
+  --color-survol-contour: var(--survol-contour);
+  --color-dot: var(--dot);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-indicatif: var(--indicatif);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-control: var(--control);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-on-accent: var(--on-accent);
+  --color-focus-ring: var(--focus-ring);
+  --color-wire: var(--wire);
+  --color-wire-idle: var(--wire-idle);
+  --color-live: var(--live);
+  --color-live-soft: var(--live-soft);
+  --color-live-text: var(--live-text);
+  --color-success: var(--success);
+  --color-warn: var(--warn);
+  --color-error: var(--error);
+  /* Jetons de contraste (texte AA 4,5:1, contour utile 3:1) */
+  --color-warn-text: var(--warn-text);
+  --color-success-text: var(--success-text);
+  --color-on-live: var(--on-live);
+  --color-control-line: var(--control-line);
+  --color-toast-error: var(--toast-error);
+  --color-on-error: var(--on-error);
+  --color-error-soft: var(--error-soft);
+  /* Jaune de la marque : un fond ou un trait, jamais un texte sur fond clair (1,6:1) */
+  --color-cta: var(--cta);
+  --color-on-cta: var(--on-cta);
+  --color-cta-survol: var(--cta-survol);
+  --color-cta-filet: var(--cta-filet);
+  --color-marque: var(--marque);
+  --color-on-marque: var(--on-marque);
+  --color-marque-survol: var(--marque-survol);
+  --color-marque-trait: var(--marque-trait);
+  --color-marque-texte: var(--marque-texte);
+  --color-marque-voile: var(--marque-voile);
+  --color-lecture: var(--lecture);
+  --color-on-lecture: var(--on-lecture);
+  --color-jaune: var(--jaune);
+  --color-on-jaune: var(--on-jaune);
+  --color-jaune-survol: var(--jaune-survol);
+  --color-jaune-voile: var(--jaune-voile);
+  /* Sélection et état choisi (ligne, bascule, page courante, réponse cochée) : neutre, plus soutenu que le survol */
+  --color-choisi: var(--choisi);
+  --color-survol-barre: var(--survol-barre);
+  /* Accent ardoise : focus, sélection, « fait », progression */
+  --color-ardoise: var(--ardoise);
+  --color-ardoise-texte: var(--ardoise-texte);
+  --color-ardoise-voile: var(--ardoise-voile);
+  --color-on-ardoise: var(--on-ardoise);
+  --color-surligneur: var(--surligneur);
+  /* Barres latérales : élève (papier) et administration (noire dans les deux thèmes) */
+  --color-barre: var(--barre);
+  --color-barre-admin: var(--barre-admin);
+  --color-barre-admin-actif: var(--barre-admin-actif);
+  --color-voile-fenetre: var(--voile-fenetre);
+  /* Scène (canevas) : blanc cassé en clair, noir neutre en sombre ; son accent suit la règle du jaune (encre en clair) */
+  --color-canvas: var(--canvas);
+  --color-canvas-2: var(--canvas-2);
+  --color-canvas-haut: var(--canvas-haut);
+  --color-canvas-bas: var(--canvas-bas);
+  --color-canvas-dot: var(--canvas-dot);
+  --color-canvas-line: var(--canvas-line);
+  --color-canvas-buffer: var(--canvas-buffer);
+  --color-on-canvas: var(--on-canvas);
+  --color-on-canvas-2: var(--on-canvas-2);
+  --color-canvas-accent: var(--canvas-accent);
+  --color-canvas-accent-trait: var(--canvas-accent-trait);
+  --color-on-canvas-accent: var(--on-canvas-accent);
+  --color-canvas-mark: var(--canvas-mark);
+  --color-toast: var(--toast);
+  --color-on-toast: var(--on-toast);
+  --color-toast-line: var(--toast-line);
+  --color-tag-sarcelle: var(--tag-sarcelle);
+  --color-tag-orange: var(--tag-orange);
+  --color-tag-bleu: var(--tag-bleu);
+  --color-tag-rose: var(--tag-rose);
+  --color-tag-olive: var(--tag-olive);
+  --color-tag-violet: var(--tag-violet);
+
+  /* Deux voix : Inter pour tout le texte (titres 700, texte 400 à 600), JetBrains Mono pour ce qui se compte.
+     Variables posées par next/font (lib/polices.ts). font-heading reste un alias de font-sans. */
+  --font-sans: var(--font-texte), system-ui, sans-serif;
+  --font-heading: var(--font-texte), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  /* Titres fluides ; tout le reste est fixe. Page élève 28 à 40 px (24 à 30 px dans l'admin : utilitaire
+     titres-denses posée par son layout) */
+  --text-page: clamp(1.5rem, 0.8vw + 1.2rem, 1.875rem);
+  --text-cover: clamp(1.625rem, 2.6vw, 2.25rem);
+
+  /* Marges fluides : page élève 18 à 40, contenu et cartes 16 à 28, carte d'accueil 22 à 32,
+     en-tête de formation 18 à 32, blocs du constructeur 14 à 22. Utilitaires p-page, px-bloc… */
+  --spacing-page: clamp(18px, 4vw, 40px);
+  --spacing-contenu: clamp(16px, 3vw, 28px);
+  --spacing-carte: clamp(22px, 3vw, 32px);
+  --spacing-entete: clamp(18px, 3vw, 32px);
+  --spacing-bloc: clamp(14px, 2.5vw, 22px);
+  /* Marge intérieure d'une ligne de liste (lives, commentaires) : 14 à 20 */
+  --spacing-ligne: clamp(14px, 2.5vw, 20px);
+  /* Scène posée en carte (affiche « Reprendre », en-tête de formation, et leurs squelettes) : côtés 22 à 32,
+     haut 26 à 40 (en-tête : 22 à 28), bas 22 à 30 ; encart posé dans la scène (« À suivre ») : marge de 12 à 18.
+     Utilitaires px-scene-x, pt-scene-haut, pt-scene-entete, pb-scene-bas, m-scene-encart… */
+  --spacing-scene-x: clamp(22px, 3vw, 32px);
+  --spacing-scene-haut: clamp(26px, 4vw, 40px);
+  --spacing-scene-entete: clamp(22px, 3vw, 28px);
+  --spacing-scene-bas: clamp(22px, 3vw, 30px);
+  --spacing-scene-encart: clamp(12px, 2vw, 18px);
+  /* Page de leçon (et son squelette) : côtés 16 à 28, bandeau sombre haut 14 à 22 et bas 18 à 26, en-tête clair
+     20 à 28 ; tuile du jalon 56 à 80 et son icône 22 à 30, selon la largeur de la scène (cqi). */
+  --spacing-lecon-x: clamp(16px, 2vw, 28px);
+  --spacing-lecon-haut: clamp(14px, 1.6vw, 22px);
+  --spacing-lecon-bas: clamp(18px, 1.8vw, 26px);
+  --spacing-lecon-entete: clamp(20px, 2vw, 28px);
+  --spacing-jalon: clamp(56px, 7cqi, 80px);
+  --spacing-jalon-icone: clamp(22px, 2.6cqi, 30px);
+
+  /* Mesures (largeurs maximales, utilitaires max-w-…) :
+     - lecon : la colonne unique d'une leçon, la même pour le texte, le quiz, la check-list, le jalon, l'atelier, les
+       actions, les annexes et le contenu des onglets d'une vidéo (560 px, bords alignés : un paragraphe d'Inter 16 px y
+       tient 72 caractères en moyenne, mesuré ; 680 px en donnaient 87) ;
+     - texte : un paragraphe à lire ou une aide de plus d'une ligne, 56ch de la police de l'élément : environ 73 caractères
+       d'Inter en moyenne (le « 0 » qui définit le ch est 1,31 fois plus large qu'un caractère moyen d'un texte français,
+       mesuré ; 68ch donnait 85 à 90 caractères) ;
+     - pages d'administration : page-tableau (liste dont le tableau est le sujet : élèves, formations, offres),
+       page-fiche (une chose et ses parties : fiche élève, constructeur, éditeur, offre, lives, commentaires,
+       statistiques, automatisations), page-formulaire (une colonne de réglages ou de champs, liste étroite : groupes d’accès, tags). Une page
+       pose sa largeur avec mx-auto w-full : sa colonne se centre dans la zone de contenu sur grand écran. */
+  --container-lecon: var(--lecon-mesure);
+  --container-texte: 56ch;
+  --container-page-tableau: 90rem;
+  --container-page-fiche: 77.5rem;
+  --container-page-formulaire: 55rem;
+
+  /* Formes (planche C) : 6 chips, 7 nœuds, 9 segments, 10 éléments de liste, 12 champs, tuiles et rails,
+     14 menus, 18 panneaux (lecteur, tableaux, bandeaux), 22 cartes et fenêtres, 26 affiche « Reprendre ».
+     Boutons, tags et compteurs en pastilles (rounded-full). Les alias disent la forme ; un seul par élément
+     (cn() ne sait pas qu'ils se remplacent). */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 12px;
+  /* Cartes, panneaux et fenêtres : rayons en variables (--rayon-*, plus bas), plus serrés dans l'administration */
+  --radius-2xl: var(--rayon-2xl);
+  --radius-chip: 6px;
+  --radius-noeud: 6px;
+  --radius-segment: 8px;
+  --radius-controle: 8px;
+  --radius-tuile: 10px;
+  --radius-menu: 10px;
+  --radius-panneau: var(--rayon-panneau);
+  --radius-carte: var(--rayon-carte);
+  --radius-affiche: 12px;
+
+  /* Profondeur : ombre douce et filet ensemble, liseré de lumière en sombre */
+  --shadow-pose: var(--elev-pose);
+  --shadow-repos: var(--elev-repos);
+  --shadow-survol: var(--elev-survol);
+  --shadow-flottant: var(--elev-flottant);
+
+  /* Bouton de lecture nacré (2026-12-16) : liseré d'un pixel, ombre courte, ombre portée douce ; plus haute au survol */
+  --shadow-bouton-lecture: 0 0 0 1px rgb(0 0 0 / 6%), 0 1px 2px rgb(0 0 0 / 10%), 0 10px 28px -8px rgb(0 0 0 / 38%);
+  --shadow-bouton-lecture-survol: 0 0 0 1px rgb(0 0 0 / 6%), 0 2px 4px rgb(0 0 0 / 12%), 0 16px 36px -10px rgb(0 0 0 / 44%);
+
+  /* Mouvement : une seule courbe, ease-fil ; toute transition sans durée explicite prend 150 ms et cette courbe.
+     Coupé par prefers-reduced-motion (plus bas). */
+  --ease-fil: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Ce qui vient d'être publié s'éclaire en voile jaune puis s'éteint */
+  --animate-eclairer: eclairer 1.8s var(--ease-fil);
+  @keyframes eclairer {
+    from {
+      background-color: var(--jaune-voile);
+    }
+    to {
+      background-color: transparent;
+    }
+  }
+  /* Reflet des squelettes : balaie en 1,4 s (rétabli le 2026-12-16 : le jeton valait `none`, un chargement restait figé) */
+  --animate-reflet: reflet 1.4s var(--ease-fil) infinite;
+  @keyframes reflet {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+  /* Onde du point « En direct » : 1,6 s, de 1 à 2,8 fois, opacité 0,6 à 0 */
+  --animate-onde: onde 1.6s var(--ease-fil) infinite;
+  @keyframes onde {
+    from {
+      transform: scale(1);
+      opacity: 0.6;
+    }
+    to {
+      transform: scale(2.8);
+      opacity: 0;
+    }
+  }
+  /* Arcs de l'icône radio de « Rejoindre le live » : 1,8 s, opacité 1, 0,3, 1 */
+  --animate-arcs: none;
+  @keyframes arcs {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.3;
+    }
+  }
+  /* Entrée d'un toast : 0,22 s depuis 8 px plus bas (aussi pour une ligne ou un panneau qui apparaît) */
+  --animate-entree: entree 0.22s var(--ease-fil);
+  @keyframes entree {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  /* Anneau de chargement : un tour en 0,8 s */
+  --animate-anneau: anneau 0.8s linear infinite;
+  @keyframes anneau {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+/* ── Valeurs brutes, thème clair ─────────────────────────────────────────────────────────────────────────────── */
+:root {
+  color-scheme: light;
+
+  /* Surfaces : fond papier chaud, carte blanche, papier gris, creux, survol, voile de sélection pierre */
+  --bg: #fcfcfc;
+  --surface: #ffffff;
+  --surface-2: #f5f5f6;
+  --sunken: #ededef;
+  --hover: #f1f1f3;
+  /* Survol du bouton à contour : 1,22:1 contre la carte, au lieu de 1,13 pour `hover`, qui ne se voyait presque pas */
+  --survol-contour: #e8e8eb;
+  --accent-soft: #ebebed;
+  /* Trait de la trame claire (zones de dépôt) */
+  --dot: transparent;
+
+  /* Encres : noir chaud, 2, 3 (#6e6d66 de la planche foncé d'un cran : 4,6:1 sur le creux), inerte (jamais un
+     texte à lire : 2,9:1) */
+  --ink: #18181b;
+  --ink-2: #3f3f46;
+  --ink-3: #5d5d66;
+  --ink-4: #8b8b94;
+  /* Texte indicatif des champs : entre ink-3 et ink-4, 4,6:1 sur la carte blanche (ink-3 faisait 6,5:1, trop près
+     d'une valeur saisie). */
+  --indicatif: #74747d;
+  /* Filets, filet appuyé ; contour de contrôle à 3,4:1 au moins (cases, champs) ; contour de survol décoratif */
+  --line: #e7e7e9;
+  --line-strong: #d8d8dc;
+  --control-line: #84848c;
+  --control: #c4c4ca;
+
+  /* Bouton d'action : anthracite plein, texte blanc, un reflet de 1 px en haut. Les autres usages de --primary (focus,
+     cases, onglets, soulignés) suivent l'accent : voir « Accent de la marque » plus bas. */
+  --cta: #1c1c20;
+  --on-cta: #ffffff;
+  --cta-survol: #303036;
+  --cta-filet: transparent;
+  --cta-reflet: inset 0 1px 0 rgb(255 255 255 / 12%);
+  /* État choisi : un cran sous le survol */
+  --choisi: #e9e9eb;
+  /* Le fil au repos en filet appuyé (fait : accent, plus bas) */
+  --wire-idle: #d8d8dc;
+
+  /* Accent de la marque : pêche. Quatre tons d'une même teinte, chacun pour un rôle : - marque : aplat sous une encre
+     noire (compteurs, pastilles, bouton de lecture, logo), jamais un texte ; - marque-trait : traits et états
+     (progression, fil fait, onglet choisi, case cochée, focus, soulignés), 3:1 contre le papier, la carte et le rail ;
+     - marque-texte : liens et icônes actives, 4,5:1 sur tous les gris de l'app (choisi de l'admin compris) ; -
+     marque-voile : fond de l'élément choisi (menu), l'encre et marque-texte y gardent 4,5:1. */
+  --marque: #f07d4e;
+  --on-marque: #18181b;
+  --marque-survol: #f68b5e;
+  --marque-trait: #d86738;
+  --marque-texte: #b04308;
+  --marque-voile: #fdeee7;
+  --surligneur: transparent;
+
+  /* Barre latérale élève (papier) ; la barre d'administration est posée plus bas (:root, :root.dark) */
+  --barre: #f4f4f5;
+  /* Survol d'un lien de la barre : un gris léger, en dessous de la page courante, 1,07:1 contre la barre (le voile «
+     choisi », 1,1:1, se lisait comme un bouton) */
+  --survol-barre: #ececee;
+
+  /* Direct (corail, réservé au live), succès, attention, erreur */
+  --live: #e8492a;
+  --live-soft: #fdebe6;
+  --live-text: #a8301a;
+  --success: #2d7a4b;
+  --warn: #c98a12;
+  --error: #c0392b;
+  --on-error: #ffffff;
+  --error-soft: #fbeae8;
+  --warn-text: #86590a;
+  --success-text: #22633c;
+  --on-live: #2a0906;
+  --toast-error: #ff7b6b;
+
+  /* Scène : blanc cassé en thème clair, à peine dégradé (haut blanc, bas papier), grille noire à 4,5 %, texte noir. En
+     sombre : noir neutre, plus de brun. Accent de la scène (2026-11-13) : encre en clair, encre claire en sombre (le
+     soir du 2026-11-13). Il sert aux traits porteurs de sens : la progression (Progress ton="canevas"), les nœuds
+     faits et le fil parcouru, les coches, le nœud courant : en clair, du jaune sur le blanc cassé tombait à 1,6:1,
+     l'encre y fait 17:1. Le texte posé dessus (on-canvas-accent) suit : blanc en clair, noir en sombre.
+     canvas-accent-trait (coche ou compte écrit sur la scène) vaut lui aussi l'encre en clair. Les boutons et quelques
+     icônes restent jaunes, texte noir, dans les deux thèmes : bouton `jaune`, bouton de lecture, pastille du jalon
+     atteint, pastilles, compteurs, toast : bg-jaune. */
+  /* Bouton de lecture : disque blanc et triangle à l'encre, dans les deux thèmes ; il se lit sur la scène claire
+     (ombre), la scène sombre et la vignette. */
+  --lecture: #ffffff;
+  --on-lecture: #18181b;
+  --canvas: #f7f7f8;
+  --canvas-haut: #f7f7f8;
+  --canvas-bas: #f7f7f8;
+  --canvas-2: #efeff1;
+  --canvas-dot: transparent;
+  --canvas-line: #e4e4e7;
+  --canvas-buffer: #c4c4ca;
+  --on-canvas: #18181b;
+  --on-canvas-2: #3f3f46;
+  --canvas-mark: #18181b;
+  /* Lueur de la scène : aucune en clair, un reflet jaune à 9 % en sombre */
+  --lueur-scene: transparent;
+
+  /* Toast sombre dans les deux thèmes, icône jaune */
+  --toast: #ffffff;
+  --on-toast: #18181b;
+  --on-toast-2: #5d5d66;
+  --toast-line: #e7e7e9;
+
+  /* Voile derrière les fenêtres et le tiroir */
+  --voile-fenetre: rgb(9 9 11 / 40%);
+
+  /* Couleurs des groupes d'accès et des tags. Depuis le 2026-12-10, la pilule prend un voile de sa teinte (16 % sur la
+     carte, 1,2 à 1,26:1) et son texte la teinte foncée vers l'encre (55 %, 6,4 à 7,7:1 sur le voile) : utilitaires
+     fond-tag, texte-tag et filet-tag, plus bas. */
+  --tag-fond-part: 16%;
+  --tag-texte-part: 55%;
+  --tag-sarcelle: #009488;
+  --tag-orange: #c2610c;
+  --tag-bleu: #2f6bd0;
+  --tag-rose: #c0407c;
+  --tag-olive: #5b7d16;
+  --tag-violet: #7a52d1;
+
+  /* Reflet des squelettes : un passage de blanc sur le creux, à peine plus clair (#ededef vers #f8f8f9) */
+  --reflet: rgb(255 255 255 / 60%);
+
+  --elev-pose: 0 0 #0000;
+  --elev-repos: 0 0 #0000;
+  --elev-survol: 0 0 #0000;
+  --elev-flottant: 0 8px 24px rgb(0 0 0 / 8%), 0 1px 2px rgb(0 0 0 / 6%);
+
+  --radius: 0.75rem;
+
+  /* Colonne unique d'une leçon (max-w-lecon) : jeton nommé, lisible aussi par un style en ligne. 560 px en rem, pas en
+     ch : le même bord droit pour tous les blocs, quelle que soit leur taille de texte. */
+  --lecon-mesure: 35rem;
+
+  /* Ardoise : accent de l'app jusqu'au 2026-12-10, remplacé par l'accent de la marque. Ne marque plus que la bande de
+     l'aperçu « Voir en tant que », pour qu'elle ne se confonde pas avec l'espace de l'élève. */
+  --ardoise: #56679e;
+  --ardoise-texte: #4c5c93;
+  --ardoise-voile: #eceef6;
+  --on-ardoise: #ffffff;
+
+  /* Alias des anciennes polices, pour les appelants pas encore passés à --font-sans (graphiques) */
+}
+
+/* ── Valeurs brutes, thème sombre (direction B) ──────────────────────────────────────────────────────────────── */
+.dark {
+  color-scheme: dark;
+
+  /* Noir neutre (depuis le 2026-11-12) : plus de teinte brune, le jaune reste aux actions. Marches relevées le
+     2026-12-05 : fond, carte et creux ne bougent pas ; tout ce qui sépare ou marque un état gagne un cran. Contre la
+     carte : bande 1,11, survol 1,2, voile 1,3, choisi 1,38, filet 1,36, filet appuyé 1,7, contour décoratif 2,4,
+     contour de contrôle 4,4. Un écart sous 1,2 ne se voit pas sur un téléphone en plein jour. */
+  --bg: #101011;
+  --surface: #161618;
+  --surface-2: #202023;
+  --sunken: #0b0b0c;
+  --hover: #26262a;
+  /* Survol du bouton à contour : 1,28:1 contre la carte (`hover` : 1,2) */
+  --survol-contour: #2b2b30;
+  --accent-soft: #2c2c30;
+  --dot: transparent;
+
+  --ink: #f4f4f5;
+  --ink-2: #d0d0d4;
+  --ink-3: #a1a1a8;
+  /* Encre inerte à 4,2:1 sur la carte (icônes au repos, textes indicatifs des champs désactivés) */
+  --ink-4: #7a7a83;
+  /* Texte indicatif : 4,7:1 sur la carte sombre (ink-3 : 7:1) */
+  --indicatif: #818189;
+  --line: #2f2f34;
+  --line-strong: #3e3e44;
+  --control-line: #7c7c85;
+  --control: #55555c;
+
+  /* Bouton d'action : l'encre inversée de la nuit, blanc cassé et texte anthracite (15:1 contre la carte). Un anthracite
+     essayé ici le 2026-12-10 (#36363c) ne tenait qu'à 1,5:1 contre la carte : « Inviter un membre » ou « Continuer vers
+     le paiement » se lisaient comme des boutons à contour. */
+  --cta: #ececef;
+  --on-cta: #18181b;
+  --cta-survol: #ffffff;
+  --cta-filet: transparent;
+  --cta-reflet: inset 0 -1px 0 rgb(0 0 0 / 14%);
+  --choisi: #303036;
+  --wire-idle: #3e3e44;
+
+  /* Accent de la marque en sombre : le pêche tient seul 4,6:1 sur tous les gris ; voile brun chaud sous l'encre claire */
+  --marque: #f07d4e;
+  --on-marque: #18181b;
+  --marque-survol: #ff8d5e;
+  --marque-trait: #f07d4e;
+  --marque-texte: #f48a5e;
+  --marque-voile: #35221a;
+  /* Surligneur translucide : le texte clair qui le traverse reste lisible (6,5:1) */
+  --surligneur: transparent;
+
+  --barre: #0a0a0b;
+  /* 1,19:1 contre la barre : « choisi » (#303036, 1,5:1) passait devant la page courante (1,31:1) */
+  --survol-barre: #1e1e22;
+
+  --canvas: #0c0c0d;
+  --canvas-haut: #0c0c0d;
+  --canvas-bas: #0c0c0d;
+  --canvas-2: #1c1c1f;
+  --canvas-dot: transparent;
+  --canvas-line: #2f2f34;
+  --canvas-buffer: #5a5a62;
+  --on-canvas: #f4f4f5;
+  --on-canvas-2: #d0d0d4;
+  --canvas-mark: #f4f4f5;
+  --lueur-scene: transparent;
+
+  --live: #ff6b4a;
+  --live-soft: #36190f;
+  --live-text: #ffa58f;
+  --success: #5ccb8b;
+  --warn: #f0b54a;
+  --error: #ff7b6b;
+  --on-error: #2a0906;
+  --error-soft: #361614;
+  --warn-text: #f0b54a;
+  --success-text: #5ccb8b;
+
+  --toast: #1c1c1f;
+  --toast-line: #3a3a40;
+
+  --tag-sarcelle: #25a89d;
+  --tag-orange: #d0722c;
+  --tag-bleu: #5a8ae6;
+  --tag-rose: #dc659c;
+  --tag-olive: #7c9f2c;
+  --tag-violet: #9273ea;
+  /* Pilule en sombre : voile à 22 % sur la carte (1,33 à 1,39:1), texte éclairci vers l'encre (50 %, 7,1 à 7,4:1) */
+  --tag-fond-part: 22%;
+  --tag-texte-part: 50%;
+
+  /* En sombre, le squelette est au ton du survol : le reflet l'éclaircit d'un cran (5 % de blanc), sans éclat */
+  --reflet: rgb(255 255 255 / 5%);
+
+  --elev-pose: 0 0 #0000;
+  --elev-repos: 0 0 #0000;
+  --elev-survol: 0 0 #0000;
+  --elev-flottant: 0 8px 24px rgb(0 0 0 / 50%), 0 0 0 1px #38383e;
+
+  --on-toast: #f4f4f5;
+  --on-toast-2: #a1a1a8;
+  --ardoise: #7f8cc9;
+  --ardoise-texte: #a9b2e8;
+  --ardoise-voile: #1e2030;
+  --on-ardoise: #0e0e10;
+}
+
+/* ── Alias (recalculés sur chaque .dark, y compris un sous-arbre) ───────────────────────────────────────────────
+   Une variable qui en cite une autre se résout là où elle est déclarée : déclarées sur :root seulement, elles
+   garderaient les valeurs claires dans la barre d'administration. */
+:root,
+.dark {
+  /* Accent de la marque dans ses rôles (voir « Accent de la marque ») : --primary porte les états (focus, cases,
+     onglets, soulignés, jour choisi), le bouton d'action a son propre jeton (--cta). */
+  --primary: var(--marque-trait);
+  --on-accent: var(--on-marque);
+  --accent-hover: var(--cta-survol);
+  --accent-text: var(--marque-texte);
+  --wire: var(--marque-trait);
+  --anneau: var(--marque-trait);
+  --focus-ring: color-mix(in srgb, var(--marque-trait) 26%, transparent);
+  --selection: color-mix(in srgb, var(--marque) 30%, transparent);
+  --chart-1: var(--marque-trait);
+  /* Jaune : nom historique de l'aplat d'accent (compteurs, pastilles, bouton de lecture, logo) */
+  --jaune: var(--marque);
+  --on-jaune: var(--on-marque);
+  --jaune-survol: var(--marque-survol);
+  --jaune-voile: var(--marque-voile);
+  /* Scène : mêmes rôles ; la coche ou le compte écrit sur la scène prend le ton du texte */
+  --canvas-accent: var(--marque-trait);
+  --canvas-accent-trait: var(--marque-texte);
+  --on-canvas-accent: var(--on-marque);
+  --canvas-anneau: var(--marque-trait);
+
+  /* Correspondance shadcn */
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary-foreground: var(--on-accent);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--ink-3);
+  --accent: var(--hover);
+  --accent-foreground: var(--ink);
+  --destructive: var(--error);
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--primary);
+  --chart-2: var(--tag-orange);
+  --chart-3: var(--tag-bleu);
+  --chart-4: var(--tag-rose);
+  --chart-5: var(--tag-olive);
+  --sidebar: var(--barre);
+  --sidebar-foreground: var(--ink-2);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--on-accent);
+  --sidebar-accent: var(--accent-soft);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--primary);
+}
+
+/* Barre d'administration : gris clair en clair, noir en sombre. Posée au niveau du document : la barre suit le thème
+   de la page (plus de .dark forcé, 2026-11-28). */
+:root {
+  --barre-admin: #f4f4f5;
+  --barre-admin-actif: #e7e7e9;
+}
+:root.dark {
+  --barre-admin: #0a0a0b;
+  --barre-admin-actif: #2a2a2e;
+}
+/* En sombre, la barre (#0c0c0c) et le papier (#111111) ne diffèrent presque pas : la barre, sa barre haute et son
+   tiroir passent leurs filets au filet appuyé pour s'en détacher (constat admin-acces, 2026-11-02). */
+:root.dark .bg-barre-admin {
+  --line: var(--line-strong);
+}
+
+/* ── Contrôles : hauteur, texte et ombre en variables ─────────────────────────────────────────────────────────────
+   40 px, 16 px et ombre posée partout ; l'administration les resserre plus bas. L'ombre est un alias : déclarée sur
+   :root et .dark pour suivre le thème d'un sous-arbre sombre (voir « Alias »). */
+:root {
+  --h-controle: 2.5rem;
+  --texte-controle: 1rem;
+  /* Rayons des contenants : cartes 22, panneaux et tableaux 18, cartes et fenêtres nommées 22 ; l'administration les
+     resserre plus bas (10, 10 et 14 px). */
+  --rayon-2xl: 12px;
+  --rayon-panneau: 12px;
+  --rayon-carte: 12px;
+  /* Tableaux : marge verticale d'une cellule et hauteur de l'en-tête (l'administration les resserre au pointeur) */
+  --cellule-y: 11px;
+  --entete-tableau: 2.5rem;
+}
+:root,
+.dark {
+  --ombre-controle: var(--elev-pose);
+}
+
+/* ── Administration au goût Linear ────────────────────────────────────── Posé sur :root:has(.espace-admin) (classe du
+   cadre d'admin) : les fenêtres, menus et toasts, portés sur <body> hors du cadre, suivent aussi ; l'espace élève ne
+   change pas. - Densité : au pointeur fin, contrôles de 32 px et texte des champs à 14 px ; au doigt, 40 px et 16 px
+   (le zoom d'iOS) comme partout. Depuis le 2026-12-10, boutons et champs ont le même dessin que chez l'élève, ombre
+   posée comprise ; seule la hauteur change. - Surfaces : des marches qui se voient. En clair, survol à 93 de
+   luminosité (bande 95, papier 97, carte 100) et choisi à 90, encre 3 foncée d'un cran pour garder 4,5:1 sur le choisi
+   (4,76) ; en sombre, la bande passe au-dessus de la carte comme chez Linear ; depuis le 2026-12-05 (marches relevées,
+   voir .dark) : bande 1,12 contre la carte, survol 1,23, choisi 1,44 (encre 3 : 4,9 sur le choisi). */
+/* Cartes à plat dans l'admin (filet seul, comme `cadre`) : l'ombre de repos sert les cartes de l'espace élève. Posé sur
+   la racine seulement : la scène et la toile, sous-arbres .dark, gardent la leur. */
+:root:has(.espace-admin) {
+  --elev-repos: none;
+}
+/* Seconde passe : des contenants d'outil sous le panneau de 12 px, cartes et tableaux à 10 px (au lieu de 22 et 18),
+   fenêtres à 14 px (au lieu de 22). Au pointeur, tableaux plus denses : lignes de 40 px (cellule 8 px + texte) et
+   en-têtes de 36 px. */
+:root:has(.espace-admin) {
+  --rayon-2xl: 10px;
+  --rayon-panneau: 10px;
+  --rayon-carte: 12px;
+}
+@media (pointer: fine) {
+  :root:has(.espace-admin) {
+    --h-controle: 2rem;
+    --texte-controle: 0.875rem;
+    --cellule-y: 8px;
+    --entete-tableau: 2.25rem;
+  }
+}
+:root:not(.dark):has(.espace-admin) {
+  --hover: #efeff1;
+  --choisi: #e7e7ea;
+  --ink-3: #5b5b64;
+}
+:root.dark:has(.espace-admin) {
+  --surface-2: #212124;
+  --hover: #28282c;
+  --choisi: #333338;
+}
+
+/* Coque de l'admin dès 880 px : le contenu est un panneau en retrait de 8 px (filet compris) posé sur le fond de la
+   barre ; une page à hauteur d'écran (toile des automatisations, page introuvable) prend la hauteur du panneau. */
+/* Pilule d'un groupe d'accès ou d'un tag (components/tag.tsx, components/etiquette.tsx) : `--tag` est posée sur
+   l'élément par sa couleur. Les mélanges se font là où la classe sert, donc au thème du sous-arbre. */
+@utility fond-tag {
+  background-color: color-mix(in srgb, var(--tag) var(--tag-fond-part), var(--surface));
+}
+@utility texte-tag {
+  color: color-mix(in srgb, var(--tag) var(--tag-texte-part), var(--ink));
+}
+@utility filet-tag {
+  border-color: color-mix(in srgb, var(--tag) 45%, var(--surface));
+}
+
+@utility h-panneau {
+  height: calc(100dvh - 18px);
+}
+@utility min-h-panneau {
+  min-height: calc(100dvh - 18px);
+}
+/* Page à hauteur d'écran de l'espace élève (introuvable, erreur) : l'écran moins ce qui l'entoure. Sous 880 px, la
+   barre haute (52 px et son filet) et la barre d'onglets (--barre-onglets, posée par elle) ; partout, 64 px pour la
+   bande de l'aperçu (deux lignes au téléphone). Sans ces retraits, la page défilait de 48 px au téléphone, et de la
+   hauteur de la bande en aperçu (2026-12-16). La réserve de la bulle d'aide (--reserve-bulle) s'en retire aussi. La carte
+   se centre dans ce qui reste, un peu au-dessus du milieu. */
+@utility min-h-ecran-eleve {
+  min-height: calc(100dvh - 53px - var(--barre-onglets, 0px) - 64px - var(--reserve-bulle, 0px));
+  @media (min-width: 880px) {
+    min-height: calc(100dvh - 64px - var(--reserve-bulle, 0px));
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    /* Couleur de l'anneau posée d'avance : transition-colors anime outline-color, l'anneau ne passe pas par l'encre */
+    outline-color: var(--anneau);
+  }
+  html {
+    @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-gutter: stable;
+    /* Surfaces du navigateur aux couleurs du produit : cases natives, curseur, sélection, barres de défilement */
+    accent-color: var(--ardoise);
+    caret-color: var(--primary);
+    scrollbar-color: var(--line-strong) transparent;
+    /* Césure : jamais dans un mot de moins de dix lettres, quatre lettres au moins de chaque côté (« don-nées » sur
+       l'affiche d'une vidéo, 2026-12-16). Héritée : vaut partout où un titre porte hyphens: auto. */
+    hyphenate-limit-chars: 10 4 4;
+    -webkit-hyphenate-limit-before: 4;
+    -webkit-hyphenate-limit-after: 4;
+  }
+  /* Fenêtre ouverte avec des barres de défilement toujours affichées (Windows, Mac avec souris) : le voile ne couvre
+     pas la gouttière réservée par scrollbar-gutter, qui restait claire à sa droite. Elle prend la teinte du voile
+     (--voile-fenetre, 40 % sur le fond). Le corps garde son fond : rien d'autre ne change (2026-12-16). */
+  html:has(:is([data-slot="dialog-backdrop"], [data-slot="alert-dialog-backdrop"], [data-slot="drawer-backdrop"])) {
+    background-color: color-mix(in srgb, var(--background) 60%, rgb(9 9 11));
+  }
+  /* Sous 880 px, la barre haute collante (60 px) ne doit pas cacher l'élément qui reçoit le focus */
+  @media (width < 880px) {
+    html {
+      scroll-padding-top: 72px;
+    }
+  }
+  ::selection {
+    background-color: var(--selection);
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+  [hidden] {
+    display: none !important;
+  }
+
+  /* Anneau de focus : une seule règle pour tout le produit, réservée aux pointeurs fins et au clavier (iOS dessine sinon
+     un cadre au toucher et après chaque .focus()). Encre en clair, blanc cassé en sombre, dans la barre d'administration et
+     sur la scène ; décalé de 2 px vers l'extérieur, ou vers l'intérieur avec la classe anneau-dedans (onglets,
+     éléments de menu, lignes). Une primitive ne doit pas porter outline-none : elle masquerait cette règle. Les
+     champs gardent leur propre focus (contour encre et halo jaune de 3 px). Même condition que focus-clavier. */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :focus-visible {
+      outline: 2px solid var(--anneau);
+      outline-offset: var(--anneau-decalage, 2px);
+    }
+  }
+  /* Appareil tactile : pas d'anneau au toucher, mais l'anneau dès qu'un clavier sert (tablette avec clavier, WCAG 2.4.7).
+     `data-clavier` est posé sur <html> par components/modalite-clavier.tsx. */
+  @media not ((hover: hover) and (pointer: fine)) {
+    :focus-visible {
+      outline: none;
+    }
+    :root[data-clavier] :focus-visible {
+      outline: 2px solid var(--anneau);
+      outline-offset: var(--anneau-decalage, 2px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+    /* Un anneau de chargement reste le seul signe d'attente : il tourne lentement au lieu de s'arrêter */
+    .anneau-chargement,
+    .animate-spin {
+      animation-duration: 1.6s !important;
+      animation-iteration-count: infinite !important;
+    }
+  }
+}
+
+/* Toile des automatisations (React Flow, components/admin/workflow/toile.tsx, qui charge sa feuille). Ce bloc tient aussi la
+   couche « xyflow » nommée en tête du fichier, sous les utilitaires : sans aucune règle dedans, l'optimiseur la retire
+   de la déclaration, et la feuille de React Flow, chargée après celle-ci, passerait devant les utilitaires. */
+@layer xyflow {
+  .react-flow {
+    --xy-background-color: transparent;
+    --xy-attribution-background-color: transparent;
+  }
+}
+
+@layer components {
+  /* Scène : fond en dégradé radial (lumière en haut à droite), tramé d'une grille de 28 px à 4,5 % (encre en clair,
+     blanc en sombre) ; 30 px avec trame-large (lecteur). Préférez le composant <Scene> (components/scene.tsx), qui pose
+     aussi son anneau de focus (encre en clair, blanc cassé en sombre). */
+  .trame-canevas {
+    background-color: var(--canvas);
+    color: var(--on-canvas);
+  }
+  .trame-large {
+  }
+  /* Trame claire (zones de dépôt) : la même grille, en encre à 4,5 % sur le fond papier */
+  .trame-brume {
+    background-color: var(--bg);
+  }
+
+  /* Deux voix. Inter annonce et explique, JetBrains Mono compte. Classes plutôt que tailles text-* : dans cn(),
+     une taille nommée serait prise pour une couleur et effacée par text-ink-3. Une utilitaire posée après (text-sm,
+     text-ink-2) l'emporte toujours. */
+  /* Titre de page élève : 600, 28 à 40 px, approche -0,025em. La hiérarchie vient de la taille, pas de la graisse : le 700
+     reste aux titres posters de la scène. */
+  .titre-page {
+    font-family: var(--font-texte), system-ui, sans-serif;
+    font-size: var(--text-page);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+  /* Titre de section (h2) : 600, 22 px */
+  .titre-section {
+    font-family: var(--font-texte), system-ui, sans-serif;
+    font-size: var(--text-section, 1.125rem);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  /* Titre de carte, de ligne, de bandeau : 500, 16 px */
+  .titre-carte {
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+  /* Titre de module du constructeur : 600, 17 px. Une leçon parle en 14 ou 15 px, poids normal : les deux niveaux du
+     programme se distinguent avant d'être lus (2026-12-06). */
+  .titre-module {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  /* Valeur d'indicateur : un nombre, en Inter 500, 28 px, chiffres tabulaires */
+  .chiffre-cle {
+    font-family: var(--font-texte), system-ui, sans-serif;
+    font-size: 1.75rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Mot-titre d'une couverture sur la scène : 700, 26 à 46 px selon la largeur de la scène (unités de conteneur).
+     Un mot trop long se coupe (césure française, lang="fr" sur l'élément) plutôt que de déborder. */
+  .titre-couverture {
+    font-family: var(--font-texte), system-ui, sans-serif;
+    font-size: clamp(1.375rem, 9cqi, 2.25rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  /* Titre poster (lecteur, affiche « Reprendre ») : 700, 24 à 68 px selon la largeur de la scène */
+  .titre-poster {
+    font-family: var(--font-texte), system-ui, sans-serif;
+    font-size: clamp(1.375rem, 4.5cqi, 2.5rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  /* Ce qui se compte (Data) : Inter 500, 13 px, chiffres tabulaires (la mono reste au code et aux raccourcis) */
+  .donnee {
+    font-family: var(--font-texte), system-ui, sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Surtitre (Label) : Inter 12 px 500, en minuscules comme une phrase, sans approche. Les capitales espacées en mono
+     criaient sur chaque groupe de menu, chaque en-tête de colonne et chaque bloc ; un libellé discret se lit plus vite. */
+  .surtitre {
+    font-family: var(--font-texte), system-ui, sans-serif;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0;
+    color: var(--ink-3);
+  }
+  /* Aides, dates, métadonnées (Meta) : 13 px */
+  .texte-meta {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  /* Chips et tags (Caption) : 12 px 500 */
+  .legende {
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .chiffres {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Surligneur : bande jaune de 55 à 90 % de la ligne sous les mots. Le texte reste en encre : en clair il passe sur
+     le jaune plein (11:1), en sombre la bande est translucide (6,5:1). Règle d'usage : un seul par écran, sur un
+     moment positif (la fin du titre d'accueil, la leçon courante, « votre espace », un achat réussi, les mots trouvés
+     d'une recherche) ; jamais sur un mot négatif (supprimé, coupé, erreur, attente) ni sur chaque titre d'une suite de
+     pages. */
+  .surligneur {
+    background-image: none;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    padding-inline: 0.06em;
+  }
+
+  /* Lien dans un texte : encre dans les deux thèmes (2026-11-13 : en sombre, un lien jaune faisait du jaune une couleur
+     de lien), soulignement de 1,5 px en accent à 35 % (encre en clair, blanc cassé en sombre), décalé de 3 px, plein au survol */
+  .lien {
+    color: var(--ink);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 150ms var(--ease-fil);
+  }
+  @media (hover: hover) {
+    .lien:hover {
+      text-decoration-color: var(--primary);
+    }
+  }
+  /* Au doigt : le soulignement se remplit le temps de l'appui (même règle que la variante hover) */
+  @media (hover: none) {
+    .lien:active {
+      text-decoration-color: var(--primary);
+    }
+  }
+
+  /* Point « En direct » : corail, onde de 1,6 s (coupée quand l'utilisateur réduit les animations) */
+  .point-onde {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background-color: var(--live);
+  }
+  .point-onde::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: inherit;
+    animation: var(--animate-onde);
+  }
+  /* Icône Radio de Lucide qui « émet » : les arcs s'allument en 1,8 s, les extérieurs décalés de 0,35 s */
+  .icone-arcs path {
+    animation: var(--animate-arcs);
+  }
+  .icone-arcs path:nth-of-type(1),
+  .icone-arcs path:nth-of-type(4) {
+    animation-delay: 0.35s;
+  }
+
+  /* Anneau de chargement : 14 px, trait de 2 px, un quart ouvert, un tour en 0,8 s (composant <Spinner>) */
+  .anneau-chargement {
+    display: inline-block;
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 9999px;
+    animation: var(--animate-anneau);
+  }
+}
+
+/* Titres denses (administration) : à poser sur le conteneur des pages. Elle ne change que les variables lues par
+   .titre-page et .titre-section : titre de page à 24 px fixes et titre de section à 16 px ; avant, 24 à 30 px fluides
+   et 22 px. Les fenêtres, portées hors du cadre, gardent leur titre de 22 px. */
+@utility titres-denses {
+  --text-page: 1.5rem;
+  --text-section: 1rem;
+}
+
+/* Anneau de focus vers l'intérieur : onglets, éléments de menu, lignes cliquables, éléments rognés par leur parent */
+@utility anneau-dedans {
+  --anneau-decalage: -2px;
+}
+/* Anneau jaune : tout élément posé sur la scène hors <Scene> (la scène le pose déjà pour ses enfants) */
+@utility anneau-canevas {
+  --anneau: var(--canvas-anneau);
+}
+
+/* Cible de 44 px au doigt sans changer le dessin : zone de toucher élargie par ::before, centrée.
+   L'élément doit être positionné (relative, absolute…). Réservé aux pointeurs grossiers. */
+@utility cible-tactile {
+  @media (pointer: coarse) {
+    &::before {
+      content: "";
+      position: absolute;
+      inset: min(0px, calc(50% - 22px));
+    }
+  }
+}
+
+/* Rangée qui défile sur le côté sans barre visible (outils de l'éditeur au téléphone) : le bord où il reste du contenu
+   s'estompe sur 24 px, pour dire qu'il y a une suite. Animation pilotée par le défilement : quand rien ne dépasse, sa
+   chronologie est inactive et rien ne s'estompe ; un navigateur qui ne la connaît pas garde la rangée telle quelle. */
+@property --fondu-debut {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fondu-fin {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes fondu-defilement {
+  0% {
+    --fondu-debut: 0px;
+    --fondu-fin: 24px;
+  }
+  10%,
+  90% {
+    --fondu-debut: 24px;
+    --fondu-fin: 24px;
+  }
+  100% {
+    --fondu-debut: 24px;
+    --fondu-fin: 0px;
+  }
+}
+@utility fondu-defilement-x {
+  @supports (animation-timeline: scroll()) {
+    mask-image: linear-gradient(to right, transparent, #000 var(--fondu-debut), #000 calc(100% - var(--fondu-fin)), transparent);
+    animation: fondu-defilement linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+/* Reflet des squelettes : à poser sur un élément relative overflow-hidden (déjà fait par <Skeleton>) */
+@utility reflet {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background-image: linear-gradient(90deg, transparent, var(--reflet), transparent);
+    animation: var(--animate-reflet);
+  }
+}
+
+/* Durées nommées : champ et ligne 150 ms, contrôle 180, carte et flèche 200, progression 300 */
+@utility duree-champ {
+  --tw-duration: 150ms;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-fil);
+}
+@utility duree-controle {
+  --tw-duration: 180ms;
+  transition-duration: 180ms;
+  transition-timing-function: var(--ease-fil);
+}
+@utility duree-carte {
+  --tw-duration: 200ms;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-fil);
+}
+@utility duree-progression {
+  --tw-duration: 300ms;
+  transition-duration: 300ms;
+  transition-timing-function: var(--ease-fil);
+}
+
+/* Écran du lecteur : noir autour de l'image (bandes), quel que soit le fond de la scène */
+video[data-lecteur] {
+  background-color: #000;
+}
+
+/* ── Icône d'un champ
+   ─────────────────────────────────────────────────────────────────────────────────────────────────────────── Un champ
+   typé prend l'icône de son type sans rien demander à l'appelant : e-mail (type ou inputmode « email »), lien (« url
+   »), téléphone (« tel »). Un champ fixe de l'app la nomme par data-icone (personne, entreprise, adresse, recherche,
+   mail, lien, telephone). Le contenu qu'on crée (titre d'une formation, description) n'en a pas. data-icone="aucune"
+   la retire (champ qui dessine déjà la sienne). Un champ composé (InputGroup) garde son addon. Icônes Lucide de 16 px,
+   trait 1,75, en encre 3, à 12 px du bord (--icone-retrait pour un grand champ) ; le texte part 8 px après l'icône.
+   Hors couche : passe devant le px-4 d'un appelant. Les icônes sont des fonds (pas de pseudo-élément sur un input) :
+   une variable par thème. */
+:root {
+  --icone-mail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235d5d66' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7'%3E%3C/path%3E%3Crect x='2' y='4' width='20' height='16' rx='2'%3E%3C/rect%3E%3C/svg%3E");
+  --icone-lien: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235d5d66' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 17H7A5 5 0 0 1 7 7h2'%3E%3C/path%3E%3Cpath d='M15 7h2a5 5 0 1 1 0 10h-2'%3E%3C/path%3E%3Cline x1='8' x2='16' y1='12' y2='12'%3E%3C/line%3E%3C/svg%3E");
+  --icone-telephone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235d5d66' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384'%3E%3C/path%3E%3C/svg%3E");
+  --icone-recherche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235d5d66' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21 21-4.34-4.34'%3E%3C/path%3E%3Ccircle cx='11' cy='11' r='8'%3E%3C/circle%3E%3C/svg%3E");
+  --icone-personne: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235d5d66' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='5'%3E%3C/circle%3E%3Cpath d='M20 21a8 8 0 0 0-16 0'%3E%3C/path%3E%3C/svg%3E");
+  --icone-entreprise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235d5d66' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 12h4'%3E%3C/path%3E%3Cpath d='M10 8h4'%3E%3C/path%3E%3Cpath d='M14 21v-3a2 2 0 0 0-4 0v3'%3E%3C/path%3E%3Cpath d='M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2'%3E%3C/path%3E%3Cpath d='M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16'%3E%3C/path%3E%3C/svg%3E");
+  --icone-adresse: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235d5d66' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0'%3E%3C/path%3E%3Ccircle cx='12' cy='10' r='3'%3E%3C/circle%3E%3C/svg%3E");
+}
+.dark {
+  --icone-mail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1a8' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7'%3E%3C/path%3E%3Crect x='2' y='4' width='20' height='16' rx='2'%3E%3C/rect%3E%3C/svg%3E");
+  --icone-lien: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1a8' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 17H7A5 5 0 0 1 7 7h2'%3E%3C/path%3E%3Cpath d='M15 7h2a5 5 0 1 1 0 10h-2'%3E%3C/path%3E%3Cline x1='8' x2='16' y1='12' y2='12'%3E%3C/line%3E%3C/svg%3E");
+  --icone-telephone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1a8' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384'%3E%3C/path%3E%3C/svg%3E");
+  --icone-recherche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1a8' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21 21-4.34-4.34'%3E%3C/path%3E%3Ccircle cx='11' cy='11' r='8'%3E%3C/circle%3E%3C/svg%3E");
+  --icone-personne: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1a8' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='5'%3E%3C/circle%3E%3Cpath d='M20 21a8 8 0 0 0-16 0'%3E%3C/path%3E%3C/svg%3E");
+  --icone-entreprise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1a8' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 12h4'%3E%3C/path%3E%3Cpath d='M10 8h4'%3E%3C/path%3E%3Cpath d='M14 21v-3a2 2 0 0 0-4 0v3'%3E%3C/path%3E%3Cpath d='M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2'%3E%3C/path%3E%3Cpath d='M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16'%3E%3C/path%3E%3C/svg%3E");
+  --icone-adresse: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1a8' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0'%3E%3C/path%3E%3Ccircle cx='12' cy='10' r='3'%3E%3C/circle%3E%3C/svg%3E");
+}
+:where(input:is([type="email"], [type="url"], [type="tel"], [inputmode="email"], [inputmode="url"], [inputmode="tel"], [data-icone])):not(
+    [data-icone="aucune"]
+  ):not([data-slot="input-group"] *) {
+  padding-inline-start: calc(var(--icone-retrait, 0.75rem) + 1.5rem);
+  background-repeat: no-repeat;
+  background-position: var(--icone-retrait, 0.75rem) center;
+  background-size: 1rem 1rem;
+}
+:where(input:is([type="email"], [inputmode="email"], [data-icone="mail"])):not([data-icone="aucune"]):not([data-slot="input-group"] *) {
+  background-image: var(--icone-mail);
+}
+:where(input:is([type="url"], [inputmode="url"], [data-icone="lien"])):not([data-icone="aucune"]):not([data-slot="input-group"] *) {
+  background-image: var(--icone-lien);
+}
+:where(input:is([type="tel"], [inputmode="tel"], [data-icone="telephone"])):not([data-icone="aucune"]):not([data-slot="input-group"] *) {
+  background-image: var(--icone-telephone);
+}
+:where(input[data-icone="recherche"]):not([data-slot="input-group"] *) {
+  background-image: var(--icone-recherche);
+}
+:where(input[data-icone="personne"]):not([data-slot="input-group"] *) {
+  background-image: var(--icone-personne);
+}
+:where(input[data-icone="entreprise"]):not([data-slot="input-group"] *) {
+  background-image: var(--icone-entreprise);
+}
+:where(input[data-icone="adresse"]):not([data-slot="input-group"] *) {
+  background-image: var(--icone-adresse);
+}
+
+/* Chat d'aide des élèves (Chatwoot, lib/chat.ts). Sa bulle et son cadre sont ajoutés à <body> avec leur propre feuille,
+   hors couche : ces règles sont hors couche aussi, et marquées importantes pour passer devant la sienne. La bulle se pose
+   au-dessus de la barre d'onglets du téléphone (--barre-onglets, posée par elle) et, sur une vitrine, au-dessus de la
+   barre d'achat flottante (data-barre-flottante, components/eleve/boutique/barre-vitrine.tsx), cachée dès 1 000 px
+   de contenu (232 px de barre latérale en plus). */
+.woot-widget-bubble {
+  bottom: calc(var(--barre-onglets, 0px) + 20px) !important;
+}
+@media (max-width: 1231px) {
+  html:has([data-barre-flottante]) .woot-widget-bubble {
+    bottom: calc(var(--barre-onglets, 0px) + 84px) !important;
+  }
+}
+/* La fin d'une page se lit au-dessus de la bulle (2026-12-22) : --bulle-aide est la place qu'elle prend en bas de l'écran
+   (20 px d'écart, sa hauteur, 12 px d'air), posée seulement quand elle est affichée. Les pages de l'élève gardent
+   --reserve-bulle en plus de leur marge basse (app/(eleve)/layout.tsx) ; la leçon, --bulle-aide (components/lecon/
+   gabarit.ts, et la fin du programme dans sa colonne). Avant, les derniers liens restaient sous la bulle, sans moyen de
+   les faire remonter. */
+html:has(.woot--bubble-holder:not(.woot-hidden) .woot-widget-bubble) {
+  --bulle-aide: 96px;
+  --reserve-bulle: calc(var(--bulle-aide) - var(--spacing-page));
+}
+@media (min-width: 1024px) {
+  html:has(.woot--bubble-holder:not(.woot-hidden) .woot-widget-bubble) {
+    --bulle-aide: 86px;
+  }
+}
+/* Sous un voile (fenêtre, alerte, tiroir du menu ou du programme), la bulle s'efface : posée au premier plan par Chatwoot,
+   elle recouvrait les dernières lignes du tiroir. */
+html:has(:is([data-slot="dialog-backdrop"], [data-slot="alert-dialog-backdrop"], [data-slot="drawer-backdrop"])) .woot--bubble-holder {
+  visibility: hidden;
+}
+
+/* Filtrer sur place conserve les modules ouverts et le repère au clavier. */
+.programme-formation:has([role="switch"][aria-checked="true"]) {
+  [data-termine],
+  li:not(:has(~ li:not([data-termine]))) > [data-fil] {
+    display: none;
+  }
+}
