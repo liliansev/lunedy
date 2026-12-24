@@ -1,6 +1,7 @@
 import "server-only";
 import type { DroitFormateur } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/db";
+import type { FormateursAttendus } from "@/lib/qualiopi/emargement-regles";
 import type { UtilisateurReel } from "@/lib/session";
 
 // Formateurs d'une session (pack Qualiopi) : qui est attendu à quel créneau, et ce que chacun peut y faire.
@@ -26,6 +27,21 @@ export async function formateursAttendus(creneauId: string): Promise<FormateurAt
     select: { formateurs: SELECTION_AFFECTES, session: { select: { formateurs: SELECTION_AFFECTES } } },
   });
   return creneau ? versFormateurs(attendusParmi(creneau.formateurs, creneau.session.formateurs)) : [];
+}
+
+export const AUCUN_ATTENDU: FormateursAttendus = { formateurs: [], explicites: false };
+
+// Même règle, par lot. `explicites` : le créneau a ses propres formateurs, chacun doit signer ; sinon une signature de l'un
+// de ceux de la session suffit. L'émargement, la feuille PDF et le dossier d'audit passent tous par cette lecture.
+export async function attendusParCreneau(sessionIds: string[]): Promise<Map<string, FormateursAttendus>> {
+  if (!sessionIds.length) return new Map();
+  const creneaux = await prisma.creneauEmargement.findMany({
+    where: { sessionId: { in: sessionIds } },
+    select: { id: true, formateurs: SELECTION_AFFECTES, session: { select: { formateurs: SELECTION_AFFECTES } } },
+  });
+  return new Map(
+    creneaux.map((c) => [c.id, { formateurs: versFormateurs(attendusParmi(c.formateurs, c.session.formateurs)), explicites: c.formateurs.length > 0 }]),
+  );
 }
 
 export async function peutSignerCreneau(utilisateur: Compte, creneauId: string) {

@@ -32,13 +32,12 @@ export function RejoindreCreneau({ creneau, principale = false, className }: { c
         ))}
       </div>
     );
-  if (creneau.sansSalle && (creneau.etat === "a_venir" || creneau.etat === "a_signer"))
-    return <p className={cn("texte-meta text-ink-3", className)}>Votre salle n’est pas encore attribuée</p>;
-  if (creneau.etat !== "a_venir" || !creneau.salles.length) return null;
+  if (creneau.sansSalle) return <p className={cn("texte-meta text-ink-3", className)}>Votre salle n’est pas encore attribuée</p>;
+  if (!creneau.reunionOuvre || !creneau.salles.length) return null;
   return (
     <p className={cn("texte-meta text-ink-3", className)}>
       {creneau.salles.map((s) => typographie(s.libelle)).join(", ")}, {creneau.salles.length > 1 ? "ouvertes" : "ouverte"} dès{" "}
-      <span className="donnee text-ink-2">{heure(creneau.ouvre)}</span>
+      <span className="donnee text-ink-2">{heure(creneau.reunionOuvre)}</span>
     </p>
   );
 }

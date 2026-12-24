@@ -31,6 +31,19 @@ function attente(cle: string, maximum: number): number | null {
   return Math.max(1, Math.ceil((compteur.debut + FENETRE_MS - maintenant) / 1000));
 }
 
+// Essais manqués d'une page publique (lien d'émargement) : seuls les échecs comptent, une salle entière partage souvent la
+// même adresse IP. `bloque` se lit avant l'essai, `noter` après un échec.
+const ECHECS_PAR_MINUTE = 20;
+export const echecs = {
+  bloque(cle: string) {
+    const lu = compteurs.get(cle);
+    return !!lu && Date.now() - lu.debut < FENETRE_MS && lu.nombre >= ECHECS_PAR_MINUTE;
+  },
+  noter(cle: string) {
+    attente(cle, ECHECS_PAR_MINUTE);
+  },
+};
+
 // Réponse à rendre tout de suite (401 ou 429), ou null si l'appel peut continuer. En première ligne de chaque route.
 export function refusAppel(request: Request, api: keyof typeof APPELS, cleValide: boolean): NextResponse | null {
   const secondes = cleValide

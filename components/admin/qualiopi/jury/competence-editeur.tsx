@@ -8,7 +8,7 @@ import { Etat } from "@/components/etat";
 import { AccordionHeader, AccordionItem, AccordionPanel, AccordionTrigger } from "@/components/ui/accordion";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { SortableListHandle, SortableListItem } from "@/components/ui/sortable-list";
-import { NOTE_MAX, seuilParDefaut } from "@/lib/qualiopi/jury/calcul";
+import { seuilParDefaut } from "@/lib/qualiopi/jury/calcul";
 import { FINE, formaterNombre, INSECABLE } from "@/lib/typographie";
 
 // Une compétence telle que l'éditeur la tient : `cle` est son identifiant (celui de la base, ou celui que l'éditeur lui
@@ -34,6 +34,7 @@ export function CompetenceEditeur({
   competence: c,
   index,
   total,
+  noteMax,
   ouverte,
   erreurs,
   changer,
@@ -44,6 +45,8 @@ export function CompetenceEditeur({
   competence: CompetenceEdition;
   index: number;
   total: number;
+  // Points du niveau le plus haut de l'échelle
+  noteMax: number;
   ouverte: boolean;
   erreurs: ErreursCompetence | null;
   changer: (modif: (avant: CompetenceEdition) => CompetenceEdition) => void;
@@ -52,8 +55,8 @@ export function CompetenceEditeur({
   supprimer: () => void;
 }) {
   const nombre = criteresEcrits(c).length;
-  const max = NOTE_MAX * nombre;
-  const seuilDefaut = seuilParDefaut(nombre);
+  const max = noteMax * nombre;
+  const seuilDefaut = seuilParDefaut(nombre, noteMax);
   const seuil = seuilLu(c.seuil) ?? seuilDefaut;
   const rang = index + 1;
   const titre = [c.code.trim(), c.intitule.trim()].filter(Boolean).join(" · ") || `Compétence ${rang}`;
@@ -138,10 +141,10 @@ export function CompetenceEditeur({
               <FieldDescription>
                 {nombre ? (
                   <>
-                    Sur {max}. Vide{FINE}: {seuilDefaut}, la moitié des points plus un
+                    Sur {max}. Vide{FINE}: {seuilDefaut}, plus de la moitié des points
                   </>
                 ) : (
-                  <>Vide{FINE}: la moitié des points plus un</>
+                  <>Vide{FINE}: plus de la moitié des points</>
                 )}
               </FieldDescription>
               <FieldError match>{erreurs?.seuil}</FieldError>

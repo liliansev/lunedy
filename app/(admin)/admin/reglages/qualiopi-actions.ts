@@ -6,6 +6,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { etiquetteQualiopiPublic } from "@/app/(public)/donnees";
 import { TEXTE_STAGIAIRE_MAX } from "@/components/admin/qualiopi/organisme/limites";
+import { fenetreEmargementSchema } from "@/lib/qualiopi/emargement-regles";
 import { etiquetteReglages } from "@/lib/reglages";
 import { exigerAdmin } from "@/lib/session";
 import { formaterNombre } from "@/lib/typographie";
@@ -62,4 +63,11 @@ export async function publierIndicateurs(entree: z.input<typeof publicationSchem
   const v = publicationSchema.safeParse(entree);
   if (!v.success) return premiereErreur(v.error);
   return ecrire("Publication des indicateurs", { indicateursPublics: v.data.publics });
+}
+
+export async function enregistrerFenetreEmargement(entree: z.input<typeof fenetreEmargementSchema>): Promise<Resultat> {
+  await exigerAdmin();
+  const v = fenetreEmargementSchema.safeParse(entree);
+  if (!v.success) return premiereErreur(v.error);
+  return ecrire("Délai de signature", { emargement: v.data });
 }

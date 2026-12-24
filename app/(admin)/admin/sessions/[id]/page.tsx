@@ -9,7 +9,16 @@ import { type EpreuveVue, OngletJury, type PassageVue } from "@/components/admin
 import { type CreneauLigne, Emargement } from "@/components/admin/qualiopi/sessions/emargement";
 import { alerteSansSalle, versSallesLigne } from "@/components/admin/qualiopi/sessions/reunions-creneau";
 import { MenuSession } from "@/components/admin/qualiopi/sessions/fenetre-session";
-import { heure, heures as ecrireHeures, jourAvecAnnee, jourCourt, jourSemaine, periode, plageHoraire } from "@/components/admin/qualiopi/sessions/format";
+import {
+  heure,
+  heures as ecrireHeures,
+  jourAvecAnnee,
+  jourCourt,
+  jourSemaine,
+  periode,
+  phraseOuverture,
+  plageHoraire,
+} from "@/components/admin/qualiopi/sessions/format";
 import { OngletsSession } from "@/components/admin/qualiopi/sessions/onglets";
 import { SectionDocuments, SectionEvaluations, SectionSatisfaction, SectionSuivi } from "@/components/admin/qualiopi/sessions/sections";
 import { SqueletteSession } from "@/components/admin/qualiopi/sessions/squelettes";
@@ -18,6 +27,7 @@ import { ilYa } from "@/lib/date-relative";
 import { prisma } from "@/lib/db";
 import { adresseSansEnvoi } from "@/lib/email";
 import { partiesParis } from "@/lib/heure-paris";
+import { lireFenetreEmargement } from "@/lib/qualiopi/organisme";
 import { type EpreuveSession, epreuvesDeSession, grillesProposees, juresChoix, type PassageAdmin } from "@/lib/qualiopi/jury/epreuves";
 import { detailSession, formateursChoix, formationsChoix, livesChoix, satisfactionDe } from "@/lib/qualiopi/sessions";
 import { stagiairesSansActivite } from "@/lib/qualiopi/suivi";
@@ -129,7 +139,7 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
   await exigerAdmin();
   await connection();
   const [{ id }, recherche] = await Promise.all([params, searchParams]);
-  const [s, formations, lives, aRelancer, comptes, epreuves, grilles, jures] = await Promise.all([
+  const [s, formations, lives, aRelancer, comptes, epreuves, grilles, jures, fenetre] = await Promise.all([
     detailSession(id),
     formationsChoix(),
     livesChoix(),
@@ -138,6 +148,7 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
     epreuvesDeSession(id),
     grillesProposees(id),
     juresChoix(),
+    lireFenetreEmargement(),
   ]);
   if (!s) notFound();
   // Choix des formateurs : les comptes FORMATEUR et ADMIN, plus ceux déjà confiés (même s'ils ont perdu ce rôle, pour les retirer)
@@ -191,8 +202,12 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
       plage: plageHoraire(c.debut, c.fin),
       intitule: c.intitule,
       live: c.evenement?.titre ?? null,
-      formateurNom: c.formateurNom,
-      formateurSigneLe: c.formateurSigneLe ? `${jourAvecAnnee(c.formateurSigneLe)} à ${heure(c.formateurSigneLe)}` : null,
+      formateurs: c.signaturesFormateur.map((f) => ({ id: f.id, nom: f.nom, le: `${jourAvecAnnee(f.le)} à ${heure(f.le)}` })),
+      formateursRestants: c.formateursRestants,
+      formateursComplet: c.formateursComplet,
+      ouverture: phraseOuverture(c, fenetre),
+      nonAttendus: c.nonAttendus,
+      absences: c.absences,
       commence: c.debut <= maintenant,
       signatures: c.signatures,
       animateurs: c.formateurs.map((f) => f.nom),
@@ -204,7 +219,7 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
         ...(c.fin > maintenant
           ? alerteSansSalle(
               c.salles,
-              s.stagiaires.filter((st) => st.statut !== "ABANDON").map((st) => ({ id: st.id, nom: st.user.name })),
+              s.stagiaires.filter((st) => st.statut !== "ABANDON" && !c.nonAttendus.includes(st.id)).map((st) => ({ id: st.id, nom: st.user.name })),
             )
           : []),
       ],
@@ -244,7 +259,7 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
   const initial = ONGLETS.find((o) => o === demande) ?? "stagiaires";
   const satisfaction = satisfactionDe(s.stagiaires);
   // Compteur d'Émargement : ce qui attend (créneau commencé que le formateur n'a pas signé), comme Suivi
-  const aSigner = s.creneaux.filter((c) => !c.formateurSigneLe && c.debut <= maintenant).length;
+  const aSigner = s.creneaux.filter((c) => !c.formateursComplet && c.debut <= maintenant).length;
   // Jury : les inscrits (sans les abandons) que chaque épreuve n'a pas encore, et les passages qui attendent un horaire
   const inscritsActifs = s.stagiaires.filter((st) => st.statut !== "ABANDON").map((st) => st.id);
   const vuesEpreuves = epreuves.map((e) => vueEpreuve(e, inscritsActifs, maintenant));

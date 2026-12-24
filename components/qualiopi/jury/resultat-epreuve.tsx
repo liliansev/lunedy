@@ -5,9 +5,8 @@ import { Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTri
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { PassageCandidat, ResultatCandidat } from "@/lib/qualiopi/jury/candidat";
-import { libelleNote } from "@/lib/qualiopi/jury/calcul";
+import { libelleDecisionCourt, libelleNote } from "@/lib/qualiopi/jury/calcul";
 import { FINE, typographie } from "@/lib/typographie";
-import { LIBELLES_DECISION_JURY } from "@/lib/validations/jury";
 
 // Résultat du candidat, une fois la grille gelée (lib/qualiopi/jury/candidat.ts ne le lit qu'alors) : décision du jury,
 // score global et compétences validées, puis chaque compétence (score, état) qui se déplie sur ses critères (note et
@@ -26,7 +25,7 @@ export function ResultatEpreuve({ passage, resultat }: { passage: PassageCandida
 
       <div className="grid gap-4">
         <Etat ton={resultat.decision === "VALIDE" ? "succes" : "attention"} className="text-[0.9375rem] font-semibold">
-          {LIBELLES_DECISION_JURY[resultat.decision]}
+          {libelleDecisionCourt(resultat.decision, passage.grille.bareme.objet)}
         </Etat>
         <dl className="grid grid-cols-2 gap-4">
           <div className="grid gap-1">
@@ -72,7 +71,9 @@ export function ResultatEpreuve({ passage, resultat }: { passage: PassageCandida
                       <li key={cr.id} className="grid gap-1 border-l-2 border-line pl-3">
                         <p className="text-[0.9375rem] leading-snug text-pretty text-ink-2">{typographie(cr.texte)}</p>
                         <p className="texte-meta text-pretty text-ink-3">
-                          <span className="font-semibold text-ink">{n?.valeur === undefined || n.valeur === null ? "Non noté" : libelleNote(n.valeur)}</span>
+                          <span className="font-semibold text-ink">
+                            {n?.valeur === undefined || n.valeur === null ? "Non noté" : libelleNote(n.valeur, passage.grille.bareme.echelle)}
+                          </span>
                           {n?.observation ? ` · ${typographie(n.observation)}` : null}
                         </p>
                       </li>

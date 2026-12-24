@@ -1,8 +1,8 @@
 import "server-only";
 import type { DecisionJury, ModaliteEpreuve, StatutPassage } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/db";
-import { calculerGrille, type ResultatGrille, type ValeurNote } from "@/lib/qualiopi/jury/calcul";
-import { instantaneDepuisGrille, lireInstantane, SELECTION_GRILLE_SOURCE } from "@/lib/qualiopi/jury/instantane";
+import { type Bareme, calculerGrille, estValeurNote, type ResultatGrille, type ValeurNote } from "@/lib/qualiopi/jury/calcul";
+import { baremeInstantane, instantaneDepuisGrille, lireInstantane, SELECTION_GRILLE_SOURCE } from "@/lib/qualiopi/jury/instantane";
 import { lireReglagesQualiopi } from "@/lib/qualiopi/organisme";
 import type { InstantaneGrille } from "@/lib/validations/jury";
 import type { Organisme } from "@/lib/validations/qualiopi";
@@ -30,6 +30,7 @@ export type ContexteGrilleJury = {
   epreuve: { id: string; titre: string; modalite: ModaliteEpreuve; lieu: string | null };
   session: { nom: string; formation: string };
   grille: InstantaneGrille;
+  bareme: Bareme;
   notes: Record<string, { valeur: ValeurNote | null; observation: string | null }>;
   // Calcul en direct sur les notes (au gel, les mêmes valeurs que le résultat scellé)
   calcul: ResultatGrille;
@@ -76,12 +77,18 @@ export async function contexteGrilleJury(passageId: string): Promise<LectureGril
 
   const notes: ContexteGrilleJury["notes"] = {};
   for (const n of p.notes) {
-    const valeur = n.valeur === 0 || n.valeur === 1 || n.valeur === 2 ? n.valeur : null;
+    const valeur = estValeurNote(n.valeur) ? n.valeur : null;
     notes[n.critereId] = { valeur, observation: n.observation?.trim() ? n.observation.trim() : null };
   }
   const scelle =
     p.figeLe && p.scoreTotal !== null && p.scoreMax !== null && p.competencesValidees !== null && p.competencesTotal !== null && p.decision
-      ? { scoreTotal: p.scoreTotal, scoreMax: p.scoreMax, competencesValidees: p.competencesValidees, competencesTotal: p.competencesTotal, decision: p.decision }
+      ? {
+          scoreTotal: p.scoreTotal,
+          scoreMax: p.scoreMax,
+          competencesValidees: p.competencesValidees,
+          competencesTotal: p.competencesTotal,
+          decision: p.decision,
+        }
       : null;
 
   return {
@@ -102,7 +109,8 @@ export async function contexteGrilleJury(passageId: string): Promise<LectureGril
       session: { nom: p.inscription.session.nom, formation: p.inscription.session.formation.titre },
       grille,
       notes,
-      calcul: calculerGrille(grille.competences, Object.fromEntries(Object.entries(notes).map(([id, n]) => [id, n.valeur]))),
+      calcul: calculerGrille(grille.competences, Object.fromEntries(Object.entries(notes).map(([id, n]) => [id, n.valeur])), baremeInstantane(grille)),
+      bareme: baremeInstantane(grille),
       jures: p.jures.map((j) => ({ nom: j.nomSigne ?? j.user.name, trace: j.trace, signeLe: j.signeLe, empreinte: j.empreinte })),
       candidat: { nom: p.inscription.user.name, trace: p.candidatTrace, signeLe: p.candidatSigneLe, empreinte: p.candidatEmpreinte },
     },
