@@ -4,7 +4,7 @@ import { House, LogIn, RefreshCw, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { LienContact } from "@/components/contact";
+import { LienContact, SiContact } from "@/components/contact";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -58,8 +58,11 @@ export function AttenteAcces({ sansSession = false }: { sansSession?: boolean })
             <>
               Votre accès s’ouvrira dès qu’elle arrive, et l’{EMAIL} «{FINE}Accès ouvert{FINE}» vous préviendra.
             </>
-          )}{" "}
-          Rien après 10{INSECABLE}minutes{FINE}? Écrivez à <LienContact />.
+          )}
+          <SiContact>
+            {" "}
+            Rien après 10{INSECABLE}minutes{FINE}? Écrivez à <LienContact />.
+          </SiContact>
         </AlertDescription>
       </Alert>
       <div className="grid gap-2">

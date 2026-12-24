@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cardVariants } from "@/components/ui/card";
 import { Progress, ProgressIndicator, ProgressTrack } from "@/components/ui/progress";
 import { initiales } from "@/lib/initiales";
+import { styleMatiere } from "@/lib/matiere";
 import { formaterNombre, INSECABLE, typographie } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
 
@@ -16,8 +17,10 @@ export type MomentCreneau = "en_cours" | "a_venir" | "passe";
 // Formateur attendu ou qui a signé : `le`, date de sa signature
 export type AnimateurLigne = { id: string; nom: string; le: string | null };
 
-// Classes des deux boutons d'`actions` : au téléphone, ils se posent eux-mêmes dans la grille de la ligne
-export const PLACE_SIGNER = "relative @max-[759px]:col-span-3 @max-[759px]:col-start-2 @max-[759px]:row-start-3 @max-[759px]:justify-self-start";
+// Classes des deux boutons d'`actions` : au téléphone, ils se posent eux-mêmes dans la grille de la ligne. « Signer »
+// partage la ligne des salles, à leur droite ; sans salle, il s'aligne sur le titre.
+export const PLACE_SIGNER =
+  "signer relative @max-[759px]:col-span-3 @max-[759px]:col-start-2 @max-[759px]:row-start-2 @max-[759px]:self-start @max-[759px]:justify-self-start @max-[759px]:group-has-[[data-salles]]/creneau:justify-self-end";
 export const PLACE_MENU = "relative @max-[759px]:col-start-3 @max-[759px]:row-start-1";
 
 const TITRES: Record<MomentCreneau, string> = { en_cours: "En cours", a_venir: "À venir", passe: "Passés" };
@@ -89,13 +92,17 @@ export function LigneCreneau({
   const titre = intitule ? typographie(intitule) : "Créneau";
   return (
     <div>
-      <div className="relative grid grid-cols-[40px_minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-2 px-ligne py-2 has-[[data-deplier]:hover]:bg-hover @min-[760px]:grid-cols-[40px_minmax(0,1fr)_172px_112px_132px_auto] @min-[760px]:gap-x-4">
+      <div className="group/creneau relative grid grid-cols-[40px_minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-2 px-ligne py-2 has-[[data-deplier]:hover]:bg-hover @min-[760px]:grid-cols-[40px_minmax(0,1fr)_172px_112px_132px_auto] @min-[760px]:gap-x-4">
         <span
           aria-hidden="true"
-          className={cn("grid justify-items-center gap-0.5 rounded-md py-1.5 leading-none", passe ? "bg-surface-2 text-ink-2" : "bg-sunken text-ink")}
+          style={passe ? undefined : styleMatiere("bleu")}
+          className={cn(
+            "grid justify-items-center gap-0.5 rounded-md py-1.5 leading-none",
+            passe ? "bg-surface-2 text-ink-2" : "bg-(--matiere) text-encre-matiere",
+          )}
         >
           <span className="text-base leading-none font-semibold tabular-nums">{numero}</span>
-          <span className="text-xs leading-none text-ink-3">{mois}</span>
+          <span className={cn("text-xs leading-none", passe && "text-ink-3")}>{mois}</span>
         </span>
 
         <div className="grid min-w-0 gap-0.5">
@@ -153,7 +160,7 @@ export function LigneCreneau({
           </Progress>
         </div>
 
-        {/* Au téléphone, `actions` se défait : « Signer » prend sa ligne sous le titre, le menu reste à droite */}
+        {/* Au téléphone, `actions` se défait : « Signer » passe sous le titre, le menu reste à droite */}
         <div className="contents @min-[760px]:relative @min-[760px]:flex @min-[760px]:items-center @min-[760px]:justify-end @min-[760px]:gap-1.5">
           {actions}
         </div>
@@ -167,7 +174,11 @@ export function LigneCreneau({
         />
 
         {!passe && salles.length ? (
-          <ul className="relative col-start-2 col-end-[-1] row-start-2 flex flex-wrap gap-2 justify-self-start" aria-label="Salles de réunion">
+          <ul
+            data-salles=""
+            className="relative col-start-2 col-end-[-1] row-start-2 flex flex-wrap gap-2 justify-self-start @max-[759px]:group-has-[.signer]/creneau:pr-26"
+            aria-label="Salles de réunion"
+          >
             {salles.map((s) => (
               <li key={s.id} className="max-w-full">
                 <a

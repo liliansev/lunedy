@@ -4,7 +4,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { EntetePageEleve } from "@/components/eleve/entete-page-eleve";
 import { EtatVide } from "@/components/etat-vide";
-import { CarteParcours } from "@/components/qualiopi/etapes-parcours";
+import { CarteParcours } from "@/components/qualiopi/carte-parcours";
 import { buttonVariants } from "@/components/ui/button";
 import { parcoursDe } from "@/lib/qualiopi/parcours";
 import { exigerUtilisateur } from "@/lib/session";
@@ -19,12 +19,15 @@ export default async function PageParcours() {
   // Ouverture des étapes et des créneaux : à l'heure de la requête
   await connection();
   const parcours = await parcoursDe(utilisateur.id);
+  // La formation où il se passe quelque chose passe devant : salle ouverte, puis étape à faire
+  const urgence = (p: (typeof parcours)[number]) => (p.enCours ? 0 : p.prochaine?.href ? 1 : 2);
+  const ordonnes = parcours.toSorted((a, b) => urgence(a) - urgence(b));
   return (
     <main className="grid mx-auto w-full max-w-page-formulaire content-start gap-carte px-page py-page">
-      <EntetePageEleve titre="Mon parcours" chapo={parcours.length ? "Les étapes de votre formation, dans l’ordre" : undefined} />
+      <EntetePageEleve titre="Mon parcours" />
       {parcours.length ? (
-        // Une seule action principale par écran : le jaune va à la première session
-        parcours.map((p, i) => <CarteParcours key={p.id} parcours={p} principale={i === 0} />)
+        // Une seule action principale par écran : elle va à la première carte
+        ordonnes.map((p, i) => <CarteParcours key={p.id} parcours={p} principale={i === 0} />)
       ) : (
         <EtatVide
           Icone={GraduationCap}

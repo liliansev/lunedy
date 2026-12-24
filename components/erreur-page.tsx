@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CadrePublic } from "@/components/auth/cadre-public";
 import { BoutonCopier } from "@/components/admin/copier";
-import { LienContact } from "@/components/contact";
+import { LienContact, useContact } from "@/components/contact";
 import { CarteEtat, RETOUR_ACCUEIL } from "@/components/page-introuvable";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FINE, INSECABLE } from "@/lib/typographie";
@@ -39,6 +39,7 @@ export function ErreurPage({ error, retry, pleinePage = false }: { error: unknow
   // elle reste donc légère.
   const taille = admin ? "sm" : "default";
   const reference = referenceDe(error);
+  const contact = useContact();
   // Heure de l'affichage de l'erreur, celle à chercher dans le journal
   const [survenue] = useState(() => new Date());
 
@@ -87,19 +88,19 @@ export function ErreurPage({ error, retry, pleinePage = false }: { error: unknow
               {FINE}: le détail est dans sa console.
             </>
           )
-        ) : (
+        ) : contact || reference ? (
           <>
-            Si cela continue, écrivez à <LienContact className="lien" />
-            {reference ? (
+            {contact ? (
               <>
-                {" "}
-                en citant cette référence{FINE}: {referenceCopiable}
+                Si cela continue, écrivez à <LienContact className="lien" />
+                {reference ? ` en citant cette référence${FINE}: ` : "."}
               </>
             ) : (
-              "."
+              `Référence de l’erreur${FINE}: `
             )}
+            {referenceCopiable}
           </>
-        )
+        ) : null
       }
     >
       Réessayez dans un instant.

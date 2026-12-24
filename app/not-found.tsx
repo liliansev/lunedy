@@ -23,6 +23,7 @@ export default function Introuvable() {
             <ArrowRight data-icon="inline-end" strokeWidth={1.75} aria-hidden="true" />
           </Link>
         }
+        aideContact
         aide={
           <>
             Un lien reçu ne mène nulle part{FINE}? Écrivez à <LienContact className="lien" />.

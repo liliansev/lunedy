@@ -20,9 +20,15 @@ export function Contact() {
   return useContact();
 }
 
-// Lien mailto vers l'adresse de contact ; sans contenu, le lien affiche l'adresse
+// Une phrase ou un pied qui n'a de sens qu'avec une adresse : rien tant que l'organisme n'en a pas réglé
+export function SiContact({ children }: { children: ReactNode }) {
+  return useContact() ? children : null;
+}
+
+// Lien mailto vers l'adresse de contact ; sans contenu, le lien affiche l'adresse ; sans adresse réglée, aucun lien
 export function LienContact({ className, children }: { className?: string; children?: ReactNode }) {
   const contact = useContact();
+  if (!contact) return null;
   return (
     <a className={className} href={`mailto:${contact}`}>
       {children ?? contact}

@@ -44,7 +44,7 @@ const buttonVariantsCva = cva(
         // Sur la scène : boutons icône seulement, comme les commandes du lecteur, contour clair à 18 %. Un libellé sur
         // la scène est un bouton principal ou à contour.
         scene:
-          "border-on-canvas/18 text-on-canvas hover:bg-on-canvas/8 dark:hover:bg-on-canvas/13 active:bg-on-canvas/8 dark:active:bg-on-canvas/13 aria-expanded:bg-on-canvas/8 dark:aria-expanded:bg-on-canvas/13 eteint:border-canvas-line eteint:text-on-canvas-2",
+          "border-on-canvas/18 [.reliure_&]:border-on-canvas/50 text-on-canvas hover:bg-on-canvas/8 dark:hover:bg-on-canvas/13 active:bg-on-canvas/8 dark:active:bg-on-canvas/13 aria-expanded:bg-on-canvas/8 dark:aria-expanded:bg-on-canvas/13 eteint:border-canvas-line eteint:text-on-canvas-2",
       },
       size: {
         default:

@@ -5,7 +5,7 @@ import { ChoixFormule } from "@/components/eleve/boutique/choix-formule";
 import { enMots, finApresAchat, formuleAffichee, places, prixDAppel } from "@/components/eleve/boutique/format-offre";
 import { PanneauEntete } from "@/components/eleve/entete-formation";
 import { dateCourte, dateLongue, heure, pluriel } from "@/components/eleve/format";
-import { LienContact } from "@/components/contact";
+import { LienContact, SiContact } from "@/components/contact";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { cardVariants } from "@/components/ui/card";
@@ -266,12 +266,14 @@ export function CarteInscription({ offre, apercu, className }: { offre: OffreBou
         </ul>
       ) : null}
       <ChoixFormule formules={formules} titreId="titre-formules" bloque={bloque} resume={!seule} />
-      <p className="texte-meta flex items-start gap-2.5 border-t border-line pt-3.5 text-ink-3">
-        <Mail className="mt-px size-4 flex-none" strokeWidth={1.75} aria-hidden="true" />
-        <span className="text-pretty">
-          Une question avant de vous inscrire{FINE}? Écrivez à <LienContact className="lien" />.
-        </span>
-      </p>
+      <SiContact>
+        <p className="texte-meta flex items-start gap-2.5 border-t border-line pt-3.5 text-ink-3">
+          <Mail className="mt-px size-4 flex-none" strokeWidth={1.75} aria-hidden="true" />
+          <span className="text-pretty">
+            Une question avant de vous inscrire{FINE}? Écrivez à <LienContact className="lien" />.
+          </span>
+        </p>
+      </SiContact>
     </section>
   );
 }

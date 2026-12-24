@@ -68,7 +68,7 @@ export const styles = StyleSheet.create({
   enteteNom: { fontSize: 11, fontWeight: 700 },
   enteteLigne: { fontSize: 8.5, color: COULEURS.doux },
   enteteDroite: { fontSize: 8.5, color: COULEURS.doux, textAlign: "right", maxWidth: 220 },
-  titre: { fontSize: 17, fontWeight: 700, textAlign: "center", marginTop: 6, marginBottom: 4, letterSpacing: 0.3 },
+  titre: { fontSize: 17, fontWeight: 700, textAlign: "center", marginTop: 6, marginBottom: 9, letterSpacing: 0.3 },
   sousTitre: { fontSize: 9.5, color: COULEURS.doux, textAlign: "center", marginBottom: 22 },
   section: { marginTop: 14 },
   sectionTitre: { fontSize: 10.5, fontWeight: 700, marginBottom: 6 },

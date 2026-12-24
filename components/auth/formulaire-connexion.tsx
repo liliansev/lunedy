@@ -9,7 +9,7 @@ import { EnTeteConnexion } from "@/components/auth/entete-connexion";
 import { EtapesConnexion } from "@/components/auth/etapes-connexion";
 import { messagerieDe } from "@/components/auth/messageries";
 import { PiedCarte } from "@/components/auth/pied-carte";
-import { LienContact } from "@/components/contact";
+import { LienContact, SiContact } from "@/components/contact";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -147,7 +147,11 @@ function MessageErreurEnvoi({ erreur }: { erreur: Exclude<ErreurEnvoi, null> }) 
         <AlertDescription>Trop de demandes d’affilée. Patientez une minute avant de réessayer.</AlertDescription>
       ) : (
         <AlertDescription>
-          L’envoi n’a pas abouti. Vérifiez votre connexion puis réessayez{FINE}; si cela continue, écrivez à <Contact />.
+          L’envoi n’a pas abouti. Vérifiez votre connexion puis réessayez
+          <SiContact>
+            {FINE}; si cela continue, écrivez à <Contact />
+          </SiContact>
+          .
         </AlertDescription>
       )}
     </Alert>

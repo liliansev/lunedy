@@ -290,8 +290,8 @@ async function Contenu({ searchParams }: { searchParams: PageProps<"/evenements"
               <h2 id="en-direct" className="sr-only">
                 En direct
               </h2>
-              {/* .dark : les jetons sombres sous la scène (tags, badge), la scène elle-même est la même dans les deux thèmes */}
-              <Scene coins="panneau" lueur filet className="dark grid">
+              {/* Couverture violette, comme l’action du moment de Mon parcours */}
+              <Scene coins="panneau" reliure className="grid">
                 {enDirect.map((e) => (
                   <LigneDirect key={e.id} e={e} masquerTag={filtre?.nom} />
                 ))}
