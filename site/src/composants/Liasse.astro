@@ -20,6 +20,12 @@ const { couleur, premier, second, class: classe } = Astro.props;
     padding-bottom: calc(2 * var(--bande));
   }
 
+  @media (max-width: 39.9375rem) {
+    .liasse {
+      --bande: 44px;
+    }
+  }
+
   .feuille {
     position: relative;
     z-index: 3;

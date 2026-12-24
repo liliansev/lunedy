@@ -34,6 +34,7 @@ const liens = [
 
 <style>
   .barre {
+    container: barre / inline-size;
     position: sticky;
     top: 0;
     z-index: 20;
@@ -222,10 +223,17 @@ const liens = [
     }
   }
 
-  @media (max-width: 22.9375rem) {
-    .barre:has(.action:not([data-discret])) .accueil {
+  /* En em : la bascule suit aussi un texte agrandi par le lecteur */
+  @container barre (max-width: 21.6em) {
+    .dedans:has(.action:not([data-discret])) .accueil {
       width: 32px;
       overflow: hidden;
+    }
+  }
+
+  @container barre (max-width: 13.5em) {
+    .action {
+      display: none;
     }
   }
 </style>

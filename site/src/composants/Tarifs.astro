@@ -162,6 +162,7 @@ const dernier = PALIERS.at(-1)!;
   }
 
   fieldset {
+    container-type: inline-size;
     min-width: 0;
     margin: 0;
     padding: 0;
@@ -299,6 +300,31 @@ const dernier = PALIERS.at(-1)!;
     padding-inline: 12px;
   }
 
+  /* Texte très agrandi au téléphone : le tableau tient encore, le fond violet suffit à dire le choix */
+  @container (max-width: 16em) {
+    fieldset .rond {
+      display: none;
+    }
+
+    fieldset .offre {
+      font-size: 0.9375rem;
+    }
+
+    fieldset tbody th {
+      font-size: 0.875rem;
+      white-space: normal;
+    }
+
+    fieldset :is(th, label),
+    fieldset .devis td {
+      padding-inline: 6px;
+    }
+
+    fieldset .somme {
+      min-width: 0;
+    }
+  }
+
   .devis td {
     text-align: right;
   }
@@ -349,16 +375,17 @@ const dernier = PALIERS.at(-1)!;
   }
 
   .annee {
-    margin-top: 10px;
+    margin-top: 12px;
   }
 
   .devis-feuille ul {
     margin-block: 16px 20px;
+    padding-top: 12px;
+    border-top: 1px solid var(--filet-encre);
   }
 
   .devis-feuille li {
-    padding-block: 10px;
-    border-top: 1px solid var(--filet-encre);
+    padding-block: 4px;
     line-height: 1.4;
   }
 

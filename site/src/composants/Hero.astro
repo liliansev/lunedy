@@ -50,7 +50,8 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
   .dedans {
     display: grid;
     gap: 32px;
-    padding-block: calc(var(--ligne) / 2) 40px;
+    /* La liasse réserve déjà la place des deux cahiers qui sortent après la signature */
+    padding-block: calc(var(--ligne) / 2) 16px;
   }
 
   h1 {
@@ -109,7 +110,6 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
     color: var(--encre);
     font-weight: 600;
     font-size: var(--t-petit);
-    white-space: nowrap;
   }
 
   .onglets button[aria-controls="demo-formation"] {
@@ -166,11 +166,15 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
     .hero {
       --h1: clamp(2.5rem, 5.6vw, 3.25rem);
     }
+
+    .dedans {
+      padding-bottom: 40px;
+    }
   }
 
   @media (min-width: 64rem) {
     .hero {
-      --h1: clamp(2.625rem, 4.15vw, 3.5rem);
+      --h1: clamp(2.5rem, 4vw, 3.5rem);
       --ligne: calc(var(--h1) * 8 / 7);
     }
 
