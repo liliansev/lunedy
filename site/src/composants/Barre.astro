@@ -92,6 +92,7 @@ const liens = [
 
   .ouvrir {
     display: grid;
+    flex: none;
     place-items: center;
     width: 44px;
     height: 44px;
@@ -148,7 +149,7 @@ const liens = [
   /* Au téléphone, le bouton de la barre n'apparaît que si aucun autre n'est à l'écran */
   @media (max-width: 767px) {
     .action[data-discret] {
-      visibility: hidden;
+      display: none;
     }
   }
 
@@ -198,14 +199,22 @@ const liens = [
     }
   }
 
-  @media (max-width: 359px) {
+  /* La marque, le bouton et le menu tiennent ensemble ; sous 368 px, l'initiale suffit à côté du bouton */
+  @media (max-width: 411px) {
     .dedans {
-      gap: 6px;
+      gap: 8px;
     }
 
     .action {
-      padding-inline: 12px;
+      padding-inline: 14px;
       font-size: 0.9375rem;
+    }
+  }
+
+  @media (max-width: 367px) {
+    .barre:has(.action:not([data-discret])) .accueil {
+      width: 32px;
+      overflow: hidden;
     }
   }
 </style>

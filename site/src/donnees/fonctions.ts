@@ -13,6 +13,7 @@ export const DISPONIBLES: readonly Disponible[] = [
   { nom: "Cours en ligne", detail: "Vidéo, texte, quiz, check-list, livrable corrigé", icone: "cours", couleur: "rose", montree: true },
   { nom: "Vente et accès", detail: "Pages de vente, Stripe ou Creem, plusieurs fois", icone: "vente", couleur: "lilas", montree: true },
   { nom: "Émargement", detail: "Sur son compte, par lien ou par QR code", icone: "signature", couleur: "menthe", montree: true },
+  { nom: "Conventions et contrats", detail: "Signés en ligne, avec leur page de preuves", icone: "signature", couleur: "menthe", montree: true },
   { nom: "Jurys", detail: "Convocations, grilles, notes et signatures", icone: "jury", couleur: "bleu", montree: true },
   { nom: "Suivi Qualiopi", detail: "Les 33 indicateurs et le dossier d'audit", icone: "qualiopi", couleur: "menthe", montree: true },
   { nom: "Questions sous les leçons", detail: "Votre réponse part aussi par e-mail", icone: "question", couleur: "rose" },
@@ -24,7 +25,6 @@ export const DISPONIBLES: readonly Disponible[] = [
 ];
 
 export const A_VENIR: readonly AVenir[] = [
-  { nom: "Signature en ligne des conventions", detail: "Aujourd'hui, le PDF se signe à part" },
   { nom: "Factures dans Pennylane et Qonto", detail: "Un brouillon par entreprise, créé depuis la session. En cours d'essai" },
   { nom: "Reprise depuis un tableur", detail: "Pour arriver avec tous vos stagiaires" },
 ];

@@ -11,8 +11,8 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
 <section class="section sur-violet" id="qualiopi" aria-labelledby="titre-qualiopi">
   <div class="cadre">
     <header class="tete tete-double">
-      <h2 id="titre-qualiopi">{NB_GARDES} indicateurs Qualiopi sur {INDICATEURS.length} se remplissent pendant que vous formez</h2>
-      <p class="chapo">Les {NB_AILLEURS} autres se prouvent hors de Lunedy, et le tableau vous dit quoi préparer. Touchez une case.</p>
+      <h2 id="titre-qualiopi">Lunedy garde des preuves pour {NB_GARDES} indicateurs Qualiopi sur {INDICATEURS.length}</h2>
+      <p class="chapo">Les {NB_AILLEURS} autres se prouvent de votre côté, et le tableau vous dit quoi préparer. Choisissez une case.</p>
     </header>
 
     <div class="deux" data-indicateurs>
@@ -247,6 +247,14 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
       grid-template-columns: 200px 1fr;
       align-items: center;
       gap: 16px;
+    }
+  }
+
+  /* À côté de la fiche, la rangée est trop courte pour le nom et sept cases */
+  @media (min-width: 960px) and (max-width: 1179px) {
+    .critere {
+      grid-template-columns: 1fr;
+      gap: 8px;
     }
   }
 

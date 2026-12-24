@@ -1,14 +1,14 @@
 ---
 // Une feuille et les deux cahiers rangés derrière. Tant que le geste n'est pas fait, ils dépassent à peine ; ils sortent
-// quand la liasse porte data-fait. La place est réservée : rien ne bouge autour.
-type Props = { jaune: string; rose: string; class?: string };
-const { jaune, rose, class: classe } = Astro.props;
+// quand la liasse porte data-fait. La place est réservée : rien ne bouge autour. Ils ont la couleur de la rubrique.
+type Props = { couleur: string; premier: string; second: string; class?: string };
+const { couleur, premier, second, class: classe } = Astro.props;
 ---
 
-<div class:list={["liasse", classe]} data-liasse>
+<div class:list={["liasse", classe]} data-liasse style={`--couleur:var(--${couleur})`}>
   <div class="feuille"><slot /></div>
-  <p class="double jaune">{jaune}</p>
-  <p class="double rose">{rose}</p>
+  <p class="double premier">{premier}</p>
+  <p class="double second">{second}</p>
 </div>
 
 <style>
@@ -44,22 +44,22 @@ const { jaune, rose, class: classe } = Astro.props;
     transition: transform 520ms cubic-bezier(0.22, 0.8, 0.28, 1);
   }
 
-  .jaune {
+  .premier {
     z-index: 2;
     bottom: var(--bande);
     left: 6px;
     right: -6px;
-    background: var(--jaune);
+    background: var(--couleur);
     transform: translateY(calc(8px - var(--bande)));
     box-shadow: 0 1px 1px rgb(35 25 66 / 0.2);
   }
 
-  .rose {
+  .second {
     z-index: 1;
     bottom: 0;
     left: 12px;
     right: -12px;
-    background: var(--rose);
+    background: color-mix(in srgb, var(--couleur) 50%, var(--papier));
     transform: translateY(calc(16px - 2 * var(--bande)));
   }
 
@@ -67,7 +67,7 @@ const { jaune, rose, class: classe } = Astro.props;
     transform: none;
   }
 
-  .liasse[data-fait] .rose {
+  .liasse[data-fait] .second {
     transition-delay: 140ms;
   }
 

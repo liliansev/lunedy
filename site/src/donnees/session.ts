@@ -6,7 +6,7 @@ export const ETAPES: readonly Etape[] = [
   {
     quand: "À l'inscription",
     titre: "Convention, contrat et convocation",
-    texte: "Les PDF se remplissent avec les informations de la session, selon que l'entreprise, un financeur ou le stagiaire paie.",
+    texte: "Les PDF se remplissent avec les informations de la session. La convention ou le contrat se signe en ligne : votre client, puis vous.",
   },
   { quand: "Avant de commencer", titre: "Besoins et niveau de départ", texte: "Chaque stagiaire répond en ligne au recueil des besoins, puis à l'évaluation d'entrée." },
   {

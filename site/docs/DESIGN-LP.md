@@ -58,6 +58,7 @@ Cinq règles :
 ## Formes
 
 - `.couverture` : le protège-cahier. Un aplat de couleur, arrondi à 20 px, qui dépasse autour d'un écran de l'application.
+- Les deux feuillets qui sortent sous une feuille signée prennent la couleur de sa rubrique, le second plus clair. Deux personnes de même rôle ont la même couleur.
 - Le cahier d'une session a une couverture menthe, une ligne de marge rose et la date dans la marge.
 - `.pastille` : une icône pleine à l'encre (Phosphor, licence MIT) sur un petit carré de couleur.
 - Cartes à 18 px, tuiles à 12 px, champs à 10 px, boutons en pilule. Aucun pointillé, aucune ombre de couleur.

@@ -26,8 +26,9 @@ import Ecran from "./Ecran.astro";
           couleur="lilas"
           image={vitrine}
           mobile={vitrineMobile}
+          telephone={1023}
           alt="Page de vente d'une formation dans Lunedy : ce qu'elle contient, son prix en une ou trois fois, à qui elle s'adresse."
-          tailles="(min-width: 1280px) 584px, (min-width: 960px) 46vw, 90vw"
+          tailles="(min-width: 1280px) 584px, 46vw"
         />
       </article>
       <article>
@@ -39,8 +40,9 @@ import Ecran from "./Ecran.astro";
           couleur="rose"
           image={lecon}
           mobile={leconMobile}
+          telephone={1023}
           alt="Une leçon écrite dans Lunedy : le titre, la consigne et les points à retenir, sans rien autour."
-          tailles="(min-width: 1280px) 580px, (min-width: 768px) 46vw, 90vw"
+          tailles="(min-width: 1280px) 580px, 46vw"
         />
       </article>
       <article>
@@ -52,8 +54,9 @@ import Ecran from "./Ecran.astro";
           couleur="rose"
           image={suivi}
           mobile={suiviMobile}
+          telephone={1023}
           alt="Statistiques d'une formation dans Lunedy : la part des élèves qui terminent chaque leçon, et celle où ils décrochent le plus."
-          tailles="(min-width: 1280px) 580px, (min-width: 768px) 46vw, 90vw"
+          tailles="(min-width: 1280px) 580px, 46vw"
         />
       </article>
     </div>
@@ -96,7 +99,7 @@ import Ecran from "./Ecran.astro";
   }
 
   /* La page de vente, plus haute, fait face aux deux autres écrans */
-  @media (min-width: 768px) {
+  @media (min-width: 640px) {
     .grille {
       grid-template-columns: 1fr 1fr;
     }

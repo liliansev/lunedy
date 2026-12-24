@@ -1,6 +1,7 @@
 // Les 33 indicateurs du Référentiel national qualité (décret n° 2026-728 du 1er août 2026, en vigueur depuis le
 // 1er novembre 2026) et ce que Lunedy en garde. Repris de lib/qualiopi/couverture.ts de l'application, qui fait foi :
-// à recopier d'ici quand elle change. « preuve » vide : l'indicateur se prouve en dehors de Lunedy.
+// à recopier d'ici quand elle change. « preuve » vide : l'indicateur se prouve en dehors de Lunedy. Le 33 en fait partie :
+// l'application propose un questionnaire, mais ne garde pas à elle seule la preuve demandée.
 // Source du référentiel : https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054608509
 
 export type Indicateur = { numero: number; critere: number; intitule: string; preuve: string | null; aPreparer: string | null; portee: string | null };
@@ -276,8 +277,9 @@ export const INDICATEURS: readonly Indicateur[] = [
     numero: 33,
     critere: 7,
     intitule: "Évaluation des contenus et des enseignements par les apprenants",
-    preuve: "Un questionnaire dédié aux contenus, distinct de la satisfaction, peut s’y prêter.",
-    aPreparer: "Dispositif d’évaluation des enseignements, partage des résultats avec l’équipe pédagogique et mesure périodique de son efficacité.",
+    preuve: null,
+    aPreparer:
+      "Dispositif d’évaluation des enseignements, partage des résultats avec l’équipe pédagogique et mesure périodique de son efficacité. Un questionnaire dédié aux contenus, créé dans Lunedy, peut servir de point de départ.",
     portee: "Apprentissage",
   },
 ];

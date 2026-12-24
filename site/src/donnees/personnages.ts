@@ -27,7 +27,7 @@ export type Personnage = {
   role: string;
   portrait: ImageMetadata;
   /** La couleur de la rubrique où la personne travaille : fond de son portrait, sa carte et le tour de son écran */
-  couleur: "jaune" | "vert" | "rose" | "menthe" | "bleu";
+  couleur: "jaune" | "vert" | "rose" | "bleu";
   titre: string;
   texte: string;
   ecran: ImageMetadata;
@@ -89,7 +89,7 @@ export const PERSONNAGES = {
     prenom: "Linh",
     role: "Stagiaire",
     portrait: linh,
-    couleur: "menthe",
+    couleur: "rose",
     titre: "Linh signe au doigt, sans rien installer",
     texte: "Elle ouvre le lien du créneau ou scanne le QR code affiché en salle. Si tracer est difficile pour elle, elle peut signer sans tracer.",
     ecran: signer,
