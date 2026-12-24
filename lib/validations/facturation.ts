@@ -5,25 +5,23 @@ import { FICHES, OUTILS } from "@/lib/facturation/outils";
 // Relier un outil de facturation (/admin/reglages/facturation) et facturer une session. Partagé avec le navigateur.
 
 // Une clé part dans un en-tête HTTP : ni espace, ni retour à la ligne, ni accent
-const IMPRIMABLE = /^[\x21-\x7e]+$/;
+const IMPRIMABLE = /^[\x21-\x7e]*$/;
+const INATTENDU = `Cette valeur contient un espace ou un caractère inattendu${FINE}: copiez-la de nouveau.`;
 
 export const relierSchema = z
   .object({
     outil: z.enum(OUTILS),
-    identifiant: z.string().trim().max(400, "Cet identifiant est trop long."),
-    cle: z
-      .string()
-      .trim()
-      .min(1, "Collez la clé.")
-      .max(4000, "Cette clé est trop longue.")
-      .regex(IMPRIMABLE, `Cette clé contient un espace ou un caractère inattendu${FINE}: copiez-la de nouveau.`),
+    identifiant: z.string().trim().max(400, "Cette valeur est trop longue."),
+    cle: z.string().trim().max(4000, "Cette valeur est trop longue.").regex(IMPRIMABLE, INATTENDU),
   })
   .superRefine((v, ctx) => {
-    if (!FICHES[v.outil].identifiant) return;
-    if (!v.identifiant) ctx.addIssue({ code: "custom", path: ["identifiant"], message: "Collez l’identifiant." });
-    else if (!IMPRIMABLE.test(v.identifiant) || v.identifiant.includes(":"))
-      ctx.addIssue({ code: "custom", path: ["identifiant"], message: `Cet identifiant contient un caractère inattendu${FINE}: copiez-le de nouveau.` });
-    if (v.cle.includes(":")) ctx.addIssue({ code: "custom", path: ["cle"], message: "Collez la clé secrète seule, sans l’identifiant." });
+    const { nom, identifiant } = FICHES[v.outil];
+    const signaler = (champ: "identifiant" | "cle", message: string) => ctx.addIssue({ code: "custom", path: [champ], message });
+    if (!v.cle) signaler("cle", `Collez la valeur donnée par ${nom}.`);
+    if (!identifiant) return;
+    if (!v.identifiant) signaler("identifiant", `Collez la valeur donnée par ${nom}.`);
+    else if (!IMPRIMABLE.test(v.identifiant) || v.identifiant.includes(":")) signaler("identifiant", INATTENDU);
+    if (v.cle.includes(":")) signaler("cle", `Collez cette valeur seule, sans « ${identifiant} ».`);
   });
 export type RelierEntree = z.infer<typeof relierSchema>;
 

@@ -40,7 +40,7 @@ export function SectionFacturation({ sessionId, donnees }: { sessionId: string; 
           titre="Aucun outil de facturation relié"
           action={
             <Link href={REGLAGES} className={buttonVariants()}>
-              Relier Pennylane ou Qonto
+              Relier un outil
             </Link>
           }
         >
@@ -136,7 +136,7 @@ export function SectionFacturation({ sessionId, donnees }: { sessionId: string; 
                         <p className="texte-meta text-pretty text-ink-2">{`Reliez de nouveau ce compte ${fiche.nom} pour suivre cette facture.`}</p>
                       ) : null}
                     </div>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
                       <span className="min-[560px]:w-20">
                         <Etat ton={TONS[f.statut]}>{LIBELLES_STATUT_FACTURE[f.statut]}</Etat>
                       </span>
