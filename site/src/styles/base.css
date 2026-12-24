@@ -7,7 +7,7 @@
   --tableau: #103c30;
   --tableau-fonce: #0b2d24;
   --craie: #f5f7f2;
-  --craie-2: #bcd1c7;
+  --craie-2: #b8dac9;
   --papier: #ffffff;
   --fond: #edf1ef;
   --encre: #14201b;
@@ -112,7 +112,8 @@ h3 {
   letter-spacing: -0.012em;
 }
 
-p {
+p,
+li {
   text-wrap: pretty;
 }
 

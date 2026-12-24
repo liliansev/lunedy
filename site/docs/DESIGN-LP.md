@@ -30,7 +30,7 @@ Un organisme de formation tient à deux choses : le cours donné, et la feuille 
 | Rôle | Jeton | Valeur |
 | --- | --- | --- |
 | Tableau de la salle, fond du haut et du dernier appel | `--tableau`, `--tableau-fonce` | `#103c30`, `#0b2d24` |
-| Craie, texte sur le tableau | `--craie`, `--craie-2` | `#f5f7f2`, `#bcd1c7` |
+| Craie, texte sur le tableau | `--craie`, `--craie-2` | `#f5f7f2`, `#b8dac9` |
 | Papier et fond calme | `--papier`, `--fond` | `#ffffff`, `#edf1ef` |
 | Encre | `--encre`, `--encre-2` | `#14201b`, `#45554e` |
 | Double jaune : l'action, lundi | `--jaune` | `#ffdf6b` |
