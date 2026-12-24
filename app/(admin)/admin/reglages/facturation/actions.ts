@@ -2,7 +2,7 @@
 
 import * as facturation from "@/lib/facturation";
 import { utilisateurCourant } from "@/lib/session";
-import { ibanSchema, relierSchema } from "@/lib/validations/facturation";
+import { cleComplete, ibanSchema, relierSchema } from "@/lib/validations/facturation";
 
 type Resultat<T = null> = { ok: true; donnees: T } | { ok: false; erreur: string };
 
@@ -14,7 +14,7 @@ export async function relierOutil(entree: unknown): Promise<Resultat<{ compteNom
   if (!(await admin())) return REFUS;
   const v = relierSchema.safeParse(entree);
   if (!v.success) return premiereErreur(v.error);
-  return facturation.relier(v.data.outil, v.data.cle);
+  return facturation.relier(v.data.outil, cleComplete(v.data));
 }
 
 export async function choisirCompte(entree: unknown): Promise<Resultat> {

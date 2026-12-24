@@ -6,7 +6,7 @@ import { type Adaptateur, type Brouillon, EchecOutil, type NatureEchec } from ".
 import { type InscriptionAFacturer, lireAdresse, repartirPayeurs } from "../../lib/facturation/payeurs";
 import { pennylane } from "../../lib/facturation/pennylane";
 import { qonto } from "../../lib/facturation/qonto";
-import { relierSchema } from "../../lib/validations/facturation";
+import { cleComplete, relierSchema } from "../../lib/validations/facturation";
 import { type FausseApi, lancerFausseApi } from "./fausse-facturation";
 
 let echecs = 0;
@@ -118,11 +118,15 @@ async function lancer() {
     assert.deepEqual(payeurs[2]!.manques, ["nom de famille"]);
   });
 
-  await cas("clé : espace refusé, Qonto demande identifiant:clé", () => {
-    assert.ok(relierSchema.safeParse({ outil: "PENNYLANE", cle: " essai " }).success);
-    assert.ok(!relierSchema.safeParse({ outil: "PENNYLANE", cle: "a b" }).success);
-    assert.ok(!relierSchema.safeParse({ outil: "QONTO", cle: "essai" }).success);
-    assert.ok(relierSchema.safeParse({ outil: "QONTO", cle: "essai:secret" }).success);
+  await cas("clé : espace refusé, Qonto demande un identifiant et une clé secrète", () => {
+    const valide = (outil: string, identifiant: string, cle: string) => relierSchema.safeParse({ outil, identifiant, cle }).success;
+    assert.ok(valide("PENNYLANE", "", " essai "));
+    assert.ok(!valide("PENNYLANE", "", "a b"));
+    assert.ok(!valide("QONTO", "", "secret"));
+    assert.ok(!valide("QONTO", "essai", "essai:secret"));
+    assert.ok(valide("QONTO", "essai", "secret"));
+    assert.equal(cleComplete({ outil: "QONTO", identifiant: "essai", cle: "secret" }), "essai:secret");
+    assert.equal(cleComplete({ outil: "PENNYLANE", identifiant: "", cle: "jeton" }), "jeton");
   });
 
   for (const [nom, a, cle, sansDroit] of [

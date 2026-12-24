@@ -18,7 +18,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { echecAction } from "@/lib/action-echouee";
-import { FINE } from "@/lib/typographie";
+import { FINE, nomCite } from "@/lib/typographie";
 
 const montant = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
 
@@ -96,12 +96,14 @@ export function Actualiser({ sessionId }: { sessionId: string }) {
         lancer(
           "session, état des factures",
           () => actualiserFactures({ sessionId }),
-          ({ retirees }) =>
-            retirees
-              ? toast.info(retirees > 1 ? "Des factures ont été supprimées ou annulées." : "Une facture a été supprimée ou annulée.", {
-                  description: "Ses stagiaires sont de nouveau à facturer.",
-                })
-              : toast.success("Factures à jour."),
+          ({ retirees, aVerifier }) => {
+            if (retirees)
+              toast.info(retirees > 1 ? "Des factures ont été supprimées ou annulées." : "Une facture a été supprimée ou annulée.", {
+                description: `${retirees > 1 ? "Leurs" : "Ses"} stagiaires sont de nouveau à facturer.`,
+              });
+            else if (!aVerifier) toast.success("Factures à jour.");
+            if (aVerifier) toast.warning(aVerifier > 1 ? `${aVerifier} factures restent à vérifier.` : "Une facture reste à vérifier.");
+          },
         )
       }
     >
@@ -111,12 +113,25 @@ export function Actualiser({ sessionId }: { sessionId: string }) {
   );
 }
 
-export function OublierFacture({ id, payeur, outil }: { id: string; payeur: string; outil: string }) {
-  const [enCours, lancer] = useAction();
+export function OublierFacture({ id, payeur, outil, relier }: { id: string; payeur: string; outil: string; relier: boolean }) {
+  const router = useRouter();
   const [ouvert, setOuvert] = useState(false);
+
+  // La promesse garde la fenêtre ouverte, un échec aussi
+  async function retirer() {
+    const r = await oublierFacture({ factureId: id }).catch((e: unknown) => ({ ok: false as const, erreur: echecAction("session, facture retirée", e) }));
+    if (!r.ok) {
+      toast.error(r.erreur);
+      router.refresh();
+      throw new Error(r.erreur);
+    }
+    toast.success("Facture retirée du suivi.");
+    router.refresh();
+  }
+
   return (
     <>
-      <Button variant="ghost" size="sm" chargement={enCours} onClick={() => setOuvert(true)}>
+      <Button variant="ghost" size="sm" onClick={() => setOuvert(true)}>
         Retirer
         <span className="sr-only">{` la facture de ${payeur}`}</span>
       </Button>
@@ -126,25 +141,18 @@ export function OublierFacture({ id, payeur, outil }: { id: string; payeur: stri
             <AlertDialogMedia>
               <Trash2 strokeWidth={1.75} aria-hidden="true" />
             </AlertDialogMedia>
-            <AlertDialogTitle>{`Retirer cette facture du suivi${FINE}?`}</AlertDialogTitle>
+            <AlertDialogTitle>{`Retirer la facture de ${nomCite(payeur)}${FINE}?`}</AlertDialogTitle>
           </AlertDialogHeader>
           <AlertDialogBody>
             <AlertDialogDescription>
-              {`Rien ne change chez ${outil}. Ses stagiaires redeviennent à facturer ici${FINE}: vérifiez d’abord qu’aucune facture n’existe déjà, pour ne pas facturer deux fois.`}
+              {relier
+                ? `Relier de nouveau son compte ${outil} reprend le suivi. Si vous la retirez, ses stagiaires redeviennent à facturer ici, alors que la facture existe toujours chez ${outil}.`
+                : `Ses stagiaires redeviennent à facturer ici. Vérifiez d’abord que ce brouillon n’existe pas chez ${outil}, pour ne pas facturer deux fois.`}
             </AlertDialogDescription>
           </AlertDialogBody>
           <AlertDialogFooter>
             <AlertDialogClose render={<Button variant="ghost" />}>Annuler</AlertDialogClose>
-            <AlertDialogClose
-              render={<Button variant="destructive" />}
-              onClick={() =>
-                lancer(
-                  "session, facture retirée",
-                  () => oublierFacture({ factureId: id }),
-                  () => toast.success("Facture retirée du suivi."),
-                )
-              }
-            >
+            <AlertDialogClose value="confirm" action={retirer} render={<Button variant="destructive" />}>
               Retirer
             </AlertDialogClose>
           </AlertDialogFooter>

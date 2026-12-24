@@ -25,7 +25,12 @@ type Donnees = Awaited<ReturnType<typeof facturationSession>>;
 export function SectionFacturation({ sessionId, donnees }: { sessionId: string; donnees: Donnees }) {
   const { connexion, factures, payeurs, ailleurs, tva } = donnees;
   const outil = connexion ? FICHES[connexion.outil] : null;
-  const suivies = connexion && factures.some((f) => f.outil === connexion.outil && f.compteId === connexion.compteId);
+  const suivie = (f: Donnees["factures"][number]) => connexion?.outil === f.outil && connexion.compteId === f.compteId;
+  // Une facture relisible se supprime chez l'outil ; sans outil relié, relier le compte suffit à reprendre le suivi
+  const retirable = (f: Donnees["factures"][number]) =>
+    f.statut === "A_VERIFIER" ? !(suivie(f) && FICHES[f.outil].retrouvable) : Boolean(connexion) && !suivie(f);
+  const colonneRetrait = factures.some(retirable);
+  const ttc = tva === "assujetti" ? " TTC" : "";
 
   if (!outil && !factures.length)
     return (
@@ -50,7 +55,7 @@ export function SectionFacturation({ sessionId, donnees }: { sessionId: string; 
         <Alert variant="attention">
           <AlertDescription>
             Aucun outil de facturation n’est relié.{" "}
-            <Link href={REGLAGES} className="lien">
+            <Link href={REGLAGES} className="lien relative inline-block cible-tactile whitespace-nowrap">
               Relier un outil
             </Link>
           </AlertDescription>
@@ -59,7 +64,7 @@ export function SectionFacturation({ sessionId, donnees }: { sessionId: string; 
         <Alert variant="attention">
           <AlertDescription>
             Choisissez votre mention de TVA avant de facturer.{" "}
-            <Link href="/admin/reglages/organisme" className="lien">
+            <Link href="/admin/reglages/organisme" className="lien relative inline-block cible-tactile whitespace-nowrap">
               Ouvrir les réglages
             </Link>
           </AlertDescription>
@@ -75,11 +80,13 @@ export function SectionFacturation({ sessionId, donnees }: { sessionId: string; 
                 <div className="grid min-w-0 gap-1">
                   <p className="text-sm font-semibold text-pretty text-ink">
                     {p.nom}
-                    <span className="font-normal tabular-nums text-ink-2">{` · ${euros(p.totalCentimes)}${tva === "assujetti" ? " TTC" : ""}`}</span>
+                    <span className="font-normal tabular-nums text-ink-2">{` · ${euros(p.totalCentimes)}${ttc}`}</span>
                   </p>
                   <p className="texte-meta text-pretty text-ink-3">{p.lignes.map((l) => l.stagiaire).join(", ")}</p>
                   {p.manques.length ? <p className="texte-meta text-pretty text-warn-text">{`Manque${FINE}: ${p.manques.join(", ")}`}</p> : null}
-                  {p.opco ? <p className="texte-meta text-pretty text-ink-3">{`Si l’OPCO vous paie directement, changez le client avant de valider`}</p> : null}
+                  {p.opco && outil ? (
+                    <p className="texte-meta text-pretty text-ink-3">{`Si l’OPCO vous paie directement, changez le client du brouillon chez ${outil.nom}.`}</p>
+                  ) : null}
                 </div>
                 {outil ? (
                   <CreerBrouillon
@@ -95,7 +102,7 @@ export function SectionFacturation({ sessionId, donnees }: { sessionId: string; 
             ))}
           </ul>
         ) : (
-          <p className="px-ligne py-3.5 text-sm text-ink-2">{factures.length ? "Tout est facturé." : "Aucun stagiaire à facturer ici."}</p>
+          <p className="px-ligne py-3.5 text-sm text-ink-2">{factures.length ? "Plus rien à facturer." : "Aucun stagiaire à facturer ici."}</p>
         )}
       </div>
 
@@ -103,42 +110,53 @@ export function SectionFacturation({ sessionId, donnees }: { sessionId: string; 
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="titre-carte text-ink">Factures</h2>
-            {suivies ? <Actualiser sessionId={sessionId} /> : null}
+            {factures.some(suivie) ? <Actualiser sessionId={sessionId} /> : null}
           </div>
           <div className={CADRE}>
             <ul aria-label="Factures de la session">
               {factures.map((f) => {
                 const fiche = FICHES[f.outil];
-                const autreCompte = connexion?.outil !== f.outil || connexion.compteId !== f.compteId;
                 return (
                   <li key={f.id} className={LIGNE}>
                     <div className="grid min-w-0 gap-1">
                       <p className="text-sm font-semibold text-pretty text-ink">
                         {f.payeur}
-                        <span className="font-normal tabular-nums text-ink-2">{` · ${euros(f.montantCentimes)}`}</span>
+                        <span className="font-normal tabular-nums text-ink-2">{` · ${euros(f.montantCentimes)}${ttc}`}</span>
                       </p>
                       <p className="texte-meta text-pretty text-ink-3">
                         {[f.numero, f.lignes.map((l) => l.inscription.user.name).join(", ")].filter(Boolean).join(" · ")}
                       </p>
                       {f.statut === "A_VERIFIER" ? (
-                        <p className="texte-meta text-pretty text-ink-2">{`Création non confirmée. Cherchez ce brouillon chez ${fiche.nom}.`}</p>
-                      ) : autreCompte ? (
-                        <p className="texte-meta text-pretty text-ink-2">{`Créée avec un compte ${fiche.nom} qui n’est plus relié.`}</p>
+                        <p className="texte-meta text-pretty text-ink-2">
+                          {suivie(f) && fiche.retrouvable
+                            ? "Création non confirmée. Actualisez pour retrouver ce brouillon."
+                            : `Création non confirmée. Si ce brouillon existe chez ${fiche.nom}, supprimez-le, puis retirez cette ligne.`}
+                        </p>
+                      ) : !suivie(f) ? (
+                        <p className="texte-meta text-pretty text-ink-2">{`Reliez de nouveau ce compte ${fiche.nom} pour suivre cette facture.`}</p>
                       ) : null}
                     </div>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                      <Etat ton={TONS[f.statut]}>{LIBELLES_STATUT_FACTURE[f.statut]}</Etat>
-                      <a
-                        href={fiche.accueil}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="lien relative inline-flex cible-tactile items-center gap-1.5 text-sm"
-                      >
-                        {fiche.nom}
-                        <ExternalLink className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-                        <span className="sr-only">(nouvel onglet)</span>
-                      </a>
-                      {f.statut === "A_VERIFIER" || autreCompte ? <OublierFacture id={f.id} payeur={f.payeur} outil={fiche.nom} /> : null}
+                      <span className="min-[560px]:w-20">
+                        <Etat ton={TONS[f.statut]}>{LIBELLES_STATUT_FACTURE[f.statut]}</Etat>
+                      </span>
+                      <span className="min-[560px]:w-34">
+                        <a
+                          href={fiche.accueil}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="lien relative inline-flex cible-tactile items-center gap-1.5 text-sm"
+                        >
+                          {`Ouvrir ${fiche.nom}`}
+                          <ExternalLink className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+                          <span className="sr-only">(nouvel onglet)</span>
+                        </a>
+                      </span>
+                      {colonneRetrait ? (
+                        <span className="empty:hidden min-[560px]:w-18 min-[560px]:empty:block">
+                          {retirable(f) ? <OublierFacture id={f.id} payeur={f.payeur} outil={fiche.nom} relier={f.statut !== "A_VERIFIER"} /> : null}
+                        </span>
+                      ) : null}
                     </div>
                   </li>
                 );
@@ -150,7 +168,7 @@ export function SectionFacturation({ sessionId, donnees }: { sessionId: string; 
 
       {ailleurs.length ? (
         <>
-          <h2 className="titre-carte text-ink">Hors de cet onglet</h2>
+          <h2 className="titre-carte text-ink">Non facturés ici</h2>
           <div className={CADRE}>
             <ul aria-label="Stagiaires non facturés ici">
               {ailleurs.map((a) => (

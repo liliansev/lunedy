@@ -55,7 +55,7 @@ function LienExterne({ href, children }: { href: string; children: string }) {
 export function RelierFacturation({ sessions }: { sessions: boolean }) {
   const router = useRouter();
   const [erreurServeur, setErreurServeur] = useState<string | null>(null);
-  const form = useForm<RelierEntree>({ resolver: zodResolver(relierSchema), defaultValues: { outil: "PENNYLANE", cle: "" } });
+  const form = useForm<RelierEntree>({ resolver: zodResolver(relierSchema), defaultValues: { outil: "PENNYLANE", identifiant: "", cle: "" } });
   const { errors, isSubmitting } = form.formState;
   const fiche = FICHES[useWatch({ control: form.control, name: "outil" })];
 
@@ -89,6 +89,7 @@ export function RelierFacturation({ sessions }: { sessions: boolean }) {
               onValueChange={(v) => {
                 if (!v) return;
                 field.onChange(v);
+                form.resetField("identifiant");
                 form.resetField("cle");
                 setErreurServeur(null);
               }}
@@ -107,17 +108,24 @@ export function RelierFacturation({ sessions }: { sessions: boolean }) {
           )}
         />
       </Field>
+      <div className="grid gap-1">
+        <p className="max-w-texte text-sm text-pretty text-ink-2">{fiche.chemin}</p>
+        <LienExterne href={fiche.aide}>Voir comment créer la clé</LienExterne>
+      </div>
+      {fiche.identifiant ? (
+        <Field invalid={errors.identifiant ? true : undefined} className="gap-1.5">
+          <FieldLabel>Identifiant</FieldLabel>
+          <Input autoComplete="off" spellCheck={false} className="max-w-md" {...form.register("identifiant")} />
+          <FieldError match>{errors.identifiant?.message}</FieldError>
+        </Field>
+      ) : null}
       <Field invalid={errors.cle ? true : undefined} className="gap-1.5">
-        <FieldLabel>{fiche.champ}</FieldLabel>
+        <FieldLabel>{fiche.identifiant ? "Clé secrète" : "Clé d’API"}</FieldLabel>
         <Input type="password" autoComplete="off" spellCheck={false} className="max-w-md" {...form.register("cle")} />
         <FieldDescription>{fiche.portee}</FieldDescription>
         <FieldError match>{errors.cle?.message}</FieldError>
       </Field>
-      <div className="grid gap-1">
-        <p className="texte-meta text-ink-3">{fiche.chemin}</p>
-        <LienExterne href={fiche.aide}>{`Créer cette clé chez ${fiche.nom}`}</LienExterne>
-      </div>
-      {erreurServeur ? <Alert variant="erreur">{erreurServeur}</Alert> : null}
+      {erreurServeur ? <Alert variant="erreur" className="max-w-md">{erreurServeur}</Alert> : null}
       <div>
         <Button type="submit" chargement={isSubmitting}>
           Relier mon compte
@@ -162,17 +170,15 @@ export function CompteFacturation({
     });
   }
 
-  function confirmer() {
-    demarrer(async () => {
-      try {
-        const r = await delierOutil();
-        if (!r.ok) return void toast.error(r.erreur);
-        toast.success(`${fiche.nom} n’est plus relié.`);
-        router.refresh();
-      } catch (e) {
-        toast.error(echecAction("réglages, outil de facturation", e));
-      }
-    });
+  // La promesse garde la fenêtre ouverte, un échec aussi
+  async function confirmer() {
+    const r = await delierOutil().catch((e: unknown) => ({ ok: false as const, erreur: echecAction("réglages, outil de facturation", e) }));
+    if (!r.ok) {
+      toast.error(r.erreur);
+      throw new Error(r.erreur);
+    }
+    toast.success(`${fiche.nom} n’est plus relié.`);
+    router.refresh();
   }
 
   return (
@@ -180,7 +186,7 @@ export function CompteFacturation({
       <div className="grid gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-sm font-medium">{nom}</p>
-          <Badge variant="valide">Relié</Badge>
+          <Badge variant="valide">{`Relié à ${fiche.nom}`}</Badge>
         </div>
         <p className="max-w-texte text-sm text-pretty text-ink-2">
           {`Vos brouillons partent chez ${fiche.nom} depuis l’onglet Facturation de chaque session.`}
@@ -227,7 +233,7 @@ export function CompteFacturation({
           </AlertDialogBody>
           <AlertDialogFooter>
             <AlertDialogClose render={<Button variant="ghost" />}>Annuler</AlertDialogClose>
-            <AlertDialogClose onClick={confirmer} render={<Button variant="destructive" />}>
+            <AlertDialogClose value="confirm" action={confirmer} render={<Button variant="destructive" />}>
               Délier
             </AlertDialogClose>
           </AlertDialogFooter>

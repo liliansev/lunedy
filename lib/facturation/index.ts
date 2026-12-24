@@ -36,7 +36,7 @@ function expliquer(erreur: unknown, outil: Outil): string {
     return "L’action n’a pas abouti. Réessayez dans un instant.";
   }
   console.error(`[facturation] ${nom} : ${erreur.message}`);
-  if (erreur.nature === "cle") return `${nom} refuse cette clé. Créez-en une autre, puis reliez de nouveau le compte.`;
+  if (erreur.nature === "cle") return `${nom} refuse cette clé. Vérifiez-la ou créez-en une autre, puis reliez de nouveau le compte.`;
   if (erreur.nature === "droit") return `Cette clé n’a pas les droits nécessaires chez ${nom}${FINE}: clients et factures clients, en lecture et en écriture.`;
   if (erreur.nature === "debit") return `${nom} reçoit trop de demandes. Réessayez dans une minute.`;
   if (erreur.nature === "incertain") return `${nom} ne répond pas. Réessayez dans un instant.`;
@@ -228,7 +228,8 @@ export async function creerBrouillon(sessionId: string, clePayeur: string, total
     const incertain = etape === "facture" && !(erreur instanceof EchecOutil && erreur.nature !== "incertain");
     if (!incertain) await prisma.factureExterne.deleteMany({ where: { id } });
     const raison = expliquer(erreur, outil);
-    return refus(incertain ? `${nom} n’a pas confirmé. Vérifiez vos brouillons chez ${nom} avant de recommencer.` : raison);
+    const suite = FICHES[outil].retrouvable ? "Actualisez pour retrouver ce brouillon." : `Vérifiez vos brouillons chez ${nom} avant de recommencer.`;
+    return refus(incertain ? `${nom} n’a pas confirmé. ${suite}` : raison);
   }
   await prisma.factureExterne.updateMany({ where: { id }, data: appliquer(facture) });
   return { ok: true, donnees: { nom, ecart: facture.montantCentimes - payeur.totalCentimes } };
@@ -237,12 +238,13 @@ export async function creerBrouillon(sessionId: string, clePayeur: string, total
 // Délai pendant lequel une création peut encore être en cours (deux appels de 15 s au plus après la réservation, et de la marge)
 const EN_COURS_MS = 2 * 60_000;
 
-export async function actualiserFactures(sessionId: string): Promise<Issue<{ retirees: number }>> {
+export async function actualiserFactures(sessionId: string): Promise<Issue<{ retirees: number; aVerifier: number }>> {
   const l = await liaison();
   if (!l.ok) return l;
   const { outil, adaptateur, acces, compteId } = l.donnees;
   const factures = await prisma.factureExterne.findMany({ where: { sessionId, outil, compteId } });
   let retirees = 0;
+  let aVerifier = 0;
   try {
     // L'une après l'autre : les deux outils limitent le débit
     for (const f of factures) {
@@ -250,19 +252,21 @@ export async function actualiserFactures(sessionId: string): Promise<Issue<{ ret
       if (lue) await prisma.factureExterne.updateMany({ where: { id: f.id }, data: appliquer(lue) });
       else if (lue === null && (f.externeId || Date.now() - f.createdAt.getTime() > EN_COURS_MS))
         retirees += (await prisma.factureExterne.deleteMany({ where: { id: f.id } })).count;
+      else aVerifier++;
     }
-    return { ok: true, donnees: { retirees } };
+    return { ok: true, donnees: { retirees, aVerifier } };
   } catch (erreur) {
     return refus(expliquer(erreur, outil));
   }
 }
 
-// Retire du suivi une facture jamais confirmée, ou créée avec un compte qui n'est plus relié. Rien ne change chez l'outil.
+// Retire du suivi une facture jamais confirmée, ou créée avec un autre compte que celui relié aujourd'hui. Rien ne change chez l'outil.
 export async function oublierFacture(id: string): Promise<Issue> {
   const [f, c] = await Promise.all([prisma.factureExterne.findUnique({ where: { id } }), lireConnexion()]);
   if (!f) return refus("Cette facture n’est plus suivie. Rechargez la page.");
   const relisible = f.statut !== "A_VERIFIER" && c?.outil === f.outil && c.compteId === f.compteId;
   if (relisible) return refus(`Supprimez ou annulez d’abord cette facture chez ${FICHES[f.outil].nom}, puis actualisez.`);
+  if (f.statut !== "A_VERIFIER" && !c) return refus(`Reliez d’abord votre compte ${FICHES[f.outil].nom}.`);
   if (f.statut === "A_VERIFIER" && Date.now() - f.createdAt.getTime() < EN_COURS_MS)
     return refus("La création est peut-être encore en cours. Réessayez dans deux minutes.");
   await prisma.factureExterne.deleteMany({ where: { id } });

@@ -9,30 +9,35 @@ export type Outil = (typeof OUTILS)[number];
 type FicheOutil = {
   nom: string;
   accueil: string;
-  // Où créer la clé, dit tel quel sous le champ
-  champ: string;
+  // Où créer la clé, dit avant les champs
   chemin: string;
   aide: string;
   // Ce que la clé permet, à savoir avant de la coller
   portee: string;
+  // La clé vient avec un identifiant : deux champs, réunis par cleComplete
+  identifiant: boolean;
+  // Un brouillon dont la création n'a pas été confirmée se retrouve par sa référence (Adaptateur.retrouver)
+  retrouvable: boolean;
 };
 
 export const FICHES: Record<Outil, FicheOutil> = {
   PENNYLANE: {
     nom: "Pennylane",
     accueil: "https://app.pennylane.com",
-    champ: "Jeton d’API",
-    chemin: "Pennylane, Paramètres, Connectivité, Développeurs",
+    chemin: `Dans Pennylane${FINE}: Paramètres, Connectivité, puis Développeurs.`,
     aide: "https://pennylane.readme.io/docs/generating-my-api-token",
-    portee: `Donnez au jeton l’écriture des clients et des factures clients, rien d’autre${FINE}: customers:all et customer_invoices:all.`,
+    portee: `Donnez-lui l’écriture des clients et des factures clients, rien d’autre${FINE}: customers:all et customer_invoices:all.`,
+    identifiant: false,
+    retrouvable: true,
   },
   QONTO: {
     nom: "Qonto",
     accueil: "https://app.qonto.com",
-    champ: "Clé d’API",
-    chemin: "Qonto, Intégrations et partenariats, Clé API",
+    chemin: `Dans Qonto${FINE}: Intégrations et partenariats, puis Clé API.`,
     aide: "https://docs.qonto.com/guides/authentication/api-key",
-    portee: `Collez l’identifiant et la clé secrète séparés par deux-points. Cette clé donne aussi accès à la lecture de vos comptes${FINE}: Lunedy ne lit que leur nom et leur IBAN.`,
+    portee: `Cette clé donne aussi accès à la lecture de vos comptes${FINE}: Lunedy ne lit que leur nom et leur IBAN.`,
+    identifiant: true,
+    retrouvable: false,
   },
 };
 
