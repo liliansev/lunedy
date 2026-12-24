@@ -25,7 +25,7 @@ const gens = Object.entries(PERSONNAGES);
             tabindex={i === 0 ? 0 : -1}
             style={`--couleur:var(--${p.couleur})`}
           >
-            <Image src={p.portrait} alt="" width={380} height={380} loading="lazy" />
+            <Image src={p.portrait} alt="" width={380} height={380} widths={[220, 380]} sizes="(min-width: 48rem) 180px, 30vw" loading="lazy" />
             <span class="nom">{p.prenom}</span>
             <span class="role">{p.role}</span>
           </button>
@@ -36,7 +36,7 @@ const gens = Object.entries(PERSONNAGES);
     <div class="espaces">
       {
         gens.map(([cle, p], i) => (
-          <div role="tabpanel" id={`espace-${cle}`} aria-labelledby={`personne-${cle}`} hidden={i > 0}>
+          <div role="tabpanel" tabindex="0" id={`espace-${cle}`} aria-labelledby={`personne-${cle}`} hidden={i > 0}>
             <div class="texte">
               <h3>{p.titre}</h3>
               <p>{p.texte}</p>
@@ -44,9 +44,9 @@ const gens = Object.entries(PERSONNAGES);
             <Ecran
               couleur={p.couleur}
               image={p.ecran}
-              mobile={p.ecranMobile}
+              etroits={[{ image: p.ecranMobile, jusque: 39.99 }]}
               alt={p.alt}
-              tailles="(min-width: 1280px) 740px, (min-width: 960px) 62vw, 90vw"
+              tailles="(min-width: 80rem) 740px, (min-width: 60rem) 62vw, 90vw"
             />
           </div>
         ))
@@ -59,13 +59,13 @@ const gens = Object.entries(PERSONNAGES);
   .photo {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
+    gap: 8px;
   }
 
   button {
     display: flex;
     flex-direction: column;
-    padding: 8px 8px 14px;
+    padding: 8px 8px 12px;
     border: 0;
     border-radius: var(--coin);
     background: var(--lavande);
@@ -75,8 +75,8 @@ const gens = Object.entries(PERSONNAGES);
 
   button img {
     width: 100%;
-    margin-bottom: 10px;
-    border-radius: var(--coin-tuile);
+    margin-bottom: 8px;
+    border-radius: 10px;
     background: var(--couleur);
   }
 
@@ -113,21 +113,21 @@ const gens = Object.entries(PERSONNAGES);
   }
 
   .espaces {
-    margin-top: 32px;
+    margin-top: 24px;
   }
 
   .espaces > div:not([hidden]) {
     display: grid;
-    gap: 22px;
+    gap: 16px;
   }
 
   .texte p {
-    margin-top: 10px;
+    margin-top: 8px;
     max-width: 34rem;
     color: var(--encre-2);
   }
 
-  @media (max-width: 359px) {
+  @media (max-width: 22.4375rem) {
     .photo {
       gap: 8px;
     }
@@ -146,27 +146,44 @@ const gens = Object.entries(PERSONNAGES);
     }
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 40rem) {
     .photo {
-      gap: 14px;
+      gap: 12px;
     }
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 48rem) {
     .photo {
       grid-template-columns: repeat(6, minmax(0, 1fr));
     }
   }
 
-  @media (min-width: 960px) {
+  @media (min-width: 60rem) {
     .espaces {
-      margin-top: 48px;
+      margin-top: 40px;
     }
 
     .espaces > div:not([hidden]) {
       grid-template-columns: minmax(0, 1fr) minmax(0, 2.05fr);
       gap: 48px;
-      align-items: start;
+      align-items: center;
+    }
+  }
+
+  /* Sans JavaScript, les quatre espaces se suivent */
+  @media (scripting: none) {
+    .photo {
+      pointer-events: none;
+    }
+
+    .espaces {
+      display: grid;
+      gap: 40px;
+    }
+
+    .espaces > [hidden] {
+      display: grid;
+      gap: 24px;
     }
   }
 </style>

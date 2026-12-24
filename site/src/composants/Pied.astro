@@ -44,22 +44,32 @@ import Marque from "./Marque.astro";
   nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 18px;
+    gap: 0 20px;
     font-size: 1rem;
+  }
+
+  @media (max-width: 29.9375rem) {
+    nav {
+      flex: 1 0 100%;
+      justify-content: space-between;
+      gap: 0 8px;
+    }
   }
 
   nav a {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    min-width: 44px;
     min-height: 44px;
   }
 
   p {
-    max-width: 36rem;
+    max-width: 34rem;
   }
 
   p + p {
-    margin-top: 10px;
+    margin-top: 12px;
   }
 
   :focus-visible {

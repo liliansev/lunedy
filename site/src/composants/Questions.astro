@@ -8,7 +8,7 @@ import { QUESTIONS } from "@/donnees/questions";
     <div class="liste">
       {
         QUESTIONS.map((q) => (
-          <details name="questions">
+          <details>
             <summary>
               {q.question}
               <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
@@ -78,11 +78,11 @@ import { QUESTIONS } from "@/donnees/questions";
 
   details p {
     max-width: 40rem;
-    padding-bottom: 22px;
+    padding-bottom: 24px;
     color: var(--encre-2);
   }
 
-  @media (min-width: 960px) {
+  @media (min-width: 60rem) {
     .deux {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
       gap: 48px;

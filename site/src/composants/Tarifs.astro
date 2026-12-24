@@ -16,10 +16,15 @@ const dernier = PALIERS.at(-1)!;
     </header>
 
     <div class="heberge" data-tarifs>
-      <form>
-        <p class="mode">Prix HT par mois. Choisissez un prix pour voir ce qu'il comprend.</p>
+      <fieldset>
+        <legend class="lu-seulement">Votre offre et votre nombre de stagiaires actifs</legend>
+        <p class="actif">
+          <strong>Un stagiaire actif</strong> a suivi sa formation au moins une fois dans le mois : une leçon ouverte, une feuille signée, un live, un
+          quiz, un livrable ou un jury.
+        </p>
+        <p class="mode">Choisissez votre offre et votre nombre de stagiaires actifs. Prix HT par mois.</p>
         <table>
-          <caption class="lu-seulement">Prix par mois, hors taxes, selon le nombre de stagiaires actifs. Choisissez une case.</caption>
+          <caption class="lu-seulement">Prix par mois, hors taxes, selon le nombre de stagiaires actifs</caption>
           <thead>
             <tr>
               <th scope="col">Stagiaires actifs<span class="par-mois"> par mois</span></th>
@@ -49,6 +54,7 @@ const dernier = PALIERS.at(-1)!;
                           name="tarif"
                           value={`${c}-${i}`}
                           checked={c === "qualiopi" && i === PALIER_PAR_DEFAUT}
+                          aria-label={`Offre ${OFFRES[c].nom}, jusqu'à ${enChiffres(p.jusqua)} stagiaires actifs, ${euros(p[c])} HT par mois`}
                           data-offre={c}
                           data-prix={p[c]}
                           data-jusqua={p.jusqua}
@@ -67,18 +73,20 @@ const dernier = PALIERS.at(-1)!;
             </tr>
           </tbody>
         </table>
-      </form>
+      </fieldset>
 
       <div class="devis-feuille" data-feuille data-offre="qualiopi">
-        <p class="nom">Offre <span data-nom>{OFFRES.qualiopi.nom}</span></p>
-        <p class="prix" aria-live="polite">
-          <span data-prix>{euros(depart.qualiopi)}</span>
-          <small>HT par mois</small>
-        </p>
-        <p class="annee">
-          Jusqu'à <span data-jusqua>{enChiffres(depart.jusqua)}</span> stagiaires actifs. À l'année,{" "}
-          <span data-annee>{euros(depart.qualiopi * MOIS_PAYES_A_LANNEE)}</span> : deux mois offerts.
-        </p>
+        <div aria-live="polite" aria-atomic="true">
+          <p class="nom">Offre <span data-nom>{OFFRES.qualiopi.nom}</span></p>
+          <p class="prix">
+            <span data-prix>{euros(depart.qualiopi)}</span>
+            <small>HT par mois</small>
+          </p>
+          <p class="annee">
+            Jusqu'à <span data-jusqua>{enChiffres(depart.jusqua)}</span> stagiaires actifs. À l'année,{" "}
+            <span data-annee>{euros(depart.qualiopi * MOIS_PAYES_A_LANNEE)}</span> : deux mois offerts.
+          </p>
+        </div>
         {
           cles.map((c) => (
             <ul data-compris={c} hidden={c !== "qualiopi"}>
@@ -91,11 +99,6 @@ const dernier = PALIERS.at(-1)!;
         <a class="bouton" href={LIEN_DEMO} data-action>{ACTION}</a>
         <p class="compris">{HEBERGEMENT_COMPREND}</p>
       </div>
-
-      <p class="actif">
-        <strong>Un stagiaire actif</strong> a suivi sa formation au moins une fois dans le mois : une leçon ouverte, une feuille signée, un live, un
-        quiz, un livrable ou un passage devant le jury.
-      </p>
     </div>
 
     <section class="chez-vous" id="auto-heberge" aria-labelledby="titre-auto-heberge">
@@ -141,7 +144,7 @@ const dernier = PALIERS.at(-1)!;
             <div>
               <dt>Support</dt>
               <dd>
-                Pas compris dans la maintenance. En option, <strong>{euros(SUPPORT.prix)} HT par mois</strong> : une réponse sous {SUPPORT.delai}.
+                En option : <strong>{euros(SUPPORT.prix)} HT par mois</strong>, avec une réponse sous {SUPPORT.delai}.
               </dd>
             </div>
           </dl>
@@ -158,8 +161,11 @@ const dernier = PALIERS.at(-1)!;
     gap: 28px;
   }
 
-  form {
+  fieldset {
     min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
   }
 
   .mode {
@@ -182,7 +188,7 @@ const dernier = PALIERS.at(-1)!;
   }
 
   thead th {
-    padding: 16px 12px 14px;
+    padding: 16px 12px;
     vertical-align: bottom;
     line-height: 1.3;
   }
@@ -282,6 +288,11 @@ const dernier = PALIERS.at(-1)!;
     outline-offset: -3px;
   }
 
+  /* Sur la case choisie, déjà violette, l'anneau passe au jaune */
+  label:has(:checked:focus-visible) {
+    outline-color: var(--soleil);
+  }
+
   .devis th,
   .devis td {
     height: 56px;
@@ -293,8 +304,8 @@ const dernier = PALIERS.at(-1)!;
   }
 
   .actif {
-    margin-top: -8px;
-    max-width: 38rem;
+    margin-bottom: 8px;
+    max-width: 36rem;
     color: var(--encre-2);
     font-size: 1rem;
     line-height: 1.5;
@@ -342,12 +353,12 @@ const dernier = PALIERS.at(-1)!;
   }
 
   .devis-feuille ul {
-    margin-block: 20px 24px;
+    margin-block: 16px 20px;
   }
 
   .devis-feuille li {
     padding-block: 10px;
-    border-top: 1px solid rgb(35 25 66 / 0.2);
+    border-top: 1px solid var(--filet-encre);
     line-height: 1.4;
   }
 
@@ -356,13 +367,13 @@ const dernier = PALIERS.at(-1)!;
   }
 
   .compris {
-    margin-top: 14px;
+    margin-top: 12px;
     font-size: var(--t-petit);
     line-height: 1.45;
   }
 
   .renvoi {
-    margin-top: 14px;
+    margin-top: 4px;
   }
 
   .renvoi a {
@@ -390,7 +401,7 @@ const dernier = PALIERS.at(-1)!;
   }
 
   .autres article {
-    padding: 22px 20px 10px;
+    padding: 20px 20px 8px;
     border-radius: var(--coin);
     background: var(--papier);
   }
@@ -402,7 +413,7 @@ const dernier = PALIERS.at(-1)!;
   }
 
   .montant {
-    margin: 8px 0 18px;
+    margin: 4px 0 12px;
     font: 700 2.125rem / 1.2 var(--titres);
     letter-spacing: -0.015em;
   }
@@ -445,7 +456,28 @@ const dernier = PALIERS.at(-1)!;
     font-weight: 600;
   }
 
-  @media (max-width: 479px) {
+  /* Au téléphone, chaque ligne commence par son nom : moitié moins de hauteur */
+  @media (max-width: 47.9375rem) {
+    dl > div {
+      padding-block: 8px;
+      line-height: 1.45;
+    }
+
+    dt,
+    dd {
+      display: inline;
+    }
+
+    dt {
+      margin-right: 0.3em;
+    }
+
+    dt::after {
+      content: " :";
+    }
+  }
+
+  @media (max-width: 29.9375rem) {
     .par-mois {
       position: absolute;
       clip-path: inset(50%);
@@ -481,7 +513,7 @@ const dernier = PALIERS.at(-1)!;
     }
   }
 
-  @media (max-width: 359px) {
+  @media (max-width: 22.4375rem) {
     .rond {
       width: 15px;
       height: 15px;
@@ -501,7 +533,7 @@ const dernier = PALIERS.at(-1)!;
     }
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 40rem) {
     thead th,
     tbody th,
     label,
@@ -516,7 +548,7 @@ const dernier = PALIERS.at(-1)!;
     }
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 48rem) {
     .autres {
       grid-template-columns: 1fr 1fr;
       grid-template-rows: repeat(6, auto);
@@ -536,23 +568,25 @@ const dernier = PALIERS.at(-1)!;
     }
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 64rem) {
     .heberge {
       grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
-      grid-template-rows: auto 1fr;
       gap: 24px 32px;
     }
 
     .devis-feuille {
-      grid-area: 1 / 2 / 3 / 3;
-    }
-
-    .actif {
-      margin-top: 0;
-    }
-
-    .devis-feuille {
       padding: 32px 36px;
+    }
+  }
+
+  /* Sans JavaScript, la feuille ne suit pas le prix choisi : la grille se lit, elle ne se coche pas */
+  @media (scripting: none) {
+    fieldset {
+      pointer-events: none;
+    }
+
+    .rond {
+      visibility: hidden;
     }
   }
 </style>

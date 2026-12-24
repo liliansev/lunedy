@@ -7,8 +7,8 @@ const { couleur, premier, second, class: classe } = Astro.props;
 
 <div class:list={["liasse", classe]} data-liasse style={`--couleur:var(--${couleur})`}>
   <div class="feuille"><slot /></div>
-  <p class="double premier">{premier}</p>
-  <p class="double second">{second}</p>
+  <p class="double premier"><span>{premier}</span></p>
+  <p class="double second"><span>{second}</span></p>
 </div>
 
 <style>
@@ -71,7 +71,7 @@ const { couleur, premier, second, class: classe } = Astro.props;
     transition-delay: 140ms;
   }
 
-  @media (max-width: 359px) {
+  @media (max-width: 22.4375rem) {
     .double {
       padding-inline: 16px;
       font-size: 0.8125rem;
@@ -80,7 +80,7 @@ const { couleur, premier, second, class: classe } = Astro.props;
   }
 
   /* Caché tant que rien n'est fait, pour l'œil comme pour la lecture d'écran */
-  .liasse:not([data-fait]) .double {
-    color: transparent;
+  .liasse:not([data-fait]) .double span {
+    visibility: hidden;
   }
 </style>

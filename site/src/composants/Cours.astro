@@ -1,11 +1,12 @@
 ---
 import lecon from "@/assets/ecrans/lecon.webp";
+import leconEtroit from "@/assets/ecrans/lecon-etroit.webp";
 import leconMobile from "@/assets/ecrans/lecon-mobile.webp";
 import suivi from "@/assets/ecrans/suivi.webp";
+import suiviEtroit from "@/assets/ecrans/suivi-etroit.webp";
 import suiviMobile from "@/assets/ecrans/suivi-mobile.webp";
 import vitrine from "@/assets/ecrans/vitrine.webp";
-import vitrineMobile from "@/assets/ecrans/vitrine-mobile.webp";
-import vitrineTablette from "@/assets/ecrans/vitrine-tablette.webp";
+import formules from "@/assets/ecrans/vitrine-formules.webp";
 import Ecran from "./Ecran.astro";
 ---
 
@@ -23,14 +24,22 @@ import Ecran from "./Ecran.astro";
           <p>Chaque offre a sa page, avec son programme, son prix et ses places restantes.</p>
           <p>Vos stagiaires paient en une ou plusieurs fois, avec Stripe ou Creem. Leur accès s'ouvre tout seul.</p>
         </div>
-        <Ecran
-          couleur="lilas"
-          image={vitrine}
-          mobile={vitrineMobile}
-          tablette={vitrineTablette}
-          alt="Page de vente d'une formation dans Lunedy : ce qu'elle contient, à qui elle s'adresse et son prix, en une ou trois fois."
-          tailles="584px"
-        />
+        <div class="ecrans">
+          <div class="affiche">
+            <Ecran
+              couleur="lilas"
+              image={vitrine}
+              alt="Le haut d'une page de vente dans Lunedy : le titre de la formation, ses modules, ses leçons et la durée d'accès."
+              tailles="(min-width: 80rem) 540px, (min-width: 40rem) 45vw, 90vw"
+            />
+          </div>
+          <Ecran
+            couleur="lilas"
+            image={formules}
+            alt="Le bas de la même page : les places restantes, puis le choix entre un paiement unique de 240 € et trois fois 80 €."
+            tailles="(min-width: 80rem) 540px, (min-width: 40rem) 45vw, 90vw"
+          />
+        </div>
       </article>
       <article>
         <div class="texte">
@@ -40,10 +49,12 @@ import Ecran from "./Ecran.astro";
         <Ecran
           couleur="rose"
           image={lecon}
-          mobile={leconMobile}
-          telephone={1023}
+          etroits={[
+            { image: leconEtroit, jusque: 39.99 },
+            { image: leconMobile, jusque: 63.99 },
+          ]}
           alt="Une leçon écrite dans Lunedy : son titre, puis ce que contient une note de cadrage, en trois points."
-          tailles="(min-width: 1280px) 580px, 56vw"
+          tailles="(min-width: 80rem) 580px, (min-width: 40rem) 45vw, 90vw"
         />
       </article>
       <article>
@@ -54,10 +65,12 @@ import Ecran from "./Ecran.astro";
         <Ecran
           couleur="rose"
           image={suivi}
-          mobile={suiviMobile}
-          telephone={1023}
+          etroits={[
+            { image: suiviEtroit, jusque: 39.99 },
+            { image: suiviMobile, jusque: 63.99 },
+          ]}
           alt="Statistiques d'une formation dans Lunedy : la part des élèves qui terminent chaque leçon, et celle où ils décrochent le plus."
-          tailles="(min-width: 1280px) 580px, 56vw"
+          tailles="(min-width: 80rem) 580px, (min-width: 40rem) 45vw, 90vw"
         />
       </article>
     </div>
@@ -69,11 +82,11 @@ import Ecran from "./Ecran.astro";
 <style>
   .grille {
     display: grid;
-    gap: 56px 32px;
+    gap: 40px 32px;
   }
 
   h3 {
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
 
   article p {
@@ -82,42 +95,49 @@ import Ecran from "./Ecran.astro";
   }
 
   article p + p {
-    margin-top: 10px;
+    margin-top: 8px;
   }
 
-  article {
+  article,
+  .ecrans {
     display: grid;
     align-content: start;
-    gap: 22px;
+    gap: 16px;
   }
 
   .fin {
-    margin-top: 56px;
+    margin-top: 40px;
     padding-top: 24px;
     border-top: 1px solid var(--filet-appui);
     font-size: var(--t-chapo);
     line-height: 1.5;
   }
 
-  /* La page de vente, plus haute, fait face aux deux autres écrans */
-  @media (min-width: 640px) {
+  /* Au téléphone, le choix de la formule suffit à montrer la vente */
+  @media (max-width: 39.9375rem) {
+    .affiche {
+      display: none;
+    }
+  }
+
+  /* La page de vente, en deux morceaux, fait face aux deux autres écrans */
+  @media (min-width: 40rem) {
     .grille {
       grid-template-columns: 1fr 1fr;
+      row-gap: 56px;
     }
 
-    article > :global(.couverture) {
+    article {
+      gap: 24px;
+    }
+
+    article > :global(.couverture),
+    .ecrans {
       order: -1;
     }
 
     .vendre {
       grid-row: 1 / 3;
-    }
-  }
-
-  /* Ici la page de vente est encore en une colonne : plus étroite, elle finit à la hauteur des deux autres */
-  @media (min-width: 1024px) and (max-width: 1279px) {
-    .grille {
-      grid-template-columns: 7fr 13fr;
     }
   }
 </style>

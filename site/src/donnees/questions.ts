@@ -39,6 +39,7 @@ export const QUESTIONS: readonly Question[] = [
   },
   {
     question: "Mes formateurs et mes stagiaires doivent-ils installer quelque chose ?",
-    reponse: "Non. Tout s'ouvre dans le navigateur, au téléphone comme à l'ordinateur. Chacun se connecte par un lien reçu par e-mail, et la feuille d'émargement peut se signer sans compte.",
+    reponse:
+      "Non. Tout s'ouvre dans le navigateur, au téléphone comme à l'ordinateur. Chacun se connecte par un lien reçu par e-mail, et la feuille d'émargement peut se signer sans compte.",
   },
 ];

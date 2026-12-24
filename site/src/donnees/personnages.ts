@@ -104,7 +104,7 @@ export const PERSONNAGES = {
     portrait: odile,
     couleur: "bleu",
     titre: "Odile note pendant la soutenance",
-    texte: "Elle ne voit que les candidats qu'elle évalue. Le total et la décision se calculent pendant qu'elle remplit la grille.",
+    texte: "Elle ne voit que les candidats qu'elle évalue. Elle remplit sa grille, puis la signe depuis son téléphone ou son ordinateur.",
     ecran: jury,
     ecranMobile: juryMobile,
     alt: "Espace jury de Lunedy : une compétence de la grille, deux critères notés 1 et 2, le total de 3 sur 6 déjà calculé et la mention « En cours ».",

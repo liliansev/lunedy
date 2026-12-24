@@ -1,4 +1,4 @@
-import { SIGNATURES } from "@/donnees/signatures";
+import { SIGNATURE_VOUS } from "@/donnees/signature-vous";
 
 // Le cadre de signature du haut de page. Le tracé reste en mémoire, dans l'onglet : ni stockage, ni envoi.
 // Il est rendu par le dernier appel de la page (écouter « signature »).
@@ -178,7 +178,7 @@ export function brancherSignature({ cadre, dessin, sansTracer, effacer, auChange
 
   sansTracer.addEventListener("click", () => {
     vider();
-    const { l, h, traits: modele } = SIGNATURES.vous;
+    const { l, h, traits: modele } = SIGNATURE_VOUS;
     dessin.setAttribute("viewBox", `-40 -14 ${l + 80} ${h + 28}`);
     modele.forEach((d, i) => {
       const p = document.createElementNS(SVG, "path");
