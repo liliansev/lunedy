@@ -13,7 +13,7 @@ export type Section = { titre: string; paragraphes?: string[]; lignes?: Ligne[];
 
 export function PageLegale({ surtitre, titre, miseAJour, sections }: { surtitre: string; titre: string; miseAJour: string; sections: Section[] }) {
   return (
-    <CadrePublic className="max-w-page-formulaire" sansAide>
+    <CadrePublic fond="papier" className="max-w-page-formulaire" sansAide>
       <header className="grid gap-2">
         <p className="surtitre text-ink-3">{surtitre}</p>
         <h1 className="titre-page text-balance">{titre}</h1>

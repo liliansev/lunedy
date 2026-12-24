@@ -4,8 +4,9 @@ import { formaterNombre } from "@/lib/typographie";
 // Tuiles d'indicateurs, partagées par l'Accueil de l'administration et la page Statistiques.
 
 // Bande des quatre indicateurs, aussi pour son squelette : deux par rangée au téléphone (tuiles compactes), quatre dès
-// 960 px de contenu. Jamais trois tuiles et une seule (REGRESSION-admin-2).
-export const GRILLE_INDICATEURS = "grid grid-cols-2 @min-[960px]:grid-cols-4";
+// 960 px de contenu. Jamais trois tuiles et une seule (REGRESSION-admin-2). Chaque rang a sa teinte de protège-cahier.
+export const GRILLE_INDICATEURS =
+  "grid grid-cols-2 gap-0 py-0 @min-[960px]:grid-cols-4 *:[--matiere:var(--matiere-jaune)] *:nth-2:[--matiere:var(--matiere-bleu)] *:nth-3:[--matiere:var(--matiere-vert)] *:nth-4:[--matiere:var(--matiere-rose)]";
 
 // Tuile d'indicateur : un chiffre, rien d'autre. Le libellé, la valeur, son évolution (« −111 », la base dite une fois
 // au-dessus de la bande depuis le 2026-11-13), puis la définition en légende. Ni icône, ni pastille, ni petite courbe :
@@ -15,11 +16,11 @@ export function Tuile({ k }: { k: Indicateur }) {
   return (
     // Quatre rangées partagées par les tuiles d'une même rangée (subgrid) : libellés, valeurs, comparaisons et définitions
     // s'alignent d'une tuile à l'autre.
-    <div className="row-span-4 grid min-w-0 grid-rows-subgrid gap-y-1 bg-surface p-4 @min-[600px]:p-6">
+    <div className="row-span-4 grid min-w-0 grid-rows-subgrid gap-y-1 fond-matiere p-4 @min-[600px]:p-6">
       <span className="min-w-0 text-sm text-ink-2">{k.libelle}</span>
       <span className="chiffre-cle mt-2">{formaterNombre(k.valeur)}</span>
       {/* La semaine d'avant n'était pas mesurée : rien à comparer. */}
-      <span className="texte-meta text-pretty text-ink-3">
+      <span className="texte-meta text-pretty text-ink-2">
         {ecart === null ? (
           "Première semaine mesurée"
         ) : ecart === 0 ? (
@@ -31,7 +32,7 @@ export function Tuile({ k }: { k: Indicateur }) {
           </>
         )}
       </span>
-      <p className="mt-2 text-xs text-pretty text-ink-3">{k.contexte}</p>
+      <p className="mt-2 text-xs text-pretty text-ink-2">{k.contexte}</p>
     </div>
   );
 }

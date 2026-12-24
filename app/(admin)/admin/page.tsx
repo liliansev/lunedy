@@ -235,7 +235,9 @@ async function BlocATraiter() {
                 </Link>
                 {detail ? <p className="texte-meta text-ink-3">{detail}</p> : null}
               </div>
-              <span className="donnee min-w-7 rounded-md bg-marque-voile px-2 py-1 text-center text-sm font-semibold text-marque-texte">{formaterNombre(nombre)}</span>
+              <span className="donnee min-w-7 rounded-md bg-marque-voile px-2 py-1 text-center text-sm font-semibold text-marque-texte">
+                {formaterNombre(nombre)}
+              </span>
               <ChevronRight className="size-4 flex-none text-ink-3" strokeWidth={1.75} aria-hidden="true" />
             </li>
           ))}
@@ -264,7 +266,10 @@ async function BlocAcces() {
       <ul className="grid grid-cols-2 divide-x divide-line border-t border-line">
         {suivis.map(({ filtre, nombre, libelle, detail, Icone }) => (
           <li key={filtre}>
-            <Link href={adresseEleves({ filtre })} className="anneau-dedans group grid h-full content-start gap-1 py-3 pr-3 pl-carte hover:bg-hover @min-[560px]:pr-carte">
+            <Link
+              href={adresseEleves({ filtre })}
+              className="anneau-dedans group grid h-full content-start gap-1 py-3 pr-3 pl-carte hover:bg-hover @min-[560px]:pr-carte"
+            >
               <span className="flex items-center gap-2 text-sm font-medium">
                 <Icone className="size-4 shrink-0 text-ink-3" strokeWidth={1.75} aria-hidden="true" />
                 {libelle}
@@ -325,9 +330,7 @@ function ContenuLive({ live, maintenant }: { live: ProchainLive; maintenant: Dat
       <dl className="grid gap-2 text-sm">
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <dt className="text-ink-3">Public</dt>
-          <dd className="min-w-0">
-            {live.tags.length ? <GroupeTags tags={live.tags} /> : <span className="text-ink-2">Accès aux lives</span>}
-          </dd>
+          <dd className="min-w-0">{live.tags.length ? <GroupeTags tags={live.tags} /> : <span className="text-ink-2">Accès aux lives</span>}</dd>
         </div>
         <div className="flex items-center justify-between gap-3">
           <dt className="text-ink-3">Rappels demandés</dt>
@@ -363,7 +366,7 @@ async function BlocSemaine() {
         <h2 id="titre-semaine" className="texte-meta text-ink-3">
           7 derniers jours, comparés aux 7{INSECABLE}jours d’avant
         </h2>
-        <Card className={cn(GRILLE_INDICATEURS, "gap-px bg-line py-0 dark:border-line-strong")}>
+        <Card className={GRILLE_INDICATEURS}>
           {kpis.map((k) => (
             <Tuile key={k.cle} k={k} />
           ))}
@@ -376,7 +379,8 @@ async function BlocSemaine() {
             {pic ? (
               <>
                 {/* Moyenne à virgule en Inter à chiffres tabulaires (la virgule de JetBrains Mono se détache) */}
-                <span className="font-medium text-ink-2 tabular-nums">{moyenne}</span> par jour sur {jours.length < 30 ? `${jours.length}${INSECABLE}jours` : `30${INSECABLE}jours`},{" "}
+                <span className="font-medium text-ink-2 tabular-nums">{moyenne}</span> par jour sur{" "}
+                {jours.length < 30 ? `${jours.length}${INSECABLE}jours` : `30${INSECABLE}jours`},{" "}
               </>
             ) : (
               "Aucune leçon ouverte, "
@@ -547,9 +551,9 @@ function SqueletteSemaine() {
         Chargement de l’activité…
       </p>
       <Skeleton className="-mb-4 h-3.5 w-64 max-w-full" />
-      <Card className={cn(GRILLE_INDICATEURS, "gap-px bg-line py-0 dark:border-line-strong")} aria-busy="true">
+      <Card className={GRILLE_INDICATEURS} aria-busy="true">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="grid gap-2 bg-surface p-4 @min-[600px]:p-6">
+          <div key={i} className="grid gap-2 fond-matiere p-4 @min-[600px]:p-6">
             <Skeleton className="h-4 w-32" />
             <Skeleton className="mt-2 h-8 w-16" />
             <Skeleton className="h-3 w-10" />

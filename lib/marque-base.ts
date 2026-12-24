@@ -43,8 +43,7 @@ export const CLES_MARQUE = [
   "EMAIL_FROM",
 ] as const satisfies readonly (keyof ValeursMarque)[];
 
-// Couleur d'accent : remplace l'accent de la marque (--marque et ses tons de app/globals.css, pêche par défaut depuis le
-// 2026-12-10). `couleur` est un aplat sous un texte `encre` (noir ou blanc, le plus contrasté au sens WCAG) ; `trait`
+// Couleur d'accent : remplace le jaune et le violet de Lunedy (--marque et ses tons de app/globals.css). `couleur` est un aplat sous un texte `encre` (noir ou blanc, le plus contrasté au sens WCAG) ; `trait`
 // (progression, onglet choisi, case cochée, focus) et `texte` (liens, icônes actives) sont la même teinte poussée
 // jusqu'à 3:1 et 4,5:1 contre les gris de l'app, dans chaque thème.
 export type Accent = {
@@ -101,10 +100,19 @@ export type Marque = {
 };
 
 const NOM_PAR_DEFAUT = "Lunedy";
-const ENCRE = "#17150f";
+const ENCRE = "#18181b";
 const BLANC = "#ffffff";
-const FOND_SOMBRE = "#111111";
-const TEXTE_SOMBRE = "#f2f2f2";
+const FOND_SOMBRE = "#161618";
+const TEXTE_SOMBRE = "#f4f4f5";
+
+// Lunedy, pour ce qui ne lit pas les jetons de app/globals.css (e-mails, icône des onglets, manifeste, erreur racine)
+export const COULEURS_LUNEDY = {
+  jaune: "#ffc933",
+  encre: "#231942",
+  violet: "#4a2b9c",
+  papier: "#ffffff",
+  papierSombre: "#120d1f",
+};
 
 // ---------- Couleurs ----------
 
@@ -155,9 +163,82 @@ const translucide = (hex: string, alpha: number) => {
   return `rgb(${r} ${v} ${b} / ${Math.round(alpha * 100)}%)`;
 };
 
-// Gris de l'app contre lesquels l'accent doit se lire (carte, papier, bande, survol, choisi, rail), par thème
-const GRIS_CLAIR = ["#ffffff", "#fcfcfc", "#f5f5f6", "#f1f1f3", "#ebebed", "#e7e7ea", "#ededef"];
-const GRIS_SOMBRE = ["#161618", "#101011", "#202023", "#28282c", "#2c2c30", "#333338", "#3a3a3d"];
+// Un organisme qui pose son accent quitte aussi la lavande et l'aubergine de Lunedy : surfaces, encres et filets passent
+// à des gris neutres, qui vont avec n'importe quelle teinte.
+const NEUTRES_CLAIR: Record<string, string> = {
+  "surface-2": "#f5f5f6",
+  sunken: "#ededef",
+  hover: "#f1f1f3",
+  "survol-contour": "#e8e8eb",
+  "accent-soft": "#ebebed",
+  ink: ENCRE,
+  "ink-2": "#3f3f46",
+  "ink-3": "#5b5b64",
+  "ink-4": "#8b8b94",
+  indicatif: "#74747d",
+  line: "#e7e7e9",
+  "line-strong": "#d8d8dc",
+  "control-line": "#84848c",
+  control: "#c4c4ca",
+  "wire-idle": "#d8d8dc",
+  choisi: "#e7e7ea",
+  barre: "#f4f4f5",
+  "survol-barre": "#ececee",
+  "barre-admin": "#ededef",
+  canvas: "#f7f7f8",
+  "canvas-haut": "#f7f7f8",
+  "canvas-bas": "#f7f7f8",
+  "canvas-2": "#efeff1",
+  "canvas-line": "#e4e4e7",
+  "canvas-buffer": "#c4c4ca",
+  "on-canvas": ENCRE,
+  "on-canvas-2": "#3f3f46",
+  "canvas-mark": ENCRE,
+  "on-toast": ENCRE,
+  "on-toast-2": "#5b5b64",
+  "toast-line": "#e7e7e9",
+};
+const NEUTRES_SOMBRE: Record<string, string> = {
+  bg: "#101011",
+  surface: FOND_SOMBRE,
+  "surface-2": "#202023",
+  sunken: "#0b0b0c",
+  hover: "#28282c",
+  "survol-contour": "#2b2b30",
+  "accent-soft": "#2c2c30",
+  ink: TEXTE_SOMBRE,
+  "ink-2": "#d0d0d4",
+  "ink-3": "#a1a1a8",
+  "ink-4": "#7a7a83",
+  indicatif: "#818189",
+  line: "#2f2f34",
+  "line-strong": "#3e3e44",
+  "control-line": "#7c7c85",
+  control: "#55555c",
+  "wire-idle": "#3e3e44",
+  choisi: "#333338",
+  barre: "#0a0a0b",
+  "survol-barre": "#1e1e22",
+  "barre-admin": "#0a0a0b",
+  "barre-admin-actif": "#2a2a2e",
+  canvas: "#0c0c0d",
+  "canvas-haut": "#0c0c0d",
+  "canvas-bas": "#0c0c0d",
+  "canvas-2": "#1c1c1f",
+  "canvas-line": "#2f2f34",
+  "canvas-buffer": "#5a5a62",
+  "on-canvas": TEXTE_SOMBRE,
+  "on-canvas-2": "#d0d0d4",
+  "canvas-mark": TEXTE_SOMBRE,
+  toast: "#1c1c1f",
+  "on-toast": TEXTE_SOMBRE,
+  "on-toast-2": "#a1a1a8",
+  "toast-line": "#3a3a40",
+};
+
+// Surfaces contre lesquelles l'accent doit se lire (carte, bande, survol, choisi, rail), par thème
+const GRIS_CLAIR = [BLANC, ...["surface-2", "hover", "accent-soft", "choisi", "sunken"].map((cle) => NEUTRES_CLAIR[cle])];
+const GRIS_SOMBRE = ["surface", "bg", "surface-2", "hover", "accent-soft", "choisi"].map((cle) => NEUTRES_SOMBRE[cle]);
 
 // Pousse une couleur vers `vers` (noir ou blanc) jusqu'à `cible` contre tous les `fonds`
 function pousser(couleur: string, vers: string, fonds: string[], cible: number) {
@@ -210,14 +291,54 @@ export function calculerAccent(hex: string): Accent | null {
   };
 }
 
-// Variables de app/globals.css remplacées par l'accent. `html:root` et `html.dark` l'emportent sur `:root` et `.dark`
+const declarations = (jetons: Record<string, string>) =>
+  Object.entries(jetons)
+    .map(([cle, valeur]) => `--${cle}:${valeur}`)
+    .join(";");
+
+// Variables de app/globals.css remplacées par l'accent : l'aplat, ses traits et ses textes, le bouton d'action, la
+// couverture pleine (.reliure) et le fond des pages publiques. `html:root` et `html.dark` l'emportent sur `:root` et `.dark`
 // de la feuille, dans cet ordre (le thème sombre de <html> après le clair) ; `html .dark` couvre les sous-arbres
 // sombres (barre d'administration, toile des automatisations).
 export function cssAccent(accent: Accent) {
-  const aplat = `--marque:${accent.couleur};--on-marque:${accent.encre};--marque-survol:${accent.survol}`;
-  const clair = `${aplat};--marque-voile:${accent.voile};--marque-trait:${accent.trait};--marque-texte:${accent.texte};--surligneur:${accent.surligneur};--selection:${accent.selection}`;
-  const sombre = `${aplat};--marque-voile:${accent.voileSombre};--marque-trait:${accent.traitSombre};--marque-texte:${accent.texteSombre};--surligneur:${accent.surligneurSombre};--selection:${accent.selectionSombre}`;
-  return `html:root{${clair}}html.dark,html .dark{${sombre}}`;
+  const aplat = { marque: accent.couleur, "on-marque": accent.encre, "marque-survol": accent.survol };
+  const clair = {
+    ...NEUTRES_CLAIR,
+    ...aplat,
+    "marque-voile": accent.voile,
+    "marque-trait": accent.trait,
+    "on-trait": encreSur(accent.trait),
+    "marque-texte": accent.texte,
+    surligneur: accent.surligneur,
+    selection: accent.selection,
+    cta: accent.texte,
+    "on-cta": BLANC,
+    "cta-survol": melanger(accent.texte, "#000000", 0.82),
+    "fond-accueil": accent.voile,
+    couverture: accent.texte,
+    "couverture-2": melanger(accent.texte, BLANC, 0.88),
+    "couverture-ligne": melanger(accent.texte, BLANC, 0.76),
+    "couverture-texte": BLANC,
+    "couverture-texte-2": BLANC,
+    "couverture-bouton": BLANC,
+    "couverture-bouton-survol": melanger(accent.texte, BLANC, 0.1),
+    "on-couverture-bouton": accent.texte,
+  };
+  const sombre = {
+    ...NEUTRES_SOMBRE,
+    ...aplat,
+    "marque-voile": accent.voileSombre,
+    "marque-trait": accent.traitSombre,
+    "on-trait": encreSur(accent.traitSombre),
+    "marque-texte": accent.texteSombre,
+    surligneur: accent.surligneurSombre,
+    selection: accent.selectionSombre,
+    cta: accent.texteSombre,
+    "on-cta": encreSur(accent.texteSombre),
+    "cta-survol": melanger(accent.texteSombre, BLANC, 0.8),
+    "fond-accueil": accent.voileSombre,
+  };
+  return `html:root{${declarations(clair)}}html.dark,html .dark{${declarations(sombre)}}`;
 }
 
 // ---------- Marque ----------
@@ -293,30 +414,29 @@ export function construireMarque(v: ValeursMarque): Marque {
   // MARQUE_CGV_URL et MARQUE_CONFIDENTIALITE_URL.
   const pageLegale = (chemin: string) => `${urlApp ?? ""}/connexion/${chemin}`;
   const liensLegaux: LienLegal[] = [
-        { cle: "confidentialite", libelle: "Confidentialité", href: propre(v.MARQUE_CONFIDENTIALITE_URL) ?? pageLegale("confidentialite") },
-        { cle: "cgv", libelle: "CGV", href: propre(v.MARQUE_CGV_URL) ?? pageLegale("cgv") },
-        { cle: "mentions", libelle: "Mentions légales", href: pageLegale("mentions-legales") },
-      ];
+    { cle: "confidentialite", libelle: "Confidentialité", href: propre(v.MARQUE_CONFIDENTIALITE_URL) ?? pageLegale("confidentialite") },
+    { cle: "cgv", libelle: "CGV", href: propre(v.MARQUE_CGV_URL) ?? pageLegale("cgv") },
+    { cle: "mentions", libelle: "Mentions légales", href: pageLegale("mentions-legales") },
+  ];
 
   // Icônes : le dossier donné, à défaut le logo, à défaut le monogramme (app/marque).
-  const icones: Marque["icones"] =
-    iconesDir
-        ? {
-            favicon: `${iconesDir}/icone-192.png`,
-            svg: null,
-            apple: `${iconesDir}/icone-192.png`,
-            manifeste: [
-              { src: `${iconesDir}/icone-192.png`, sizes: "192x192", type: "image/png" },
-              { src: `${iconesDir}/icone-512.png`, sizes: "512x512", type: "image/png" },
-              { src: `${iconesDir}/icone-masquable-512.png`, sizes: "512x512", type: "image/png", purpose: "maskable" },
-            ],
-          }
-        : {
-            favicon: logo ?? CHEMIN_MONOGRAMME,
-            svg: logo ? null : CHEMIN_MONOGRAMME,
-            apple: logo ?? CHEMIN_MONOGRAMME,
-            manifeste: [{ src: logo ?? CHEMIN_MONOGRAMME, sizes: "any", type: logo ? typeImage(logo) : "image/svg+xml" }],
-          };
+  const icones: Marque["icones"] = iconesDir
+    ? {
+        favicon: `${iconesDir}/icone-192.png`,
+        svg: null,
+        apple: `${iconesDir}/icone-192.png`,
+        manifeste: [
+          { src: `${iconesDir}/icone-192.png`, sizes: "192x192", type: "image/png" },
+          { src: `${iconesDir}/icone-512.png`, sizes: "512x512", type: "image/png" },
+          { src: `${iconesDir}/icone-masquable-512.png`, sizes: "512x512", type: "image/png", purpose: "maskable" },
+        ],
+      }
+    : {
+        favicon: logo ?? CHEMIN_MONOGRAMME,
+        svg: logo ? null : CHEMIN_MONOGRAMME,
+        apple: logo ?? CHEMIN_MONOGRAMME,
+        manifeste: [{ src: logo ?? CHEMIN_MONOGRAMME, sizes: "any", type: logo ? typeImage(logo) : "image/svg+xml" }],
+      };
 
   return {
     nom,

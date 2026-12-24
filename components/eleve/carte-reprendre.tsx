@@ -66,7 +66,7 @@ function BoutonReprendre({ reprise, className }: { reprise: Reprise; className?:
 // Sur le programme, l’action reste explicite même si la leçon est loin dans la liste.
 export function RepriseProgramme({ reprise }: { reprise: Reprise }) {
   return (
-    <div className="flex w-full min-w-0 flex-col gap-4 rounded-panneau border border-canvas-line bg-marque-voile/65 p-4 @min-[660px]:flex-row @min-[660px]:items-center @min-[660px]:justify-between @min-[660px]:px-6">
+    <div className="dark reliure flex w-full min-w-0 flex-col gap-4 rounded-panneau bg-canvas p-4 text-on-canvas @min-[660px]:flex-row @min-[660px]:items-center @min-[660px]:justify-between @min-[660px]:px-6">
       <div className="grid min-w-0 gap-1">
         <p className="titre-section break-words">{reprise.lecon.titre}</p>
         <RepereLecon reprise={reprise} />
@@ -84,7 +84,7 @@ export function CarteReprendre({ reprise, className }: { reprise: Reprise; class
   return (
     <section aria-labelledby="titre-reprise" className={cn(sceneClasses({ coins: "affiche", filet: true }), className)}>
       <div className="grid @min-[760px]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col items-start justify-center gap-5 bg-marque-voile/65 p-5 @min-[520px]:p-carte">
+        <div className="dark reliure flex min-w-0 flex-col items-start justify-center gap-5 bg-canvas p-5 @min-[520px]:p-carte">
           <div className="grid w-full gap-2">
             <h2 id="titre-reprise" lang="fr" className="titre-page text-balance break-words text-on-canvas">
               {lecon.titre}
@@ -94,10 +94,7 @@ export function CarteReprendre({ reprise, className }: { reprise: Reprise; class
           <BoutonReprendre reprise={reprise} className="w-full @min-[480px]:w-auto" />
         </div>
         <div className="grid min-w-0 content-center gap-3 border-t border-canvas-line bg-surface p-5 @min-[520px]:px-carte @min-[760px]:border-t-0 @min-[760px]:border-l">
-          <Link
-            href={`/formations/${formation.slug}`}
-            className="group/lien flex min-h-11 min-w-0 items-center gap-2.5 rounded-sm"
-          >
+          <Link href={`/formations/${formation.slug}`} className="group/lien flex min-h-11 min-w-0 items-center gap-2.5 rounded-sm">
             <PastilleFormation titre={formation.titre} motTitre={formation.motTitre} couleur={formation.couleur ?? null} />
             <span className="min-w-0 flex-1 font-semibold break-words">{formation.titre}</span>
             <span className="texte-meta inline-flex items-center gap-1 font-medium text-accent-text group-hover/lien:underline">
@@ -108,16 +105,24 @@ export function CarteReprendre({ reprise, className }: { reprise: Reprise; class
             <div className="texte-meta flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 text-on-canvas-2">
               <span>
                 <Mesure
-                  texte={formation.terminees
-                    ? insecable(`${pluriel(formation.terminees, "leçon")} sur ${formation.totalLecons}`)
-                    : pluriel(formation.totalLecons, "leçon")}
+                  texte={
+                    formation.terminees
+                      ? insecable(`${pluriel(formation.terminees, "leçon")} sur ${formation.totalLecons}`)
+                      : pluriel(formation.totalLecons, "leçon")
+                  }
                 />
               </span>
-              {reste ? <span><Mesure texte={insecable(`${formation.terminees ? "Reste " : ""}${reste}`)} /></span> : null}
+              {reste ? (
+                <span>
+                  <Mesure texte={insecable(`${formation.terminees ? "Reste " : ""}${reste}`)} />
+                </span>
+              ) : null}
             </div>
             {formation.terminees ? (
               <Progress value={valeur} aria-label={`Progression de la formation ${formation.titre}`}>
-                <ProgressTrack><ProgressIndicator /></ProgressTrack>
+                <ProgressTrack>
+                  <ProgressIndicator />
+                </ProgressTrack>
               </Progress>
             ) : null}
           </div>
@@ -135,7 +140,10 @@ export function CarteReprendre({ reprise, className }: { reprise: Reprise; class
                       <Icone className="size-3.5 flex-none" strokeWidth={1.75} aria-hidden="true" />
                       <span className="min-w-0 flex-1 truncate">{l.titre}</span>
                       {duree ? <span className="flex-none tabular-nums">{insecable(duree)}</span> : null}
-                      <span className="sr-only">, {LIBELLE_TYPE[l.type]}{l.verrouillee ? ", leçon verrouillée" : ""}</span>
+                      <span className="sr-only">
+                        , {LIBELLE_TYPE[l.type]}
+                        {l.verrouillee ? ", leçon verrouillée" : ""}
+                      </span>
                     </>
                   );
                   const ligne = "texte-meta flex min-w-0 items-center gap-2.5";
@@ -144,7 +152,10 @@ export function CarteReprendre({ reprise, className }: { reprise: Reprise; class
                       {l.verrouillee ? (
                         <span className={cn(ligne, "min-h-7 text-ink-3")}>{contenu}</span>
                       ) : (
-                        <Link href={`/formations/${formation.slug}/${l.slug}`} className={cn(ligne, "min-h-11 rounded-sm text-ink-2 hover:text-accent-text hover:underline")}>
+                        <Link
+                          href={`/formations/${formation.slug}/${l.slug}`}
+                          className={cn(ligne, "min-h-11 rounded-sm text-ink-2 hover:text-accent-text hover:underline")}
+                        >
                           {contenu}
                         </Link>
                       )}

@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: "Mentions légales" };
 
 export default function PageMentionsLegales() {
   return (
-    <CadrePublic className="max-w-page-formulaire" sansAide>
+    <CadrePublic fond="papier" className="max-w-page-formulaire" sansAide>
       <header className="grid gap-2">
         <p className="surtitre text-ink-3">{marque.nom}</p>
         <h1 className="titre-page text-balance">Mentions légales</h1>
@@ -49,7 +49,8 @@ async function Mentions() {
         <Ligne terme="Hébergement">{marque.hebergeur ? typographie(marque.hebergeur) : <span className="text-ink-3">Non renseigné</span>}</Ligne>
       </dl>
       <p className="texte-meta border-t border-line px-5 py-3.5 text-pretty text-ink-3">
-        Vos données de compte servent à vous donner accès à vos formations{FINE}; vous pouvez les télécharger ou supprimer votre compte depuis {guillemets("Mon compte")}.
+        Vos données de compte servent à vous donner accès à vos formations{FINE}; vous pouvez les télécharger ou supprimer votre compte depuis{" "}
+        {guillemets("Mon compte")}.
       </p>
     </Card>
   );

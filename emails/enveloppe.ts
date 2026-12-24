@@ -1,35 +1,45 @@
 import { marque } from "@/lib/marque";
+import { COULEURS_LUNEDY } from "@/lib/marque-base";
 import { typographie } from "@/lib/typographie";
 
 // Enveloppe commune des e-mails, aux couleurs de l'application en thème clair (un e-mail se lit dans un client de
 // messagerie, pas dans l'application) : fond gris très clair, carte blanche aux coins des cartes (22 px) cernée d'un
-// filet, encre graphite, bouton en pastille d'encre au texte blanc. Depuis la revue du 2026-12-04 (A7), les valeurs
-// sont celles du design neutre de l'application, et le carré du logo est à l'encre comme dans l'application, sauf
-// accent de marque (MARQUE_ACCENT). Tableaux et styles en ligne, sans image ni SVG : le logo est écrit en HTML. Polices
-// système : les clients de messagerie chargent mal les polices web (Inter n'est prise que si elle est installée). Tout
+// filet, bouton en pilule au texte blanc. Les valeurs sont celles de l'application (app/globals.css) : encre aubergine,
+// bouton violet et carré jaune du logo ; avec un accent de marque (MARQUE_ACCENT), gris neutres et accent. Tableaux et styles en ligne, sans image ni SVG : le logo est écrit en HTML. Polices
+// système : les clients de messagerie chargent mal les polices web (Figtree n'est prise que si elle est installée). Tout
 // texte passe par `fr` : espaces fines insécables avant « : ; ! ? % » et dans les guillemets, apostrophes
 // typographiques. En tête (2026-12-19) : Apple Mail ne réduit plus la mise en page
 // (`x-apple-disable-message-reformatting`), et iOS ne transforme plus en liens bleus les dates, heures et adresses du
 // texte (« jeudi 7 janvier à 18:30 »), qui cassaient l'encadré d'un rappel de live (`format-detection`).
 
-// Encre de l'application (--ink, --primary), fond du carré du logo quand la marque n'a pas d'accent
-const ENCRE_APP = "#18181b";
-
-const COULEURS = {
-  papierChaud: "#f5f5f6",
+// Lues à chaque usage : la marque est celle de l'organisme courant (lib/marque.ts)
+export const COULEURS = {
   papier: "#ffffff",
-  papierGris: "#f5f5f6",
-  filet: "#e7e7e9",
-  encre: ENCRE_APP,
-  encre2: "#3f3f46",
-  encre3: "#5d5d66",
-  // Accent de la marque (lib/marque.ts), lu à chaque usage (marque de l'organisme courant) ; sans accent, l'encre de
-  // l'application : un trait ou un fond, jamais un texte
+  get papierGris() {
+    return marque.accent ? "#f5f5f6" : "#f6f3fc";
+  },
+  get filet() {
+    return marque.accent ? "#e7e7e9" : "#e6e1f1";
+  },
+  get encre() {
+    return marque.accent ? "#18181b" : COULEURS_LUNEDY.encre;
+  },
+  get encre2() {
+    return marque.accent ? "#3f3f46" : "#43386a";
+  },
+  get encre3() {
+    return marque.accent ? "#5d5d66" : "#5f5587";
+  },
+  // Bouton, texte blanc dessus (4,5:1 au moins)
+  get action() {
+    return marque.accent?.texte ?? COULEURS_LUNEDY.violet;
+  },
+  // Carré du logo : un aplat, jamais un texte
   get jaune() {
-    return marque.accent?.couleur ?? ENCRE_APP;
+    return marque.accent?.couleur ?? COULEURS_LUNEDY.jaune;
   },
 };
-const POLICE = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+const POLICE = "Figtree,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
 export const fr = (texte: string) => typographie(texte);
 
@@ -62,10 +72,10 @@ export const bloc = {
       );
     return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px"><tr><td bgcolor="${COULEURS.papierGris}" style="padding:14px 16px;border:1px solid ${COULEURS.filet};border-radius:12px;background:${COULEURS.papierGris}"><p style="margin:0 0 6px;font-size:16px;line-height:1.35;font-weight:600;color:${COULEURS.encre}">${echapper(fr(titre))}</p><p style="margin:0;font-size:15px;line-height:1.6;color:${COULEURS.encre2}">${texte.join("<br>")}</p></td></tr></table>`;
   },
-  // Bouton principal : pastille noire au texte blanc (17:1), 46 px de haut au doigt (16 px, marges de 15 × 24).
-  // Outlook ignore les coins : la pastille y devient un rectangle noir, toujours lisible.
+  // Bouton principal : pilule violette au texte blanc (9,9:1), 46 px de haut au doigt (16 px, marges de 15 × 24).
+  // Outlook ignore les coins : la pilule y devient un rectangle, toujours lisible.
   bouton: (libelle: string, url: string) =>
-    `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 4px"><tr><td bgcolor="${COULEURS.encre}" style="border-radius:999px;background:${COULEURS.encre}"><a href="${echapper(url)}" style="display:inline-block;padding:15px 24px;border-radius:999px;background:${COULEURS.encre};color:#ffffff;font-family:${POLICE};font-size:16px;font-weight:600;line-height:16px;text-decoration:none">${echapper(fr(libelle))}</a></td></tr></table>`,
+    `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 4px"><tr><td bgcolor="${COULEURS.action}" style="border-radius:999px;background:${COULEURS.action}"><a href="${echapper(url)}" style="display:inline-block;padding:15px 24px;border-radius:999px;background:${COULEURS.action};color:#ffffff;font-family:${POLICE};font-size:16px;font-weight:600;line-height:16px;text-decoration:none">${echapper(fr(libelle))}</a></td></tr></table>`,
   // Note sous le bouton, 13 px encre 3, avec un lien éventuel en encre soulignée ; plusieurs lignes (une liste de
   // contacts) passent chacune à la ligne
   note: (texte: string | string[], lien?: { libelle: string; url: string }) => {
@@ -80,7 +90,7 @@ export const bloc = {
 const mot = () =>
   `<td valign="bottom" style="padding:0 0 1px 10px;font-family:${POLICE};font-size:19px;line-height:19px;font-weight:700;letter-spacing:-0.02em;color:${COULEURS.encre}">${echapper(marque.nomCourt)}</td>`;
 const signe = () =>
-  `<td width="28" height="28" align="center" valign="middle" bgcolor="${COULEURS.jaune}" style="width:28px;height:28px;background:${COULEURS.jaune};border-radius:7px;font-family:${POLICE};font-size:17px;line-height:28px;font-weight:700;color:${marque.accent?.encre ?? "#ffffff"}">${echapper(marque.initiale)}</td>`;
+  `<td width="28" height="28" align="center" valign="middle" bgcolor="${COULEURS.jaune}" style="width:28px;height:28px;background:${COULEURS.jaune};border-radius:7px;font-family:${POLICE};font-size:17px;line-height:28px;font-weight:700;color:${marque.accent?.encre ?? COULEURS_LUNEDY.encre}">${echapper(marque.initiale)}</td>`;
 const logo = () => `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
 ${signe()}
 ${mot()}
@@ -107,9 +117,9 @@ export function enveloppe({ sujet, apercu, corps, raison }: { sujet: string; ape
 <meta name="supported-color-schemes" content="light">
 <title>${echapper(fr(sujet))}</title>
 </head>
-<body style="margin:0;padding:0;background:${COULEURS.papierChaud};font-family:${POLICE};color:${COULEURS.encre};-webkit-text-size-adjust:100%">
+<body style="margin:0;padding:0;background:${COULEURS.papierGris};font-family:${POLICE};color:${COULEURS.encre};-webkit-text-size-adjust:100%">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${echapper(fr(apercu))}${BOURRAGE_APERCU}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${COULEURS.papierChaud}" style="background:${COULEURS.papierChaud}"><tr><td align="center" style="padding:32px 16px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${COULEURS.papierGris}" style="background:${COULEURS.papierGris}"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px">
 <tr><td style="padding:0 4px 18px">${logo()}</td></tr>
 <tr><td bgcolor="${COULEURS.papier}" style="padding:24px;background:${COULEURS.papier};border:1px solid ${COULEURS.filet};border-radius:22px;font-family:${POLICE}">
@@ -129,7 +139,5 @@ ${raison ? `<p style="margin:0 0 8px">${echapper(fr(raison))}</p>` : ""}
 // Pied de la version texte : raison, contact, pages légales, mention des marques.
 export function piedTexte(raison?: string) {
   const legaux = marque.liensLegaux.map((l) => `${l.libelle} : ${l.href}`).join("\n");
-  return [raison ? fr(raison) : null, fr(`${marque.nomCourt} · ${JETON_CONTACT}`), fr(legaux)]
-    .filter(Boolean)
-    .join("\n\n");
+  return [raison ? fr(raison) : null, fr(`${marque.nomCourt} · ${JETON_CONTACT}`), fr(legaux)].filter(Boolean).join("\n\n");
 }
