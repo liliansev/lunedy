@@ -1616,6 +1616,8 @@ model SignatureConvention {
 enum OutilFacturation {
   PENNYLANE
   QONTO
+  ABBY
+  SELLSY
 }
 
 // A_VERIFIER : l'outil n'a pas répondu, le brouillon existe peut-être chez lui

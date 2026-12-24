@@ -4,12 +4,14 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { adresseSansEnvoi } from "@/lib/email";
 import { env } from "@/lib/env";
+import { abby } from "@/lib/facturation/abby";
 import { type Acces, type Adaptateur, type Brouillon, EchecOutil, type FactureLue } from "@/lib/facturation/appel";
 import { ouvrir, sceller } from "@/lib/facturation/coffre";
 import { type CompteBancaire, FICHES, JOURS_ECHEANCE, type Outil } from "@/lib/facturation/outils";
 import { type Payeur, repartirPayeurs } from "@/lib/facturation/payeurs";
 import { pennylane } from "@/lib/facturation/pennylane";
 import { qonto } from "@/lib/facturation/qonto";
+import { sellsy } from "@/lib/facturation/sellsy";
 import { partiesParis } from "@/lib/heure-paris";
 import { lireReglagesQualiopi } from "@/lib/qualiopi/organisme";
 import { FINE, INSECABLE } from "@/lib/typographie";
@@ -18,28 +20,42 @@ import { comptesSchema } from "@/lib/validations/facturation";
 // Facturation : Lunedy n'émet ni devis ni facture. Il crée des brouillons dans l'outil que l'organisme a relié, puis en
 // relit l'état. Numérotation, mentions, envoi et transmission électronique restent à l'outil.
 
-const ADAPTATEURS: Record<Outil, { adaptateur: Adaptateur; base: string }> = {
+const ADAPTATEURS: Record<Outil, { adaptateur: Adaptateur; base: string; jeton?: string }> = {
   PENNYLANE: { adaptateur: pennylane, base: "https://app.pennylane.com/api/external/v2" },
   QONTO: { adaptateur: qonto, base: "https://thirdparty.qonto.com" },
+  ABBY: { adaptateur: abby, base: "https://api.abby.fr" },
+  SELLSY: { adaptateur: sellsy, base: "https://api.sellsy.com/v2", jeton: "https://login.sellsy.com/oauth2/access-tokens" },
 };
 
-// Fausse API des essais locaux, sur la machine seulement (lib/env.ts refuse toute autre adresse)
-const baseDe = (outil: Outil) => (env.FACTURATION_API_ESSAI ? `${env.FACTURATION_API_ESSAI}/${outil.toLowerCase()}` : ADAPTATEURS[outil].base);
+function accesA(outil: Outil, cle: string): Acces {
+  // Fausse API des essais locaux, sur la machine seulement (lib/env.ts refuse toute autre adresse)
+  if (env.FACTURATION_API_ESSAI) {
+    const base = `${env.FACTURATION_API_ESSAI}/${outil.toLowerCase()}`;
+    return { base, cle, jeton: `${base}/jeton` };
+  }
+  if (outil === "QONTO" && env.QONTO_BAC_A_SABLE)
+    return { base: "https://thirdparty-sandbox.staging.qonto.co", cle, entetes: { "X-Qonto-Staging-Token": env.QONTO_BAC_A_SABLE } };
+  const { base, jeton } = ADAPTATEURS[outil];
+  return { base, cle, jeton };
+}
 
 type Issue<T = null> = { ok: true; donnees: T } | { ok: false; erreur: string };
 const refus = (erreur: string) => ({ ok: false as const, erreur });
 
 function expliquer(erreur: unknown, outil: Outil): string {
-  const { nom } = FICHES[outil];
+  const { nom, droits, identifiant } = FICHES[outil];
   if (!(erreur instanceof EchecOutil)) {
     console.error("[facturation] erreur imprévue", erreur);
     return "L’action n’a pas abouti. Réessayez dans un instant.";
   }
   console.error(`[facturation] ${nom} : ${erreur.message}`);
-  if (erreur.nature === "cle") return `${nom} refuse cette clé. Vérifiez-la ou créez-en une autre, puis reliez de nouveau le compte.`;
-  if (erreur.nature === "droit") return `Cette clé n’a pas les droits nécessaires chez ${nom}${FINE}: clients et factures clients, en lecture et en écriture.`;
+  if (erreur.nature === "droit" && droits) return `Il manque des droits chez ${nom}${FINE}: ${droits}. Ajoutez-les, puis réessayez.`;
+  if (erreur.nature === "cle" || erreur.nature === "droit")
+    return identifiant
+      ? `${nom} refuse ces identifiants. Vérifiez-les ou créez-en d’autres, puis reliez de nouveau le compte.`
+      : `${nom} refuse cette clé. Vérifiez-la ou créez-en une autre, puis reliez de nouveau le compte.`;
   if (erreur.nature === "debit") return `${nom} reçoit trop de demandes. Réessayez dans une minute.`;
-  if (erreur.nature === "incertain") return `${nom} ne répond pas. Réessayez dans un instant.`;
+  if (erreur.nature === "incertain" || erreur.nature === "muet") return `${nom} ne répond pas. Réessayez dans un instant.`;
   return erreur.detail ? `${nom} a refusé la demande${FINE}: ${erreur.detail}` : `${nom} a refusé la demande.`;
 }
 
@@ -64,18 +80,37 @@ async function liaison(): Promise<Issue<Liaison>> {
   if (!cle) return refus("La clé enregistrée ne se lit plus. Reliez de nouveau le compte dans Réglages, onglet Facturation.");
   return {
     ok: true,
-    donnees: { outil: c.outil, compteId: c.compteId, iban: c.iban, adaptateur: ADAPTATEURS[c.outil].adaptateur, acces: { base: baseDe(c.outil), cle } },
+    donnees: { outil: c.outil, compteId: c.compteId, iban: c.iban, adaptateur: ADAPTATEURS[c.outil].adaptateur, acces: accesA(c.outil, cle) },
   };
+}
+
+// Sellsy ne nomme pas son compte (l'identifiant est celui de l'accès) : un nouvel accès qui relit une facture déjà
+// suivie ouvre le même compte, et en garde l'identifiant.
+async function compteConnu(outil: Outil, acces: Acces, compteId: string): Promise<string> {
+  if (outil !== "SELLSY") return compteId;
+  const suivies = await prisma.factureExterne.findMany({
+    where: { outil, externeId: { not: null } },
+    orderBy: { createdAt: "desc" },
+    take: 5,
+    select: { compteId: true, externeId: true, montantCentimes: true },
+  });
+  for (const f of suivies) {
+    if (f.compteId === compteId) return compteId;
+    const lue = await sellsy.lire(acces, f.externeId!).catch(() => null);
+    if (lue?.montantCentimes === f.montantCentimes) return f.compteId;
+  }
+  return compteId;
 }
 
 // La clé n'est gardée qu'après une lecture réussie du compte
 export async function relier(outil: Outil, cle: string): Promise<Issue<{ compteNom: string }>> {
   try {
-    const compte = await ADAPTATEURS[outil].adaptateur.verifier({ base: baseDe(outil), cle });
+    const acces = accesA(outil, cle);
+    const compte = await ADAPTATEURS[outil].adaptateur.verifier(acces);
     const donnees = {
       outil,
       cle: sceller(cle, outil),
-      compteId: compte.compteId,
+      compteId: await compteConnu(outil, acces, compte.compteId),
       compteNom: compte.compteNom,
       comptes: compte.comptes,
       iban: compte.comptes[0]?.iban ?? null,
@@ -235,8 +270,8 @@ export async function creerBrouillon(sessionId: string, clePayeur: string, total
   return { ok: true, donnees: { nom, ecart: facture.montantCentimes - payeur.totalCentimes } };
 }
 
-// Délai pendant lequel une création peut encore être en cours (deux appels de 15 s au plus après la réservation, et de la marge)
-const EN_COURS_MS = 2 * 60_000;
+// Délai pendant lequel une création peut encore être en cours (huit appels de 15 s au plus après la réservation, et de la marge)
+const EN_COURS_MS = 3 * 60_000;
 
 export async function actualiserFactures(sessionId: string): Promise<Issue<{ retirees: number; aVerifier: number }>> {
   const l = await liaison();
@@ -246,7 +281,7 @@ export async function actualiserFactures(sessionId: string): Promise<Issue<{ ret
   let retirees = 0;
   let aVerifier = 0;
   try {
-    // L'une après l'autre : les deux outils limitent le débit
+    // L'une après l'autre : les outils limitent le débit
     for (const f of factures) {
       const lue = f.externeId ? await adaptateur.lire(acces, f.externeId) : await adaptateur.retrouver(acces, `lunedy-${f.id}`);
       if (lue) await prisma.factureExterne.updateMany({ where: { id: f.id }, data: appliquer(lue) });
@@ -268,7 +303,7 @@ export async function oublierFacture(id: string): Promise<Issue> {
   if (relisible) return refus(`Supprimez ou annulez d’abord cette facture chez ${FICHES[f.outil].nom}, puis actualisez.`);
   if (f.statut !== "A_VERIFIER" && !c) return refus(`Reliez d’abord votre compte ${FICHES[f.outil].nom}.`);
   if (f.statut === "A_VERIFIER" && Date.now() - f.createdAt.getTime() < EN_COURS_MS)
-    return refus("La création est peut-être encore en cours. Réessayez dans deux minutes.");
+    return refus("La création est peut-être encore en cours. Réessayez dans trois minutes.");
   await prisma.factureExterne.deleteMany({ where: { id } });
   return { ok: true, donnees: null };
 }
