@@ -1,7 +1,8 @@
-// Fausse API de Pennylane (/pennylane) et de Qonto (/qonto), en mémoire : les seuls points d'accès que Lunedy appelle, avec
-// les champs obligatoires de leur documentation. Aucune donnée réelle, aucun appel extérieur. Sert à scripts/qa/facturation.ts
+// Fausses API de Pennylane, Qonto, Abby et Sellsy (/pennylane, /qonto…), en mémoire : les seuls points d'accès que Lunedy
+// appelle, avec les champs obligatoires de leur documentation. Aucune donnée réelle, aucun appel extérieur. Sert à scripts/qa/facturation.ts
 // et aux essais à la main : `pnpm exec tsx scripts/qa/fausse-facturation.ts [port]`, puis FACTURATION_API_ESSAI=http://127.0.0.1:3212
-// dans .env.local. Clés acceptées : « essai » (Pennylane) et « essai:secret » (Qonto) ; « lecture » n'a pas les droits.
+// dans .env.local. Clés acceptées : « essai » (Pennylane, Abby) ou « essai » et « secret » (Qonto, Sellsy) ; « lecture » et
+// « lecture:seule » n'ont pas les droits. Sellsy : « autre » et « secret » ouvrent le même compte par un autre accès.
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 import { pathToFileURL } from "node:url";
@@ -12,11 +13,13 @@ export type FausseApi = {
   clients: Objet[];
   factures: Objet[];
   appels: string[];
-  // Prochaine création de facture : « perdue » la crée puis coupe la connexion, « refus » la refuse
-  prochaine: "perdue" | "refus" | null;
+  // Prochaine création de facture : « perdue » la crée puis coupe la connexion, « refus » la refuse. Abby, qui la remplit en
+  // plusieurs appels : « etape » en rate un, « bloquee » aussi et ne laisse pas retirer le brouillon.
+  prochaine: "perdue" | "refus" | "etape" | "bloquee" | null;
   fermer: () => Promise<void>;
 };
 
+type Rendu = [number, unknown] | "couper";
 const texte = (v: unknown) => typeof v === "string" && v.trim() !== "";
 const manquants = (o: Objet, champs: string[]) => champs.filter((c) => o[c] === undefined || o[c] === null || o[c] === "");
 
@@ -30,7 +33,7 @@ export async function lancerFausseApi(port = 0): Promise<FausseApi> {
   const api: FausseApi = { adresse: "", clients: [], factures: [], appels: [], prochaine: null, fermer: async () => {} };
   let suite = 100;
 
-  const pennylane = (methode: string, chemin: string, url: URL, corps: Objet): [number, unknown] | "couper" => {
+  const pennylane = (methode: string, chemin: string, url: URL, corps: Objet): Rendu => {
     const filtres = JSON.parse(url.searchParams.get("filter") ?? "[]") as { field: string; operator: string; value: string }[];
     const filtrer = (liste: Objet[]) => ({ items: liste.filter((x) => filtres.every((f) => x[f.field] === f.value)), has_more: false, next_cursor: null });
     if (methode === "GET" && chemin === "/me") return [200, { user: { id: 1 }, company: { id: 42, name: "Organisme d’essai", reg_no: "000000000" } }];
@@ -65,7 +68,7 @@ export async function lancerFausseApi(port = 0): Promise<FausseApi> {
     return facture ? [200, facture] : [404, { error: "Not found", status: 404 }];
   };
 
-  const qonto = (methode: string, chemin: string, url: URL, corps: Objet): [number, unknown] | "couper" => {
+  const qonto = (methode: string, chemin: string, url: URL, corps: Objet): Rendu => {
     const erreur = (statut: number, detail: string): [number, unknown] => [statut, { errors: [{ status: String(statut), code: "invalid", detail }] }];
     if (methode === "GET" && chemin === "/v2/organization") {
       const compte = { status: "active", currency: "EUR", is_external_account: false };
@@ -115,24 +118,171 @@ export async function lancerFausseApi(port = 0): Promise<FausseApi> {
     return facture ? [200, { client_invoice: facture }] : erreur(404, "Not found");
   };
 
+  const abby = (methode: string, chemin: string, url: URL, corps: Objet): Rendu => {
+    const erreur = (statut: number, message: string): Rendu => [statut, { statusCode: statut, message, errors: [{ constraints: { regle: message } }] }];
+    const inconnus = (o: Objet, permis: string[]) => Object.keys(o).filter((k) => !permis.includes(k));
+    if (methode === "GET" && chemin === "/v2/company/me")
+      return [200, { company: { id: "abby-essai", commercialName: "Organisme d’essai", siret: "00000000000000", isInTestMode: true } }];
+    const organisation = chemin === "/organization";
+    if (methode === "GET" && (chemin === "/organizations" || chemin === "/contacts")) {
+      if (!url.searchParams.get("page") || !url.searchParams.get("limit")) return erreur(400, "page must be an integer number");
+      const cherche = (url.searchParams.get("search") ?? "").toLowerCase();
+      const docs = api.clients.filter(
+        (c) =>
+          (chemin === "/contacts") === Boolean(c.lastname) && `${String(c.name ?? c.firstname)} ${String(c.lastname ?? "")}`.toLowerCase().includes(cherche),
+      );
+      return [200, { docs, totalDocs: docs.length, page: 1, hasNextPage: false }];
+    }
+    if (methode === "POST" && (organisation || chemin === "/contact")) {
+      const manque = manquants(corps, organisation ? ["name", "siret"] : ["firstname", "lastname"]);
+      manque.push(...manquants((corps.billingAddress ?? {}) as Objet, ["address", "zipCode", "city", "country"]));
+      manque.push(...inconnus(corps, ["emails", "billingAddress", ...(organisation ? ["name", "siret"] : ["firstname", "lastname"])]));
+      if (manque.length) return erreur(400, `Champs : ${manque.join(", ")}`);
+      const client = { ...corps, id: `client-${suite++}` };
+      api.clients.push(client);
+      return [201, client];
+    }
+    const cree = methode === "POST" && /^\/v2\/billing\/invoice\/([\w-]+)$/.exec(chemin)?.[1];
+    if (cree) {
+      const issue = api.prochaine;
+      if (issue === "refus" || issue === "perdue") api.prochaine = null;
+      if (issue === "refus") return [402, { statusCode: 402, message: "Votre offre ne comprend pas l’API." }];
+      if (!api.clients.some((c) => c.id === cree)) return erreur(400, "Customer not found");
+      const facture = { id: `facture-${suite++}`, customerId: cree, state: "draft", lines: [], total: { amountWithTaxAfterDiscount: 0 } };
+      api.factures.push(facture);
+      return issue === "perdue" ? "couper" : [201, facture];
+    }
+    const [, id, partie] = /^\/v2\/billing\/(?:invoice\/)?([\w-]+)(?:\/([\w-]+))?$/.exec(chemin) ?? [];
+    const facture = api.factures.find((f) => f.id === id);
+    if (!facture) return erreur(404, "Not found");
+    if (methode === "GET" && !partie) return [200, facture];
+    if (methode === "DELETE" && !partie) {
+      const bloquee = api.prochaine === "bloquee";
+      api.prochaine = null;
+      if (bloquee) return erreur(500, "Panne");
+      api.factures.splice(api.factures.indexOf(facture), 1);
+      return [204, null];
+    }
+    if (methode !== "PATCH" || facture.state !== "draft") return erreur(404, "Not found");
+    if (partie === "title" && texte(corps.title)) return [200, Object.assign(facture, corps)];
+    if (partie === "general-informations" && String(corps.vatMention).startsWith("cibs_")) return [200, Object.assign(facture, corps)];
+    if (partie === "timeline") {
+      const dates = [corps.emittedAt, corps.customDueDate, corps.deliveryDate];
+      return corps.paymentDelay === "other" && dates.every((d) => Number.isInteger(d) && Number(d) < 4102444800)
+        ? [200, Object.assign(facture, corps)]
+        : erreur(400, "timeline");
+    }
+    if (partie === "lines") {
+      if (api.prochaine === "etape" || api.prochaine === "bloquee") return erreur(500, "Panne");
+      const lignes = (corps.lines ?? []) as Objet[];
+      const juste = (l: Objet) =>
+        !manquants(l, ["designation", "unitPrice", "quantity", "quantityUnit", "type", "vatCode"]).length &&
+        Number.isInteger(l.unitPrice) &&
+        ["FR_2000", "FR_00HT"].includes(String(l.vatCode));
+      if (!lignes.length || !lignes.every(juste)) return erreur(400, "lines");
+      const total = lignes.reduce((n, l) => n + Math.round(Number(l.unitPrice) * Number(l.quantity) * (l.vatCode === "FR_2000" ? 1.2 : 1)), 0);
+      return [200, Object.assign(facture, corps, { total: { amountWithTaxAfterDiscount: total } })];
+    }
+    return erreur(400, "Demande inconnue");
+  };
+
+  const sellsy = (methode: string, chemin: string, _: URL, corps: Objet): Rendu => {
+    const erreur = (code: number, message: string, details: unknown = []): Rendu => [code, { error: { code, message, context: null, details } }];
+    if (methode === "GET" && chemin === "/taxes") {
+      const taxe = { is_active: true, is_ecotax: false, is_einvoicing_compliant: true, vatex: null };
+      const data = [
+        { ...taxe, id: 1, rate: 20, label: "Écotaxe", category: "S", is_ecotax: true },
+        { ...taxe, id: 2, rate: 20, label: "TVA", category: "S" },
+        { ...taxe, id: 3, rate: 0, label: "Autoliquidation", category: "AE", vatex: "VATEX-EU-AE" },
+        { ...taxe, id: 4, rate: 0, label: "Franchise en base, 293 B", category: "E", vatex: "VATEX-FR-FRANCHISE" },
+        { ...taxe, id: 5, rate: 0, label: "Formation, 261-4-4° a", category: "E", vatex: "VATEX-FR-CGI261-4" },
+      ];
+      return [200, { data }];
+    }
+    if (methode === "GET" && chemin === "/settings/subscription") return [200, { billing_address: { client_name: "Organisme d’essai" } }];
+    if (methode === "GET" && ["/companies", "/individuals", "/invoices"].includes(chemin)) return [200, { data: [] }];
+    const [, genre, tiers, reste] = /^\/(companies|individuals)(?:\/(\d+))?(?:\/(search|addresses))?$/.exec(chemin) ?? [];
+    if (methode === "POST" && genre && reste === "search") {
+      const f = (corps.filters ?? {}) as Objet;
+      if (!Object.keys(f).length) return erreur(400, "filters");
+      const data = api.clients.filter(
+        (c) =>
+          (genre === "individuals") === Boolean(c.last_name) &&
+          (!f.siret || (c.legal_france as Objet | undefined)?.siret === f.siret) &&
+          (!f.name || String(c.name).toLowerCase() === String(f.name).toLowerCase()) &&
+          (!f.email || c.email === f.email) &&
+          (!f.reference || (f.reference as unknown[]).includes(c.reference)),
+      );
+      return [200, { data }];
+    }
+    if (methode === "POST" && genre && reste === "addresses") {
+      const manque = manquants(corps, ["name", "address_line_1", "postal_code", "city", "country_code"]);
+      const client = api.clients.find((c) => c.id === Number(tiers));
+      if (!client || manque.length) return erreur(client ? 400 : 404, `Missing ${manque.join(", ")}`);
+      return [201, Object.assign(client, { invoicing_address_id: suite++, adresse: corps })];
+    }
+    if (methode === "POST" && genre && !tiers) {
+      const manque = manquants(corps, genre === "companies" ? ["type", "name"] : ["type", "last_name"]);
+      if (manque.length) return erreur(400, `Missing ${manque.join(", ")}`);
+      const client = { ...corps, id: suite++, invoicing_address_id: null };
+      api.clients.push(client);
+      return [201, client];
+    }
+    if (methode === "POST" && chemin === "/invoices") {
+      if (api.prochaine === "refus") return erreur(400, "Demande invalide.", { due_date: ["Échéance passée."] });
+      const manque = manquants(corps, ["date", "due_date", "currency", "related", "rows"]);
+      const lignes = (corps.rows ?? []) as Objet[];
+      for (const l of lignes) manque.push(...manquants(l, ["type", "unit_amount", "quantity", "tax_id", "description"]));
+      if (lignes.some((l) => typeof l.unit_amount !== "string" || typeof l.quantity !== "string" || typeof l.tax_id !== "number")) manque.push("types");
+      const lie = (corps.related as Objet[] | undefined)?.[0];
+      if (!api.clients.some((c) => c.id === lie?.id && (c.last_name ? "individual" : "company") === lie?.type)) manque.push("related");
+      const dates = corps.service_dates as { start: string; end: string } | undefined;
+      if (dates && dates.end <= dates.start) manque.push("service_dates");
+      if (manque.length) return erreur(400, `Missing ${manque.join(", ")}`);
+      const total = lignes.reduce((n, l) => n + Math.round(Number(l.unit_amount) * Number(l.quantity) * (l.tax_id === 2 ? 1.2 : 1) * 100) / 100, 0);
+      const facture = { ...corps, id: suite++, number: null, status: "draft", amounts: { total_incl_tax: total.toFixed(2) } };
+      api.factures.push(facture);
+      return api.prochaine === "perdue" ? "couper" : [201, facture];
+    }
+    const facture = api.factures.find((f) => methode === "GET" && chemin === `/invoices/${String(f.id)}`);
+    return facture ? [200, facture] : erreur(404, "Not found");
+  };
+
+  // `compte` : le seul chemin qu'une clé sans droits peut lire
+  const OUTILS: Record<string, { gerer: typeof qonto; cle: string; lecture: string; compte?: string }> = {
+    pennylane: { gerer: pennylane, cle: "Bearer essai", lecture: "Bearer lecture", compte: "/me" },
+    qonto: { gerer: qonto, cle: "essai:secret", lecture: "lecture:seule" },
+    abby: { gerer: abby, cle: "Bearer essai", lecture: "Bearer lecture", compte: "/v2/company/me" },
+    sellsy: { gerer: sellsy, cle: "Bearer jeton-essai", lecture: "Bearer jeton-lecture", compte: "/taxes" },
+  };
+  const jeton = (corps: Objet): Rendu => {
+    const connus: Record<string, string> = { "essai:secret": "jeton-essai", "autre:secret": "jeton-essai", "lecture:seule": "jeton-lecture" };
+    const connu = connus[`${String(corps.client_id)}:${String(corps.client_secret)}`];
+    if (corps.grant_type !== "client_credentials" || !connu) return [401, { error: "invalid_client", error_description: "Client authentication failed" }];
+    return [200, { token_type: "Bearer", expires_in: 86400, access_token: connu }];
+  };
+
   const serveur = createServer((requete, reponse) => {
     void (async () => {
       const url = new URL(requete.url ?? "/", "http://127.0.0.1");
-      const [, outil, chemin = "/"] = /^\/(pennylane|qonto)(\/.*)$/.exec(url.pathname) ?? [];
+      const [, nom = "", chemin = "/"] = /^\/(\w+)(\/.*)$/.exec(url.pathname) ?? [];
+      const outil = OUTILS[nom];
       const methode = requete.method ?? "GET";
       const corps = await lireCorps(requete);
       api.appels.push(`${methode} ${url.pathname}`);
-      const attendue = outil === "pennylane" ? "Bearer essai" : "essai:secret";
       const cle = requete.headers.authorization;
-      const rendu: [number, unknown] | "couper" =
-        cle === (outil === "pennylane" ? "Bearer lecture" : "lecture:seule") && chemin !== "/me"
-          ? [403, { error: "Missing scope", status: 403 }]
-          : cle !== attendue && !cle?.includes("lecture")
-            ? [401, { error: "Unauthorized", status: 401 }]
-            : (outil === "pennylane" ? pennylane : qonto)(methode, chemin, url, corps);
+      const rendu: Rendu = !outil
+        ? [404, { error: "Not found" }]
+        : nom === "sellsy" && chemin === "/jeton"
+          ? jeton(corps)
+          : cle === outil.lecture && chemin !== outil.compte
+            ? [403, { error: "Missing scope", status: 403 }]
+            : cle !== outil.cle && cle !== outil.lecture
+              ? [401, { error: "Unauthorized", status: 401 }]
+              : outil.gerer(methode, chemin, url, corps);
       if (methode === "POST" && chemin.endsWith("invoices")) api.prochaine = null;
       if (rendu === "couper") return void requete.socket.destroy();
-      reponse.writeHead(rendu[0], { "Content-Type": "application/json" }).end(JSON.stringify(rendu[1]));
+      reponse.writeHead(rendu[0], { "Content-Type": "application/json" }).end(rendu[0] === 204 ? undefined : JSON.stringify(rendu[1]));
     })().catch((e: unknown) => {
       console.error(e);
       reponse.writeHead(500).end();
