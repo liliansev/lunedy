@@ -70,13 +70,13 @@ export function CompetenceEditeur({
               <ChevronDown data-chevron className="mt-px size-[18px] text-ink-3" strokeWidth={1.75} aria-hidden="true" />
               {/* Repliée : code et intitulé, puis la place, les critères et le seuil ; dépliée, les champs disent le reste */}
               <span className="grid min-w-0 gap-0.5">
-                {ouverte ? null : <span className="truncate text-sm font-semibold text-ink">{titre}</span>}
+                {ouverte ? null : <span className="line-clamp-2 text-sm font-semibold text-ink sm:line-clamp-1">{titre}</span>}
                 <span className={ouverte ? "text-sm font-medium text-ink-2" : "texte-meta text-ink-3"}>
-                  Compétence <span className="tabular-nums">{rang}</span> · {pluriel(nombre, "critère")}
+                  Compétence <span className="tabular-nums">{rang}</span>
+                  {INSECABLE}· {pluriel(nombre, "critère")}
                   {nombre ? (
                     <>
-                      {" "}
-                      · validée à <span className="tabular-nums">{seuil}</span> sur <span className="tabular-nums">{max}</span>
+                      {INSECABLE}· validée à <span className="tabular-nums">{seuil}</span> sur <span className="tabular-nums">{max}</span>
                     </>
                   ) : null}
                 </span>

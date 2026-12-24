@@ -43,7 +43,7 @@ export const FICHES: Record<Outil, FicheOutil> = {
     portee: `Cette clé donne aussi accès à la lecture de vos comptes${FINE}: Lunedy ne lit que leur nom et leur IBAN.`,
     identifiant: "Identifiant",
     cle: "Clé secrète",
-    droits: "clients et factures clients, en lecture et en écriture",
+    droits: null,
     retrouvable: false,
   },
   ABBY: {

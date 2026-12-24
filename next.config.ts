@@ -20,6 +20,11 @@ const nextConfig: NextConfig = {
   // Documents Qualiopi (lib/qualiopi/documents) : la police Inter est lue depuis node_modules au moment du rendu, hors de
   // ce que le traçage voit ; on la joint à la sortie standalone. @react-pdf/renderer est externe par défaut dans Next.
   outputFileTracingIncludes: {
+    // Actions qui produisent un PDF : convention envoyée à signer, puis exemplaire signé
+    "/admin/sessions/**": [
+      "./node_modules/@fontsource/inter/files/inter-latin-{400,700}-{normal,italic}.woff",
+      "./node_modules/@fontsource/inter/files/inter-latin-ext-{400,700}-{normal,italic}.woff",
+    ],
     "/api/qualiopi/**": [
       "./node_modules/@fontsource/inter/files/inter-latin-{400,700}-{normal,italic}.woff",
       "./node_modules/@fontsource/inter/files/inter-latin-ext-{400,700}-{normal,italic}.woff",

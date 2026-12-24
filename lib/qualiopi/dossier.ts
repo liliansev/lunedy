@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { pdfAttestation } from "@/lib/qualiopi/documents/attestation";
 import { pdfCertificat } from "@/lib/qualiopi/documents/certificat";
 import { manquesConvention, modeleConvention, pdfConvention } from "@/lib/qualiopi/documents/convention";
+import { documentEnSignature, documentsRemplaces } from "@/lib/qualiopi/signature-convention";
 import { pdfConvocation } from "@/lib/qualiopi/documents/convocation";
 import { lireReglagesQualiopi } from "@/lib/qualiopi/organisme";
 import { type Cellule, csv } from "@/lib/qualiopi/documents/csv";
@@ -93,8 +94,21 @@ export async function dossierAudit(sessionId: string, maintenant = new Date()) {
     dossiersPris.add(dossier);
     const pieces: string[] = [];
 
+    // Convention envoyée à signer : le document figé et ses signatures, avec les exemplaires signés qu'il remplace
+    const [enSignature, remplaces, signature] = await Promise.all([
+      documentEnSignature(inscrit.id),
+      documentsRemplaces(inscrit.id),
+      prisma.signatureConvention.findFirst({ where: { inscriptionId: inscrit.id, active: true }, select: { statut: true, organismeSigneLe: true } }),
+    ]);
+    for (const d of [...(enSignature ? [enSignature] : []), ...remplaces]) pdf(`stagiaires/${dossier}/${d.fichier}`, d.buffer);
+    if (enSignature)
+      pieces.push(
+        `${enSignature.modele === "contrat" ? "contrat de formation" : "convention de formation"}${signature?.statut === "COMPLETE" ? " avec signatures" : ", signatures en attente"}`,
+      );
+    if (remplaces.length) pieces.push(`${remplaces.length > 1 ? "exemplaires signés remplacés" : "exemplaire signé remplacé"}`);
+
     if (!manques.length) {
-      const modele = modeleConvention(ctx.inscription);
+      const modele = enSignature ? null : modeleConvention(ctx.inscription);
       if (modele && !manquesConvention(ctx).length) {
         const convention = await pdfConvention(ctx, modele, maintenant);
         pdf(`stagiaires/${dossier}/${convention.fichier}`, convention.buffer);
@@ -147,6 +161,7 @@ export async function dossierAudit(sessionId: string, maintenant = new Date()) {
       categorie(i),
       i.tarifCentimes === null ? "" : euros(i.tarifCentimes),
       date(i.conventionEditeeLe),
+      date(signature?.organismeSigneLe ?? null),
       date(i.convocationEnvoyeeLe),
     ]);
     for (const j of jours) {
@@ -190,6 +205,7 @@ export async function dossierAudit(sessionId: string, maintenant = new Date()) {
         "Catégorie (bilan pédagogique et financier)",
         "Tarif TTC",
         "Convention ou contrat édité le",
+        "Convention ou contrat signé des deux parties le",
         "Convocation envoyée le",
       ],
       lignesStagiaires,
@@ -498,7 +514,7 @@ export async function dossierAudit(sessionId: string, maintenant = new Date()) {
     "    Preuve de réalisation pour les financeurs (CPF, OPCO, France Travail).",
     "  Attestation de fin de formation (article L6353-1 du Code du travail), pour les formations terminées : objectifs, nature, durée, résultats de l'évaluation des acquis.",
     "    Indicateur 11.",
-    "  Convention de formation (articles L6353-1 et D6353-1 du Code du travail) ou contrat de formation d'un particulier (articles L6353-3 à L6353-7), quand le tarif et la mention de TVA sont renseignés ; rien pour le CPF (les conditions générales de Mon Compte Formation en tiennent lieu).",
+    "  Convention de formation (articles L6353-1 et D6353-1 du Code du travail) ou contrat de formation d'un particulier (articles L6353-3 à L6353-7), quand le tarif et la mention de TVA sont renseignés ; rien pour le CPF (les conditions générales de Mon Compte Formation en tiennent lieu). Signée en ligne, elle porte en dernière page les signatures et leurs preuves.",
     "  Convocation : dates, horaires, lieu ou lien de connexion, programme, contacts des référents.",
     "    Indicateur 9 (information des stagiaires sur les conditions de déroulement).",
     ...contenuStagiaires,

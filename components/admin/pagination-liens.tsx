@@ -5,14 +5,15 @@ import type { ComponentProps } from "react";
 import { Pagination, PaginationEllipsis, PaginationItem, PaginationLink, PaginationList, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 
 // Numéros et flèches du pied de liste, en liens (l'adresse porte la page). Ordinateur : la courante et ses voisines ;
-// téléphone (conteneur de moins de 560 px) : la courante seule entre la première et la dernière.
+// téléphone (conteneur de moins de 560 px) : la courante seule entre la première et la dernière. Une ancre dans le modèle
+// (liste loin du haut de la page) est gardée.
 export function PaginationLiens({ page, pages, modele }: { page: number; pages: number; modele: string }) {
   const adresse = (n: number) => {
     const url = new URL(modele, "http://x");
     if (n === 1) url.searchParams.delete("page");
     else url.searchParams.set("page", String(n));
     const requete = url.searchParams.toString();
-    return `${url.pathname}${requete ? `?${requete}` : ""}`;
+    return `${url.pathname}${requete ? `?${requete}` : ""}${url.hash}`;
   };
   return (
     <>

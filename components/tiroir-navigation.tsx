@@ -30,7 +30,7 @@ export function TiroirNavigation({ variante, declencheur, children }: { variante
         onClick={(e) => {
           if (e.target instanceof Element && e.target.closest("a[href]")) setOuvert(false);
         }}
-        className={cn("gap-0 p-0 data-[side=left]:w-[280px] data-[side=left]:max-w-[calc(100%-48px)]", classesBarre(variante))}
+        className={cn("gap-0 p-0 [&_[data-entete-barre]]:pr-14 data-[side=left]:w-[280px] data-[side=left]:max-w-[calc(100%-48px)]", classesBarre(variante))}
       >
         <DrawerTitle className="sr-only">Menu</DrawerTitle>
         {children}

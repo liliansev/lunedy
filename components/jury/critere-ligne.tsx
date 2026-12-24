@@ -147,6 +147,7 @@ const CritereLigne = memo(function CritereLigne({
       </div>
       <TexteEnregistre
         cle={critere.id}
+        libelle="Observation"
         valeurInitiale={note.observation}
         enregistrer={(texte) => enregistrerObservation(critere.id, texte)}
         inscrire={inscrire}

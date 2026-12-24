@@ -13,11 +13,12 @@ import { pdfEmargement } from "./emargement";
 import { pdfGrilleJury } from "./grille-jury";
 import { contexteGrilleJury } from "./grille-jury-donnees";
 import { pdfReleve } from "./releve";
+import { documentEnSignature } from "@/lib/qualiopi/signature-convention";
 import { urlApp } from "@/lib/organisme/contexte";
 import { FINE } from "@/lib/typographie";
 
 // Documents Qualiopi produits à la demande (routes /api/qualiopi/inscriptions/<id>/… et /api/qualiopi/sessions/<id>/…),
-// avec leurs règles d'accès. Rien n'est stocké : chaque appel relit la base.
+// avec leurs règles d'accès. Rien n'est stocké, chaque appel relit la base ; seule exception, la convention envoyée à signer.
 
 export type Produit = { ok: true; buffer: Buffer; fichier: string } | { ok: false; statut: number; message: string };
 
@@ -76,6 +77,9 @@ export async function produireConvention(id: string, utilisateur: UtilisateurCou
   const ctx = await contexteInscription(id);
   const admin = utilisateur.role === "ADMIN";
   if (!ctx || (!admin && ctx.inscription.userId !== utilisateur.id)) return INTROUVABLE;
+  // Envoyé à signer : le document figé, signé ou non, jamais une nouvelle édition
+  const enSignature = await documentEnSignature(id);
+  if (enSignature && (admin || enSignature.modele === "contrat")) return { ok: true, buffer: enSignature.buffer, fichier: enSignature.fichier };
   const modele = modeleConvention(ctx.inscription);
   if (!modele)
     return admin
