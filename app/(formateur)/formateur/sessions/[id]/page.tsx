@@ -93,7 +93,7 @@ async function Session({ params, searchParams }: PageProps<"/formateur/sessions/
       organise && c.fin > maintenant
         ? alerteSansSalle(
             c.salles,
-            s.stagiaires.filter((st) => st.statut !== "ABANDON").map((st) => st.id),
+            s.stagiaires.filter((st) => st.statut !== "ABANDON" && !c.nonAttendus.includes(st.id)).map((st) => ({ id: st.id, nom: st.nom })),
           )
         : [],
     valeurs: {
@@ -161,7 +161,9 @@ async function Session({ params, searchParams }: PageProps<"/formateur/sessions/
         {s.formateurs.some((f) => f.id !== utilisateur.id) || !s.formateurs.length ? (
           <div className="flex min-w-0 gap-1.5">
             <dt>{s.formateurs.length > 1 ? "Formateurs" : "Formateur"}</dt>
-            <dd className="min-w-0 text-ink-2">{s.formateurs.map((f) => f.nom).join(", ") || "Aucun"}</dd>
+            <dd className="min-w-0 text-ink-2">
+              {s.formateurs.map((f) => (f.referent && s.formateurs.length > 1 ? `${f.nom} (référent)` : f.nom)).join(", ") || "Aucun"}
+            </dd>
           </div>
         ) : null}
       </dl>
@@ -185,6 +187,7 @@ async function Session({ params, searchParams }: PageProps<"/formateur/sessions/
                 stagiaires={s.stagiaires.map((st) => ({
                   id: st.id,
                   nom: st.nom,
+                  actif: st.statut !== "ABANDON",
                   signatures: Object.fromEntries(Object.entries(st.signatures).map(([c, d]) => [c, heure(d)])),
                 }))}
               />

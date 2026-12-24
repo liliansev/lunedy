@@ -16,7 +16,7 @@ import {
 // Compte à qui une session peut être confiée (rôle FORMATEUR ou ADMIN, lib/qualiopi/sessions.ts, formateursChoix)
 export type FormateurChoix = { id: string; nom: string; email: string; admin: boolean };
 // Toute personne à choisir par son nom : un formateur, ou un stagiaire d'une salle de réunion
-export type PersonneChoix = { id: string; nom: string; email?: string; admin?: boolean };
+export type PersonneChoix = { id: string; nom: string; email?: string; admin?: boolean; detail?: string };
 
 // Sans accents ni casse : « helene » trouve « Hélène ».
 const normaliser = (texte: string) => texte.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
@@ -82,6 +82,7 @@ export function SelecteurFormateurs({
                     {f.admin ? " · Équipe" : ""}
                   </span>
                 ) : null}
+                {f.detail ? <span className="texte-meta text-ink-3">{f.detail}</span> : null}
               </span>
             </ComboboxItem>
           ))}

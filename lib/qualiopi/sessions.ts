@@ -708,9 +708,11 @@ export type IssueCreneau = { ok: true; id: string } | { ok: false; raison: "sess
 export async function ecrireCreneau(
   id: string | undefined,
   sessionId: string,
-  { formateursIds, salles, ...d }: DonneesCreneau,
+  { formateursIds: affectes, salles, ...d }: DonneesCreneau,
   { horairesFiges = false }: { horairesFiges?: boolean } = {},
 ): Promise<IssueCreneau> {
+  // Qui anime une salle anime le créneau : il y est attendu, le signe, et ses conflits d'horaires se voient
+  const formateursIds = affectes?.length ? [...new Set([...affectes, ...(salles ?? []).map((s) => s.formateurId).filter(Boolean)])] : affectes;
   return prisma.$transaction(async (tx): Promise<IssueCreneau> => {
     const session = await tx.sessionFormation.findUnique({
       where: { id: sessionId },
