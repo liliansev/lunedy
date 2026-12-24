@@ -6,6 +6,10 @@ import { FINE, INSECABLE } from "@/lib/typographie";
 export const OUTILS = ["PENNYLANE", "QONTO", "ABBY", "SELLSY"] as const;
 export type Outil = (typeof OUTILS)[number];
 
+// Outils que l'organisme peut choisir : un outil entre ici après un essai réussi sur un compte de test chez lui. Un outil
+// déjà relié continue de marcher sans y être.
+export const OUTILS_PROPOSES: readonly [Outil, ...Outil[]] = ["QONTO"];
+
 type FicheOutil = {
   nom: string;
   accueil: string;

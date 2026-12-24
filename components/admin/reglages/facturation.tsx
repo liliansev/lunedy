@@ -24,11 +24,11 @@ import { Badge } from "@/components/ui/badge";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { echecAction } from "@/lib/action-echouee";
-import { type CompteBancaire, FICHES, type Outil, OUTILS } from "@/lib/facturation/outils";
+import { type CompteBancaire, FICHES, type Outil, OUTILS_PROPOSES } from "@/lib/facturation/outils";
 import { FINE } from "@/lib/typographie";
 import { type RelierEntree, relierSchema } from "@/lib/validations/facturation";
 
-const CHOIX = OUTILS.map((value) => ({ value, label: FICHES[value].nom }));
+const CHOIX = OUTILS_PROPOSES.map((value) => ({ value, label: FICHES[value].nom }));
 
 function SansSessions() {
   return (
@@ -55,7 +55,7 @@ function LienExterne({ href, children }: { href: string; children: string }) {
 export function RelierFacturation({ sessions }: { sessions: boolean }) {
   const router = useRouter();
   const [erreurServeur, setErreurServeur] = useState<string | null>(null);
-  const form = useForm<RelierEntree>({ resolver: zodResolver(relierSchema), defaultValues: { outil: "PENNYLANE", identifiant: "", cle: "" } });
+  const form = useForm<RelierEntree>({ resolver: zodResolver(relierSchema), defaultValues: { outil: OUTILS_PROPOSES[0], identifiant: "", cle: "" } });
   const { errors, isSubmitting } = form.formState;
   const fiche = FICHES[useWatch({ control: form.control, name: "outil" })];
 
@@ -74,40 +74,42 @@ export function RelierFacturation({ sessions }: { sessions: boolean }) {
   return (
     <form onSubmit={form.handleSubmit(envoyer)} noValidate className="grid gap-5 px-4 py-4">
       <p className="max-w-texte text-sm text-pretty text-ink-2">
-        Lunedy prépare vos factures en brouillon dans votre outil. Vous les vérifiez, les validez et les envoyez là-bas.
+        {`Lunedy prépare vos factures en brouillon dans ${CHOIX.length > 1 ? "votre outil" : fiche.nom}. Vous les vérifiez, les validez et les envoyez là-bas.`}
       </p>
       {sessions ? null : <SansSessions />}
-      <Field className="gap-1.5">
-        <FieldLabel>Outil</FieldLabel>
-        <Controller
-          control={form.control}
-          name="outil"
-          render={({ field }) => (
-            <Select
-              items={CHOIX}
-              value={field.value}
-              onValueChange={(v) => {
-                if (!v) return;
-                field.onChange(v);
-                form.resetField("identifiant");
-                form.resetField("cle");
-                setErreurServeur(null);
-              }}
-            >
-              <SelectTrigger className="max-w-md">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {CHOIX.map((c) => (
-                  <SelectItem key={c.value} value={c.value}>
-                    {c.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        />
-      </Field>
+      {CHOIX.length > 1 ? (
+        <Field className="gap-1.5">
+          <FieldLabel>Outil</FieldLabel>
+          <Controller
+            control={form.control}
+            name="outil"
+            render={({ field }) => (
+              <Select
+                items={CHOIX}
+                value={field.value}
+                onValueChange={(v) => {
+                  if (!v) return;
+                  field.onChange(v);
+                  form.resetField("identifiant");
+                  form.resetField("cle");
+                  setErreurServeur(null);
+                }}
+              >
+                <SelectTrigger className="max-w-md">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {CHOIX.map((c) => (
+                    <SelectItem key={c.value} value={c.value}>
+                      {c.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          />
+        </Field>
+      ) : null}
       <div className="grid max-w-md gap-2">
         <p className="text-sm text-pretty text-ink-2">{fiche.chemin}</p>
         <p className="text-sm text-pretty text-ink-2">{fiche.portee}</p>

@@ -11,7 +11,7 @@ Projet en construction : première base de l'application, pas encore une version
 - **Qualité** : questionnaires, réclamations, actions d'amélioration, veille, tableau des indicateurs Qualiopi, dossier d'audit, bilan pédagogique et financier.
 - **Jurys** : épreuves, passages, grilles d'évaluation, notes et signatures des jurés.
 - **Accès et ventes** : groupes d'accès, offres, paiement par Stripe ou Creem, automatisations.
-- **Facturation** : brouillons de facture créés depuis une session dans Pennylane, Qonto, Abby ou Sellsy, avec le compte de l'organisme. Lunedy n'émet ni devis ni facture.
+- **Facturation** : brouillons de facture créés depuis une session dans Qonto, avec le compte de l'organisme (Pennylane, Abby et Sellsy sont écrits, pas encore proposés). Lunedy n'émet ni devis ni facture.
 - **Quatre espaces** : administration, élève, formateur, jury. Nom, logo et couleur réglables par organisme.
 
 - **Plusieurs organismes** : une base de données par organisme sur un même serveur, une offre (Formation ou Qualiopi) et le compte des inscrits actifs du mois, calculé puis arrêté tout seul.
