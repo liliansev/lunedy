@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { Accueil, Bouee, Calendrier, Carnet, Dossier, Espace, Panier, Reglages, Sceau } from "@/components/icones";
 import type { ProprietesBarre } from "@/components/barre-laterale";
 import { IconeLien, ouvreUnOnglet } from "@/components/eleve/aide/icone-lien";
@@ -10,7 +11,7 @@ import { formationsDuMenu } from "@/lib/catalogue";
 import { espacesDuMenu } from "@/lib/espace-offre";
 import { liensVisibles, liveDuMenu } from "@/lib/liens";
 import { voitLesLives } from "@/lib/public-lives";
-import { aDesInscriptions } from "@/lib/qualiopi/parcours";
+import { aDesInscriptions, demarchesDues, parcoursDe } from "@/lib/qualiopi/parcours";
 import { utilisateurNavigation } from "@/lib/session";
 
 // Navigation de l'espace élève, une seule source pour la barre latérale et le tiroir de la barre d'onglets
@@ -73,6 +74,9 @@ async function NavigationEleve() {
     vitrine ? Promise.resolve(false) : catalogueOuvert().catch(sansErreur("catalogue", false)),
     aDesInscriptions(utilisateur.id).catch(sansErreur("inscriptions", false)),
   ]);
+  // Même compte que l'onglet Parcours du téléphone (components/eleve/barre-onglets.tsx) ; les dates décident de ce qui est dû
+  if (inscrit) await connection();
+  const dues = inscrit ? (await parcoursDe(utilisateur.id).catch(sansErreur("parcours", []))).reduce((n, p) => n + demarchesDues(p), 0) : 0;
   const live = lives ? await liveDuMenu(utilisateur).catch(sansErreur("lives", null)) : null;
   // Formations illisibles : les entrées restent (les pages disent elles-mêmes s'il n'y a rien)
   const suit = formations === null || formations.length > 0;
@@ -83,7 +87,7 @@ async function NavigationEleve() {
         {
           liens: [
             ACCUEIL,
-            ...(inscrit ? [PARCOURS] : []),
+            ...(inscrit ? [{ ...PARCOURS, compteur: dues, compteurEtiquette: "à faire" }] : []),
             ...(lives ? [{ ...LIVES, live }] : []),
             ...(vitrine
               ? [{ href: vitrine, libelle: "Nos autres formations", externe: true, nouvelOnglet: true, matiere: "violet" as const, icone: <Panier /> }]

@@ -5,7 +5,6 @@ import { autresDemarches, VedetteParcours } from "@/components/qualiopi/carte-pa
 import { Scene } from "@/components/scene";
 import { cardVariants } from "@/components/ui/card";
 import type { ParcoursInscription } from "@/lib/qualiopi/parcours";
-import { typographie } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
 
 const LIGNE =
@@ -34,9 +33,8 @@ export function CarteAFaire({ parcours }: { parcours: ParcoursInscription }) {
         ))}
         <li className="first:[&>*]:border-t-0">
           <Link href="/parcours" className={cn(LIGNE, "text-ink-2")}>
-            <span className="min-w-0 flex-1 truncate">{typographie(parcours.formation.titre)}</span>
-            <span className="flex-none font-medium text-accent-text group-hover:underline">
-              {reste > 0 ? `Mon parcours, ${reste} de plus` : "Mon parcours"}
+            <span className="min-w-0 flex-1 truncate font-medium text-accent-text group-hover:underline">
+              {reste > 1 ? `Voir les ${reste} autres dans Mon parcours` : reste === 1 ? "Voir la dernière dans Mon parcours" : "Voir mon parcours"}
             </span>
             <ChevronRight className="size-4 flex-none text-ink-3" strokeWidth={1.75} aria-hidden="true" />
           </Link>

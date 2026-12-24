@@ -6,7 +6,16 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { buttonVariants } from "@/components/admin/controles";
 import { EntetePage } from "@/components/admin/entete-page";
-import { heure, heures as ecrireHeures, jourAvecAnnee, jourSemaine, periode, phraseOuverture, plageHoraire } from "@/components/admin/qualiopi/sessions/format";
+import {
+  heure,
+  heureFermeture,
+  heures as ecrireHeures,
+  jourAvecAnnee,
+  jourSemaine,
+  periode,
+  phraseOuverture,
+  plageHoraire,
+} from "@/components/admin/qualiopi/sessions/format";
 import { alerteSansSalle, momentCreneau, versSallesLigne } from "@/components/admin/qualiopi/sessions/reunions-creneau";
 import { OngletsSession } from "@/components/admin/qualiopi/sessions/onglets";
 import { Etat, type TonEtat } from "@/components/etat";
@@ -40,7 +49,7 @@ const TON_STATUT: Record<SessionPourFormateur["stagiaires"][number]["statut"], T
   EN_COURS: "succes",
   TERMINEE: "neutre",
   // Neutre, comme dans l'espace du stagiaire : le rouge reste aux erreurs
-  ABANDON: "neutre",
+  ABANDON: "erreur",
 };
 
 export default function PageSessionFormateur({ params, searchParams }: PageProps<"/formateur/sessions/[id]">) {
@@ -137,6 +146,7 @@ async function Session({ params, searchParams }: PageProps<"/formateur/sessions/
     // Même règle que peutSignerCreneau (lib/qualiopi/affectations.ts), que l'action revérifie
     aMoi: utilisateur.role === "ADMIN" || c.attendus.some((f) => f.id === utilisateur.id),
     moment: momentCreneau(c, maintenant),
+    ferme: heureFermeture(c, s.fenetre, maintenant),
     salles: versSallesLigne(c.salles),
     alertes:
       organise && c.fin > maintenant
@@ -173,7 +183,9 @@ async function Session({ params, searchParams }: PageProps<"/formateur/sessions/
             className={cn(buttonVariants({ variant: "outline" }), "relative cible-tactile")}
           >
             <Download strokeWidth={1.75} aria-hidden="true" />
-            Feuille<span className="@max-[560px]:hidden"> d’émargement</span>
+            <span>
+              Feuille<span className="@max-[560px]:hidden"> d’émargement</span>
+            </span>
           </a>
         }
       />
@@ -245,7 +257,7 @@ function Stagiaires({ s }: { s: SessionPourFormateur }) {
                         {attendus.length > 1 ? "créneaux signés" : "créneau signé"}
                       </span>
                     ) : (
-                      <span>Aucun créneau passé</span>
+                      <span>Aucun créneau à ce jour</span>
                     )}
                   </span>
                 </div>

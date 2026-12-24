@@ -72,11 +72,16 @@ export function CompetenceEditeur({
               <span className="grid min-w-0 gap-0.5">
                 {ouverte ? null : <span className="line-clamp-2 text-sm font-semibold text-ink sm:line-clamp-1">{titre}</span>}
                 <span className={ouverte ? "text-sm font-medium text-ink-2" : "texte-meta text-ink-3"}>
-                  Compétence <span className="tabular-nums">{rang}</span>
-                  {INSECABLE}· {pluriel(nombre, "critère")}
+                  {ouverte ? (
+                    <>
+                      Compétence <span className="tabular-nums">{rang}</span>
+                      {INSECABLE}·{" "}
+                    </>
+                  ) : null}
+                  {pluriel(nombre, "critère")}
                   {nombre ? (
                     <>
-                      {INSECABLE}· validée à <span className="tabular-nums">{seuil}</span> sur <span className="tabular-nums">{max}</span>
+                      {INSECABLE}· seuil <span className="tabular-nums">{`${seuil}/${max}`}</span>
                     </>
                   ) : null}
                 </span>
@@ -84,7 +89,7 @@ export function CompetenceEditeur({
               </span>
             </AccordionTrigger>
           </AccordionHeader>
-          <SortableListHandle value={c.cle} aria-label={`Déplacer la compétence ${rang}`}>
+          <SortableListHandle value={c.cle} className="hidden @min-[560px]:inline-flex" aria-label={`Déplacer la compétence ${rang}`}>
             <GripVertical strokeWidth={1.75} aria-hidden="true" />
           </SortableListHandle>
           <ControleOrdre

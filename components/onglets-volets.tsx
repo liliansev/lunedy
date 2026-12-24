@@ -114,7 +114,7 @@ export function OngletsVolets({
     if (cle === premier) adresse.searchParams.delete(parametre);
     else adresse.searchParams.set(parametre, cle);
     // Une ancre vers un autre volet n'a plus de sens
-    window.history.replaceState(window.history.state, "", `${adresse.pathname}${adresse.search}`);
+    window.history.replaceState(null, "", `${adresse.pathname}${adresse.search}`);
   }
 
   return (

@@ -45,6 +45,12 @@ export function actionEtape(etape: Etape): string {
   }
 }
 
+// Suite proposée depuis une page d'étape : le créneau à signer est nommé, pour ne pas le confondre avec celui de la page
+export function suiteEtape(etape: Etape): string {
+  const creneau = etape.cle === "emargement" ? etape.creneaux?.find((c) => c.etat === "a_signer") : null;
+  return creneau ? `Signer le ${dateCourte(creneau.debut)}, ${heure(creneau.debut)}` : actionEtape(etape);
+}
+
 const le = (date: Date) => `le ${dateCourte(date)}`;
 
 // Détail d'un passage d'épreuve (« Passage le 21 nov. à 09:30 », « Résultat à signer », « Bloc validé, signé le 12 nov. »)

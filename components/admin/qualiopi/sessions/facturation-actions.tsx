@@ -79,7 +79,9 @@ export function CreerBrouillon({
       }
     >
       <FilePlus2 strokeWidth={1.75} aria-hidden="true" />
-      Créer<span className="max-[560px]:sr-only"> le brouillon</span>
+      <span>
+        Créer<span className="max-[560px]:sr-only"> le brouillon</span>
+      </span>
       <span className="sr-only">{` pour ${nom}`}</span>
     </Button>
   );

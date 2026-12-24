@@ -17,12 +17,13 @@ import { NAVIGATION_ADMIN, raccourcisActifs } from "@/lib/raccourcis-navigation"
 import { depotsACorriger } from "@/lib/atelier";
 import { questionsSansReponse } from "@/lib/commentaires";
 import { suggestionsATraiter } from "@/lib/liens";
+import { reclamationsATraiter, travailSessions } from "@/lib/qualiopi/a-traiter";
 import { adressesSection, type CleSection, type CompteursAdmin, SECTIONS_ADMIN } from "@/lib/sections-admin";
 import { exigerAdmin } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 // Navigation de l'administration : 9 entrées au lieu de 19. En tête, l'Accueil (tableau de bord) et « À traiter »
-// (questions, livrables, sujets proposés : un seul compteur, la somme) ; puis la gestion de tous les jours ; puis
+// (questions, livrables, sujets proposés : un seul compteur, la somme ; Qualiopi a le sien) ; puis la gestion de tous les jours ; puis
 // l'organisme. Membres, À traiter, Qualiopi et Réglages sont des sections à onglets (lib/sections-admin.ts, rangée
 // posée par OngletsSection) : chaque page garde son adresse, l'entrée reste allumée sur toutes. Les compteurs
 // s'ajoutent une fois lus, avec ce qu'ils comptent pour les lecteurs d'écran (F-37). Lives et Qualiopi n'y sont que
@@ -65,7 +66,17 @@ const groupes = (compteurs: CompteursAdmin = {}, fonctions: Fonctions = FONCTION
       titre: "Organisme",
       liens: [
         ...(fonctions.qualiopi
-          ? [{ href: "/admin/qualiopi", libelle: "Qualiopi", aussi: adressesSection("qualiopi"), matiere: "menthe" as const, icone: <Sceau /> }]
+          ? [
+              {
+                href: "/admin/qualiopi",
+                libelle: "Qualiopi",
+                aussi: adressesSection("qualiopi"),
+                matiere: "menthe" as const,
+                icone: <Sceau />,
+                compteur: (compteurs.sessions ?? 0) + (compteurs.reclamations ?? 0),
+                compteurEtiquette: "à traiter",
+              },
+            ]
           : []),
         { href: "/admin/reglages", libelle: "Réglages", aussi: adressesSection("reglages"), matiere: "jaune", icone: <Reglages /> },
       ],
@@ -160,8 +171,14 @@ function CadreEnAttente() {
 // Les compteurs sont un confort : s'ils ne se lisent pas, la navigation s'affiche sans eux.
 // Lus une fois par requête pour la barre latérale et le tiroir.
 const compteursNavigation = cache((): Promise<CompteursAdmin> =>
-  Promise.all([questionsSansReponse(), depotsACorriger(), suggestionsATraiter()])
-    .then(([commentaires, ateliers, suggestions]) => ({ commentaires, ateliers, suggestions }))
+  Promise.all([questionsSansReponse(), depotsACorriger(), suggestionsATraiter(), travailSessions(), reclamationsATraiter()])
+    .then(([commentaires, ateliers, suggestions, { feuilles, conventions, factures }, reclamations]) => ({
+      commentaires,
+      ateliers,
+      suggestions,
+      sessions: feuilles.nombre + conventions.nombre + factures.nombre,
+      reclamations,
+    }))
     .catch((erreur) => {
       console.error("[navigation] compteurs non lus", erreur);
       return {};

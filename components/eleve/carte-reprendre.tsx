@@ -80,13 +80,14 @@ export function RepriseProgramme({ reprise }: { reprise: Reprise }) {
 // Accueil d'un stagiaire qui a une démarche à faire : la couverture lui revient, la leçon tient en une carte claire.
 export function RepriseSobre({ reprise }: { reprise: Reprise }) {
   const { href, libelle, nom } = actionDeReprise(reprise);
-  const { lecon } = reprise;
+  const { lecon, formation } = reprise;
   return (
     <section
       aria-labelledby="titre-reprise"
       className={cn(cardVariants(), "flex flex-col gap-3 p-4 @min-[560px]:flex-row @min-[560px]:items-center @min-[560px]:justify-between @min-[560px]:px-5")}
     >
       <div className="grid min-w-0 gap-0.5">
+        <p className="texte-meta truncate font-medium text-ink-2">{formation.titre}</p>
         <h2 id="titre-reprise" className="titre-carte text-pretty break-words">
           {lecon.titre}
         </h2>

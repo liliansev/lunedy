@@ -2,6 +2,7 @@ import { BarChart3, ChevronDown, ClipboardCheck, Download, FileArchive, FileText
 import Link from "next/link";
 import { etatConvention, heure, jourAvecAnnee } from "@/components/admin/qualiopi/sessions/format";
 import { BoutonRelancer } from "@/components/admin/qualiopi/sessions/suivi";
+import { Etat } from "@/components/etat";
 import { EtatVide } from "@/components/etat-vide";
 import { Badge } from "@/components/ui/badge";
 import { cardVariants } from "@/components/ui/card";
@@ -447,11 +448,22 @@ function lireDocument(s: StagiaireDocuments, chemin: string, libelle: string) {
   return { nom, signature, empeche: null, court: null };
 }
 
+// « À contresigner » attend l'organisme : seul état mis en avant
+function MentionSignature({ texte, aFaire }: { texte: string; aFaire: boolean }) {
+  return aFaire ? (
+    <Etat ton="attention" className="flex-none">
+      {texte}
+    </Etat>
+  ) : (
+    <span className="texte-meta flex-none text-ink-3">{texte}</span>
+  );
+}
+
 // Sur la ligne repliée d'un stagiaire : où en est sa convention
 function EtatDocuments({ stagiaire: s }: { stagiaire: StagiaireDocuments }) {
   const { signature, empeche } = lireDocument(s, "convention", "Convention");
-  const texte = signature ?? (empeche && s.modele ? "À compléter" : null);
-  return texte ? <span className="texte-meta flex-none text-ink-3">{texte}</span> : null;
+  const texte = signature ?? (empeche ? (s.modele ? "À compléter" : null) : s.modele === "contrat" ? "Non envoyé" : "Non envoyée");
+  return texte ? <MentionSignature texte={texte} aFaire={s.signature === "SIGNEE_CLIENT"} /> : null;
 }
 
 function LigneDocument({ stagiaire: s, chemin, libelle }: { stagiaire: StagiaireDocuments; chemin: string; libelle: string }) {
@@ -467,7 +479,7 @@ function LigneDocument({ stagiaire: s, chemin, libelle }: { stagiaire: Stagiaire
       >
         <Download className="size-4 flex-none text-ink-3" strokeWidth={1.75} aria-hidden="true" />
         <span className="flex-1">{nom}</span>
-        {signature ? <span className="texte-meta text-ink-3">{signature}</span> : null}
+        {signature ? <MentionSignature texte={signature} aFaire={s.signature === "SIGNEE_CLIENT"} /> : null}
       </a>
     </li>
   );
@@ -494,7 +506,7 @@ function CelluleDocument({ stagiaire: s, chemin, libelle }: { stagiaire: Stagiai
       >
         <Download className="size-4 flex-none" strokeWidth={1.75} aria-hidden="true" />
       </a>
-      {signature ? <span className="texte-meta text-ink-3">{signature}</span> : null}
+      {signature ? <MentionSignature texte={signature} aFaire={s.signature === "SIGNEE_CLIENT"} /> : null}
     </span>
   );
 }

@@ -46,12 +46,21 @@ export function RangeeOnglets({ onglets }: { onglets: OngletPage[] }) {
   // L'onglet ouvert dans la vue, sans faire défiler la page (la rangée défile seule au téléphone)
   useEffect(() => {
     const lien = ouvert.current;
-    const zone = lien?.closest("[data-defileur]");
-    if (!lien || !(zone instanceof HTMLElement)) return;
-    const gauche = lien.offsetLeft - 24;
-    const droite = lien.offsetLeft + lien.offsetWidth + 24;
-    if (gauche < zone.scrollLeft) zone.scrollLeft = gauche;
-    else if (droite > zone.scrollLeft + zone.clientWidth) zone.scrollLeft = droite - zone.clientWidth;
+    const el = zone.current;
+    if (!lien || !el) return;
+    // 48 px de marge : le fondu et la flèche ne mordent pas sur le libellé. Relu une fois la police chargée, qui l'élargit.
+    const montrer = () => {
+      const place = lien.getBoundingClientRect();
+      const cadre = el.getBoundingClientRect();
+      if (place.left - 48 < cadre.left) el.scrollLeft += place.left - 48 - cadre.left;
+      else if (place.right + 48 > cadre.right) el.scrollLeft += place.right + 48 - cadre.right;
+    };
+    montrer();
+    let vivant = true;
+    void document.fonts?.ready.then(() => vivant && montrer());
+    return () => {
+      vivant = false;
+    };
   }, [chemin]);
 
   return (

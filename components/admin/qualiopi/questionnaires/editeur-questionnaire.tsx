@@ -383,18 +383,27 @@ export function EditeurQuestionnaire({
                           <AccordionHeader className="min-w-0">
                             <AccordionTrigger className="-mx-1.5 grid min-w-0 grid-cols-[18px_minmax(0,1fr)] items-start gap-x-2 rounded-md px-1.5 py-1.5">
                               <ChevronDown data-chevron className="mt-px size-[18px] text-ink-3" strokeWidth={1.75} aria-hidden="true" />
-                              {/* Repliée : l'intitulé d'abord, sa place et son type dessous ; dépliée, l'intitulé est dans le champ
+                              {/* Repliée : sa place et l'intitulé d'abord, le type dessous ; dépliée, l'intitulé est dans le champ
                                   et la ligne ne dit plus que la place et le type */}
                               <span className="grid min-w-0 gap-0.5">
-                                {ouverte ? null : <span className="truncate text-sm font-semibold text-ink">{q.intitule.trim() || "Question sans texte"}</span>}
+                                {ouverte ? null : (
+                                  <span className="line-clamp-2 text-sm font-semibold text-pretty text-ink">
+                                    <span className="tabular-nums">{i + 1}.</span> {q.intitule.trim() || "Question sans texte"}
+                                  </span>
+                                )}
                                 <span className={ouverte ? "text-sm font-medium text-ink-2" : "texte-meta text-ink-3"}>
-                                  Question <span className="tabular-nums">{i + 1}</span> · {libelleType}
+                                  {ouverte ? (
+                                    <>
+                                      Question <span className="tabular-nums">{i + 1}</span> ·{" "}
+                                    </>
+                                  ) : null}
+                                  {libelleType}
                                   {q.obligatoire ? null : " · facultative"}
                                 </span>
                               </span>
                             </AccordionTrigger>
                           </AccordionHeader>
-                          <SortableListHandle value={q.cle} aria-label={`Déplacer la question ${i + 1}`}>
+                          <SortableListHandle value={q.cle} className="hidden @min-[560px]:inline-flex" aria-label={`Déplacer la question ${i + 1}`}>
                             <GripVertical strokeWidth={1.75} aria-hidden="true" />
                           </SortableListHandle>
                           <ControleOrdre
@@ -560,7 +569,7 @@ export function EditeurQuestionnaire({
           Enregistrer
         </Button>
         <p className="texte-meta min-w-0 flex-1 text-ink-2" role="status">
-          {erreur ? <span className="text-error">{erreur}</span> : enCours ? "Enregistrement…" : modifie ? "Non enregistré" : "Enregistré"}
+          {erreur ? <span className="text-error">{erreur}</span> : enCours ? "Enregistrement…" : modifie ? "Non enregistré" : null}
         </p>
       </div>
     </div>

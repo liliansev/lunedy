@@ -184,7 +184,7 @@ export function ListeStagiaires({
                   </span>
                   <span className="texte-meta flex min-w-0 flex-wrap items-center gap-x-3 text-ink-3 @max-[719px]:hidden @min-[720px]:grid @min-[720px]:justify-items-end @min-[720px]:gap-0.5 @min-[720px]:text-right">
                     {l.questionnaires.length ? <Questionnaires questionnaires={l.questionnaires} /> : null}
-                    <span className="whitespace-nowrap">{l.derniereActivite ?? "Jamais venu"}</span>
+                    <span className="whitespace-nowrap">{l.derniereActivite ?? "Jamais connecté"}</span>
                   </span>
                 </button>
               </li>

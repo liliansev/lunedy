@@ -91,6 +91,8 @@ export function GrilleNotation({
   function allerAuSuivant() {
     const critere = competences.flatMap((c) => c.criteres).find((cr) => (notes[cr.id]?.valeur ?? null) === null);
     const ligne = critere ? document.getElementById(idLigneCritere(critere.id)) : null;
+    const bloc = ligne?.closest("details");
+    if (bloc) bloc.open = true;
     ligne?.scrollIntoView({ block: "center" });
     ligne?.querySelector<HTMLElement>("[role=radio]")?.focus({ preventScroll: true });
   }

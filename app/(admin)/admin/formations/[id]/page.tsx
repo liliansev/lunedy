@@ -51,7 +51,6 @@ export default function PageConstructeur({ params, searchParams }: PageProps<"/a
 async function Constructeur({ params, searchParams }: Pick<PageProps<"/admin/formations/[id]">, "params" | "searchParams">) {
   await exigerAdmin();
   const [{ id }, recherche] = await Promise.all([params, searchParams]);
-  const onglet = premier(recherche.onglet) === "reglages" ? "reglages" : "contenu";
   // Messages de fin (formation et modules) lus à part : formationConstructeur ne les sélectionne pas.
   const [formation, tags, messagesFin, eleves, qualiopi] = await Promise.all([
     formationConstructeur(id),
@@ -61,6 +60,8 @@ async function Constructeur({ params, searchParams }: Pick<PageProps<"/admin/for
     fonctionActive("qualiopi"),
   ]);
   if (!formation) notFound();
+  const demande = premier(recherche.onglet);
+  const onglet = demande === "reglages" || (demande === "fiche" && qualiopi) ? demande : "contenu";
   const messageFinModule = new Map(messagesFin?.modules.map((m) => [m.id, m.messageFin]));
 
   const modules: ModuleConstruit[] = formation.modules.map((m) => ({
@@ -93,7 +94,9 @@ async function Constructeur({ params, searchParams }: Pick<PageProps<"/admin/for
   const ONGLETS = [
     { cle: "contenu", libelle: "Contenu", href: `/admin/formations/${id}` },
     { cle: "reglages", libelle: "Réglages", href: `/admin/formations/${id}?onglet=reglages` },
-  ] as const;
+    // Fiche publique de la formation, quand Qualiopi est allumé dans les réglages (Fonctions)
+    ...(qualiopi ? [{ cle: "fiche", libelle: "Fiche Qualiopi", href: `/admin/formations/${id}?onglet=fiche` }] : []),
+  ];
 
   const couverture = formation.modules.map((m) => ({ titre: m.titre, publie: m.lecons.some((l) => l.statut === "PUBLIEE") }));
   return (
@@ -125,45 +128,40 @@ async function Constructeur({ params, searchParams }: Pick<PageProps<"/admin/for
       </nav>
 
       {onglet === "reglages" ? (
-        <>
-          <ReglagesFormation
-            key={`${formation.id}:${formation.slug}`}
-            tags={tags}
-            dejaPubliee={formation.publieeLe !== null}
-            publiee={formation.statut === "PUBLIEE"}
-            titre={formation.titre}
-            modules={couverture}
-            messageFin={messagesFin?.messageFin ?? null}
-            messagesModules={formation.modules.map((m) => ({
-              id: m.id,
-              titre: m.titre,
-              optionnel: m.optionnel,
-              messageFin: messageFinModule.get(m.id) ?? null,
-            }))}
-            reglages={{
-              id: formation.id,
-              slug: formation.slug,
-              sousTitre: formation.sousTitre ?? "",
-              description: formation.description ?? "",
-              motTitre: formation.motTitre ?? "",
-              surtitre: formation.surtitre ?? "",
-              ordreImpose: formation.ordreImpose,
-              messageFin: messagesFin?.messageFin ?? "",
-              tags: formation.tags.map((t) => t.cle),
-            }}
-          />
-          {/* Pack Qualiopi : fiche publique de la formation (components/admin/qualiopi/fiche), quand Qualiopi est allumé
-              dans les réglages (Fonctions) */}
-          {qualiopi ? (
-            <FicheFormationQualiopi
-              key={`fiche:${formation.id}`}
-              formationId={formation.id}
-              slug={formation.slug}
-              publiee={formation.statut === "PUBLIEE"}
-              fiche={lireFiche(messagesFin?.fiche)}
-            />
-          ) : null}
-        </>
+        <ReglagesFormation
+          key={`${formation.id}:${formation.slug}`}
+          tags={tags}
+          dejaPubliee={formation.publieeLe !== null}
+          publiee={formation.statut === "PUBLIEE"}
+          titre={formation.titre}
+          modules={couverture}
+          messageFin={messagesFin?.messageFin ?? null}
+          messagesModules={formation.modules.map((m) => ({
+            id: m.id,
+            titre: m.titre,
+            optionnel: m.optionnel,
+            messageFin: messageFinModule.get(m.id) ?? null,
+          }))}
+          reglages={{
+            id: formation.id,
+            slug: formation.slug,
+            sousTitre: formation.sousTitre ?? "",
+            description: formation.description ?? "",
+            motTitre: formation.motTitre ?? "",
+            surtitre: formation.surtitre ?? "",
+            ordreImpose: formation.ordreImpose,
+            messageFin: messagesFin?.messageFin ?? "",
+            tags: formation.tags.map((t) => t.cle),
+          }}
+        />
+      ) : onglet === "fiche" ? (
+        <FicheFormationQualiopi
+          key={`fiche:${formation.id}`}
+          formationId={formation.id}
+          slug={formation.slug}
+          publiee={formation.statut === "PUBLIEE"}
+          fiche={lireFiche(messagesFin?.fiche)}
+        />
       ) : (
         <div className={PROGRAMME}>
           <ListeModules

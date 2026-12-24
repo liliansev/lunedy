@@ -164,7 +164,7 @@ function LignePassage({
               <EtatPassage etat={p.etat} criteresNotes={p.criteresNotes} criteresTotal={p.criteresTotal} />
             )}
           </span>
-          {faits.length ? <span className="texte-meta truncate text-ink-3">{faits.join(" · ")}</span> : null}
+          {faits.length ? <span className="texte-meta line-clamp-2 text-ink-3">{faits.join(" · ")}</span> : null}
         </span>
         <ChevronRight className="size-4 flex-none text-ink-3 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} aria-hidden="true" />
       </Link>

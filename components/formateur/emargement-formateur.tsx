@@ -46,6 +46,8 @@ export type CreneauFormateurLigne = {
   // Le créneau revient au compte connecté : il peut le signer
   aMoi: boolean;
   moment: MomentCreneau;
+  // Heure où la signature se ferme, tant qu'elle est ouverte
+  ferme: string | null;
   salles: SalleLigne[];
   alertes: string[];
   valeurs: FormulaireCreneau;
@@ -91,7 +93,7 @@ export function EmargementFormateur({
     const adresse = new URL(window.location.href);
     if (adresse.searchParams.has("signer")) {
       adresse.searchParams.delete("signer");
-      window.history.replaceState(window.history.state, "", `${adresse.pathname}${adresse.search}`);
+      window.history.replaceState(null, "", `${adresse.pathname}${adresse.search}`);
     }
     router.refresh();
   };
@@ -123,6 +125,7 @@ export function EmargementFormateur({
               intitule={c.intitule}
               live={c.live}
               moment={c.moment}
+              ferme={c.ferme}
               animateurs={[...c.formateurs, ...c.restants.map((nomRestant) => ({ id: nomRestant, nom: nomRestant, le: null }))]}
               signatures={c.signatures}
               attendus={attendus(c)}

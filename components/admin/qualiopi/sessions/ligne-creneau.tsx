@@ -24,10 +24,11 @@ export const PLACE_SIGNER =
   "signer relative flex flex-none items-center gap-1.5 @max-[759px]:col-span-3 @max-[759px]:col-start-2 @max-[759px]:row-start-2 @max-[759px]:self-start @max-[759px]:justify-self-start @max-[759px]:group-has-[[data-salles]]/creneau:justify-self-end";
 export const PLACE_MENU = "relative @max-[759px]:col-start-3 @max-[759px]:row-start-1";
 
-const TITRES: Record<MomentCreneau | "a_signer", string> = { a_signer: "À signer", en_cours: "En cours", a_venir: "À venir", passe: "Passés" };
+const TITRES = { a_signer: "À signer", en_cours: "En cours", ouverte: "Signature encore ouverte", a_venir: "À venir", passe: "Passés" };
 
-// Créneaux rangés par moment : ceux qui attendent une signature maintenant (`aSigner`), en cours, à venir (le plus proche d'abord), puis passés (le plus récent d'abord)
-export function ListeCreneaux<T extends { id: string; moment: MomentCreneau }>({
+// Créneaux rangés par moment : ceux qui attendent une signature maintenant (`aSigner`), en cours, finis mais encore à
+// signer (`ferme`), à venir (le plus proche d'abord), puis passés (le plus récent d'abord)
+export function ListeCreneaux<T extends { id: string; moment: MomentCreneau; ferme: string | null }>({
   creneaux,
   ligne,
   aSigner = () => false,
@@ -37,8 +38,9 @@ export function ListeCreneaux<T extends { id: string; moment: MomentCreneau }>({
   aSigner?: (creneau: T) => boolean;
 }) {
   const base = useId();
-  return (["a_signer", "en_cours", "a_venir", "passe"] as const).map((moment) => {
-    const lignes = creneaux.filter((c) => (aSigner(c) ? moment === "a_signer" : c.moment === moment));
+  const rang = (c: T) => (aSigner(c) ? "a_signer" : c.moment === "passe" && c.ferme ? "ouverte" : c.moment);
+  return (["a_signer", "en_cours", "ouverte", "a_venir", "passe"] as const).map((moment) => {
+    const lignes = creneaux.filter((c) => rang(c) === moment);
     if (!lignes.length) return null;
     return (
       <section key={moment} aria-labelledby={`${base}-${moment}`} className="grid gap-2.5">
@@ -68,6 +70,7 @@ export function LigneCreneau({
   intitule,
   live,
   moment,
+  ferme,
   animateurs,
   signatures,
   attendus,
@@ -84,6 +87,8 @@ export function LigneCreneau({
   intitule: string | null;
   live: string | null;
   moment: MomentCreneau;
+  // Heure où la signature se ferme, tant qu'elle est ouverte
+  ferme: string | null;
   animateurs: AnimateurLigne[];
   signatures: number;
   attendus: number;
@@ -97,7 +102,10 @@ export function LigneCreneau({
   const [ouvert, setOuvert] = useState(false);
   const id = useId();
   const [semaine, numero, mois] = jour.split(/\s/).map((m) => m.replace(".", ""));
-  const passe = moment === "passe";
+  // Fini, mais la signature court encore : la ligne garde sa teinte et dit jusqu'à quand
+  const ouverte = moment === "passe" && ferme !== null;
+  const passe = moment === "passe" && !ouverte;
+  const manque = ouverte && signatures < attendus;
   const titre = intitule ? typographie(intitule) : momentDuJour(debut, fin);
   const personne = attendus === 0;
   return (
@@ -138,13 +146,14 @@ export function LigneCreneau({
                 "Personne d’attendu"
               ) : (
                 <>
-                  <span className="font-medium text-ink-2 tabular-nums">
+                  <span className={cn("font-medium tabular-nums", manque ? "text-warn-text" : "text-ink-2")}>
                     {formaterNombre(signatures)}/{formaterNombre(attendus)}
                   </span>{" "}
                   signé{signatures > 1 ? "s" : ""}
                 </>
               )}
             </span>
+            {ouverte ? <span className="whitespace-nowrap">jusqu’à {ferme}</span> : null}
             {alertes.length ? (
               <span className="inline-flex items-center gap-1 font-medium whitespace-nowrap text-warn-text">
                 <TriangleAlert className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -164,7 +173,7 @@ export function LigneCreneau({
           ) : (
             <>
               <span className="text-xs whitespace-nowrap text-ink-3">
-                <span className="font-semibold text-ink tabular-nums">
+                <span className={cn("font-semibold tabular-nums", manque ? "text-warn-text" : "text-ink")}>
                   {formaterNombre(signatures)}/{formaterNombre(attendus)}
                 </span>{" "}
                 {signatures > 1 ? "signatures" : "signature"}

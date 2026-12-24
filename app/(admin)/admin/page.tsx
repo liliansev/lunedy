@@ -3,13 +3,16 @@ import {
   CalendarClock,
   ChevronRight,
   CircleCheck,
+  FilePen,
   Lightbulb,
   type LucideIcon,
   MailWarning,
   MessageSquare,
   MessageSquareWarning,
   Radio,
+  ReceiptText,
   Search,
+  Signature,
   UserPlus,
   Workflow,
   Wrench,
@@ -47,6 +50,8 @@ import {
 import { ilYa } from "@/lib/date-relative";
 import { initiales, teinteAvatar } from "@/lib/initiales";
 import { lireFonctions } from "@/lib/fonctions";
+import { momentDuJour } from "@/lib/heure-paris";
+import type { FeuilleASigner } from "@/lib/qualiopi/a-traiter";
 import { exigerAdmin } from "@/lib/session";
 import { indicateurs } from "@/lib/statistiques";
 import { dateInsecable, formaterNombre, INSECABLE } from "@/lib/typographie";
@@ -171,14 +176,22 @@ async function Tete({ lives }: { lives: boolean }) {
   await exigerAdmin();
   await connection();
   const [t, prochain, creneau] = await Promise.all([lireSuivi(), lives ? lireLive() : null, prochainCreneau()]);
-  const taches = [t.questions.nombre, t.livrables.nombre, t.reclamations, t.automatisations.nombre, t.sujets].filter((n) => n > 0).length;
+  const comptes = [t.feuilles, t.conventions, t.factures, t.questions, t.livrables, t.automatisations].map((x) => x.nombre);
+  const taches = [...comptes, t.reclamations, t.sujets].filter((n) => n > 0).length;
   const live = lives ? (
     <Suspense fallback={<SqueletteCarte titre="Prochain live" lignes={2} />}>
       <BlocLive />
     </Suspense>
   ) : null;
-  // Une seule couverture : un live que personne ne peut rejoindre passe avant la session
-  const vedette = creneau && !(prochain && liveSansLien(prochain)) ? <Vedette creneau={creneau} /> : null;
+  // Une seule couverture, la plus pressée : un live ou un créneau où personne ne peut entrer, une feuille dont la
+  // signature se ferme, puis la session en cours ou à venir
+  const { premiere } = t.feuilles;
+  const vedette =
+    prochain && liveSansLien(prochain) ? null : premiere && !(creneau?.enCours && creneau.sansLien) ? (
+      <VedetteFeuille feuille={premiere} href={t.feuilles.href} />
+    ) : creneau ? (
+      <Vedette creneau={creneau} />
+    ) : null;
   if (lives && taches <= 2)
     return (
       <>
@@ -236,6 +249,29 @@ function Vedette({ creneau: c }: { creneau: CreneauVedette }) {
   );
 }
 
+// Un créneau est fini, son formateur n'a pas signé et la feuille se ferme bientôt : passé l'heure, elle reste incomplète
+function VedetteFeuille({ feuille: f, href }: { feuille: FeuilleASigner; href: string }) {
+  const jour = JOUR_COURT.format(f.ferme);
+  const limite = `${jour === JOUR_COURT.format(new Date()) ? "" : `le ${dateInsecable(jour)} `}à ${HEURE.format(f.ferme)}`;
+  return (
+    <Scene reliure coins="panneau" className="@min-[840px]:col-span-2">
+      <section aria-labelledby="titre-vedette" className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 px-carte py-4">
+        <div className="grid min-w-0 flex-[1_1_16rem] gap-1">
+          <p className="texte-meta text-on-canvas-2">{`La signature se ferme ${limite}`}</p>
+          <h2 id="titre-vedette" className="titre-section text-pretty text-on-canvas">
+            Il manque la signature du formateur
+          </h2>
+          <p className="texte-meta text-on-canvas-2">{`${f.intitule ?? momentDuJour(HEURE.format(f.debut), HEURE.format(f.fin))}${INSECABLE}· ${f.session}`}</p>
+        </div>
+        <Link href={href} className={boutonScene({ variant: "jaune" })}>
+          Ouvrir la feuille
+          <ArrowRight strokeWidth={1.75} aria-hidden="true" />
+        </Link>
+      </section>
+    </Scene>
+  );
+}
+
 // ---------- À traiter ----------
 
 type Tache = { cle: string; Icone: LucideIcon; libelle: string; nombre: number; detail?: string; href: string };
@@ -251,8 +287,27 @@ async function BlocATraiter() {
   const t = await lireSuivi();
   const maintenant = new Date();
   const s = (n: number, mot: string, motPluriel = `${mot}s`) => (n > 1 ? motPluriel : mot);
-  // Du plus urgent (un élève attend une réponse) au plus rare ; seules les lignes qui comptent quelque chose s'affichent.
+  // Du plus urgent (une signature se ferme, quelqu'un attend une réponse) au plus rare ; seules les lignes qui comptent
+  // quelque chose s'affichent.
   const taches: Tache[] = [
+    {
+      cle: "feuilles",
+      Icone: Signature,
+      libelle: `${s(t.feuilles.nombre, "Feuille")} à faire signer`,
+      nombre: t.feuilles.nombre,
+      detail: t.feuilles.premiere ? t.feuilles.premiere.session : undefined,
+      href: t.feuilles.href,
+    },
+    {
+      cle: "conventions",
+      Icone: FilePen,
+      libelle: `${s(t.conventions.nombre, "Convention")} à contresigner`,
+      nombre: t.conventions.nombre,
+      detail: t.conventions.depuis
+        ? `${s(t.conventions.nombre, "Signée par le client", "La plus ancienne signée")} ${ilYa(t.conventions.depuis, maintenant)}`
+        : undefined,
+      href: t.conventions.href,
+    },
     {
       cle: "questions",
       Icone: MessageSquare,
@@ -268,6 +323,14 @@ async function BlocATraiter() {
       nombre: t.livrables.nombre,
       detail: t.livrables.depuis ? `Le plus ancien ${ilYa(t.livrables.depuis, maintenant)}` : undefined,
       href: "/admin/ateliers",
+    },
+    {
+      cle: "factures",
+      Icone: ReceiptText,
+      libelle: `${s(t.factures.nombre, "Facture")} à préparer`,
+      nombre: t.factures.nombre,
+      detail: s(t.factures.sessions, "Session terminée", `${formaterNombre(t.factures.sessions)} sessions terminées`),
+      href: t.factures.href,
     },
     {
       cle: "reclamations",

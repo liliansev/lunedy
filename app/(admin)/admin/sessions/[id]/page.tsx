@@ -17,6 +17,7 @@ import {
   jourCourt,
   jourSemaine,
   periode,
+  heureFermeture,
   phraseOuverture,
   plageHoraire,
 } from "@/components/admin/qualiopi/sessions/format";
@@ -282,6 +283,7 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
       commence: c.debut <= maintenant,
       signatures: c.signatures,
       moment: momentCreneau(c, maintenant),
+      ferme: heureFermeture(c, fenetre, maintenant),
       salles: versSallesLigne(c.salles),
       alertes: [
         ...c.conflits.map(

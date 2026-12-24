@@ -8,7 +8,7 @@ import { Etat } from "@/components/etat";
 import { EtatVide } from "@/components/etat-vide";
 import { EnteteEtape } from "@/components/qualiopi/entete-etape";
 import { FormulaireQuestionnaire, type QuestionPublique } from "@/components/qualiopi/formulaire-questionnaire";
-import { actionEtape, detailEtape, TITRES_ETAPE } from "@/components/qualiopi/textes-parcours";
+import { suiteEtape, detailEtape, TITRES_ETAPE } from "@/components/qualiopi/textes-parcours";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { MomentReponse } from "@/generated/prisma/enums";
@@ -113,7 +113,7 @@ export default async function PageQuestionnaire({ params, searchParams }: PagePr
           )}
           {suite?.href ? (
             <Link href={suite.href} className={cn(buttonVariants(), "self-start")}>
-              {actionEtape(suite)}
+              {suiteEtape(suite)}
               <ArrowRight data-icon="inline-end" strokeWidth={1.75} aria-hidden="true" />
             </Link>
           ) : (

@@ -64,9 +64,10 @@ export function CarteParcours({ parcours, principale = false }: { parcours: Parc
   const faites = simples.filter((e) => e.etat === "faite");
   const passes = creneaux.filter((c) => c.etat === "signe" || c.etat === "manque");
   const epreuves = passages.filter((p) => p.etat === "signe" || p.etat === "absent");
-  const avecFait = faites.length + passes.length + epreuves.length > 0;
 
-  const avancees = etapes.filter((e) => e.etat === "faite").length;
+  // Un seul compte : chaque ligne de la carte (étape, créneau, épreuve) vaut une étape, et « Déjà fait » dit le même nombre
+  const avancees = faites.length + passes.length + epreuves.length;
+  const total = simples.length + creneaux.length + passages.length;
 
   return (
     <section aria-labelledby={idTitre} className={cn(cardVariants(), "gap-0 overflow-hidden p-0")}>
@@ -88,13 +89,13 @@ export function CarteParcours({ parcours, principale = false }: { parcours: Parc
             {parcours.statut === "EN_COURS" || parcours.statut === "INSCRIT" ? null : <Etat ton={statut.ton}>{statut.texte}</Etat>}
           </p>
         </div>
-        {actif && etapes.length ? (
+        {actif && total ? (
           <div className="grid gap-1.5">
             <p className="text-sm text-ink-2">
               <span className="font-semibold text-ink tabular-nums">{avancees}</span> {avancees > 1 ? "étapes" : "étape"} sur{INSECABLE}
-              <span className="tabular-nums">{etapes.length}</span>
+              <span className="tabular-nums">{total}</span>
             </p>
-            <Progress value={Math.round((avancees / etapes.length) * 100)} aria-label={`${avancees} étapes faites sur ${etapes.length}`}>
+            <Progress value={Math.round((avancees / total) * 100)} aria-label={`${avancees} étapes faites sur ${total}`}>
               <ProgressTrack>
                 <ProgressIndicator />
               </ProgressTrack>
@@ -163,11 +164,11 @@ export function CarteParcours({ parcours, principale = false }: { parcours: Parc
         </Bloc>
       ) : null}
 
-      {avecFait ? (
+      {avancees ? (
         <details className="group/fait border-t border-line">
           <summary className="anneau-dedans flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 text-sm font-semibold text-ink hover:bg-hover sm:px-6 [&::-webkit-details-marker]:hidden">
             <span className="flex-1">
-              Déjà fait <span className="font-normal text-ink-3 tabular-nums">{faites.length + passes.length + epreuves.length}</span>
+              Déjà fait <span className="font-normal text-ink-3 tabular-nums">{avancees}</span>
             </span>
             <ChevronDown className="size-4 text-ink-3 transition-transform duration-150 group-open/fait:rotate-180" strokeWidth={1.75} aria-hidden="true" />
           </summary>
@@ -217,18 +218,23 @@ export function VedetteParcours({ parcours }: { parcours: ParcoursInscription })
   return aSigner ? <CreneauASigner creneau={aSigner} /> : <EtapeEnCours etape={prochaine} />;
 }
 
-// Démarches dues en plus de celle de la couverture (accueil de l'élève)
+// Démarches dues en plus de celle de la couverture (accueil de l'élève) : une ligne par créneau à signer, comme les compte
+// demarchesDues
 export function autresDemarches(parcours: ParcoursInscription) {
+  const { enCours, prochaine } = parcours;
   const contrat = parcours.etapes.flatMap((e) => e.documents ?? []).find((d) => d.cle === "contrat_a_signer");
-  const premier = parcours.enCours ? null : parcours.prochaine?.cle;
+  const premier = enCours ? null : prochaine?.cle;
+  const aSigner = parcours.etapes.flatMap((e) => e.creneaux ?? []).filter((c) => c.etat === "a_signer");
+  const porte = enCours?.id ?? (premier === "emargement" ? aSigner[0]?.id : null);
   const etapes = parcours.etapes.filter(
-    (e) => e.etat === "a_faire" && e.href && e.cle !== "formation" && e.cle !== premier && !entreeDepassee(e, parcours.statut),
+    (e) => e.etat === "a_faire" && e.href && e.cle !== "formation" && e.cle !== "emargement" && e.cle !== premier && !entreeDepassee(e, parcours.statut),
   );
   return [
+    ...aSigner
+      .filter((c) => c.id !== porte)
+      .map((c) => ({ cle: c.id, titre: `Présence du ${dateCourte(c.debut)}, ${heure(c.debut)}`, href: c.href, retard: false })),
     ...(contrat ? [{ cle: "contrat", titre: "Contrat de formation", href: contrat.href, retard: parcours.commencee }] : []),
-    ...etapes
-      .filter((e) => !(e.cle === "emargement" && parcours.enCours?.etat === "a_signer"))
-      .map((e) => ({ cle: e.cle as string, titre: TITRES_ETAPE[e.cle], href: e.href!, retard: enRetard(parcours, e) })),
+    ...etapes.map((e) => ({ cle: e.cle as string, titre: TITRES_ETAPE[e.cle], href: e.href!, retard: enRetard(parcours, e) })),
   ];
 }
 
