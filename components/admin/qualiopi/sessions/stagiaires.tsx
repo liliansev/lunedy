@@ -17,6 +17,7 @@ import {
 } from "@/app/(admin)/admin/sessions/actions";
 import { Button, Input, Textarea } from "@/components/admin/controles";
 import { heures as ecrireHeures, etatConvention, nombreHeures } from "@/components/admin/qualiopi/sessions/format";
+import { SignatureEnLigne, type SignatureLigne } from "@/components/admin/qualiopi/sessions/signature-convention";
 import { centimesOuNull, type FormulaireInscription, formulaireInscriptionSchema, nombreOuNull } from "@/components/admin/qualiopi/sessions/schemas";
 import { EtatVide } from "@/components/etat-vide";
 import { Etat, type TonEtat } from "@/components/etat";
@@ -91,6 +92,7 @@ export type LigneStagiaire = {
   // Modèle du document à signer (enregistré) : convention, contrat d'un particulier, rien pour le CPF
   modele: "convention" | "contrat" | null;
   conventionEditeeLe: string | null;
+  signature: SignatureLigne | null;
   convocationEnvoyeeLe: string | null;
 };
 
@@ -100,7 +102,18 @@ const TON_STATUT: Record<Statut, TonEtat> = { INSCRIT: "creux", EN_COURS: "succe
 type Patch = { id: string; valeurs: Partial<LigneStagiaire> } | { id: string; retire: true };
 
 // `ouvrir` : inscription dont le panneau s'ouvre à l'arrivée (?inscription=<id>, lien du bilan pédagogique et financier)
-export function ListeStagiaires({ sessionId, lignes, ouvrir }: { sessionId: string; lignes: LigneStagiaire[]; ouvrir?: string | null }) {
+export function ListeStagiaires({
+  sessionId,
+  lignes,
+  representant,
+  ouvrir,
+}: {
+  sessionId: string;
+  lignes: LigneStagiaire[];
+  // Représentant de l'organisme, proposé quand l'administration signe une convention
+  representant: { nom: string; qualite: string };
+  ouvrir?: string | null;
+}) {
   const [affichees, appliquer] = useOptimistic(lignes, (etat: LigneStagiaire[], p: Patch) =>
     "retire" in p ? etat.filter((l) => l.id !== p.id) : etat.map((l) => (l.id === p.id ? { ...l, ...p.valeurs } : l)),
   );
@@ -181,7 +194,7 @@ export function ListeStagiaires({ sessionId, lignes, ouvrir }: { sessionId: stri
 
       <Dialog open={ligne !== null} onOpenChange={(o) => !o && setOuverte(null)}>
         <DialogContent>
-          {ligne ? <PanneauInscription key={ligne.id} ligne={ligne} appliquer={appliquer} fermer={() => setOuverte(null)} /> : null}
+          {ligne ? <PanneauInscription key={ligne.id} ligne={ligne} representant={representant} appliquer={appliquer} fermer={() => setOuverte(null)} /> : null}
         </DialogContent>
       </Dialog>
     </>
@@ -379,7 +392,17 @@ function ChampJour({ value, onChange, onBlur }: { value: string; onChange: (v: s
   );
 }
 
-function PanneauInscription({ ligne, appliquer, fermer }: { ligne: LigneStagiaire; appliquer: (p: Patch) => void; fermer: () => void }) {
+function PanneauInscription({
+  ligne,
+  representant,
+  appliquer,
+  fermer,
+}: {
+  ligne: LigneStagiaire;
+  representant: { nom: string; qualite: string };
+  appliquer: (p: Patch) => void;
+  fermer: () => void;
+}) {
   const router = useRouter();
   const [erreurServeur, setErreurServeur] = useState<string | null>(null);
   const [retrait, setRetrait] = useState(false);
@@ -643,7 +666,7 @@ function PanneauInscription({ ligne, appliquer, fermer }: { ligne: LigneStagiair
             {erreur("heuresRealisees")}
           </Field>
 
-          <DocumentsInscription ligne={ligne} />
+          <DocumentsInscription ligne={ligne} representant={representant} />
 
           {erreurServeur ? (
             <Alert variant="erreur">
@@ -675,7 +698,13 @@ const LIEN_DOC =
 
 // Convention (ou contrat) et convocation à télécharger, et l'e-mail de convocation. Les liens suivent les données
 // enregistrées : un financement changé dans le formulaire vaut après « Enregistrer ».
-function DocumentsInscription({ ligne }: { ligne: LigneStagiaire }) {
+// « Marie Perrin, gérante » : le contact se saisit d'un seul tenant, la signature sépare le nom et la qualité
+function nomEtQualite(contact: string | null) {
+  const [nom = "", ...reste] = (contact ?? "").split(",");
+  return { nom: nom.trim(), qualite: reste.join(",").trim() };
+}
+
+function DocumentsInscription({ ligne, representant }: { ligne: LigneStagiaire; representant: { nom: string; qualite: string } }) {
   const router = useRouter();
   const [envoi, demarrer] = useTransition();
   const fictive = /\.invalid>?\s*$/i.test(ligne.email);
@@ -698,9 +727,10 @@ function DocumentsInscription({ ligne }: { ligne: LigneStagiaire }) {
     });
   }
 
-  const convention = etatConvention(ligne);
-  const nomConvention = ligne.modele === "contrat" ? "Contrat de formation" : "Convention de formation";
-  const editee = ligne.modele === "contrat" ? "édité" : "éditée";
+  const convention = ligne.signature ? { lien: true as const } : etatConvention(ligne);
+  const modele = ligne.signature?.modele ?? ligne.modele;
+  const nomConvention = modele === "contrat" ? "Contrat de formation" : "Convention de formation";
+  const editee = modele === "contrat" ? "édité" : "éditée";
 
   // Sans `download` et dans un nouvel onglet : un succès part en téléchargement, un refus du serveur s'y lit en clair
   return (
@@ -715,7 +745,7 @@ function DocumentsInscription({ ligne }: { ligne: LigneStagiaire }) {
                 {nomConvention}
                 <span className="sr-only"> (nouvel onglet)</span>
               </a>
-              {ligne.conventionEditeeLe ? (
+              {ligne.conventionEditeeLe && !ligne.signature ? (
                 <span className="texte-meta text-ink-3">
                   {editee} {ligne.conventionEditeeLe}
                 </span>
@@ -725,6 +755,18 @@ function DocumentsInscription({ ligne }: { ligne: LigneStagiaire }) {
             <span className="texte-meta text-ink-3">{convention.mention}</span>
           )}
         </li>
+        {convention.lien && modele ? (
+          <li>
+            <SignatureEnLigne
+              inscriptionId={ligne.id}
+              modele={modele}
+              signature={ligne.signature}
+              representant={representant}
+              signataire={modele === "contrat" ? { nom: ligne.nom, qualite: "", email: ligne.email } : { ...nomEtQualite(ligne.entrepriseContact), email: "" }}
+              abandon={ligne.statut === "ABANDON"}
+            />
+          </li>
+        ) : null}
         <li className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
           <a href={`/api/qualiopi/inscriptions/${ligne.id}/convocation`} target="_blank" rel="noopener noreferrer" className={cn(LIEN_DOC, "-ml-2")}>
             <Download className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -750,7 +792,7 @@ function DocumentsInscription({ ligne }: { ligne: LigneStagiaire }) {
 }
 
 // Ce que le retrait emporte (émargement, réponses, grilles de jury dont signées) : contenuInscription de lib/qualiopi/sessions.ts
-type ContenuRetrait = { signatures: number; reponses: number; passages: number; passagesGeles: number };
+type ContenuRetrait = { signatures: number; reponses: number; passages: number; passagesGeles: number; conventions: number };
 
 function ConfirmerRetrait({
   ligne,
@@ -773,7 +815,7 @@ function ConfirmerRetrait({
     if (!ouvert) return;
     let actuel = true;
     contenuInscription({ id: ligne.id })
-      .then((r) => actuel && setContenu(r.ok ? r.donnees : { signatures: 0, reponses: 0, passages: 0, passagesGeles: 0 }))
+      .then((r) => actuel && setContenu(r.ok ? r.donnees : { signatures: 0, reponses: 0, passages: 0, passagesGeles: 0, conventions: 0 }))
       .catch((e: unknown) => console.error(e));
     return () => {
       actuel = false;
@@ -806,6 +848,7 @@ function ConfirmerRetrait({
         contenu.passages
           ? `${formaterNombre(contenu.passages)}${INSECABLE}grille${contenu.passages > 1 ? "s" : ""} de jury${contenu.passagesGeles ? ` (dont ${formaterNombre(contenu.passagesGeles)} signée${contenu.passagesGeles > 1 ? "s" : ""})` : ""}`
           : null,
+        contenu.conventions ? `${formaterNombre(contenu.conventions)}${INSECABLE}document${contenu.conventions > 1 ? "s signés" : " signé"} en ligne` : null,
       ].filter(Boolean)
     : [];
 

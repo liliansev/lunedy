@@ -50,6 +50,8 @@ export const SECTIONS_ADMIN = {
       { href: "/admin/eleves", libelle: "Élèves" },
       { href: "/admin/groupes", libelle: "Groupes d’accès" },
       { href: "/admin/tags", libelle: "Tags" },
+      // Qui suit vraiment sa formation, mois par mois (lib/inscrits-actifs.ts)
+      { href: "/admin/actifs", libelle: "Inscrits actifs" },
     ],
   },
   qualiopi: {
@@ -74,6 +76,7 @@ export const SECTIONS_ADMIN = {
       // La page d'aide et l'organisme étaient des sections de Général jusqu'au 2026-12-11
       { href: "/admin/reglages/aide", libelle: "Page d’aide" },
       { href: "/admin/reglages/organisme", libelle: "Organisme" },
+      { href: "/admin/reglages/facturation", libelle: "Facturation" },
       // Fonctions allumées ou coupées (lib/fonctions-base.ts), 2026-12-10
       { href: "/admin/reglages/fonctions", libelle: "Fonctions" },
       { href: "/admin/equipe", libelle: "Équipe" },

@@ -38,8 +38,8 @@ function portee(utilisee: number, figees: number): string {
     return utilisee > 1
       ? `Toutes sont commencées et gardent leur copie${FINE}: vos modifications ne s’y appliquent pas.`
       : `Elle est commencée et garde sa copie${FINE}: vos modifications ne s’y appliquent pas.`;
-  const commencees = figees > 1 ? `${formaterNombre(figees)} commencées gardent leur copie` : "Une commencée garde sa copie";
-  return `${commencees}${FINE}: vos modifications valent pour ${autres > 1 ? `les ${formaterNombre(autres)} autres` : "l’autre"}, à leur première note.`;
+  const commencees = figees > 1 ? `${formaterNombre(figees)} épreuves commencées gardent leur version.` : "Une épreuve commencée garde sa version.";
+  return `${commencees} Vos modifications s’appliqueront ${autres > 1 ? `aux ${formaterNombre(autres)} autres dès leur` : "à l’autre dès sa"} première note.`;
 }
 
 // Une grille d'évaluation : en-tête (titre, numéro de certification et bloc, menu « … » : dupliquer, archiver,

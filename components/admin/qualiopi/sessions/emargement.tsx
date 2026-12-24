@@ -61,7 +61,7 @@ export type CreneauLigne = {
   alertes: string[];
   valeurs: FormulaireCreneau;
 };
-export type StagiaireEmargement = { id: string; nom: string; signatures: Record<string, string> };
+export type StagiaireEmargement = { id: string; nom: string; actif: boolean; signatures: Record<string, string> };
 
 export function Emargement({
   sessionId,
@@ -81,7 +81,7 @@ export function Emargement({
   jourParDefaut: string;
 }) {
   const [nouveau, setNouveau] = useState(false);
-  const inscrits = stagiaires.map((s) => ({ id: s.id, nom: s.nom }));
+  const inscrits = stagiaires.filter((s) => s.actif).map((s) => ({ id: s.id, nom: s.nom }));
   return (
     <>
       <div className="flex flex-wrap items-center justify-end gap-3">
@@ -365,6 +365,7 @@ function ActionsCreneau({
               enregistrer={enregistrerCreneau}
               valeurs={creneau.valeurs}
               signatures={creneau.signatures}
+              formateurASigne={creneau.formateurs.length > 0}
               fermer={() => setModifier(false)}
             />
           ) : null}

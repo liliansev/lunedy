@@ -66,6 +66,10 @@ const envSchema = z.object({
   EMAIL_FACULTATIFS_PAR_JOUR: entierPositif,
   EMAIL_RAPPELS_PAR_JOUR: entierPositif,
   EMAIL_RELANCES_PAR_JOUR: entierPositif,
+  // Plusieurs organismes sur un même serveur : connexions Postgres ouvertes au plus, toutes bases réunies (40,
+  // lib/organisme/connexions.ts), et organismes gardés prêts en mémoire (100, environ 10 Mo chacun, lib/organisme/clients.ts)
+  ORGANISMES_CONNEXIONS_MAX: entierPositif,
+  ORGANISMES_EN_MEMOIRE: entierPositif,
   // Marque blanche (lib/marque.ts), toutes facultatives : sans elles, la marque est Lunedy. Les valeurs sont lues
   // aussi pendant la construction (pages prérendues, next.config.ts) : en changer demande un nouveau déploiement.
   MARQUE_NOM: z.string().min(1).max(60).optional(),
@@ -104,6 +108,12 @@ const envSchema = z.object({
   // Clé de l'assistant du chat (agent n8n) pour /api/v1/assistant : lecture seule des formations d'un élève, distincte
   // d'AUTOMATION_API_KEY (qui ouvre des accès). Sans elle, ces routes refusent tout appel.
   ASSISTANT_API_KEY: z.string().min(32).optional(),
+  // Essais seulement : fausse API de facturation (lib/facturation/), sur la machine et nulle part ailleurs, car les clés
+  // des organismes y partiraient
+  FACTURATION_API_ESSAI: z
+    .string()
+    .regex(/^http:\/\/(127\.0\.0\.1|localhost):\d+$/, "Adresse locale seulement, par exemple http://127.0.0.1:3212")
+    .optional(),
 });
 
 // Plusieurs organismes : la base, l'adresse, la clé de l'API d'accès et l'envoi d'e-mails sont ceux de chaque

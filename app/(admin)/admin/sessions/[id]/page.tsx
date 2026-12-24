@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { EntetePage } from "@/components/admin/entete-page";
 import { type EpreuveVue, OngletJury, type PassageVue } from "@/components/admin/qualiopi/jury/onglet-jury";
 import { type CreneauLigne, Emargement } from "@/components/admin/qualiopi/sessions/emargement";
+import { SectionFacturation } from "@/components/admin/qualiopi/sessions/facturation";
 import { alerteSansSalle, versSallesLigne } from "@/components/admin/qualiopi/sessions/reunions-creneau";
 import { MenuSession } from "@/components/admin/qualiopi/sessions/fenetre-session";
 import {
@@ -26,8 +27,9 @@ import { type LigneStagiaire, ListeStagiaires } from "@/components/admin/qualiop
 import { auJourPres, ilYa } from "@/lib/date-relative";
 import { prisma } from "@/lib/db";
 import { adresseSansEnvoi } from "@/lib/email";
+import { facturationSession } from "@/lib/facturation";
 import { partiesParis } from "@/lib/heure-paris";
-import { lireFenetreEmargement } from "@/lib/qualiopi/organisme";
+import { lireReglagesQualiopi } from "@/lib/qualiopi/organisme";
 import { type EpreuveSession, epreuvesDeSession, grillesProposees, juresChoix, type PassageAdmin } from "@/lib/qualiopi/jury/epreuves";
 import { detailSession, formateursChoix, formationsChoix, livesChoix, satisfactionDe } from "@/lib/qualiopi/sessions";
 import { stagiairesSansActivite } from "@/lib/qualiopi/suivi";
@@ -55,7 +57,7 @@ const PASTILLE = {
 
 // Valeur de l'en-tête qui porte un lien : la ligne tronque, et rognerait la zone de toucher du lien ; elle est rembourrée au doigt.
 const DD_LIEN = "min-w-0 truncate pointer-coarse:-my-3.5 pointer-coarse:py-3.5";
-const ONGLETS = ["stagiaires", "emargement", "jury", "suivi", "evaluations", "satisfaction", "documents"] as const;
+const ONGLETS = ["stagiaires", "emargement", "jury", "suivi", "evaluations", "satisfaction", "documents", "facturation"] as const;
 
 // Une ligne du planning du jury, textes écrits ici en heure de Paris ; `aVenir` lu après connection()
 function vuePassage(p: PassageAdmin, maintenant: Date): PassageVue {
@@ -121,6 +123,8 @@ function vueEpreuve(e: EpreuveSession, inscrits: string[], maintenant: Date): Ep
   };
 }
 
+const leJour = (d: Date | null) => (d ? `le ${jourAvecAnnee(d)}` : null);
+
 export default function PageSession({ params, searchParams }: PageProps<"/admin/sessions/[id]">) {
   return (
     <main className="grid mx-auto w-full max-w-page-fiche content-start gap-5 px-4 py-contenu sm:px-5">
@@ -139,7 +143,7 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
   await exigerAdmin();
   await connection();
   const [{ id }, recherche] = await Promise.all([params, searchParams]);
-  const [s, formations, lives, aRelancer, comptes, epreuves, grilles, jures, fenetre] = await Promise.all([
+  const [s, formations, lives, aRelancer, comptes, epreuves, grilles, jures, facturation, { fenetre, organisme }] = await Promise.all([
     detailSession(id),
     formationsChoix(),
     livesChoix(),
@@ -148,7 +152,8 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
     epreuvesDeSession(id),
     grillesProposees(id),
     juresChoix(),
-    lireFenetreEmargement(),
+    facturationSession(id),
+    lireReglagesQualiopi(),
   ]);
   if (!s) notFound();
   // Choix des formateurs : les comptes FORMATEUR et ADMIN, plus ceux déjà confiés (même s'ils ont perdu ce rôle, pour les retirer)
@@ -191,6 +196,20 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
     entrepriseContact: st.entrepriseContact,
     modele: modeleConvention(st),
     conventionEditeeLe: st.conventionEditeeLe ? `le ${jourAvecAnnee(st.conventionEditeeLe)}` : null,
+    signature: st.signature
+      ? {
+          id: st.signature.id,
+          modele: st.signature.modele === "contrat" ? "contrat" : "convention",
+          statut: st.signature.statut,
+          nom: st.signature.signataireNom,
+          email: st.signature.signataireEmail,
+          envoyeLe: leJour(st.signature.envoyeLe),
+          relanceLe: leJour(st.signature.relanceLe),
+          consulteLe: leJour(st.signature.consulteLe),
+          clientSigneLe: leJour(st.signature.clientSigneLe),
+          organismeSigneLe: leJour(st.signature.organismeSigneLe),
+        }
+      : null,
     convocationEnvoyeeLe: st.convocationEnvoyeeLe ? `le ${jourAvecAnnee(st.convocationEnvoyeeLe)}` : null,
   }));
 
@@ -219,7 +238,7 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
         ...(c.fin > maintenant
           ? alerteSansSalle(
               c.salles,
-              s.stagiaires.filter((st) => st.statut !== "ABANDON").map((st) => st.id),
+              s.stagiaires.filter((st) => st.statut !== "ABANDON" && !c.nonAttendus.includes(st.id)).map((st) => ({ id: st.id, nom: st.user.name })),
             )
           : []),
       ],
@@ -338,7 +357,14 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
             cle: "stagiaires",
             libelle: "Stagiaires",
             compteur: lignes.length,
-            contenu: <ListeStagiaires sessionId={s.id} lignes={lignes} ouvrir={premier(recherche.inscription) ?? null} />,
+            contenu: (
+              <ListeStagiaires
+                sessionId={s.id}
+                lignes={lignes}
+                representant={{ nom: organisme.representantNom ?? "", qualite: organisme.representantQualite ?? "" }}
+                ouvrir={premier(recherche.inscription) ?? null}
+              />
+            ),
           },
           {
             cle: "emargement",
@@ -351,6 +377,7 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
                 stagiaires={s.stagiaires.map((st) => ({
                   id: st.id,
                   nom: st.user.name,
+                  actif: st.statut !== "ABANDON",
                   signatures: Object.fromEntries(Object.entries(st.signatures).map(([c, d]) => [c, heure(d)])),
                 }))}
                 lives={lives.map((l) => ({ id: l.id, libelle: `${jourAvecAnnee(l.debut)} · ${l.titre}` }))}
@@ -395,13 +422,20 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
                 stagiaires={s.stagiaires.map((st) => ({
                   id: st.id,
                   nom: st.user.name,
+                  actif: st.statut !== "ABANDON",
                   modele: modeleConvention(st),
+                  signature: st.signature?.statut ?? null,
                   tarifCentimes: st.tarifCentimes,
                   entreprise: st.entreprise,
                   financement: st.financement,
                 }))}
               />
             ),
+          },
+          {
+            cle: "facturation",
+            libelle: "Facturation",
+            contenu: <SectionFacturation sessionId={s.id} donnees={facturation} />,
           },
         ]}
       />

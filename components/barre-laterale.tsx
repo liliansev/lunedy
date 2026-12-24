@@ -42,8 +42,8 @@ export function BarreLaterale(proprietes: ProprietesBarre) {
 
 export function EnteteBarre({ variante }: { variante: VarianteBarre }) {
   return (
-    <div className="grid shrink-0 content-center gap-0.5 px-5 pt-4 pb-3">
-      <Logo href={variante === "admin" ? "/admin" : "/"} className="text-lg" />
+    <div data-entete-barre="" className="grid shrink-0 grid-cols-1 content-center justify-items-start gap-0.5 px-5 pt-4 pb-3">
+      <Logo href={variante === "admin" ? "/admin" : "/"} deuxLignes className="text-lg/tight" />
       {variante === "admin" ? <p className="texte-meta pl-[38px] text-ink-3">Administration</p> : null}
     </div>
   );

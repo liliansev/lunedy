@@ -2,6 +2,7 @@ import { ArrowRight, Check, Clock, Download } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Etat } from "@/components/etat";
+import { Signature } from "@/components/icones";
 import { actionEtape, detailEtape, detailPassage, horaireCreneau, metaSession, STATUTS, TITRES_ETAPE } from "@/components/qualiopi/textes-parcours";
 import { RejoindreCreneau } from "@/components/qualiopi/rejoindre-creneau";
 import { buttonVariants } from "@/components/ui/button";
@@ -20,6 +21,7 @@ const LIBELLES_DOCUMENT: Record<NonNullable<Etape["documents"]>[number]["cle"], 
   attestation: "Attestation de fin de formation",
   convocation: "Convocation",
   contrat: "Contrat de formation",
+  contrat_a_signer: "Contrat à signer",
   grille: "Grille d’évaluation",
 };
 
@@ -163,7 +165,11 @@ function EtapeParcours({ etape, statut }: { etape: Etape; statut: ParcoursInscri
         <div className="flex flex-wrap gap-2 pb-3 pl-9">
           {etape.documents.map((d) => (
             <a key={d.href} href={d.href} className={buttonVariants({ variant: "outline", size: "sm" })}>
-              <Download data-icon="inline-start" strokeWidth={1.75} aria-hidden="true" />
+              {d.cle === "contrat_a_signer" ? (
+                <Signature data-icon="inline-start" aria-hidden="true" />
+              ) : (
+                <Download data-icon="inline-start" strokeWidth={1.75} aria-hidden="true" />
+              )}
               {LIBELLES_DOCUMENT[d.cle]}
             </a>
           ))}
@@ -196,6 +202,7 @@ export function ProchaineEtape({ parcours, principale = false, className }: { pa
 export function CarteParcours({ parcours, principale = false }: { parcours: ParcoursInscription; principale?: boolean }) {
   const statut = STATUTS[parcours.statut];
   const idTitre = `parcours-${parcours.id}`;
+  const { enCours } = parcours;
   return (
     <section aria-labelledby={idTitre} className={cn(cardVariants(), "gap-0 px-5 pt-5 pb-4 sm:px-6")}>
       <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
@@ -211,6 +218,8 @@ export function CarteParcours({ parcours, principale = false }: { parcours: Parc
       </header>
       <div className="flex flex-wrap items-center gap-3 pt-4 pb-4">
         <ProchaineEtape parcours={parcours} principale={principale} />
+        {/* Pendant le cours, rejoindre sa salle passe avant tout : l'action est aussi en tête de carte */}
+        {enCours ? <RejoindreCreneau creneau={enCours} principale /> : null}
       </div>
       <ol className="grid border-t border-line" aria-label="Étapes du parcours">
         {parcours.etapes.map((e) => (

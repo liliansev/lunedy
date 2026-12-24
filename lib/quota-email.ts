@@ -56,6 +56,8 @@ const ACTIVITES_FACULTATIVES = [
   "qualiopi.relance",
   "qualiopi.froid",
   "qualiopi.convocation",
+  "qualiopi.signature_demandee",
+  "qualiopi.signature_remise",
   ...ACTIVITES_EMAILS_JURY,
 ];
 

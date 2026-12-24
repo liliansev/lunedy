@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, RotateCw, TriangleAlert } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Button, Textarea } from "@/components/admin/controles";
 import { Etat } from "@/components/etat";
 import { quand } from "@/components/jury/format-jury";
@@ -30,6 +30,7 @@ const egaux = (a: string, b: string) => (texteOuNull(a) ?? "") === (texteOuNull(
 
 export function TexteEnregistre({
   cle,
+  libelle,
   valeurInitiale,
   enregistrer,
   inscrire,
@@ -42,6 +43,8 @@ export function TexteEnregistre({
   ...aria
 }: {
   cle: string;
+  // Libellé visible au-dessus d'un champ facultatif
+  libelle?: string;
   valeurInitiale: string;
   enregistrer: (texte: string) => Promise<IssueEnvoi>;
   inscrire: (cle: string, abonnement: Abonnement) => () => void;
@@ -58,6 +61,7 @@ export function TexteEnregistre({
   "aria-labelledby"?: string;
   "aria-describedby"?: string;
 }) {
+  const id = useId();
   const [texte, setTexte] = useState(valeurInitiale);
   const [etat, setEtat] = useState<EtatChamp>("repos");
   const [erreur, setErreur] = useState<string | null>(null);
@@ -175,7 +179,13 @@ export function TexteEnregistre({
 
   return (
     <div className={cn("grid gap-1.5", className)}>
+      {libelle ? (
+        <label htmlFor={id} className="texte-meta w-fit text-ink-3">
+          {libelle} (facultatif)
+        </label>
+      ) : null}
       <Textarea
+        id={id}
         value={texte}
         rows={1}
         maxLength={maxLength}

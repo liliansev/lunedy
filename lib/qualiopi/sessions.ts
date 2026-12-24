@@ -1,4 +1,5 @@
 import "server-only";
+import type { Prisma } from "@/generated/prisma/client";
 import type { MomentReponse, TypeQuestionnaire } from "@/generated/prisma/enums";
 import { SANS_APERCU } from "@/lib/apercu";
 import { prisma } from "@/lib/db";
@@ -140,6 +141,21 @@ export type ReponseLue = {
   createdAt: Date;
 };
 
+// Demande de signature en cours, sans ses fichiers
+const SELECTION_SIGNATURE = {
+  id: true,
+  statut: true,
+  modele: true,
+  signataireNom: true,
+  signataireEmail: true,
+  envoyeLe: true,
+  relanceLe: true,
+  consulteLe: true,
+  clientSigneLe: true,
+  organismeSigneLe: true,
+} satisfies Prisma.SignatureConventionSelect;
+export type SignatureSession = Prisma.SignatureConventionGetPayload<{ select: typeof SELECTION_SIGNATURE }>;
+
 export type StagiaireSession = {
   id: string;
   user: { id: string; name: string; email: string };
@@ -159,6 +175,7 @@ export type StagiaireSession = {
   entrepriseAdresse: string | null;
   entrepriseContact: string | null;
   conventionEditeeLe: Date | null;
+  signature: SignatureSession | null;
   convocationEnvoyeeLe: Date | null;
   progression: { terminees: number; total: number };
   derniereActivite: Date | null;
@@ -207,6 +224,7 @@ export async function detailSession(id: string) {
         include: {
           user: { select: { id: true, name: true, email: true } },
           signatures: { select: { creneauId: true, signeLe: true } },
+          conventions: { where: { active: true }, select: SELECTION_SIGNATURE },
           reponses: {
             select: {
               id: true,
@@ -310,6 +328,7 @@ export async function detailSession(id: string) {
       entrepriseAdresse: i.entrepriseAdresse,
       entrepriseContact: i.entrepriseContact,
       conventionEditeeLe: i.conventionEditeeLe,
+      signature: i.conventions[0] ?? null,
       convocationEnvoyeeLe: i.convocationEnvoyeeLe,
       progression: { terminees: termineesDe.get(i.userId) ?? 0, total },
       derniereActivite,
@@ -640,13 +659,14 @@ export async function modifierInscription(id: string, d: DonneesInscription, par
 // Ce que le retrait d'un stagiaire emporte (dit dans la confirmation) : ses passages d'épreuve de jury partent aussi,
 // grilles signées comprises (`passagesGeles`).
 export async function contenuInscription(id: string) {
-  const [signatures, reponses, passages, passagesGeles] = await Promise.all([
+  const [signatures, reponses, passages, passagesGeles, conventions] = await Promise.all([
     prisma.signatureEmargement.count({ where: { inscriptionId: id } }),
     prisma.reponseQuestionnaire.count({ where: { inscriptionId: id } }),
     prisma.passageEpreuve.count({ where: { inscriptionId: id } }),
     prisma.passageEpreuve.count({ where: { inscriptionId: id, figeLe: { not: null } } }),
+    prisma.signatureConvention.count({ where: { inscriptionId: id, clientSigneLe: { not: null } } }),
   ]);
-  return { signatures, reponses, passages, passagesGeles };
+  return { signatures, reponses, passages, passagesGeles, conventions };
 }
 
 export async function retirerInscription(id: string, par: string) {
@@ -659,6 +679,10 @@ export async function retirerInscription(id: string, par: string) {
         session: { select: { nom: true } },
         _count: { select: { signatures: true, reponses: true, passages: true } },
         passages: { where: { figeLe: { not: null } }, select: { id: true, epreuveId: true, figeLe: true, decision: true, contenuEmpreinte: true } },
+        conventions: {
+          where: { clientSigneLe: { not: null } },
+          select: { id: true, signataireNom: true, clientSigneLe: true, organismeSigneLe: true, originalEmpreinte: true, signeEmpreinte: true },
+        },
       },
     });
     if (!ins) return null;
@@ -681,6 +705,14 @@ export async function retirerInscription(id: string, par: string) {
             figeLe: p.figeLe?.toISOString() ?? null,
             decision: p.decision,
             contenuEmpreinte: p.contenuEmpreinte,
+          })),
+          conventionsSignees: ins.conventions.map((c) => ({
+            signatureId: c.id,
+            signataire: c.signataireNom,
+            signeLe: c.clientSigneLe?.toISOString() ?? null,
+            contresigneLe: c.organismeSigneLe?.toISOString() ?? null,
+            originalEmpreinte: c.originalEmpreinte,
+            signeEmpreinte: c.signeEmpreinte,
           })),
           par,
         },
@@ -708,9 +740,11 @@ export type IssueCreneau = { ok: true; id: string } | { ok: false; raison: "sess
 export async function ecrireCreneau(
   id: string | undefined,
   sessionId: string,
-  { formateursIds, salles, ...d }: DonneesCreneau,
+  { formateursIds: affectes, salles, ...d }: DonneesCreneau,
   { horairesFiges = false }: { horairesFiges?: boolean } = {},
 ): Promise<IssueCreneau> {
+  // Qui anime une salle anime le créneau : il y est attendu, le signe, et ses conflits d'horaires se voient
+  const formateursIds = affectes?.length ? [...new Set([...affectes, ...(salles ?? []).map((s) => s.formateurId).filter(Boolean)])] : affectes;
   return prisma.$transaction(async (tx): Promise<IssueCreneau> => {
     const session = await tx.sessionFormation.findUnique({
       where: { id: sessionId },
