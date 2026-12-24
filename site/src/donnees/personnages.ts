@@ -46,7 +46,7 @@ export const PERSONNAGES = {
     texte: "Elle ouvre les créneaux, sait qui n'a pas encore signé et télécharge les documents de chaque stagiaire.",
     ecran: emargement,
     ecranMobile: emargementMobile,
-    alt: "Écran d'administration de Lunedy : deux créneaux et l'heure de signature de sept stagiaires.",
+    alt: "Émargement d'une session dans Lunedy : l'heure de signature de chaque stagiaire, et la mention « Non signé » pour qui n'a pas encore signé.",
   },
   bruno: {
     nom: "Bruno Keller",
@@ -55,10 +55,10 @@ export const PERSONNAGES = {
     portrait: bruno,
     couleur: "vert",
     titre: "Bruno signe ses créneaux, puis donne son cours",
-    texte: "Son espace ne montre que les sessions qui lui sont confiées. Il peut animer la même session que Maëlle, chacun dans sa salle.",
+    texte: "Son espace ne montre que les sessions qui lui sont confiées. Il peut animer la même session que Maëlle, chacun avec sa salle de visio.",
     ecran: seance,
     ecranMobile: seanceMobile,
-    alt: "Espace formateur de Lunedy : un créneau à signer maintenant et la présence du groupe.",
+    alt: "Espace formateur de Lunedy : l'onglet Émargement d'une session, avec le créneau en cours et son bouton « Signer », puis le créneau passé, signé par sept stagiaires sur sept.",
   },
   maelle: {
     nom: "Maëlle Le Goff",
@@ -70,7 +70,7 @@ export const PERSONNAGES = {
     texte: "Une session accepte jusqu'à vingt formateurs. Chacun signe les créneaux qu'il anime et tient son profil à jour.",
     ecran: groupe,
     ecranMobile: groupeMobile,
-    alt: "Espace formateur de Lunedy : la liste des stagiaires et leurs créneaux signés.",
+    alt: "Espace formateur de Lunedy : les stagiaires de la session et, pour chacun, le nombre de créneaux signés.",
   },
   yanis: {
     nom: "Yanis Cherif",
@@ -79,10 +79,10 @@ export const PERSONNAGES = {
     portrait: yanis,
     couleur: "rose",
     titre: "Yanis sait toujours quelle est l'étape suivante",
-    texte: "Livret d'accueil, questionnaires, leçons, émargement, épreuve : tout est rangé dans l'ordre, au même endroit.",
+    texte: "Le cours du moment est en haut : il rejoint la réunion et signe sa présence. Dessous, ses étapes faites et la date de son épreuve.",
     ecran: parcours,
     ecranMobile: parcoursMobile,
-    alt: "Espace stagiaire de Lunedy : les étapes de la formation, dont certaines déjà cochées.",
+    alt: "Espace stagiaire de Lunedy : l'atelier en cours, avec ses boutons pour rejoindre la réunion et signer sa présence, quatre étapes faites sur neuf et la date de l'épreuve.",
   },
   linh: {
     nom: "Linh Phan",
@@ -91,10 +91,10 @@ export const PERSONNAGES = {
     portrait: linh,
     couleur: "rose",
     titre: "Linh signe au doigt, sans rien installer",
-    texte: "Elle ouvre le lien du créneau ou scanne le QR code affiché en salle. Si tracer est difficile pour elle, elle peut signer sans tracer.",
+    texte: "Elle ouvre le lien du créneau, ou scanne le QR code affiché à l'écran ou en salle. Si tracer est difficile pour elle, elle peut signer sans tracer.",
     ecran: signer,
     ecranMobile: signerMobile,
-    alt: "Page d'émargement de Lunedy : le cadre où le stagiaire signe, et le bouton pour signer sans tracer.",
+    alt: "Page d'émargement de Lunedy : une signature tracée dans le cadre, le bouton « Signer sans tracer » et le bouton pour valider.",
   },
   odile: {
     nom: "Odile Fabre",
@@ -106,7 +106,7 @@ export const PERSONNAGES = {
     texte: "Elle ne voit que les candidats qu'elle évalue. Le total et la décision se calculent pendant qu'elle remplit la grille.",
     ecran: jury,
     ecranMobile: juryMobile,
-    alt: "Espace jury de Lunedy : la fiche d'un candidat et le premier critère de la grille, noté Acquis.",
+    alt: "Espace jury de Lunedy : une compétence de la grille, deux critères notés 1 et 2, le total de 3 sur 6 déjà calculé et la mention « En cours ».",
   },
 } satisfies Record<string, Personnage>;
 
