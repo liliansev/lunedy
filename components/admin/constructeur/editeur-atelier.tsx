@@ -107,7 +107,7 @@ export function EditeurAtelier({ leconId, donnees, version }: { leconId: string;
             {/* Exemple seulement sous un champ vide (règle de FieldExemple) */}
             <Textarea rows={2} maxLength={500} aria-describedby={valeur.objectif.trim() ? undefined : `${ids}-objectif-ex`} {...champ("objectif")} />
             {valeur.objectif.trim() ? null : (
-              <FieldExemple id={`${ids}-objectif-ex`}>Chaque matin, les factures en retard reçoivent une relance polie, une seule fois.</FieldExemple>
+              <FieldExemple id={`${ids}-objectif-ex`}>Rédiger le plan d’un entretien, de l’accueil à la conclusion.</FieldExemple>
             )}
           </div>
           <div className="grid gap-4 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]">
@@ -139,7 +139,7 @@ export function EditeurAtelier({ leconId, donnees, version }: { leconId: string;
                 Livrable attendu
               </label>
               <Input maxLength={160} autoComplete="off" aria-describedby={valeur.livrable.trim() ? undefined : `${ids}-livrable-ex`} {...champ("livrable")} />
-              {valeur.livrable.trim() ? null : <FieldExemple id={`${ids}-livrable-ex`}>le JSON du workflow</FieldExemple>}
+              {valeur.livrable.trim() ? null : <FieldExemple id={`${ids}-livrable-ex`}>le plan d’entretien en PDF</FieldExemple>}
             </div>
           </div>
         </div>

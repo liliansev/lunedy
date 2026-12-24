@@ -143,7 +143,7 @@ export function FicheFormationQualiopi({ formationId, slug, publiee, fiche }: { 
           {texte("objectifs", "Objectifs", {
             lignes: 4,
             description: "Opérationnels et évaluables, en liste (Markdown accepté)",
-            exemple: "Construire un scénario qui traite les commandes reçues",
+            exemple: "Conduire un entretien de recrutement structuré",
           })}
           {texte("publicVise", "Public visé", { exemple: "Indépendants et salariés de TPE" })}
           {texte("prerequis", "Prérequis", { exemple: "Aucun, sinon savoir utiliser un tableur" })}

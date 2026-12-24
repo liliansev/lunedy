@@ -70,7 +70,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import type { StatutPublication, TypeLecon } from "@/generated/prisma/enums";
 import { formaterMinutes } from "@/lib/duree";
 import { identifiantCourt } from "@/lib/identifiant";
-import { FINE, formaterNombre, guillemets } from "@/lib/typographie";
+import { enMinuscule, FINE, formaterNombre, guillemets } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
 import type { Chapitre } from "@/lib/validations/chapitres";
 import { TITRE_PAR_TYPE, TYPES_LECON } from "@/lib/validations/formation";
@@ -780,7 +780,7 @@ function LigneLecon({
   // On n'écrit que l'exception (piste B) : ce qui manque (ambre), « Brouillon », un texte encore vide. Une leçon publiée
   // et complète n'écrit rien : son rond coché le dit.
   const exception = bloquee
-    ? { texte: publiee ? `Publiée, ${lecon.aFaire!.toLowerCase()}` : lecon.aFaire!, attention: true }
+    ? { texte: publiee ? `Publiée, ${enMinuscule(lecon.aFaire!)}` : lecon.aFaire!, attention: true }
     : !publiee
       ? { texte: lecon.detail === "Texte à écrire" ? "Brouillon, texte à écrire" : "Brouillon", attention: false }
       : lecon.detail === "Texte à écrire"

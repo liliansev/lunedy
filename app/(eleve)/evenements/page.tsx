@@ -402,7 +402,7 @@ function AvisRejoindre({
               Voir la rediffusion
             </Link>
           ) : e.rediffusion?.ouvreLe ? (
-            `Sa rediffusion arrive le ${format(e.rediffusion.ouvreLe, "d MMMM", { locale: fr })}.`
+            `Sa rediffusion arrive le ${format(e.rediffusion.ouvreLe, "do MMMM", { locale: fr })}.`
           ) : null}
         </>
       ) : (
@@ -460,7 +460,7 @@ function AvisRejoindre({
 // Rediffusion d'un live passé, dans la méta : durée en minutes et en mono (« 58 min », The Counted Is Mono Rule). Sans
 // rediffusion, rien (2026-11-13) : l'exception à dire est la rediffusion disponible, pas son absence sur chaque ligne.
 function Rediffusion({ r }: { r: NonNullable<EvenementAffiche["rediffusion"]> }) {
-  if (r.ouvreLe) return <>Rediffusion le {format(r.ouvreLe, "d MMMM", { locale: fr })}</>;
+  if (r.ouvreLe) return <>Rediffusion le {format(r.ouvreLe, "do MMMM", { locale: fr })}</>;
   const duree = formaterMinutes(r.dureeSecondes);
   return (
     <>
