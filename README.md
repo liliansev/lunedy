@@ -7,12 +7,14 @@ Projet en construction : première base de l'application, pas encore une version
 ## Ce que fait l'application
 
 - **Cours en ligne** : modules et leçons (vidéo, texte, quiz, check-list, atelier corrigé, jalon), progression, notes, questions sous les leçons.
-- **Sessions de formation** : inscriptions, un ou plusieurs formateurs (référent ou intervenant), plusieurs salles de réunion par créneau, émargement signé par créneau (compte, QR code ou lien), absences motivées, conventions, contrats, convocations et attestations en PDF.
+- **Sessions de formation** : inscriptions, un ou plusieurs formateurs (référent ou intervenant), plusieurs salles de réunion par créneau, émargement signé par créneau (compte, QR code ou lien), absences motivées, conventions, contrats, convocations et attestations en PDF, signature en ligne des conventions et des contrats (stagiaire ou entreprise, puis organisme).
 - **Qualité** : questionnaires, réclamations, actions d'amélioration, veille, tableau des indicateurs Qualiopi, dossier d'audit, bilan pédagogique et financier.
 - **Jurys** : épreuves, passages, grilles d'évaluation, notes et signatures des jurés.
 - **Accès et ventes** : groupes d'accès, offres, paiement par Stripe ou Creem, automatisations.
 - **Facturation** : brouillons de facture créés depuis une session dans Pennylane ou Qonto, avec le compte de l'organisme. Lunedy n'émet ni devis ni facture.
 - **Quatre espaces** : administration, élève, formateur, jury. Nom, logo et couleur réglables par organisme.
+
+- **Plusieurs organismes** : une base de données par organisme sur un même serveur, une offre (Formation ou Qualiopi) et le compte des inscrits actifs du mois, calculé puis arrêté tout seul.
 
 Les modèles de documents et le tableau Qualiopi aident à préparer un audit ; ils sont à faire relire et ne garantissent pas une certification.
 
@@ -48,7 +50,7 @@ pnpm exec tsx scripts/qa/facturation.ts   # Pennylane et Qonto, contre une fauss
 ESSAI_POSTGRES_URL=postgresql://postgres:postgres@127.0.0.1:5432/postgres pnpm test:achat
 ```
 
-Le dernier rejoue un achat fictif de bout en bout dans une base jetable.
+Le dernier rejoue un achat fictif de bout en bout dans une base jetable. `scripts/qa/inscrits-actifs.ts`, avec la même variable, éprouve la règle de l'inscrit actif. Test de charge et mesures : `scripts/charge/README.md`.
 
 ## Mettre en ligne
 

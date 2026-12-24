@@ -6,6 +6,7 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { magicLink } from "better-auth/plugins";
 import { after } from "next/server";
+import type { PrismaClient } from "@/generated/prisma/client";
 import { emailNouvelleAdresse } from "@/emails/compte";
 import { emailLienConnexion, type MerciEmail } from "@/emails/lien-connexion";
 import { merciDeLOffre } from "@/lib/merci";
@@ -212,17 +213,19 @@ const creerAuth = (org: Organisme) => {
 };
 
 type Auth = ReturnType<typeof creerAuth>;
-const g = globalThis as unknown as { __authOrganismes?: Map<string, { auth: Auth; source: string }> };
+const g = globalThis as unknown as { __authOrganismes?: Map<string, { auth: Auth; source: string; client: PrismaClient }> };
 const instances = (g.__authOrganismes ??= new Map());
 
-// Instance refaite quand la base, l'adresse ou le client Google de l'organisme changent au registre
+// Instance refaite quand la base, l'adresse ou le client Google de l'organisme changent au registre, ou quand son client
+// Prisma a été fermé puis recréé (lib/organisme/clients.ts) : elle garderait sinon l'ancien, déconnecté
 export function authDe(org: Organisme): Auth {
   const google = googleDe(org);
   const source = JSON.stringify([org.urlBase, org.urlApp, google?.clientId, google?.clientSecret]);
   const deja = instances.get(org.id);
-  if (deja?.source === source) return deja.auth;
+  const client = clientPrisma(org);
+  if (deja?.source === source && deja.client === client) return deja.auth;
   const instance = creerAuth(org);
-  instances.set(org.id, { auth: instance, source });
+  instances.set(org.id, { auth: instance, source, client });
   return instance;
 }
 

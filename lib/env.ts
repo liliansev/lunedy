@@ -66,6 +66,10 @@ const envSchema = z.object({
   EMAIL_FACULTATIFS_PAR_JOUR: entierPositif,
   EMAIL_RAPPELS_PAR_JOUR: entierPositif,
   EMAIL_RELANCES_PAR_JOUR: entierPositif,
+  // Plusieurs organismes sur un même serveur : connexions Postgres ouvertes au plus, toutes bases réunies (40,
+  // lib/organisme/connexions.ts), et organismes gardés prêts en mémoire (100, environ 10 Mo chacun, lib/organisme/clients.ts)
+  ORGANISMES_CONNEXIONS_MAX: entierPositif,
+  ORGANISMES_EN_MEMOIRE: entierPositif,
   // Marque blanche (lib/marque.ts), toutes facultatives : sans elles, la marque est Lunedy. Les valeurs sont lues
   // aussi pendant la construction (pages prérendues, next.config.ts) : en changer demande un nouveau déploiement.
   MARQUE_NOM: z.string().min(1).max(60).optional(),

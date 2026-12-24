@@ -55,6 +55,8 @@ model User {
   mentions             Mention[]
   tentatives           TentativeQuiz[]
   visites              VisiteJour[]
+  visitesFormations    VisiteFormation[]
+  moisActifs           ActifMois[]
   depots               DepotAtelier[]
   activites            Activite[]
   rappels              RappelEvenement[]
@@ -201,6 +203,7 @@ model Formation {
   sessions        SessionFormation[]
   questionnaires  Questionnaire[]
   attestations    AttestationEleve[]
+  visites         VisiteFormation[]
   createdAt       DateTime              @default(now())
   updatedAt       DateTime              @updatedAt
 }
@@ -1137,6 +1140,44 @@ model VisiteJour {
   @@index([jour])
 }
 
+// Même présence, par formation : relire une formation terminée ne rend pas un inscrit actif (lib/inscrits-actifs.ts)
+model VisiteFormation {
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  formationId String
+  formation   Formation @relation(fields: [formationId], references: [id], onDelete: Cascade)
+  jour        DateTime  @db.Date
+
+  @@id([userId, formationId, jour])
+  @@index([jour])
+}
+
+// Inscrits actifs d'un mois civil (premier jour du mois, heure de Paris), avec ce qui les rend actifs. Un compte supprimé
+// garde sa ligne, sans rien qui le désigne : le compte du mois ne baisse pas.
+model ActifMois {
+  id        String   @id @default(cuid())
+  mois      DateTime @db.Date
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  motifs    String[]
+  premierLe DateTime @db.Date
+
+  @@unique([mois, userId])
+  @@index([userId])
+}
+
+// Compte d'un mois terminé, figé une fois pour toutes : il sert de base à la facturation
+model ComptageMois {
+  mois        DateTime @id @db.Date
+  actifs      Int
+  inactifs    Int
+  jamaisVenus Int
+  aVenir      Int
+  abandons    Int
+  anciens     Int
+  figeLe      DateTime @default(now())
+}
+
 // Événements Stripe déjà traités (idempotence du webhook)
 model EvenementStripe {
   id       String   @id
@@ -1509,6 +1550,7 @@ model Inscription {
   salles               LienReunion[]
   signatures           SignatureEmargement[]
   absences             AbsenceCreneau[]
+  conventions          SignatureConvention[]
   // Passages aux épreuves de certification
   passages             PassageEpreuve[]
   ligneFacture         LigneFactureExterne?
@@ -1517,6 +1559,56 @@ model Inscription {
 
   @@unique([sessionId, userId])
   @@index([userId])
+}
+
+enum StatutSignatureConvention {
+  ENVOYEE
+  SIGNEE_CLIENT
+  COMPLETE
+  ANNULEE
+}
+
+// Convention ou contrat envoyé à signer en ligne (lib/qualiopi/signature-convention.ts). `original` est le PDF figé à
+// l'envoi, jamais refait ; `signe` est ce même PDF suivi de sa page de signatures. Une demande annulée reste, avec ses
+// signatures. `active` vaut null une fois annulée : l'unicité ne laisse qu'une demande en cours par inscription.
+model SignatureConvention {
+  id                 String                    @id @default(cuid())
+  inscriptionId      String
+  inscription        Inscription               @relation(fields: [inscriptionId], references: [id], onDelete: Cascade)
+  active             Boolean?                  @default(true)
+  statut             StatutSignatureConvention @default(ENVOYEE)
+  // « convention » ou « contrat »
+  modele             String
+  fichier            String
+  original           Bytes
+  originalEmpreinte  String
+  signataireNom      String
+  signataireQualite  String?
+  signataireEmail    String
+  envoyeLe           DateTime?
+  envoyeParId        String?
+  relanceLe          DateTime?
+  consulteLe         DateTime?
+  clientTrace        String?
+  clientSigneLe      DateTime?
+  clientIp           String?
+  clientUserAgent    String?
+  clientEmpreinte    String?
+  organismeNom       String?
+  organismeQualite   String?
+  organismeTrace     String?
+  organismeSigneLe   DateTime?
+  organismeIp        String?
+  organismeUserAgent String?
+  organismeEmpreinte String?
+  organismeParId     String?
+  signe              Bytes?
+  signeEmpreinte     String?
+  annuleLe           DateTime?
+  createdAt          DateTime                  @default(now())
+  updatedAt          DateTime                  @updatedAt
+
+  @@unique([inscriptionId, active])
 }
 
 // Outil de facturation relié à l'organisme (/admin/reglages/facturation, lib/facturation/) : Lunedy n'émet ni devis ni

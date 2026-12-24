@@ -110,6 +110,7 @@ export const absencesSchema = z.object({
 });
 export const relancerSchema = z.object({ inscriptionId: id });
 export const convoquerSchema = z.object({ inscriptionId: id });
+export const demandeSignatureSchema = z.object({ id });
 
 // « 1 450,50 » → 145050 centimes ; vide → null
 export const centimesOuNull = (v: string) => {
