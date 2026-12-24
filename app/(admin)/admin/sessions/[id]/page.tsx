@@ -8,7 +8,7 @@ import { EntetePage } from "@/components/admin/entete-page";
 import { type EpreuveVue, OngletJury, type PassageVue } from "@/components/admin/qualiopi/jury/onglet-jury";
 import { type CreneauLigne, Emargement } from "@/components/admin/qualiopi/sessions/emargement";
 import { SectionFacturation } from "@/components/admin/qualiopi/sessions/facturation";
-import { alerteSansSalle, versSallesLigne } from "@/components/admin/qualiopi/sessions/reunions-creneau";
+import { alerteSansSalle, momentCreneau, versSallesLigne } from "@/components/admin/qualiopi/sessions/reunions-creneau";
 import { MenuSession } from "@/components/admin/qualiopi/sessions/fenetre-session";
 import {
   heure,
@@ -213,7 +213,7 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
       absences: c.absences,
       commence: c.debut <= maintenant,
       signatures: c.signatures,
-      animateurs: c.formateurs.map((f) => f.nom),
+      moment: momentCreneau(c, maintenant),
       salles: versSallesLigne(c.salles),
       alertes: [
         ...c.conflits.map(
