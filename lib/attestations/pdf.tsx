@@ -6,7 +6,7 @@ import { TEXTE } from "@/lib/attestations/polices";
 import { marque } from "@/lib/marque";
 import { COULEURS_LUNEDY } from "@/lib/marque-base";
 import { adresseOrganisme, mentionDeclaration } from "@/lib/qualiopi/documents/commun";
-import { aujourdhuiIso, duree, jourLong, nomFichier, textePdf } from "@/lib/qualiopi/documents/format";
+import { aujourdhuiIso, duree, heures, jourLong, nomFichier, textePdf } from "@/lib/qualiopi/documents/format";
 
 // Attestation que l'élève édite lui-même (page « Mes documents »), en A4 : un seul modèle pour l'inscription et la fin
 // de formation. Document imprimé classique : fond blanc, Instrument Sans seule, ni grille, ni filets, ni cadre, ni
@@ -214,7 +214,7 @@ function Attestation({ contenu, code, emiseLe, origine, densite = DENSITES[0], a
           <Ligne libelle={formation.dureeEstimeeHeures ? "Durée estimée" : "Contenu en ligne"}>
             {formation.dureeEstimeeHeures ? (
               <>
-                <Valeur>{`${formation.dureeEstimeeHeures}${NBSP}heures environ`}</Valeur>
+                <Valeur>{`${heures(formation.dureeEstimeeHeures)} environ`}</Valeur>
                 <Sous>{`${duree(formation.dureeVideoSecondes)} de vidéo en ${pluriel(formation.lecons, "leçon")}, plus les exercices pratiques`}</Sous>
               </>
             ) : (

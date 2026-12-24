@@ -130,7 +130,7 @@ export function SectionSuivi({
 // ---------- Évaluations ----------
 
 export function SectionEvaluations({ stagiaires }: { stagiaires: StagiaireSession[] }) {
-  const { lignes, moyenneEntree, moyenneSortie, moyenneEcart } = evaluationsDe(stagiaires);
+  const { lignes, complets, moyenneEntree, moyenneSortie, moyenneEcart } = evaluationsDe(stagiaires);
   const remplies = lignes.filter((l) => l.entree !== null || l.sortie !== null).length;
   return (
     <>
@@ -146,6 +146,11 @@ export function SectionEvaluations({ stagiaires }: { stagiaires: StagiaireSessio
           </div>
         ))}
       </dl>
+      {complets && complets < remplies ? (
+        <p className="texte-meta text-ink-3">
+          Moyennes sur {complets} {complets > 1 ? "stagiaires" : "stagiaire"}, entrée et sortie faites
+        </p>
+      ) : null}
       <div className={CADRE}>
         {stagiaires.length && remplies ? (
           <ul aria-label="Évaluations des acquis par stagiaire">
@@ -165,15 +170,15 @@ export function SectionEvaluations({ stagiaires }: { stagiaires: StagiaireSessio
               >
                 <span className="col-span-3 truncate text-sm font-medium text-ink @min-[560px]:col-span-1">{l.nom}</span>
                 <span className="texte-meta text-ink-3 @min-[560px]:text-right">
-                  <span className="@min-[560px]:sr-only">Entrée </span>
+                  <span className="block @min-[560px]:sr-only">Entrée </span>
                   <span className="tabular-nums text-ink-2">{pct(l.entree)}</span>
                 </span>
                 <span className="texte-meta text-ink-3 @min-[560px]:text-right">
-                  <span className="@min-[560px]:sr-only">Sortie </span>
+                  <span className="block @min-[560px]:sr-only">Sortie </span>
                   <span className="tabular-nums text-ink-2">{pct(l.sortie)}</span>
                 </span>
                 <span className="texte-meta text-ink-3 @min-[560px]:text-right">
-                  <span className="@min-[560px]:sr-only">Progression </span>
+                  <span className="block @min-[560px]:sr-only">Progression </span>
                   <span
                     className={cn(
                       "tabular-nums",
