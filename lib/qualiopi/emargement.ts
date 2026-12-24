@@ -46,11 +46,15 @@ export async function signer({
 }: { creneauId: string; inscriptionId: string; trace: string; mode?: ModeSignature } & OrigineSignature): Promise<ResultatSignature> {
   const [creneau, inscription, fenetre] = await Promise.all([
     prisma.creneauEmargement.findUnique({ where: { id: creneauId }, select: { id: true, sessionId: true, debut: true, fin: true } }),
-    prisma.inscription.findUnique({ where: { id: inscriptionId }, select: { id: true, userId: true, sessionId: true, statut: true } }),
+    prisma.inscription.findUnique({
+      where: { id: inscriptionId },
+      select: { id: true, userId: true, sessionId: true, statut: true, entreeLe: true, sortieLe: true },
+    }),
     lireFenetreEmargement(),
   ]);
   if (!creneau || !inscription || creneau.sessionId !== inscription.sessionId) return { ok: false, erreur: "Ce créneau n’est pas dans votre session." };
   if (inscription.statut === "ABANDON") return { ok: false, erreur: "Votre inscription est close : ce créneau ne se signe plus." };
+  if (raisonNonAttendu(inscription, creneau)) return { ok: false, erreur: "Cette séance n’est pas dans vos dates de formation. Contactez votre organisme." };
   const signeLe = new Date();
   const refus = refusFenetre(creneau, fenetre, signeLe);
   if (refus) return { ok: false, erreur: refus };

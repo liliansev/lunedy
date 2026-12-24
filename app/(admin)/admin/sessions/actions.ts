@@ -1,9 +1,11 @@
 "use server";
 
+import type { z } from "zod";
 import {
   absencesSchema,
   chercherComptesSchema,
   convoquerSchema,
+  demandeSignatureSchema,
   idSchema,
   inscrireSchema,
   lienCreneauSchema,
@@ -19,9 +21,10 @@ import type { ResultatLien } from "@/components/admin/qualiopi/sessions/fenetre-
 import { origineRequete } from "@/lib/origine-requete";
 import * as sessions from "@/lib/qualiopi/sessions";
 import { convoquer } from "@/lib/qualiopi/convocation";
+import { annulerSignature, contresigner, demanderSignature, relancerSignature } from "@/lib/qualiopi/signature-convention";
 import { relancer } from "@/lib/qualiopi/suivi";
 import { exigerAdmin } from "@/lib/session";
-import { creneauSchema, inscriptionSchema, sessionSchema } from "@/lib/validations/qualiopi";
+import { contresignerSchema, creneauSchema, demanderSignatureSchema, inscriptionSchema, sessionSchema } from "@/lib/validations/qualiopi";
 
 // Actions des sessions de formation (pack Qualiopi) : l'admin d'abord (exigerAdmin), l'entrée validée par Zod ensuite,
 // les lectures et écritures dans lib/qualiopi/sessions.ts et lib/qualiopi/suivi.ts. La page se relit par router.refresh().
@@ -251,4 +254,56 @@ export async function convoquerStagiaire(entree: unknown): Promise<Resultat<{ em
   if (!v.success) return premiereErreur(v.error);
   const r = await convoquer(v.data.inscriptionId, admin.email);
   return r.ok ? { ok: true, donnees: { email: r.email, envoye: r.envoye } } : r;
+}
+
+// ---------- Signature en ligne de la convention ou du contrat ----------
+
+async function tenter<T>(quoi: string, faire: () => Promise<Resultat<T>>): Promise<Resultat<T>> {
+  try {
+    return await faire();
+  } catch (erreur) {
+    console.error("[qualiopi] signature en ligne", quoi, erreur);
+    return echec(quoi);
+  }
+}
+
+export async function envoyerASigner(entree: z.input<typeof demanderSignatureSchema>): Promise<Resultat<{ email: string; envoye: boolean }>> {
+  const admin = await exigerAdmin();
+  const v = demanderSignatureSchema.safeParse(entree);
+  if (!v.success) return premiereErreur(v.error);
+  return tenter("Le document n’a pas été envoyé.", async () => {
+    const r = await demanderSignature(v.data, admin);
+    return r.ok ? { ok: true, donnees: { email: r.email, envoye: r.envoye } } : r;
+  });
+}
+
+export async function relancerSignataire(entree: unknown): Promise<Resultat<{ email: string; envoye: boolean }>> {
+  const admin = await exigerAdmin();
+  const v = demandeSignatureSchema.safeParse(entree);
+  if (!v.success) return premiereErreur(v.error);
+  return tenter("La relance n’est pas partie.", async () => {
+    const r = await relancerSignature(v.data.id, admin.email);
+    return r.ok ? { ok: true, donnees: { email: r.email, envoye: r.envoye } } : r;
+  });
+}
+
+export async function annulerDemandeSignature(entree: unknown): Promise<Resultat> {
+  const admin = await exigerAdmin();
+  const v = demandeSignatureSchema.safeParse(entree);
+  if (!v.success) return premiereErreur(v.error);
+  return tenter("La demande n’a pas été annulée.", async () => {
+    const r = await annulerSignature(v.data.id, admin.email);
+    return r.ok ? { ok: true, donnees: null } : r;
+  });
+}
+
+export async function signerPourOrganisme(entree: z.input<typeof contresignerSchema>): Promise<Resultat<{ email: string; remis: boolean }>> {
+  const admin = await exigerAdmin();
+  const v = contresignerSchema.safeParse(entree);
+  if (!v.success) return premiereErreur(v.error);
+  const origine = await origineRequete();
+  return tenter("La signature n’a pas été enregistrée.", async () => {
+    const r = await contresigner({ ...v.data, ...origine }, admin);
+    return r.ok ? { ok: true, donnees: { email: r.email, remis: r.remis } } : r;
+  });
 }
