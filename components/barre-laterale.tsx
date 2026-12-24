@@ -92,7 +92,7 @@ async function Pied({ variante, pied }: Pick<ProprietesBarre, "variante" | "pied
     <>
       {reel?.role === "ADMIN" ? <VoirEnTantQue apparence="lateral" className="max-[879px]:hidden" /> : null}
       {autres.length > 0 ? <LiensPied liens={autres} variante={variante} /> : null}
-      <MenuCompte nom={utilisateur.nom} email={utilisateur.email} variante={variante} />
+      <MenuCompte nom={utilisateur.nom} email={utilisateur.apercu ? "Aperçu" : utilisateur.email} variante={variante} />
     </>
   );
 }

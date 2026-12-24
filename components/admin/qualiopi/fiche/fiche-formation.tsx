@@ -15,6 +15,7 @@ import { Field, FieldContent, FieldDescription, FieldError, FieldExemple, FieldL
 import { NumberInput, NumberInputControl, NumberInputGroup } from "@/components/ui/number-input";
 import { Radio, RadioGroup } from "@/components/ui/radio";
 import { Switch } from "@/components/ui/switch";
+import { confirmerEnregistrement } from "@/lib/formulaire-suivi";
 import { FINE, INSECABLE } from "@/lib/typographie";
 import { type FicheFormation, ficheFormationSchema, MODALITES_PEDAGOGIQUES } from "@/lib/validations/qualiopi";
 
@@ -70,8 +71,9 @@ export function FicheFormationQualiopi({ formationId, slug, publiee, fiche }: { 
   const adresse = `/programme/${slug}`;
 
   async function envoyer(v: Sortie) {
+    const envoyees = structuredClone(form.getValues());
     const r = await suivre(() => enregistrerFiche({ formationId, fiche: v }), { cle: `fiche:${formationId}` });
-    if (r?.ok) form.reset(form.getValues(), { keepDirty: false });
+    if (r?.ok) confirmerEnregistrement(form, envoyees);
   }
   const enregistrerSiModifie = () => {
     if (Object.keys(dirtyFields).length) form.handleSubmit(envoyer)().catch(console.error);
