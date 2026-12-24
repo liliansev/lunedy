@@ -269,14 +269,14 @@ export default async function PageLecon({ params, searchParams }: PageProps<"/fo
   }
 
   // ——— Leçon sans vidéo. Texte, quiz, check-list et atelier s'ouvrent sur un titre de page (h1) suivi de leur type et
-  // de leur durée, sans scène au-dessus (2026-12-05 ; avant, une scène vide de 196 px portait le titre). Le jalon garde
-  // sa scène : c'est un moment, pas une lecture. Dessous, le contenu et, à son pied, les actions ; dès 1 000 px, le
+  // de leur durée, sans scène au-dessus (2026-12-05 ; avant, une scène vide de 196 px portait le titre). Un jalon à
+  // venir garde sa scène ; atteint, la couverture du module accompli suffit, une seule par écran. Dessous, le contenu et, à son pied, les actions ; dès 1 000 px, le
   // programme dans la colonne de droite (et, pour un atelier, la carte du livrable à côté du contenu dès 1 280 px).
   const jalonAtteint = jalon && Boolean(moduleLecon?.termine || lecon.terminee);
   // La durée du programme (la même que dans le fil, A-26, E-18).
   const duree = jalon ? null : formaterMinutes(auFil?.dureeEstimee ?? null);
-  const scene = jalon ? <SceneLecon titre={titre} repere={<NoeudJalon atteint={jalonAtteint} />} className={CADRE_SCENE} /> : null;
-  const entete = jalon ? null : <TitreLecon titre={titre} type={lecon.type} duree={duree} />;
+  const scene = jalon && !jalonAtteint ? <SceneLecon titre={titre} repere={<NoeudJalon />} className={CADRE_SCENE} /> : null;
+  const entete = scene ? null : <TitreLecon titre={titre} type={lecon.type} duree={duree} />;
 
   let contenu: ReactNode;
   // Un seul jeu d'actions, au pied du contenu (texte, check-list, quiz). `suiteActions` : « Leçon suivante » toujours en
@@ -547,7 +547,8 @@ function TitreLecon({ titre, type, duree }: { titre: string; type: Detail["lecon
       <h1 lang="fr" className={cn("titre-page text-balance hyphens-auto [overflow-wrap:anywhere]", titre.length > 48 && "titres-denses")}>
         {titre}
       </h1>
-      <p className="texte-meta flex items-center gap-1.5 text-ink-3">
+      {/* « Jalon : … » se nomme déjà dans son titre */}
+      <p className={cn("texte-meta flex items-center gap-1.5 text-ink-3", titre.startsWith(LIBELLE_TYPE[type]) && !duree && "sr-only")}>
         <Icone className="size-4 shrink-0" aria-hidden="true" />
         <span>
           {LIBELLE_TYPE[type]}

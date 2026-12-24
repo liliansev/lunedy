@@ -303,6 +303,8 @@ async function TableauEleves({ recherche, tri, tags, nomTag }: { recherche: Para
   const parPage = device.type === "mobile" ? ELEVES_PAR_PAGE_TELEPHONE : ELEVES_PAR_PAGE;
   const { total, page, pages, debut, eleves, maintenant } = await listeEleves(recherche, { tri, parPage });
   const lignes = eleves.map((eleve) => ({ eleve, ...preparer(eleve, recherche.tag, maintenant) }));
+  const noms = eleves.map((e) => e.name);
+  const homonymes = new Set(noms.filter((nom, i) => noms.indexOf(nom) !== i));
   // Vue « À relancer » : tous sont « jamais connecté », la colonne ne dirait rien.
   const avecActivite = recherche.filtre !== "invitations";
   const identite = (eleve: Ligne) => ({ id: eleve.id, nom: eleve.name, email: eleve.email, jamaisConnecte: !eleve.emailVerified });
@@ -346,42 +348,38 @@ async function TableauEleves({ recherche, tri, tags, nomTag }: { recherche: Para
       <ul className={cn(cardVariants({ variant: "cadre" }), "grid gap-px bg-line @min-[760px]:hidden dark:border-line-strong")} aria-label="Liste des élèves">
         {lignes.length ? (
           lignes.map(({ eleve, puces, echeance, activite }) => (
-            <CarteEleve key={eleve.id} id={eleve.id} className="relative grid gap-1.5 bg-surface px-ligne py-2.5">
-              <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5">
-                <AvatarEleve nom={eleve.name} />
-                <div className="grid min-w-0">
+            <CarteEleve key={eleve.id} id={eleve.id} className="relative flex min-h-16 items-center gap-2.5 bg-surface px-ligne py-2">
+              <AvatarEleve nom={eleve.name} />
+              <div className="grid min-w-0 flex-1 gap-1">
+                <div className="flex min-w-0 items-baseline justify-between gap-3">
                   <Link
                     href={`/admin/eleves/${eleve.id}`}
-                    className="leading-snug font-semibold [overflow-wrap:anywhere] transition-colors after:absolute after:inset-0 hover:text-accent-text"
+                    className="min-w-0 truncate leading-snug font-semibold transition-colors after:absolute after:inset-0 hover:text-accent-text"
                   >
                     {eleve.name}
                   </Link>
-                  <span className="texte-meta truncate text-ink-3">{eleve.email}</span>
+                  {avecActivite ? (
+                    <span className="flex-none whitespace-nowrap">
+                      <Activite activite={activite} carte />
+                    </span>
+                  ) : null}
                 </div>
-                <BoutonGererAccesCarte eleve={identite(eleve)} acces={accesLignes(eleve)} tags={tags} />
+                {/* L'adresse ne se montre que pour distinguer deux homonymes ; elle est sur la fiche et la recherche la connaît */}
+                {homonymes.has(eleve.name) ? <span className="texte-meta truncate text-ink-3">{eleve.email}</span> : null}
+                <div className="flex min-w-0 items-center justify-between gap-2.5">
+                  {puces.length ? (
+                    <span className="flex min-w-0 items-center gap-1">
+                      <GroupeTags tags={pastilles(puces.slice(0, 1))} className="min-w-0 flex-nowrap [&>*]:min-w-0" />
+                      {puces.length > 1 ? <TagReste noms={puces.slice(1).map((a) => a.tag.nom)} /> : null}
+                    </span>
+                  ) : (
+                    <span className="texte-meta min-w-0 truncate text-ink-3">Aucun groupe d’accès</span>
+                  )}
+                  {eleve.progression ? <MiniProgression progression={eleve.progression} /> : null}
+                </div>
+                {echeance ? <CelluleEtat {...echeance} retour /> : null}
               </div>
-              {/* Une seule ligne : groupe, dernière activité, progression (la formation suivie se lit sur la fiche) */}
-              <div className="flex min-w-0 items-center gap-2.5">
-                {puces.length ? (
-                  <span className="flex min-w-0 items-center gap-1">
-                    <GroupeTags tags={pastilles(puces.slice(0, 1))} className="min-w-0 flex-nowrap [&>*]:min-w-0" />
-                    {puces.length > 1 ? <TagReste noms={puces.slice(1).map((a) => a.tag.nom)} /> : null}
-                  </span>
-                ) : (
-                  <span className="texte-meta min-w-0 truncate text-ink-3">Aucun groupe d’accès</span>
-                )}
-                {avecActivite ? (
-                  <span className="flex-none whitespace-nowrap">
-                    <Activite activite={activite} carte />
-                  </span>
-                ) : null}
-                {eleve.progression ? (
-                  <span className="ml-auto flex-none">
-                    <MiniProgression progression={eleve.progression} />
-                  </span>
-                ) : null}
-              </div>
-              {echeance ? <CelluleEtat {...echeance} retour /> : null}
+              <BoutonGererAccesCarte eleve={identite(eleve)} acces={accesLignes(eleve)} tags={tags} />
             </CarteEleve>
           ))
         ) : (
@@ -396,12 +394,12 @@ async function TableauEleves({ recherche, tri, tags, nomTag }: { recherche: Para
           <colgroup>
             {/* Dès 1 100 px de zone de contenu, l'élève prend la largeur libre (son adresse se lit en entier, revue du
                 2026-12-04, D3) et les groupes, une pastille et « +N », une colonne fixe ; en dessous, comme avant. */}
-            {/* Sous 1 100 px, la colonne des groupes prend le reste : l'élève à 27 % et la progression à 156 px lui laissent
-                180 px à 1 024 px d'écran (124 px avant, toutes les pastilles coupées en « Formatio… », repasse du 2026-12-05). */}
-            <col className="w-[27%] @min-[1100px]:w-auto" />
-            <col className="@min-[1100px]:w-[232px]" />
-            <col className="w-[156px] @min-[1100px]:w-[242px]" />
-            {avecActivite ? <col className="w-[148px]" /> : null}
+            {/* Sous 1 100 px, l'élève prend 35 % (son adresse se lit) et la colonne des groupes le reste, environ 165 px à
+                1 024 px d'écran */}
+            <col className="w-[35%] @min-[1100px]:w-[300px]" />
+            <col />
+            <col className="w-[134px] @min-[1100px]:w-[176px]" />
+            {avecActivite ? <col className="w-[140px]" /> : null}
             <col className="hidden w-[120px] @min-[1180px]:table-column" />
             <col className="w-[52px]" />
           </colgroup>
@@ -460,7 +458,8 @@ async function TableauEleves({ recherche, tri, tags, nomTag }: { recherche: Para
                     </div>
                   </TableCell>
                   <TableCell>
-                    {eleve.progression ? (
+                    {/* La formation ne s'écrit que si elle porte un autre nom que les groupes d'à côté */}
+                    {eleve.progression && !puces.some((a) => a.tag.nom === eleve.progression?.titre) ? (
                       <span className="block truncate text-xs text-ink-3" title={eleve.progression.titre} aria-hidden="true">
                         {eleve.progression.titre}
                       </span>
@@ -567,7 +566,7 @@ function MiniProgression({ progression }: { progression: ProgressionFormation | 
           <ProgressIndicator />
         </ProgressTrack>
       </Progress>
-      <span className="donnee text-xs text-ink-2">{pourcentage(valeur)}</span>
+      <span className="text-xs text-ink-2 tabular-nums">{pourcentage(valeur)}</span>
     </div>
   );
 }
@@ -614,19 +613,14 @@ function SqueletteTableau() {
         Chargement des élèves…
       </p>
       <div className={cn(cardVariants({ variant: "cadre" }), "grid gap-px bg-line @min-[760px]:hidden dark:border-line-strong")}>
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="grid gap-1.5 bg-surface px-ligne py-2.5">
-            <div className="flex items-center gap-2.5">
-              <Skeleton className="size-[30px] rounded-full" />
-              <div className="grid flex-1 gap-1.5">
-                <Skeleton className="h-4 w-36" />
-                <Skeleton className="h-3 w-52 max-w-full" />
-              </div>
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <div key={i} className="flex min-h-16 items-center gap-2.5 bg-surface px-ligne py-2">
+            <Skeleton className="size-[30px] rounded-full" />
+            <div className="grid flex-1 gap-1.5">
+              <Skeleton className="h-4 w-36" />
+              <Skeleton className="h-5 w-32 rounded-full" />
             </div>
-            <div className="flex items-center justify-between gap-3">
-              <Skeleton className="h-6 w-32 rounded-full" />
-              <Skeleton className="h-3 w-24" />
-            </div>
+            <Skeleton className="size-5" />
           </div>
         ))}
       </div>

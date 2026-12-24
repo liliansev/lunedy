@@ -779,13 +779,15 @@ function Bloc({
         ? ", déjà déclenché"
         : ", déjà atteinte par des membres"
       : "";
+  // « Noter sur la fiche : « … » » reprend le titre du bloc : seul ce qui suit s'écrit sous lui
+  const suite = resume.startsWith(`${titre}${FINE}: `) ? resume.slice(titre.length + FINE.length + 2) : resume;
   return (
     <button
       type="button"
       data-bloc={cle}
       onClick={choisir}
       aria-pressed={choisi}
-      aria-label={`${titre}${FINE}: ${resume}${complet ? "" : ", à compléter"}${parcours}${contexte ? `, ${contexte}` : ""}`}
+      aria-label={`${titre}${FINE}: ${suite}${complet ? "" : ", à compléter"}${parcours}${contexte ? `, ${contexte}` : ""}`}
       className={cn(
         "grid w-[292px] gap-2 rounded-lg border bg-canvas-2 px-3.5 py-3 text-left text-on-canvas shadow-repos transition-[border-color,box-shadow] hover:shadow-survol",
         choisi ? "border-on-canvas ring-2 ring-on-canvas/20" : complet ? "border-on-canvas/14 hover:border-on-canvas/30" : "border-dashed border-warn",
@@ -802,7 +804,7 @@ function Bloc({
           </span>
         )}
       </span>
-      <span className="text-sm leading-snug font-medium text-pretty text-on-canvas">{resume}</span>
+      <span className="text-sm leading-snug font-medium text-pretty text-on-canvas">{suite}</span>
       {detail ? <span className="texte-meta truncate text-on-canvas-2">{detail}</span> : null}
       {presents ? (
         <span

@@ -64,16 +64,20 @@ export function bilanOffre(offre: OffreDetail, { venteDisponible }: { venteDispo
     const voulu = (f: (typeof offre.formules)[number]) => f.enVente && ventes.ouvertes && !archivee;
     const ecarts = offre.formules.filter((f) => f.lienActif !== null && f.lienActif !== voulu(f));
     const libelle = (f: (typeof offre.formules)[number]) => libellePrix(f.prixCentimes, f.mode, f.nbEcheances, f.essaiJours);
-    if (enVente.length) lignes.push({ ton: "fait", texte: `${formaterNombre(enVente.length)} en vente${FINE}: ${enVente.map(libelle).join(`${FINE}; `)}` });
+    if (enVente.length)
+      lignes.push({
+        ton: "fait",
+        texte: `${formaterNombre(enVente.length)} ${venteDisponible ? "en vente" : enVente.length > 1 ? "prêtes" : "prête"}${FINE}: ${enVente.map(libelle).join(`${FINE}; `)}`,
+      });
     else if (offre.formules.length) lignes.push({ ton: "corriger", texte: "Toutes les formules sont retirées de la vente" });
     else lignes.push({ ton: "manque", texte: "Aucune formule, ni prix ni lien de paiement" });
     const retirees = offre.formules.length - enVente.length;
     if (enVente.length && retirees)
       lignes.push({ ton: "fait", texte: `${pluriel(retirees, "formule retirée", "formules retirées")}, leurs abonnés gardent leur prix` });
     if (ecarts.length) lignes.push({ ton: "corriger", texte: `${pluriel(ecarts.length, "lien")} de paiement à réaligner` });
-    if (!venteDisponible) lignes.push({ ton: "corriger", texte: "Aucune clé de paiement sur ce serveur (CREEM_API_KEY ou STRIPE_SECRET_KEY)" });
+    if (!venteDisponible) lignes.push({ ton: "corriger", texte: "Aucun moyen de paiement relié" });
     if (!enVente.length) blocages.push({ cle: "formules", texte: offre.formules.length ? "Aucune formule en vente." : "Aucune formule de paiement." });
-    if (!venteDisponible) blocages.push({ cle: "formules", texte: `Vente indisponible${FINE}: aucune clé de paiement sur ce serveur.` });
+    if (!venteDisponible) blocages.push({ cle: "formules", texte: "Aucun moyen de paiement relié." });
     // Un lien voulu actif (formule en vente, offre ouverte) mais éteint chez Stripe (réactivation refusée, lien changé à
     // la main) n'accepte aucun achat : l'offre ne se dit pas « en vente » tant qu'il n'est pas réaligné.
     const eteints = offre.formules.filter((f) => voulu(f) && f.lienActif === false);
@@ -94,7 +98,9 @@ export function bilanOffre(offre: OffreDetail, { venteDisponible }: { venteDispo
           : ecarts.length
             ? "Lien à réaligner"
             : ventes.ouvertes || archivee
-              ? `${formaterNombre(enVente.length)} en vente`
+              ? venteDisponible
+                ? `${formaterNombre(enVente.length)} en vente`
+                : "Paiement à relier"
               : pluriel(enVente.length, "formule"),
       facultative: false,
       lignes,

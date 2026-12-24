@@ -132,9 +132,14 @@ export function BoutonGererAccesCarte({ eleve, acces, tags }: { eleve: Eleve; ac
   const [gerer, setGerer] = useState(false);
   return (
     <>
-      <Button variant="outline" size="sm" className="relative z-10 shrink-0" onClick={() => setGerer(true)} aria-label={`Gérer les accès ${deNom(eleve.nom)}`}>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="relative z-10 -mr-1.5 shrink-0 cible-tactile"
+        onClick={() => setGerer(true)}
+        aria-label={`Gérer les accès ${deNom(eleve.nom)}`}
+      >
         <KeyRound strokeWidth={1.75} aria-hidden="true" />
-        Accès
       </Button>
       <FenetreGererAcces eleve={eleve} acces={acces} tags={tags} ouvert={gerer} onOuvertChange={setGerer} />
     </>

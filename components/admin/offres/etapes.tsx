@@ -612,6 +612,7 @@ export function EtapesOffre({
                           chargement={cle === vue && (enregistrement === "continuer" || enregistrement === "enregistrer") ? enregistrement : null}
                           occupe={occupe}
                           lectureSeule={lectureSeule}
+                          secondaire={etapes.find((e) => e.cle === cle)?.etat === "a-corriger"}
                           onPrecedent={(precedente) => navigation.aller(precedente)}
                           onContinuer={continuer}
                           onEnregistrer={() => void enregistrerEtape().catch((erreur: unknown) => console.error("[offres] enregistrement d'une étape", erreur))}
@@ -682,6 +683,7 @@ function PiedEtape({
   chargement,
   occupe,
   lectureSeule,
+  secondaire,
   onPrecedent,
   onContinuer,
   onEnregistrer,
@@ -693,6 +695,8 @@ function PiedEtape({
   chargement: "continuer" | "enregistrer" | null;
   occupe: boolean;
   lectureSeule: boolean;
+  // L'étape a encore quelque chose à régler : « Continuer » passe au second plan
+  secondaire: boolean;
   onPrecedent: (vue: CleVue) => void;
   onContinuer: (vue: CleVue) => void;
   onEnregistrer: () => void;
@@ -718,7 +722,7 @@ function PiedEtape({
         ) : null}
         {suivante ? (
           <Button
-            variant={lectureSeule ? "outline" : "default"}
+            variant={lectureSeule || secondaire ? "outline" : "default"}
             chargement={chargement === "continuer"}
             disabled={occupe && chargement !== "continuer"}
             onClick={() => onContinuer(suivante)}

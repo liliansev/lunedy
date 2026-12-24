@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
+import { ControleSegmente } from "@/components/controle-segmente";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { formaterNombre } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
@@ -21,6 +22,13 @@ export type Volet = {
   contenu: ReactNode;
 };
 
+// Onglet qui en réunit plusieurs (« Dossier » : documents, facturation, suivi) : un contrôle segmenté en tête du volet
+// choisit la page montrée. L'adresse porte la clé de cette page, jamais celle du groupe : les liens d'avant tiennent.
+export type GroupeVolets = Omit<Volet, "contenu"> & { sous: Volet[] };
+
+type VoletOuGroupe = Volet | GroupeVolets;
+const feuilles = (v: VoletOuGroupe): Volet[] => ("sous" in v ? v.sous : [v]);
+
 // Onglets en page : une page longue se range en volets. Tous les panneaux sont rendus par le serveur ; changer de volet
 // n'est qu'un changement d'affichage, l'adresse suit (`?onglet=`, ou `parametre`, réécrit par history.replaceState,
 // sans aller-retour RSC ; le premier volet n'en a pas), retour et avance du navigateur aussi. Une ancre vers un élément
@@ -37,15 +45,17 @@ export function OngletsVolets({
   disposition = "haut",
   className,
 }: {
-  volets: Volet[];
+  volets: VoletOuGroupe[];
   initial?: string;
   etiquette: string;
   parametre?: string;
   disposition?: "haut" | "cote";
   className?: string;
 }) {
-  const premier = volets[0]!.cle;
-  const [ouvert, setOuvert] = useState(() => (volets.some((v) => v.cle === initial) ? initial! : premier));
+  const premier = feuilles(volets[0]!)[0]!.cle;
+  const existe = (cle: string | null | undefined): cle is string => volets.some((v) => feuilles(v).some((f) => f.cle === cle));
+  const [ouvert, setOuvert] = useState(() => (existe(initial) ? initial : premier));
+  const onglet = volets.find((v) => feuilles(v).some((f) => f.cle === ouvert))!.cle;
   // Rail vertical affiché (disposition « cote », conteneur assez large) : les flèches haut et bas passent d'un volet à l'autre
   const [rail, setRail] = useState(false);
   const racine = useRef<HTMLDivElement>(null);
@@ -55,7 +65,7 @@ export function OngletsVolets({
   useEffect(() => {
     const suivre = () => {
       const demande = new URLSearchParams(window.location.search).get(parametre);
-      setOuvert(volets.some((v) => v.cle === demande) ? demande! : premier);
+      setOuvert(volets.some((v) => feuilles(v).some((f) => f.cle === demande)) ? demande! : premier);
     };
     window.addEventListener("popstate", suivre);
     return () => window.removeEventListener("popstate", suivre);
@@ -110,8 +120,11 @@ export function OngletsVolets({
   return (
     <div ref={racine} className={cn("@container/volets min-w-0", className)}>
       <Tabs
-        value={ouvert}
-        onValueChange={(v) => v && changer(v)}
+        value={onglet}
+        onValueChange={(cle) => {
+          const v = volets.find((x) => x.cle === cle);
+          if (v && cle !== onglet) changer(feuilles(v)[0]!.cle);
+        }}
         orientation={rail ? "vertical" : "horizontal"}
         className={cn(
           "min-w-0 gap-5",
@@ -145,7 +158,7 @@ export function OngletsVolets({
                     aria-hidden="true"
                     className={cn("flex shrink-0 items-center @min-[860px]/volets:h-[1lh]", cote && v.detail && "@min-[860px]/volets:hidden")}
                   >
-                    <span className="size-1.5 rounded-full bg-marque-trait" />
+                    <span className="size-1.5 rounded-full bg-marque-trait @max-[400px]:-mx-0.5 @max-[400px]:size-1" />
                   </span>
                   {v.pointLu ? <span className="sr-only">{`, ${v.pointLu}`}</span> : null}
                 </Fragment>
@@ -160,8 +173,25 @@ export function OngletsVolets({
           ))}
         </TabsList>
         {volets.map((v) => (
-          <TabsPanel key={v.cle} value={v.cle} keepMounted data-volet={v.cle} className="grid min-w-0 content-start gap-4 [&[hidden]]:hidden">
-            {v.contenu}
+          <TabsPanel key={v.cle} value={v.cle} keepMounted className="grid min-w-0 content-start gap-4 [&[hidden]]:hidden">
+            {"sous" in v ? (
+              <ControleSegmente
+                etiquette={v.libelle}
+                valeur={v.cle === onglet ? ouvert : v.sous[0]!.cle}
+                onChange={changer}
+                elements={v.sous.map((s) => ({ valeur: s.cle, libelle: s.libelle, point: s.point, pointLu: s.pointLu }))}
+              />
+            ) : null}
+            {feuilles(v).map((f, i) => (
+              <div
+                key={f.cle}
+                data-volet={f.cle}
+                hidden={"sous" in v && (v.cle === onglet ? f.cle !== ouvert : i > 0)}
+                className="grid min-w-0 content-start gap-4 [&[hidden]]:hidden"
+              >
+                {f.contenu}
+              </div>
+            ))}
           </TabsPanel>
         ))}
       </Tabs>

@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { couverture, REFERENTIEL } from "@/lib/qualiopi/couverture";
 import { indicateursOrganisme } from "@/lib/qualiopi/indicateurs";
 import { exigerAdmin } from "@/lib/session";
+import { cn } from "@/lib/utils";
 import { premier } from "@/lib/validations/eleves";
 
 export const metadata: Metadata = { title: "Tableau Qualiopi" };
@@ -19,7 +20,7 @@ export const metadata: Metadata = { title: "Tableau Qualiopi" };
 // la plateforme prouve, ce qui manque et ce qui se prépare ailleurs, filtrable par état (?etat=a-completer…).
 export default function PageQualiopi({ searchParams }: PageProps<"/admin/qualiopi">) {
   return (
-    <main className="grid mx-auto w-full max-w-page-fiche content-start gap-carte px-4 py-contenu sm:px-5">
+    <main className="grid mx-auto w-full max-w-page-fiche content-start gap-carte px-4 max-sm:gap-4 py-contenu sm:px-5">
       <Suspense fallback={<Squelette />}>
         <Tableau searchParams={searchParams} />
       </Suspense>
@@ -37,9 +38,12 @@ async function Tableau({ searchParams }: Pick<PageProps<"/admin/qualiopi">, "sea
       <EntetePage
         titre="Tableau Qualiopi"
         action={
-          <Link href="/admin/qualiopi/bpf" className={buttonVariants({ variant: "outline" })}>
-            <FileSpreadsheet data-icon="inline-start" strokeWidth={1.75} aria-hidden="true" />
-            Bilan pédagogique et financier
+          <Link
+            href="/admin/qualiopi/bpf"
+            className={cn(buttonVariants({ variant: "outline" }), "relative cible-tactile @max-[560px]:size-9 @max-[560px]:gap-0 @max-[560px]:px-0")}
+          >
+            <FileSpreadsheet strokeWidth={1.75} aria-hidden="true" />
+            <span className="@max-[560px]:sr-only">Bilan pédagogique et financier</span>
           </Link>
         }
       />
@@ -52,7 +56,7 @@ async function Tableau({ searchParams }: Pick<PageProps<"/admin/qualiopi">, "sea
           <ContexteIndicateurs courte indicateurs={indicateurs} />
         </div>
         <IndicateursResultatsBande indicateurs={indicateurs} titreId="titre-resultats" />
-        <NoteIndicateurs indicateurs={indicateurs} />
+        <NoteIndicateurs indicateurs={indicateurs} repliee />
       </section>
 
       <section aria-labelledby="titre-referentiel" className="grid gap-3">

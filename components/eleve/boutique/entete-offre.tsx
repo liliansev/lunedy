@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 // avec son libellé : le même ordre que la carte de l'offre. Rien au-dessus du titre (The No Eyebrow Rule) ; prix,
 // places et date limite ne sont que dans la carte des formules.
 // `aside` : ce que l'élève peut faire. Offre ouverte (`ouverte`) : le prix et « Choisir ma formule », à droite de 860 à
-// 1 000 px de contenu, dessous au téléphone, et retiré dès 1 000 px, où la carte des formules est à droite de la page
+// 1 000 px de contenu ; plus étroit, la barre collante du bas le dit déjà (BarreVitrine) ; retiré dès 1 000 px, où la carte des formules est à droite de la page
 // (le prix ne se dit qu'une fois à l'écran). Offre fermée ou déjà acquise : le panneau qui le dit, à droite dès 860 px.
 // La scène est elle-même un conteneur : les requêtes qui visent la page passent par `/espace` (app/(eleve)/layout.tsx).
 export function EnteteOffre({ offre, aside, ouverte }: { offre: OffreBoutique; aside?: ReactNode; ouverte: boolean }) {
@@ -23,17 +23,17 @@ export function EnteteOffre({ offre, aside, ouverte }: { offre: OffreBoutique; a
     <header
       className={cn(
         sceneClasses({ coins: "affiche", reliure: true }),
-        "grid min-h-[300px]",
+        "grid @min-[860px]/espace:min-h-[300px]",
         aside && "@min-[860px]/espace:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]",
         aside && ouverte && "@min-[1000px]/espace:grid-cols-1",
       )}
     >
-      <div className={cn("@container flex min-w-0 flex-col gap-7", MARGES_ENTETE)}>
+      <div className={cn("@container flex min-w-0 flex-col gap-5 @min-[34rem]:gap-7", MARGES_ENTETE)}>
         <div className="grid justify-items-start gap-3">
           <h1
             lang="fr"
             className="titre-poster text-balance text-on-canvas hyphens-none [overflow-wrap:normal]"
-            style={{ fontSize: tailleAjustee(offre.titre, { max: "4.25rem", cqi: 13, lignes: 3, plancher: "1.75rem" }) }}
+            style={{ fontSize: tailleAjustee(offre.titre, { max: "4.25rem", cqi: 9, lignes: 3, plancher: "1.75rem" }) }}
           >
             {offre.titre}
           </h1>
@@ -62,7 +62,7 @@ export function EnteteOffre({ offre, aside, ouverte }: { offre: OffreBoutique; a
           ) : null}
         </div>
       </div>
-      {aside ? <div className={cn(MARGES_PANNEAU_SCENE, "self-end", ouverte && "@min-[1000px]/espace:hidden")}>{aside}</div> : null}
+      {aside ? <div className={cn(MARGES_PANNEAU_SCENE, "self-end", ouverte && "@max-[859px]/espace:hidden @min-[1000px]/espace:hidden")}>{aside}</div> : null}
     </header>
   );
 }

@@ -163,7 +163,6 @@ export default async function Accueil({ searchParams }: PageProps<"/">) {
       ) : null}
 
       <CarteAttestationPrete formations={formations.filter((f) => sansAttestation.has(f.id))} />
-      {profilADemander ? <CarteProfil profil={profilADemander} /> : null}
 
       {prochainUtile ? <BandeLive evenement={prochainUtile} /> : null}
 
@@ -268,6 +267,8 @@ export default async function Accueil({ searchParams }: PageProps<"/">) {
           </div>
         )}
       </section>
+
+      {profilADemander ? <CarteProfil profil={profilADemander} /> : null}
 
       {vitrine ? (
         vitrineDansEtatVide ? null : (

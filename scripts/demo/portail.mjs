@@ -9,39 +9,81 @@ const ESSAIS_PAR_IP = 10;
 const ESSAIS_EN_TOUT = 100;
 const PAUSE_REMISE = 5 * 60_000;
 
+// Tracés Lucide, 24 px
 const ROLES = [
-  { cle: "admin", nom: "Administration", texte: "Inscriptions, sessions, conventions, Qualiopi, réglages." },
-  { cle: "formateur", nom: "Formateur", texte: "Ses séances, ses salles, l’émargement de ses groupes." },
-  { cle: "jury", nom: "Membre du jury", texte: "Les passages du jour, la grille, la délibération." },
-  { cle: "stagiaire", nom: "Stagiaire", texte: "Ses formations, son parcours, sa convention, ses signatures." },
+  {
+    cle: "admin",
+    nom: "Administration",
+    texte: "Inscriptions, sessions, conventions, Qualiopi, réglages.",
+    teinte: "#ffd766",
+    trace: "M3 9l9-6 9 6v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM9 21v-8h6v8",
+  },
+  {
+    cle: "formateur",
+    nom: "Formateur",
+    texte: "Ses séances, ses salles, l’émargement de ses groupes.",
+    teinte: "#9fd6ff",
+    trace: "M2 3h20M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3M7 21l5-5 5 5",
+  },
+  {
+    cle: "jury",
+    nom: "Membre du jury",
+    texte: "Les passages du jour, la grille, la délibération.",
+    teinte: "#9fe3dc",
+    trace: "M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11",
+  },
+  {
+    cle: "stagiaire",
+    nom: "Stagiaire",
+    texte: "Ses formations, son parcours, sa convention, ses signatures.",
+    teinte: "#ffb3bd",
+    trace: "M22 10L12 5 2 10l10 5zM6 12v5c3 3 9 3 12 0v-5M22 10v6",
+  },
 ];
 
 const html = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
+// Couleurs de `app/globals.css` (DESIGN.md) : la page vit hors de l'application, elle les recopie
 const STYLE = `
-  :root { color-scheme: light dark; --fond: #fafafa; --carte: #fff; --encre: #18181b; --encre2: #5b5b64; --filet: #e2e2e6; }
-  @media (prefers-color-scheme: dark) { :root { --fond: #131316; --carte: #1c1c20; --encre: #f4f4f5; --encre2: #b4b4bb; --filet: #3a3a42; } }
+  :root { color-scheme: light dark; --fond: #f6f3fc; --carte: #fff; --encre: #231942; --encre2: #5f5587; --filet: #e6e1f1; --controle: #8f87ad; --survol: #f1ecfb; --action: #4a2b9c; --sur-action: #fff; --marque: #ffc933; --erreur: #b42318; }
+  @media (prefers-color-scheme: dark) { :root { --fond: #0d0918; --carte: #221b36; --encre: #f4f1fc; --encre2: #b9b1d1; --filet: #3e345b; --controle: #8f86b0; --survol: #31294c; --action: #bda4ff; --sur-action: #231942; --erreur: #ff9c92; } }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--fond); color: var(--encre); font: 16px/1.5 ui-sans-serif, system-ui, sans-serif; }
-  main { max-width: 640px; margin: 0 auto; padding: 48px 16px 64px; }
-  h1 { margin: 0 0 4px; font-size: 26px; line-height: 1.2; }
+  body { margin: 0; background: var(--fond); color: var(--encre); font: 16px/1.5 Figtree, ui-sans-serif, system-ui, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 24px 16px 40px; }
+  @media (min-width: 640px) { main { padding-top: 64px; } }
+  .marque { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; font: 700 18px/1 Gabarito, ui-rounded, system-ui, sans-serif; }
+  .marque b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--marque); color: #231942; }
+  h1 { margin: 0 0 4px; font: 700 26px/1.2 Gabarito, ui-rounded, system-ui, sans-serif; letter-spacing: -0.01em; }
   p { margin: 0; color: var(--encre2); }
   a { color: inherit; }
-  .roles { display: grid; gap: 12px; margin: 28px 0; padding: 0; list-style: none; }
-  .roles button { display: block; width: 100%; padding: 16px; border: 1px solid var(--filet); border-radius: 12px; background: var(--carte); color: inherit; font: inherit; text-align: left; cursor: pointer; }
-  .roles button:hover, .roles button:focus-visible { border-color: var(--encre); }
-  .roles strong { display: block; }
-  .roles span { color: var(--encre2); font-size: 14px; }
-  .code { display: grid; gap: 12px; margin-top: 28px; }
-  input { width: 100%; min-height: 44px; padding: 0 14px; border: 1px solid var(--filet); border-radius: 10px; background: var(--carte); color: inherit; font: inherit; }
-  .plein { min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: var(--encre); color: var(--fond); font: inherit; font-weight: 600; cursor: pointer; }
-  .pied { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--filet); font-size: 14px; }
-  .pied a, .pied button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
-  .erreur { color: #b42318; }
-  @media (prefers-color-scheme: dark) { .erreur { color: #ff9c92; } }
+  svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  :focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+  .roles { margin: 20px 0; padding: 0; overflow: hidden; border: 1px solid var(--filet); border-radius: 16px; background: var(--carte); list-style: none; }
+  .roles li + li { border-top: 1px solid var(--filet); }
+  .roles button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 14px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .roles button:hover { background: var(--survol); }
+  .roles button:focus-visible { outline-offset: -3px; border-radius: 16px; }
+  .roles i { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; color: #231942; }
+  .roles div { flex: 1; min-width: 0; }
+  .roles strong { display: block; font-weight: 600; }
+  .roles span { display: block; color: var(--encre2); font-size: 14px; line-height: 1.4; }
+  .roles .fleche { color: var(--encre2); }
+  .note { font-size: 14px; }
+  .code { display: grid; gap: 8px; margin-top: 20px; }
+  .code label { font-size: 14px; font-weight: 600; }
+  input { width: 100%; min-height: 44px; padding: 0 14px; border: 1px solid var(--controle); border-radius: 12px; background: var(--carte); color: inherit; font: inherit; }
+  .plein { min-height: 44px; margin-top: 8px; padding: 0 24px; border: 0; border-radius: 22px; background: var(--action); color: var(--sur-action); font: inherit; font-weight: 600; cursor: pointer; }
+  .pied { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; margin-top: 16px; padding-top: 8px; border-top: 1px solid var(--filet); font-size: 14px; }
+  .pied a, .pied button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-decoration-color: var(--controle); text-underline-offset: 3px; cursor: pointer; }
+  .pied form { margin-left: auto; }
+  .pied form button { padding: 0 16px; border: 1px solid var(--controle); border-radius: 22px; text-decoration: none; }
+  .pied form button:hover { background: var(--survol); }
+  .erreur { color: var(--erreur); font-size: 14px; }
 `;
+const icone = (trace, taille = 20, classe = "") =>
+  `<svg aria-hidden="true" width="${taille}" height="${taille}" viewBox="0 0 24 24"${classe ? ` class="${classe}"` : ""}><path d="${trace}"/></svg>`;
 const page = (titre, corps, entete = "") =>
-  `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">${entete}<title>${html(titre)}</title><style>${STYLE}</style></head><body><main>${corps}</main></body></html>`;
+  `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">${entete}<title>${html(titre)}</title><style>${STYLE}</style></head><body><main><div class="marque"><b aria-hidden="true">L</b>Lunedy</div>${corps}</main></body></html>`;
 
 // Page demandée avant l'entrée (lien ou QR code ouvert sur un autre appareil) : un chemin du site, rien d'autre
 function suiteSure(valeur) {
@@ -131,10 +173,10 @@ export function creerPortail({ url, code, application, services, entrer, remettr
       "Démo de Lunedy",
       `<h1>Démo de Lunedy</h1><p>Un organisme fictif. Choisissez qui vous êtes.</p>${avis ? `<p role="status">${html(avis)}</p>` : ""}<ul class="roles">${ROLES.map(
         (r) =>
-          `<li><form method="post" action="/demo/entrer/${r.cle}">${champSuite(suite)}<button><strong>${html(r.nom)}</strong><span>${html(r.texte)}</span></button></form></li>`,
+          `<li><form method="post" action="/demo/entrer/${r.cle}">${champSuite(suite)}<button><i style="background:${r.teinte}">${icone(r.trace)}</i><div><strong>${html(r.nom)}</strong><span>${html(r.texte)}</span></div>${icone("M9 6l6 6-6 6", 18, "fleche")}</button></form></li>`,
       ).join(
         "",
-      )}</ul><p>Pour changer de rôle, revenez à cette page. Essayez tout : les données reviennent à neuf chaque nuit.</p><div class="pied"><a href="/demo/courriels">E-mails envoyés par la démo</a><a href="/connexion?voir">Page de connexion</a><form method="post" action="/demo/remettre"><button>Remettre à neuf maintenant</button></form></div>`,
+      )}</ul><p class="note">Pour changer de rôle, revenez à cette page. Essayez tout : les données reviennent à neuf chaque nuit.</p><div class="pied"><a href="/demo/courriels">E-mails envoyés par la démo</a><a href="/connexion?voir">Page de connexion</a><form method="post" action="/demo/remettre"><button>Remettre à neuf</button></form></div>`,
     );
   const pageAttente = () =>
     page(

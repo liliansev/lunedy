@@ -21,7 +21,7 @@ export function EtatPassage({ etat, criteresNotes, criteresTotal }: { etat: Etat
       detail={
         etat === "en_cours" ? (
           <>
-            <span className="donnee">
+            <span className="tabular-nums">
               {formaterNombre(criteresNotes)}/{formaterNombre(criteresTotal)}
             </span>{" "}
             critères

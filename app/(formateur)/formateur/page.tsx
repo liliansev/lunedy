@@ -1,21 +1,21 @@
-import { CalendarCheck, ChevronRight, MapPin, Signature, Users } from "lucide-react";
+import { ArrowRight, CalendarCheck, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { EntetePage } from "@/components/admin/entete-page";
-import { jourSemaine, periode, plageHoraire } from "@/components/admin/qualiopi/sessions/format";
+import { heure, jourSemaine, periode, plageHoraire } from "@/components/admin/qualiopi/sessions/format";
 import { EtatVide } from "@/components/etat-vide";
 import { Etat } from "@/components/etat";
 import { SqueletteMesSessions } from "@/components/formateur/squelettes";
-import { Badge } from "@/components/ui/badge";
+import { Scene } from "@/components/scene";
+import { buttonVariants } from "@/components/ui/button";
 import { cardVariants } from "@/components/ui/card";
 import type { EtatSession } from "@/lib/qualiopi/sessions";
 import { mesSessions, type SessionFormateur } from "@/lib/qualiopi/formateur";
 import { exigerFormateur } from "@/lib/session";
 import { formaterNombre, INSECABLE, typographie } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
-import { LIBELLES_MODALITE } from "@/lib/validations/qualiopi";
 
 export const metadata: Metadata = { title: "Mes sessions" };
 
@@ -44,6 +44,7 @@ async function MesSessions() {
   const maintenant = new Date();
   const sessions = await mesSessions(utilisateur.id, maintenant);
   const aSigner = sessions.reduce((t, s) => t + s.aSigner, 0);
+  const urgente = sessions.find((s) => s.creneauASigner);
 
   return (
     <>
@@ -53,6 +54,7 @@ async function MesSessions() {
           aSigner ? `${formaterNombre(aSigner)}${INSECABLE}${aSigner > 1 ? "créneaux à signer maintenant" : "créneau à signer maintenant"}` : undefined
         }
       />
+      {urgente?.creneauASigner ? <CreneauASigner s={urgente} creneau={urgente.creneauASigner} maintenant={maintenant} /> : null}
       {sessions.length ? (
         GROUPES.map((g) => {
           // À venir : dans l'ordre où elles arrivent ; passées : les plus récentes d'abord
@@ -61,12 +63,12 @@ async function MesSessions() {
           return (
             <section key={g.cle} aria-labelledby={`groupe-${g.cle}`} className="grid grid-cols-1 gap-2.5">
               <h2 id={`groupe-${g.cle}`} className="titre-carte text-ink">
-                {g.titre} <span className="donnee text-sm font-normal text-ink-3">{formaterNombre(lignes.length)}</span>
+                {g.titre} <span className="text-sm font-normal text-ink-3 tabular-nums">{formaterNombre(lignes.length)}</span>
               </h2>
               <div className={cn(cardVariants({ variant: "cadre" }), "dark:border-line-strong")}>
                 <ul>
                   {(g.cle === "passee" ? lignes.toReversed() : lignes).map((s) => (
-                    <LigneSession key={s.id} s={s} />
+                    <LigneSession key={s.id} s={s} maintenant={maintenant} />
                   ))}
                 </ul>
               </div>
@@ -84,50 +86,67 @@ async function MesSessions() {
   );
 }
 
-function LigneSession({ s }: { s: SessionFormateur }) {
+// La signature qui attend ce formateur, sur la couverture violette : une seule par écran
+function CreneauASigner({ s, creneau, maintenant }: { s: SessionFormateur; creneau: NonNullable<SessionFormateur["creneauASigner"]>; maintenant: Date }) {
+  const jour = creneau.debut <= maintenant && creneau.fin >= maintenant ? "En cours" : jourSemaine(creneau.debut);
+  return (
+    <Scene reliure coins="panneau">
+      <section aria-labelledby="titre-a-signer" className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-4 @min-[560px]:p-5">
+        <div className="grid min-w-0 flex-[1_1_14rem] gap-1">
+          <p className="texte-meta text-on-canvas-2 tabular-nums">
+            {jour}, {plageHoraire(creneau.debut, creneau.fin)}
+          </p>
+          <h2 id="titre-a-signer" className="titre-section text-on-canvas">
+            {creneau.intitule ? typographie(creneau.intitule) : "Créneau à signer"}
+          </h2>
+          <p className="texte-meta text-on-canvas-2">{typographie(s.nom)}</p>
+        </div>
+        <Link href={`/formateur/sessions/${s.id}?onglet=emargement`} className={cn(buttonVariants({ variant: "jaune" }), "@max-[430px]/scene:w-full")}>
+          Signer l’émargement
+          <ArrowRight strokeWidth={1.75} aria-hidden="true" />
+        </Link>
+      </section>
+    </Scene>
+  );
+}
+
+// Une session en trois lignes au plus : son nom et ce qu'elle attend, la formation et les dates, puis les stagiaires et le
+// prochain créneau. Le lieu et la modalité se lisent dans la session.
+function LigneSession({ s, maintenant }: { s: SessionFormateur; maintenant: Date }) {
+  const suite = s.prochain
+    ? s.prochain.debut <= maintenant
+      ? `créneau en cours jusqu’à${INSECABLE}${heure(s.prochain.fin)}`
+      : `prochain créneau ${jourSemaine(s.prochain.debut)}, ${plageHoraire(s.prochain.debut, s.prochain.fin)}`
+    : s.etat !== "passee"
+      ? "aucun créneau prévu"
+      : null;
   return (
     <li className="border-t border-line first:border-t-0">
       <Link
         href={`/formateur/sessions/${s.id}`}
-        className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-ligne py-4 anneau-dedans transition-colors hover:bg-hover focus-visible:bg-hover"
+        className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-ligne py-3 anneau-dedans transition-colors hover:bg-hover focus-visible:bg-hover"
       >
-        <div className="grid min-w-0 grid-cols-1 gap-1.5">
-          <span className="titre-carte min-w-0 truncate text-ink">{typographie(s.nom)}</span>
-          {/* La formation sous le nom de la session, jamais au-dessus */}
-          <span className="texte-meta flex flex-wrap items-center gap-x-3.5 gap-y-1 text-ink-3">
-            <span className="min-w-0 text-ink-2">{typographie(s.formation)}</span>
-            <span className="donnee text-ink-2">{periode(s.debut, s.fin)}</span>
-            <Badge variant="neutre">{LIBELLES_MODALITE[s.modalite]}</Badge>
-            {s.lieu ? (
-              <span className="inline-flex min-w-0 items-center gap-1.5">
-                <MapPin className="size-3.5 flex-none" strokeWidth={1.75} aria-hidden="true" />
-                <span className="min-w-0 truncate">{typographie(s.lieu)}</span>
-              </span>
-            ) : null}
-          </span>
-          <span className="texte-meta flex flex-wrap items-center gap-x-3.5 gap-y-1 text-ink-3">
-            <span className="inline-flex items-center gap-1.5">
-              <Users className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-              <span className="donnee text-ink-2">{formaterNombre(s.stagiaires)}</span> {s.stagiaires > 1 ? "stagiaires" : "stagiaire"}
-            </span>
-            {s.prochain ? (
-              <span>
-                Prochain créneau{INSECABLE}: <span className="donnee text-ink-2">{jourSemaine(s.prochain.debut)}</span>,{" "}
-                <span className="donnee text-ink-2">{plageHoraire(s.prochain.debut, s.prochain.fin)}</span>
-              </span>
-            ) : s.etat !== "passee" ? (
-              <span>Aucun créneau prévu</span>
-            ) : null}
+        <div className="grid min-w-0 grid-cols-1 gap-0.5">
+          <div className="flex min-w-0 items-baseline justify-between gap-3">
+            <span className="min-w-0 truncate text-[0.9375rem] leading-snug font-semibold text-ink">{typographie(s.nom)}</span>
             {s.aSigner ? (
-              <Etat ton="attention">
-                <span className="inline-flex items-center gap-1">
-                  <Signature className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-                  {formaterNombre(s.aSigner)} à signer
-                </span>
+              <Etat ton="attention" className="flex-none">
+                {`${formaterNombre(s.aSigner)}${INSECABLE}à signer`}
               </Etat>
             ) : null}
+          </div>
+          {/* La formation sous le nom de la session, jamais au-dessus */}
+          <p className="texte-meta grid min-w-0 grid-cols-1 text-ink-2 @min-[560px]:flex @min-[560px]:gap-3">
+            <span className="min-w-0 truncate">{typographie(s.formation)}</span>
+            <span className="flex-none text-ink-3 tabular-nums">{periode(s.debut, s.fin)}</span>
+          </p>
+          <p className="texte-meta flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-ink-3">
+            <span className="tabular-nums">
+              {`${formaterNombre(s.stagiaires)}${INSECABLE}${s.stagiaires > 1 ? "stagiaires" : "stagiaire"}`}
+              {suite ? `, ${suite}` : ""}
+            </span>
             {s.manques ? <Etat ton="creux">{s.manques > 1 ? `${formaterNombre(s.manques)} créneaux non signés` : "1 créneau non signé"}</Etat> : null}
-          </span>
+          </p>
         </div>
         <ChevronRight className="size-4 text-ink-3 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} aria-hidden="true" />
       </Link>

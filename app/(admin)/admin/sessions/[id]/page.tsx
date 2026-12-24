@@ -1,9 +1,9 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronDown } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { type ReactNode, Suspense } from "react";
 import { EntetePage } from "@/components/admin/entete-page";
 import { type EpreuveVue, OngletJury, type PassageVue } from "@/components/admin/qualiopi/jury/onglet-jury";
 import { type CreneauLigne, Emargement } from "@/components/admin/qualiopi/sessions/emargement";
@@ -35,6 +35,7 @@ import { detailSession, formateursChoix, formationsChoix, livesChoix, satisfacti
 import { stagiairesSansActivite } from "@/lib/qualiopi/suivi";
 import { exigerAdmin, utilisateurCourant } from "@/lib/session";
 import { FINE, typographie } from "@/lib/typographie";
+import { cn } from "@/lib/utils";
 import { premier } from "@/lib/validations/eleves";
 import { LIBELLES_MODALITE, modeleConvention } from "@/lib/validations/qualiopi";
 
@@ -127,7 +128,7 @@ const leJour = (d: Date | null) => (d ? `le ${jourAvecAnnee(d)}` : null);
 
 export default function PageSession({ params, searchParams }: PageProps<"/admin/sessions/[id]">) {
   return (
-    <main className="grid mx-auto w-full max-w-page-fiche content-start gap-5 px-4 py-contenu sm:px-5">
+    <main className="grid grid-cols-1 mx-auto w-full max-w-page-fiche content-start gap-5 px-4 py-contenu max-sm:gap-3 sm:px-5">
       <Link href="/admin/sessions" className="cible-tactile relative inline-flex w-fit items-center gap-2 text-sm text-ink-2 transition-colors hover:text-ink">
         <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
         Sessions
@@ -136,6 +137,57 @@ export default function PageSession({ params, searchParams }: PageProps<"/admin/
         <Session params={params} searchParams={searchParams} />
       </Suspense>
     </main>
+  );
+}
+
+// Repères de la session : en ligne sous le titre sur ordinateur, repliés sous la ligne de résumé au téléphone
+function Reperes({ s, className }: { s: NonNullable<Awaited<ReturnType<typeof detailSession>>>; className: string }) {
+  const lignes: { libelle: string; valeur: ReactNode; lien?: boolean }[] = [
+    {
+      libelle: "Formation",
+      lien: true,
+      valeur: (
+        <Link href={`/admin/formations/${s.formation.id}`} className="relative cible-tactile text-ink-2 transition-colors hover:text-ink hover:underline">
+          {typographie(s.formation.titre)}
+        </Link>
+      ),
+    },
+  ];
+  if (s.dureeHeures !== null) lignes.push({ libelle: "Durée prévue", valeur: ecrireHeures(s.dureeHeures) });
+  if (s.lieu) lignes.push({ libelle: "Lieu", valeur: typographie(s.lieu) });
+  if (s.horaires) lignes.push({ libelle: "Horaires", valeur: typographie(s.horaires) });
+  if (s.formateurs.length)
+    lignes.push({
+      libelle: s.formateurs.length > 1 ? "Formateurs" : "Formateur",
+      valeur: s.formateurs.map((f) => (f.referent && s.formateurs.length > 1 ? `${f.nom} (référent)` : f.nom)).join(", "),
+    });
+  else if (s.formateurNom) lignes.push({ libelle: "Formateur", valeur: s.formateurNom });
+  if (s.lienVisio)
+    lignes.push({
+      libelle: "Classe virtuelle",
+      lien: true,
+      valeur: (
+        <a href={s.lienVisio} target="_blank" rel="noopener noreferrer" className="relative cible-tactile text-accent-text hover:underline">
+          {new URL(s.lienVisio).host}
+          <span className="sr-only"> (nouvel onglet)</span>
+        </a>
+      ),
+    });
+  return (
+    <dl className={cn("texte-meta text-ink-3", className)}>
+      {lignes.map((l) => (
+        <div key={l.libelle} className="flex min-w-0 gap-1.5">
+          <dt className="flex-none">{l.libelle}</dt>
+          <dd className={l.lien ? DD_LIEN : "min-w-0 text-ink-2"}>{l.valeur}</dd>
+        </div>
+      ))}
+      {s.notes ? (
+        <div className="flex min-w-0 basis-full gap-1.5">
+          <dt>Notes</dt>
+          <dd className="min-w-0 whitespace-pre-line text-ink-2">{typographie(s.notes)}</dd>
+        </div>
+      ) : null}
+    </dl>
   );
 }
 
@@ -274,6 +326,7 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
     notes: s.notes ?? "",
   };
 
+  const nomsFormateurs = s.formateurs.length ? s.formateurs.map((f) => f.nom).join(", ") : s.formateurNom;
   const demande = premier(recherche.onglet);
   const initial = ONGLETS.find((o) => o === demande) ?? "stagiaires";
   const satisfaction = satisfactionDe(s.stagiaires);
@@ -288,67 +341,23 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
     <>
       <EntetePage
         titre={typographie(s.nom)}
-        description={`${periode(s.debut, s.fin)} · ${LIBELLES_MODALITE[s.modalite]}`}
+        description={<span className="@max-[559px]:hidden">{`${periode(s.debut, s.fin)} · ${LIBELLES_MODALITE[s.modalite]}`}</span>}
         menu={<MenuSession id={s.id} nom={s.nom} valeurs={valeursSession} formations={formations} formateurs={formateurs} />}
       />
-      <dl className="texte-meta -mt-2 flex flex-wrap gap-x-5 gap-y-1 text-ink-3">
-        <div className="flex min-w-0 gap-1.5">
-          <dt>Formation</dt>
-          <dd className={DD_LIEN}>
-            <Link href={`/admin/formations/${s.formation.id}`} className="relative cible-tactile text-ink-2 transition-colors hover:text-ink hover:underline">
-              {typographie(s.formation.titre)}
-            </Link>
-          </dd>
-        </div>
-        {s.dureeHeures !== null ? (
-          <div className="flex gap-1.5">
-            <dt>Durée prévue</dt>
-            <dd className="text-ink-2">{ecrireHeures(s.dureeHeures)}</dd>
-          </div>
-        ) : null}
-        {s.lieu ? (
-          <div className="flex gap-1.5 @max-[559px]:hidden">
-            <dt>Lieu</dt>
-            <dd className="text-ink-2">{typographie(s.lieu)}</dd>
-          </div>
-        ) : null}
-        {s.horaires ? (
-          <div className="flex gap-1.5 @max-[559px]:hidden">
-            <dt>Horaires</dt>
-            <dd className="text-ink-2">{typographie(s.horaires)}</dd>
-          </div>
-        ) : null}
-        {s.formateurs.length ? (
-          <div className="flex min-w-0 gap-1.5">
-            <dt>{s.formateurs.length > 1 ? "Formateurs" : "Formateur"}</dt>
-            <dd className="min-w-0 text-ink-2">
-              {s.formateurs.map((f) => (f.referent && s.formateurs.length > 1 ? `${f.nom} (référent)` : f.nom)).join(", ")}
-            </dd>
-          </div>
-        ) : s.formateurNom ? (
-          <div className="flex gap-1.5">
-            <dt>Formateur</dt>
-            <dd className="text-ink-2">{s.formateurNom}</dd>
-          </div>
-        ) : null}
-        {s.lienVisio ? (
-          <div className="flex min-w-0 gap-1.5">
-            <dt>Classe virtuelle</dt>
-            <dd className={DD_LIEN}>
-              <a href={s.lienVisio} target="_blank" rel="noopener noreferrer" className="relative cible-tactile text-accent-text hover:underline">
-                {new URL(s.lienVisio).host}
-                <span className="sr-only"> (nouvel onglet)</span>
-              </a>
-            </dd>
-          </div>
-        ) : null}
-        {s.notes ? (
-          <div className="flex min-w-0 basis-full gap-1.5">
-            <dt>Notes</dt>
-            <dd className="min-w-0 whitespace-pre-line text-ink-2">{typographie(s.notes)}</dd>
-          </div>
-        ) : null}
-      </dl>
+      {/* Au téléphone, l'essentiel sur une ligne ; toucher la ligne ouvre le reste */}
+      <details className="group/reperes -mt-4 @min-[560px]:hidden">
+        <summary className="texte-meta flex min-h-11 cursor-pointer list-none items-center gap-2 text-ink-2 [&::-webkit-details-marker]:hidden">
+          <span className="min-w-0 truncate">
+            {[periode(s.debut, s.fin), LIBELLES_MODALITE[s.modalite], s.dureeHeures === null ? null : ecrireHeures(s.dureeHeures), nomsFormateurs]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+          <span className="sr-only">, détails de la session</span>
+          <ChevronDown className="size-4 flex-none text-ink-3 transition-transform group-open/reperes:rotate-180" strokeWidth={1.75} aria-hidden="true" />
+        </summary>
+        <Reperes s={s} className="grid gap-2 pb-2" />
+      </details>
+      <Reperes s={s} className="-mt-2 flex flex-wrap gap-x-5 gap-y-1 @max-[559px]:hidden" />
 
       <OngletsSession
         initial={initial}
@@ -369,7 +378,8 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
           {
             cle: "emargement",
             libelle: "Émargement",
-            compteur: aSigner,
+            point: aSigner > 0,
+            pointLu: `${aSigner} à signer`,
             contenu: (
               <Emargement
                 sessionId={s.id}
@@ -390,7 +400,8 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
           {
             cle: "jury",
             libelle: "Jury",
-            compteur: sansHoraire,
+            point: sansHoraire > 0,
+            pointLu: `${sansHoraire} sans horaire`,
             contenu: (
               <OngletJury
                 sessionId={s.id}
@@ -402,40 +413,51 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
             ),
           },
           {
-            cle: "suivi",
-            libelle: "Suivi",
-            compteur: aRelancer.length,
-            contenu: <SectionSuivi aRelancer={aRelancer} relances={s.relances} maintenant={maintenant} terminee={s.fin < maintenant} />,
-          },
-          { cle: "evaluations", libelle: "Évaluations", contenu: <SectionEvaluations stagiaires={s.stagiaires} /> },
-          {
-            cle: "satisfaction",
-            libelle: "Satisfaction",
-            contenu: <SectionSatisfaction blocs={satisfaction} />,
+            cle: "bilan",
+            libelle: "Bilan",
+            sous: [
+              { cle: "evaluations", libelle: "Évaluations", contenu: <SectionEvaluations stagiaires={s.stagiaires} /> },
+              { cle: "satisfaction", libelle: "Satisfaction", contenu: <SectionSatisfaction blocs={satisfaction} /> },
+            ],
           },
           {
-            cle: "documents",
-            libelle: "Documents",
-            contenu: (
-              <SectionDocuments
-                sessionId={s.id}
-                stagiaires={s.stagiaires.map((st) => ({
-                  id: st.id,
-                  nom: st.user.name,
-                  actif: st.statut !== "ABANDON",
-                  modele: modeleConvention(st),
-                  signature: st.signature?.statut ?? null,
-                  tarifCentimes: st.tarifCentimes,
-                  entreprise: st.entreprise,
-                  financement: st.financement,
-                }))}
-              />
-            ),
-          },
-          {
-            cle: "facturation",
-            libelle: "Facturation",
-            contenu: <SectionFacturation sessionId={s.id} donnees={facturation} />,
+            cle: "dossier",
+            libelle: "Dossier",
+            point: aRelancer.length > 0,
+            pointLu: `${aRelancer.length} à relancer`,
+            sous: [
+              {
+                cle: "documents",
+                libelle: "Documents",
+                contenu: (
+                  <SectionDocuments
+                    sessionId={s.id}
+                    stagiaires={s.stagiaires.map((st) => ({
+                      id: st.id,
+                      nom: st.user.name,
+                      actif: st.statut !== "ABANDON",
+                      modele: modeleConvention(st),
+                      signature: st.signature?.statut ?? null,
+                      tarifCentimes: st.tarifCentimes,
+                      entreprise: st.entreprise,
+                      financement: st.financement,
+                    }))}
+                  />
+                ),
+              },
+              {
+                cle: "facturation",
+                libelle: "Facturation",
+                contenu: <SectionFacturation sessionId={s.id} donnees={facturation} />,
+              },
+              {
+                cle: "suivi",
+                libelle: "Suivi",
+                point: aRelancer.length > 0,
+                pointLu: `${aRelancer.length} à relancer`,
+                contenu: <SectionSuivi aRelancer={aRelancer} relances={s.relances} maintenant={maintenant} terminee={s.fin < maintenant} />,
+              },
+            ],
           },
         ]}
       />

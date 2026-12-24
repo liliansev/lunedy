@@ -95,8 +95,12 @@ export function CarteCeQuiReste({ reste, slugFormation, className }: { reste: Ce
 
   if (!lignes.length) return null;
   return (
-    <section aria-labelledby="titre-ce-qui-reste" className={cn("grid rounded-panneau border border-line bg-card px-[18px] pt-4 pb-1.5", className)}>
-      <h2 id="titre-ce-qui-reste" className="surtitre pb-1">
+    <section
+      aria-labelledby="titre-ce-qui-reste"
+      className={cn("grid rounded-panneau border border-line bg-card px-4", lignes.length > 1 ? "pt-3.5 pb-1" : "py-0.5", className)}
+    >
+      {/* Une seule ligne se nomme déjà (« Prochain live », « Livrable à rendre ») : le titre ne sert qu'à l'oreille */}
+      <h2 id="titre-ce-qui-reste" className={cn("surtitre", lignes.length > 1 ? "pb-1" : "sr-only")}>
         Ce qui reste
       </h2>
       <ul>{lignes}</ul>

@@ -1,4 +1,4 @@
-import { BarChart3, ClipboardCheck, Download, FileArchive, FileText, HeartPulse, History, MessageSquareQuote, UserCheck } from "lucide-react";
+import { BarChart3, ChevronDown, ClipboardCheck, Download, FileArchive, FileText, HeartPulse, History, UserCheck } from "lucide-react";
 import Link from "next/link";
 import { etatConvention, heure, jourAvecAnnee } from "@/components/admin/qualiopi/sessions/format";
 import { BoutonRelancer } from "@/components/admin/qualiopi/sessions/suivi";
@@ -135,18 +135,18 @@ export function SectionEvaluations({ stagiaires }: { stagiaires: StagiaireSessio
   const remplies = lignes.filter((l) => l.entree !== null || l.sortie !== null).length;
   return (
     <>
-      <div className="grid grid-cols-3 gap-3 max-[480px]:grid-cols-1">
+      <dl aria-label="Moyennes de la session" className={cn(CADRE, "grid grid-cols-3 divide-x divide-line")}>
         {[
-          { libelle: "Entrée, moyenne", valeur: pct(moyenneEntree) },
-          { libelle: "Sortie, moyenne", valeur: pct(moyenneSortie) },
-          { libelle: "Progression moyenne", valeur: ecart(moyenneEcart) },
+          { libelle: "Entrée", valeur: pct(moyenneEntree) },
+          { libelle: "Sortie", valeur: pct(moyenneSortie) },
+          { libelle: "Progression", valeur: ecart(moyenneEcart) },
         ].map((c) => (
-          <div key={c.libelle} className={cn(CADRE, "grid gap-1 px-4 py-3.5")}>
-            <span className="texte-meta text-ink-3">{c.libelle}</span>
-            <span className="titre-section tabular-nums text-ink">{c.valeur}</span>
+          <div key={c.libelle} className="grid min-w-0 gap-0.5 px-ligne py-3">
+            <dt className="texte-meta text-ink-3">{c.libelle}</dt>
+            <dd className="titre-section tabular-nums text-ink">{c.valeur}</dd>
           </div>
         ))}
-      </div>
+      </dl>
       <div className={CADRE}>
         {stagiaires.length && remplies ? (
           <ul aria-label="Évaluations des acquis par stagiaire">
@@ -202,19 +202,21 @@ export function SectionEvaluations({ stagiaires }: { stagiaires: StagiaireSessio
 export function SectionSatisfaction({ blocs }: { blocs: BlocSatisfaction[] }) {
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 max-[480px]:grid-cols-1">
+      <dl aria-label="Notes moyennes" className={cn(CADRE, "grid grid-cols-2 divide-x divide-line")}>
         {blocs.map((b) => (
-          <div key={b.type} className={cn(CADRE, "grid gap-1 px-4 py-3.5")}>
-            <span className="texte-meta text-ink-3">{LIBELLES_QUESTIONNAIRE[b.type]}</span>
-            <span className="titre-section tabular-nums text-ink">{b.reponses ? note(b.moyenne) : "Aucune réponse"}</span>
-            {b.reponses ? (
-              <span className="texte-meta text-ink-3">
-                <span className="donnee text-ink-2">{formaterNombre(b.reponses)}</span> {b.reponses > 1 ? "réponses" : "réponse"}
-              </span>
-            ) : null}
+          <div key={b.type} className="grid min-w-0 content-start gap-0.5 px-ligne py-3">
+            <dt className="texte-meta text-ink-3">{LIBELLES_QUESTIONNAIRE[b.type]}</dt>
+            <dd className="grid gap-0.5">
+              <span className="titre-section tabular-nums text-ink">{b.reponses ? note(b.moyenne) : "Aucune réponse"}</span>
+              {b.reponses ? (
+                <span className="texte-meta text-ink-3 tabular-nums">
+                  {formaterNombre(b.reponses)} {b.reponses > 1 ? "réponses" : "réponse"}
+                </span>
+              ) : null}
+            </dd>
           </div>
         ))}
-      </div>
+      </dl>
       {blocs.every((b) => !b.reponses) ? (
         <div className={CADRE}>
           <EtatVide Icone={HeartPulse} titre="Aucune réponse pour l’instant" className="py-8">
@@ -227,12 +229,12 @@ export function SectionSatisfaction({ blocs }: { blocs: BlocSatisfaction[] }) {
           .flatMap((b) =>
             b.questionnaires.map((q) => (
               // Le nombre de réponses d'une question n'est écrit que s'il diffère de celui du questionnaire (tuile)
-              <section key={`${b.type}-${q.id}`} className="grid gap-3" aria-label={`${LIBELLES_QUESTIONNAIRE[b.type]}, ${q.titre}`}>
+              <section key={`${b.type}-${q.id}`} className="grid max-w-page-formulaire gap-3" aria-label={`${LIBELLES_QUESTIONNAIRE[b.type]}, ${q.titre}`}>
                 <TitreSection detail={LIBELLES_QUESTIONNAIRE[b.type]}>{typographie(q.titre)}</TitreSection>
                 <ul className={CADRE}>
                   {q.questions.map((question) => (
-                    <li key={question.id} className="grid gap-2 border-t border-line px-ligne py-3.5 first:border-t-0">
-                      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <li key={question.id} className="grid gap-2 border-t border-line px-ligne py-2.5 first:border-t-0">
+                      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4">
                         <span className="text-sm text-ink">{typographie(question.intitule)}</span>
                         {question.type === "echelle" ? (
                           <span className="texte-meta whitespace-nowrap text-ink-3">
@@ -259,17 +261,7 @@ export function SectionSatisfaction({ blocs }: { blocs: BlocSatisfaction[] }) {
                       ) : null}
                       {question.type === "texte" ? (
                         question.textes.length ? (
-                          <ul className="grid gap-2">
-                            {question.textes.map((t, i) => (
-                              <li key={i} className="flex gap-2.5 rounded-md bg-surface-2 px-3 py-2.5 text-sm text-ink-2">
-                                <MessageSquareQuote className="mt-0.5 size-4 flex-none text-ink-3" strokeWidth={1.75} aria-hidden="true" />
-                                <span className="min-w-0">
-                                  <span className="whitespace-pre-line">{typographie(t.texte)}</span>
-                                  <span className="texte-meta block text-ink-3">{t.nom}</span>
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
+                          <Avis textes={question.textes} />
                         ) : (
                           <p className="texte-meta text-ink-3">Aucune réponse écrite</p>
                         )
@@ -282,6 +274,37 @@ export function SectionSatisfaction({ blocs }: { blocs: BlocSatisfaction[] }) {
           )
       )}
     </>
+  );
+}
+
+const AVIS_MONTRES = 2;
+
+// Réponses écrites : les deux premières, le reste replié
+function Avis({ textes }: { textes: { texte: string; nom: string }[] }) {
+  const reste = textes.slice(AVIS_MONTRES);
+  const liste = (lus: typeof textes) => (
+    <ul className="grid gap-2">
+      {lus.map((t, i) => (
+        <li key={i} className="grid gap-0.5 rounded-md bg-surface-2 px-3 py-2 text-sm text-ink-2">
+          <span className="whitespace-pre-line">{typographie(t.texte)}</span>
+          <span className="texte-meta text-ink-3">{t.nom}</span>
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <div className="grid gap-2">
+      {liste(textes.slice(0, AVIS_MONTRES))}
+      {reste.length ? (
+        <details className="group/avis">
+          <summary className="lien inline-flex min-h-9 cursor-pointer list-none items-center gap-1 text-sm group-open/avis:mb-2 [&::-webkit-details-marker]:hidden">
+            {reste.length > 1 ? `Les ${reste.length} autres réponses` : "L’autre réponse"}
+            <ChevronDown className="size-4 transition-transform duration-150 group-open/avis:rotate-180" strokeWidth={1.75} aria-hidden="true" />
+          </summary>
+          {liste(reste)}
+        </details>
+      ) : null}
+    </div>
   );
 }
 
@@ -348,8 +371,36 @@ export function SectionDocuments({ sessionId, stagiaires }: { sessionId: string;
       <TitreSection>Par stagiaire</TitreSection>
       <section className={CADRE} aria-label="Documents par stagiaire">
         {stagiaires.length ? (
-          <div role="table" aria-label="Documents à télécharger">
-            <div role="rowgroup" className="hidden border-b border-line bg-surface-2 @min-[760px]:block">
+          <ul className="@min-[760px]:hidden" aria-label="Documents à télécharger">
+            {stagiaires.map((s) => (
+              <li key={s.id} className="border-t border-line first:border-t-0">
+                <details className="group/stagiaire">
+                  <summary className="anneau-dedans flex min-h-12 cursor-pointer list-none items-center gap-3 px-ligne [&::-webkit-details-marker]:hidden">
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{s.nom}</span>
+                    <EtatDocuments stagiaire={s} />
+                    <ChevronDown
+                      className="size-4 flex-none text-ink-3 transition-transform duration-150 group-open/stagiaire:rotate-180"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                  </summary>
+                  <ul className="border-t border-line bg-surface-2 py-1">
+                    {COLONNES.map((c) => (
+                      <LigneDocument key={c.chemin} stagiaire={s} chemin={c.chemin} libelle={c.libelle} />
+                    ))}
+                  </ul>
+                </details>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EtatVide Icone={BarChart3} titre="Aucun stagiaire inscrit" className="py-8">
+            {null}
+          </EtatVide>
+        )}
+        {stagiaires.length ? (
+          <div role="table" aria-label="Documents à télécharger" className="hidden @min-[760px]:block">
+            <div role="rowgroup" className="border-b border-line bg-surface-2">
               <div role="row" className={cn("grid items-center gap-x-2 px-ligne py-2", GRILLE_DOCUMENTS)}>
                 <span role="columnheader" className="surtitre">
                   Stagiaire
@@ -363,15 +414,8 @@ export function SectionDocuments({ sessionId, stagiaires }: { sessionId: string;
             </div>
             <div role="rowgroup">
               {stagiaires.map((s) => (
-                <div
-                  key={s.id}
-                  role="row"
-                  className={cn(
-                    "flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line px-ligne py-2.5 first:border-t-0 @min-[760px]:grid @min-[760px]:gap-x-2",
-                    GRILLE_DOCUMENTS,
-                  )}
-                >
-                  <span role="rowheader" className="min-w-0 basis-full truncate text-sm font-medium text-ink">
+                <div key={s.id} role="row" className={cn("grid items-center gap-x-2 border-t border-line px-ligne py-2.5 first:border-t-0", GRILLE_DOCUMENTS)}>
+                  <span role="rowheader" className="min-w-0 truncate text-sm font-medium text-ink">
                     {s.nom}
                   </span>
                   {COLONNES.map((c) => (
@@ -381,48 +425,69 @@ export function SectionDocuments({ sessionId, stagiaires }: { sessionId: string;
               ))}
             </div>
           </div>
-        ) : (
-          <EtatVide Icone={BarChart3} titre="Aucun stagiaire inscrit" className="py-8">
-            {null}
-          </EtatVide>
-        )}
+        ) : null}
       </section>
     </>
   );
 }
 
-// Une cellule : dès 760 px, une icône sous l'en-tête de sa colonne ; plus étroit, un lien nommé (« Convocation »), les
-// cellules à la suite. La convention qui ne se produit pas (CPF, tarif à renseigner) laisse sa raison à la place du lien.
-function CelluleDocument({ stagiaire: s, chemin, libelle }: { stagiaire: StagiaireDocuments; chemin: string; libelle: string }) {
-  const nom = chemin === "convention" && s.modele === "contrat" ? "Contrat" : libelle;
-  const signature =
-    chemin === "convention" && s.signature ? (s.signature === "COMPLETE" && s.modele === "contrat" ? "Signé" : ETATS_SIGNATURE[s.signature]) : null;
-  const convention = chemin === "convention" && !signature ? etatConvention(s) : null;
-  if (convention && !convention.lien)
-    return (
-      <span role="cell" className="texte-meta text-ink-3 @min-[760px]:text-center">
-        <span className="@min-[760px]:hidden" title={convention.mention}>
-          {s.modele ? convention.mention : "Pas de convention (CPF)"}
-        </span>
-        <span className="hidden @min-[760px]:inline" title={convention.mention}>
-          <span aria-hidden="true">{s.modele ? "À compléter" : "CPF"}</span>
-          <span className="sr-only">{convention.mention}</span>
-        </span>
-      </span>
-    );
+// Ce que devient le document d'un stagiaire : son nom, l'état de sa signature en ligne, et s'il ne se produit pas (CPF,
+// tarif à renseigner), la raison.
+function lireDocument(s: StagiaireDocuments, chemin: string, libelle: string) {
+  const convention = chemin === "convention";
+  const signature = convention && s.signature ? (s.signature === "COMPLETE" && s.modele === "contrat" ? "Signé" : ETATS_SIGNATURE[s.signature]) : null;
+  const etat = convention && !signature ? etatConvention(s) : null;
+  return { nom: convention && s.modele === "contrat" ? "Contrat" : libelle, signature, empeche: etat && !etat.lien ? etat.mention : null };
+}
+
+// Sur la ligne repliée d'un stagiaire : où en est sa convention
+function EtatDocuments({ stagiaire: s }: { stagiaire: StagiaireDocuments }) {
+  const { signature, empeche } = lireDocument(s, "convention", "Convention");
+  const texte = signature ?? (empeche && s.modele ? "À compléter" : null);
+  return texte ? <span className="texte-meta flex-none text-ink-3">{texte}</span> : null;
+}
+
+function LigneDocument({ stagiaire: s, chemin, libelle }: { stagiaire: StagiaireDocuments; chemin: string; libelle: string }) {
+  const { nom, signature, empeche } = lireDocument(s, chemin, libelle);
+  if (empeche) return <li className="texte-meta flex min-h-11 items-center px-ligne text-ink-3">{s.modele ? empeche : "Pas de convention (CPF)"}</li>;
   return (
-    <span role="cell" className="inline-flex items-center @max-[759px]:-mx-2 @min-[760px]:flex-col @min-[760px]:justify-center">
+    <li>
       <a
         href={`/api/qualiopi/inscriptions/${s.id}/${chemin}`}
         {...NOUVEL_ONGLET}
-        className={cn(LIEN_DOCUMENT, "@min-[760px]:size-9 @min-[760px]:justify-center @min-[760px]:px-0 @min-[760px]:no-underline")}
+        className="anneau-dedans flex min-h-11 items-center gap-2.5 px-ligne text-sm text-ink hover:bg-hover"
+        aria-label={`${nom} ${deNom(s.nom)}${signature ? `, ${signature.toLowerCase()}` : ""} (nouvel onglet)`}
+      >
+        <Download className="size-4 flex-none text-ink-3" strokeWidth={1.75} aria-hidden="true" />
+        <span className="flex-1">{nom}</span>
+        {signature ? <span className="texte-meta text-ink-3">{signature}</span> : null}
+      </a>
+    </li>
+  );
+}
+
+// Une cellule du tableau : une icône sous l'en-tête de sa colonne, ou la raison à la place du lien
+function CelluleDocument({ stagiaire: s, chemin, libelle }: { stagiaire: StagiaireDocuments; chemin: string; libelle: string }) {
+  const { nom, signature, empeche } = lireDocument(s, chemin, libelle);
+  if (empeche)
+    return (
+      <span role="cell" className="texte-meta text-center text-ink-3" title={empeche}>
+        <span aria-hidden="true">{s.modele ? "À compléter" : "CPF"}</span>
+        <span className="sr-only">{empeche}</span>
+      </span>
+    );
+  return (
+    <span role="cell" className="flex flex-col items-center justify-center">
+      <a
+        href={`/api/qualiopi/inscriptions/${s.id}/${chemin}`}
+        {...NOUVEL_ONGLET}
+        className={cn(LIEN_DOCUMENT, "size-9 justify-center px-0 no-underline")}
         aria-label={`${nom} ${deNom(s.nom)} (nouvel onglet)`}
         title={`${nom} ${deNom(s.nom)}`}
       >
         <Download className="size-4 flex-none" strokeWidth={1.75} aria-hidden="true" />
-        <span className="@min-[760px]:sr-only">{nom}</span>
       </a>
-      {signature ? <span className="texte-meta text-ink-3 @max-[759px]:mr-4">{signature}</span> : null}
+      {signature ? <span className="texte-meta text-ink-3">{signature}</span> : null}
     </span>
   );
 }

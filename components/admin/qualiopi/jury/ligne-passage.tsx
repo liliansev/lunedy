@@ -3,7 +3,7 @@
 import { CalendarClock, CalendarX, Check, ClipboardCheck, MoreHorizontal, RotateCcw, Send, Trash2, UserX, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type ReactNode, startTransition, useOptimistic, useTransition } from "react";
+import { type ReactNode, startTransition, useId, useOptimistic, useState, useTransition } from "react";
 import { toast } from "@ui-sdk/react/toast";
 import { convoquerAction, modifierPassageAction } from "@/app/(admin)/admin/jury/actions";
 import type { ModificationPassage } from "@/app/(admin)/admin/jury/schemas";
@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 
 // Une ligne du planning d'une épreuve, comme la feuille de logistique de l'organisme : horaire, candidat, jurés,
 // statut, invitation, livrable, score, décision, et le menu des gestes (horaire, report, absence, convocation, jurés,
-// grille, retrait). Deux formes du même contenu : une rangée de tableau (conteneur large) et une carte (téléphone).
+// grille, retrait). Deux formes du même contenu : une rangée de tableau (conteneur large) et une ligne qui s'ouvre (téléphone).
 // Les fenêtres (horaire, retrait) vivent une seule fois dans le planning (`ouvrir`).
 
 export type FenetrePassage = { type: "horaire" | "retirer"; passage: PassageVue };
@@ -33,11 +33,16 @@ type Proprietes = {
 
 // Statut lisible : la grille signée l'emporte, puis la notation en cours, puis le statut du planning
 function statutLisible(p: PassageVue): { ton: TonEtat; texte: string; detail?: string } {
-  if (p.fige) return { ton: "succes", texte: "Grille signée", detail: p.figeLe ?? undefined };
+  if (p.fige) {
+    const signees = p.jures.filter((j) => j.signe).length;
+    if (signees < p.jures.length)
+      return { ton: "attention", texte: "Grille signée", detail: `par ${signees} juré${signees > 1 ? "s" : ""} sur ${p.jures.length}` };
+    return { ton: "succes", texte: "Grille signée", detail: p.figeLe ?? undefined };
+  }
   if (p.statut === "ABSENT") return { ton: "neutre", texte: "Absent" };
   if (p.notesSaisies) return { ton: "attention", texte: "Notation en cours" };
   if (p.statut === "PASSE") return { ton: "neutre", texte: "Passé", detail: "à noter" };
-  if (p.statut === "REPORTE") return { ton: "attention", texte: "Reporté", detail: "date à fixer" };
+  if (p.statut === "REPORTE") return { ton: "attention", texte: "Reporté", detail: p.debut ? undefined : "date à fixer" };
   if (p.statut === "A_PLANIFIER") return { ton: "attention", texte: "À planifier" };
   return { ton: "creux", texte: p.reporteDepuis ? "Décalé" : "Planifié" };
 }
@@ -52,12 +57,7 @@ function invitationLisible(p: PassageVue): { ton: TonEtat; texte: string; detail
   return { ton: "creux", texte: "À envoyer" };
 }
 
-const Tiret = () => (
-  <span className="texte-meta text-ink-3">
-    <span aria-hidden="true">·</span>
-    <span className="sr-only">aucun</span>
-  </span>
-);
+const Tiret = () => <span className="sr-only">Aucun</span>;
 
 function Horaire({ p }: { p: PassageVue }) {
   if (!p.debut || !p.fin) return <span className="texte-meta text-ink-3">Sans horaire</span>;
@@ -328,9 +328,15 @@ export function LignePassage(props: Proprietes) {
   );
 }
 
-// Carte (téléphone, conteneur étroit) : horaire et candidat, puis les autres colonnes nommées
-export function CartePassage(props: Proprietes) {
+// Ligne du téléphone (conteneur étroit) : heure, nom et un seul état ; le reste s'ouvre au toucher
+export function LigneCompacte({ juresAPart, ...props }: Proprietes & { juresAPart: boolean }) {
   const p = props.passage;
+  const [ouverte, setOuverte] = useState(false);
+  const id = useId();
+  const s = statutLisible(p);
+  const aConvoquer = invitationLisible(p)?.texte.startsWith("À ") && s.ton === "creux";
+  const sansJure = !p.jures.length && !p.fige && p.statut !== "ABSENT";
+  const detail = p.resultat ? `${p.resultat.score}, ${p.resultat.decision === "VALIDE" ? "validé" : "non validé"}` : aConvoquer ? "à convoquer" : s.detail;
   const ligne = (libelle: string, contenu: ReactNode) => (
     <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-2">
       <dt className="texte-meta pt-0.5 text-ink-3">{libelle}</dt>
@@ -338,28 +344,47 @@ export function CartePassage(props: Proprietes) {
     </div>
   );
   return (
-    <li className="grid gap-2.5 border-t border-line px-4 py-3.5 first:border-t-0">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-        <div className="grid min-w-0 gap-1">
-          <Horaire p={p} />
-          <Candidat p={p} />
-        </div>
+    <li className="border-t border-line first:border-t-0">
+      <div className="flex items-center gap-1 pr-2.5">
+        <button
+          type="button"
+          aria-expanded={ouverte}
+          aria-controls={id}
+          onClick={() => setOuverte((o) => !o)}
+          className="anneau-dedans grid min-h-15 min-w-0 flex-1 grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-x-2 py-2 pl-4 text-left transition-colors hover:bg-hover"
+        >
+          <span className="donnee text-sm text-ink-2">
+            {p.debut ?? (
+              <>
+                <CalendarClock className="size-4 text-ink-3" strokeWidth={1.75} aria-hidden="true" />
+                <span className="sr-only">Sans horaire</span>
+              </>
+            )}
+          </span>
+          <span className="grid min-w-0 gap-0.5 @min-[560px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @min-[560px]:items-center @min-[560px]:gap-4">
+            <span className="truncate text-sm font-medium text-ink">{p.nom}</span>
+            <span className="grid min-w-0 gap-0.5">
+              <Etat ton={p.resultat ? (p.resultat.decision === "VALIDE" ? "succes" : "attention") : s.ton} detail={detail}>
+                {s.texte}
+              </Etat>
+              {sansJure ? (
+                <span className="texte-meta text-warn-text">Aucun juré</span>
+              ) : juresAPart ? (
+                <span className="texte-meta truncate text-ink-3">{p.jures.map((j) => j.nom).join(", ")}</span>
+              ) : null}
+              {p.abandon ? <span className="texte-meta text-warn-text">A abandonné la formation</span> : null}
+            </span>
+          </span>
+        </button>
         <MenuPassage {...props} />
       </div>
-      <dl className="grid gap-1.5">
+      <dl id={id} hidden={!ouverte} className="grid gap-1.5 px-4 pt-1 pb-3.5 [&[hidden]]:hidden">
+        {ligne("Horaire", <Horaire p={p} />)}
+        {p.reporteDepuis ? ligne("Prévu d’abord", <span className="texte-meta text-ink-2">{p.reporteDepuis}</span>) : null}
         {ligne("Jurés", <Jures p={p} />)}
-        {ligne("Statut", <Statut p={p} />)}
         {ligne("Convocation", <Invitation p={p} />)}
         {ligne("Livrable", <Livrable p={p} />)}
-        {p.resultat
-          ? ligne(
-              "Résultat",
-              <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <Score p={p} />
-                <Decision p={p} />
-              </span>,
-            )
-          : null}
+        {p.resultat ? ligne("Compétences", <span className="texte-meta text-ink-2">{p.resultat.competences} validées</span>) : null}
       </dl>
     </li>
   );

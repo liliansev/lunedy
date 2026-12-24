@@ -64,9 +64,9 @@ function retourApresPaiement() {
 // Refus à montrer tel quel sur la page de l'offre.
 export class ErreurVente extends Error {}
 
-const SANS_CLE = `Vente indisponible${FINE}: aucune clé de paiement n’est configurée sur ce serveur (CREEM_API_KEY ou STRIPE_SECRET_KEY).`;
-const SANS_CLE_CREEM = `Vente indisponible${FINE}: aucune clé Creem n’est configurée sur ce serveur (CREEM_API_KEY).`;
-const SANS_CLE_CREEM_TEST = `Vente de test indisponible${FINE}: aucune clé du mode test de Creem n’est configurée sur ce serveur (CREEM_API_KEY_TEST).`;
+const SANS_CLE = `Vente indisponible${FINE}: aucun moyen de paiement n’est relié.`;
+const SANS_CLE_CREEM = `Vente indisponible${FINE}: le compte Creem n’est pas relié.`;
+const SANS_CLE_CREEM_TEST = `Vente de test indisponible${FINE}: le mode test de Creem n’est pas relié.`;
 // Offre de test : la clé du mode test ; sinon, celle du mode réel (lib/creem.ts).
 function exigerCreem(test: boolean) {
   if (!creemActif(test)) throw new ErreurVente(test ? SANS_CLE_CREEM_TEST : SANS_CLE_CREEM);
@@ -99,15 +99,14 @@ export function messageErreurStripe(erreur: unknown, contexte = "") {
     console.error(`[offres] Creem a refusé${contexte ? ` (${contexte})` : ""}`, erreur);
     if (creemIndisponible(erreur)) return "Creem ne répond pas pour l’instant. Réessayez dans un instant.";
     if (erreur instanceof ErreurCreem && (erreur.statut === 401 || erreur.statut === 403))
-      return `Creem refuse la clé de ce serveur (révoquée, mal recopiée ou sans droit d’écriture sur les produits)${FINE}: vérifiez CREEM_API_KEY.`;
+      return `Creem refuse la clé reliée (révoquée, mal recopiée ou sans droit d’écriture sur les produits).`;
     return "Creem a refusé la demande. Le détail est dans le journal du serveur.";
   }
   if (!(erreur instanceof Stripe.errors.StripeError)) return null;
   console.error(`[offres] Stripe a refusé${contexte ? ` (${contexte})` : ""}`, erreur.type, erreur.code, erreur.requestId ?? "sans requête", erreur.message);
   if (erreur instanceof Stripe.errors.StripePermissionError)
     return `La clé Stripe de ce serveur ne peut pas créer de produits, de prix ni de liens de paiement${FINE}: remplacez-la par une clé restreinte qui a l’écriture sur Products, Prices et Payment Links.`;
-  if (erreur instanceof Stripe.errors.StripeAuthenticationError)
-    return `Stripe refuse la clé de ce serveur (révoquée ou mal recopiée)${FINE}: vérifiez STRIPE_SECRET_KEY.`;
+  if (erreur instanceof Stripe.errors.StripeAuthenticationError) return `Stripe refuse la clé reliée (révoquée ou mal recopiée).`;
   if (stripeIndisponible(erreur)) return "Stripe ne répond pas pour l’instant. Réessayez dans un instant.";
   if (erreur.code === "resource_missing")
     return `Le produit ou le lien Stripe de cette offre n’existe plus dans Stripe (supprimé à la main${FINE}?). Le détail est dans le journal du serveur.`;

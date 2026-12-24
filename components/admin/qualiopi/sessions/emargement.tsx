@@ -1,6 +1,6 @@
 "use client";
 
-import { MoreHorizontal, PenLine, Plus, QrCode, Signature, Trash2, UserX } from "lucide-react";
+import { ChevronDown, MoreHorizontal, PenLine, Plus, QrCode, Signature, Trash2, UserX } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "@ui-sdk/react/toast";
@@ -85,7 +85,7 @@ export function Emargement({
   return (
     <>
       <div className="flex flex-wrap items-center justify-end gap-3">
-        <Button variant="outline" onClick={() => setNouveau(true)}>
+        <Button variant={creneaux.length ? "outline" : "default"} onClick={() => setNouveau(true)}>
           <Plus strokeWidth={1.75} aria-hidden="true" />
           Nouveau créneau
         </Button>
@@ -177,10 +177,11 @@ function Plage({ creneau }: { creneau: CreneauLigne }) {
   );
 }
 
-// Grille créneaux × stagiaires : signé (heure de signature) ou non. Tableau dès 640 px, une liste par créneau en dessous.
+// Grille créneaux × stagiaires : signé (heure de signature) ou non. Tableau dès 640 px ; plus étroit, repliée,
+// puis un créneau à la fois (le compte de chacun est déjà sur sa ligne, au-dessus).
 function Grille({ creneaux, stagiaires }: { creneaux: CreneauLigne[]; stagiaires: StagiaireEmargement[] }) {
   const cellule = (s: StagiaireEmargement, c: CreneauLigne) => (
-    <CellulePresence heure={s.signatures[c.id]} absence={c.absences[s.id]?.etat} attendu={!c.nonAttendus.includes(s.id)} />
+    <CellulePresence heure={s.signatures[c.id]} absence={c.absences[s.id]?.etat} attendu={!c.nonAttendus.includes(s.id)} aVenir={c.moment === "a_venir"} />
   );
   return (
     <section aria-label="Grille d’émargement" className={cn(cardVariants({ variant: "cadre" }), "overflow-hidden dark:border-line-strong")}>
@@ -226,28 +227,41 @@ function Grille({ creneaux, stagiaires }: { creneaux: CreneauLigne[]; stagiaires
           </TableBody>
         </Table>
       </div>
-      <ul className="grid @min-[640px]:hidden" aria-label="Signatures, par créneau">
-        {creneaux.map((c) => (
-          <li key={c.id} className="grid border-b border-line last:border-b-0">
-            <div className="flex items-center justify-between gap-3 bg-surface-2 px-4 py-2.5">
-              <span className="text-xs font-medium text-ink-2">
-                {c.jour} · <Plage creneau={c} />
-              </span>
-              <span className="donnee text-xs text-ink-2">
-                {formaterNombre(c.signatures)}/{formaterNombre(attendusDe(c, stagiaires))}
-              </span>
-            </div>
-            <ul className="grid">
-              {stagiaires.map((s) => (
-                <li key={s.id} className="flex items-center justify-between gap-3 border-t border-line px-4 py-2.5">
-                  <span className="min-w-0 truncate text-sm">{s.nom}</span>
-                  {cellule(s, c)}
-                </li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ul>
+      <details className="group/grille @min-[640px]:hidden">
+        <summary className="anneau-dedans flex min-h-12 cursor-pointer list-none items-center gap-2 px-ligne text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
+          <span className="flex-1">Signatures par stagiaire</span>
+          <ChevronDown className="size-4 text-ink-3 transition-transform duration-150 group-open/grille:rotate-180" strokeWidth={1.75} aria-hidden="true" />
+        </summary>
+        <ul>
+          {creneaux.map((c) => (
+            <li key={c.id} className="border-t border-line">
+              <details className="group/creneau">
+                <summary className="anneau-dedans flex min-h-11 cursor-pointer list-none items-center gap-2 bg-surface-2 px-ligne text-sm text-ink-2 [&::-webkit-details-marker]:hidden">
+                  <span className="flex-1">
+                    {c.jour}, <Plage creneau={c} />
+                  </span>
+                  <span className="font-medium text-ink tabular-nums">
+                    {formaterNombre(c.signatures)}/{formaterNombre(attendusDe(c, stagiaires))}
+                  </span>
+                  <ChevronDown
+                    className="size-4 text-ink-3 transition-transform duration-150 group-open/creneau:rotate-180"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                </summary>
+                <ul>
+                  {stagiaires.map((s) => (
+                    <li key={s.id} className="flex min-h-10 items-center justify-between gap-3 border-t border-line px-ligne">
+                      <span className="min-w-0 truncate text-sm">{s.nom}</span>
+                      {cellule(s, c)}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </li>
+          ))}
+        </ul>
+      </details>
     </section>
   );
 }
@@ -290,7 +304,7 @@ function ActionsCreneau({
     <>
       {creneau.formateursComplet || !creneau.commence ? null : (
         <Button
-          variant="outline"
+          variant={creneau.moment === "en_cours" ? "default" : "outline"}
           size="sm"
           className={PLACE_SIGNER}
           onClick={() => setSigner(true)}

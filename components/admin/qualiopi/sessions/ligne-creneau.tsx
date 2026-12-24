@@ -95,14 +95,14 @@ export function LigneCreneau({
       <div className="group/creneau relative grid grid-cols-[40px_minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-2 px-ligne py-2 has-[[data-deplier]:hover]:bg-hover @min-[760px]:grid-cols-[40px_minmax(0,1fr)_172px_112px_132px_auto] @min-[760px]:gap-x-4">
         <span
           aria-hidden="true"
-          style={passe ? undefined : styleMatiere("bleu")}
+          style={passe || moment === "en_cours" ? undefined : styleMatiere("bleu")}
           className={cn(
             "grid justify-items-center gap-0.5 rounded-md py-1.5 leading-none",
-            passe ? "bg-surface-2 text-ink-2" : "bg-(--matiere) text-encre-matiere",
+            passe ? "bg-surface-2 text-ink-2" : moment === "en_cours" ? "bg-live text-on-live" : "bg-(--matiere) text-encre-matiere",
           )}
         >
+          <span className={cn("text-xs leading-none font-medium", passe && "text-ink-3")}>{mois}</span>
           <span className="text-base leading-none font-semibold tabular-nums">{numero}</span>
-          <span className={cn("text-xs leading-none", passe && "text-ink-3")}>{mois}</span>
         </span>
 
         <div className="grid min-w-0 gap-0.5">

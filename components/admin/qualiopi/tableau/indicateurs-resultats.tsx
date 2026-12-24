@@ -1,5 +1,6 @@
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
+import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { Card } from "@/components/ui/card";
 import type { IndicateursResultats } from "@/lib/qualiopi/indicateurs";
@@ -107,16 +108,14 @@ function tuiles(ind: IndicateursResultats): Tuile[] {
   ];
 }
 
-// Cases vides qui complètent la dernière rangée : `restantes2` sur 2 colonnes, `restantes3` sur 3 (dès 960 px de
-// conteneur). Chaque case dit sous quelle grille elle se montre.
-function casesRestantes(n: number): string[] {
-  const restantes2 = (2 - (n % 2)) % 2;
-  const restantes3 = (3 - (n % 3)) % 3;
-  return Array.from({ length: Math.max(restantes2, restantes3) }, (_, i) => {
-    const sur2 = i < restantes2;
-    const sur3 = i < restantes3;
-    if (sur2 && sur3) return "";
-    return sur2 ? "@min-[960px]:hidden" : "hidden @min-[960px]:block";
+// Cases vides qui complètent la dernière rangée, sur 2 colonnes puis sur `large` (dès 960 px de conteneur). Chaque case
+// dit sous quelle grille elle se montre.
+function casesRestantes(n: number, large: number): string[] {
+  const etroites = (2 - (n % 2)) % 2;
+  const larges = (large - (n % large)) % large;
+  return Array.from({ length: Math.max(etroites, larges) }, (_, i) => {
+    if (i < etroites && i < larges) return "";
+    return i < etroites ? "@min-[960px]:hidden" : "hidden @min-[960px]:block";
   });
 }
 
@@ -143,8 +142,19 @@ export function ContexteIndicateurs({ indicateurs, className, courte = false }: 
 
 // Note de lecture des pages publiques, sous la bande : la période mesurée, le seuil d'affichage et les deux définitions
 // qui ne se devinent pas
-export function NoteIndicateurs({ indicateurs, className }: { indicateurs: IndicateursResultats; className?: string }) {
+// `repliee` (administration) : une ligne qui s'ouvre
+export function NoteIndicateurs({ indicateurs, className, repliee = false }: { indicateurs: IndicateursResultats; className?: string; repliee?: boolean }) {
   const { periode } = indicateurs;
+  if (repliee)
+    return (
+      <details className="group/note -my-2">
+        <summary className="texte-meta relative inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-ink-2 hover:text-ink [&::-webkit-details-marker]:hidden">
+          Comment lire ces chiffres
+          <ChevronDown className="size-3.5 transition-transform duration-150 group-open/note:rotate-180" strokeWidth={1.75} aria-hidden="true" />
+        </summary>
+        <NoteIndicateurs indicateurs={indicateurs} className="pb-2" />
+      </details>
+    );
   return (
     <p className={cn("texte-meta max-w-texte text-pretty text-ink-3", className)}>
       Stagiaires en formation du {dateDuJour(periode.debut)} au {dateDuJour(periode.fin)}. Un taux s’affiche à partir de 3{INSECABLE}réponses. La satisfaction
@@ -154,7 +164,7 @@ export function NoteIndicateurs({ indicateurs, className }: { indicateurs: Indic
 }
 
 // `publique` : pages /indicateurs et /programme, sans le compte des réclamations (avec peu de stagiaires, il identifierait
-// quelqu'un)
+// quelqu'un). Au téléphone, l'administration lit le chiffre et sa base ; la définition reste sur les pages publiques.
 export function IndicateursResultatsBande({
   indicateurs,
   titreId,
@@ -167,27 +177,33 @@ export function IndicateursResultatsBande({
   publique?: boolean;
 }) {
   const liste = tuiles(indicateurs).filter((t) => !publique || t.cle !== "reclamations");
+  // Sept tuiles : quatre puis trois, plutôt qu'une seule sur sa rangée
+  const large = liste.length > 6 ? 4 : 3;
   return (
     <Card
       role="list"
       aria-labelledby={titreId}
-      className={cn("grid grid-cols-2 gap-px bg-line py-0 @min-[960px]:grid-cols-3 dark:border-line-strong", className)}
+      className={cn(
+        "grid grid-cols-2 gap-px bg-line py-0 dark:border-line-strong",
+        large === 4 ? "@min-[960px]:grid-cols-4" : "@min-[960px]:grid-cols-3",
+        className,
+      )}
     >
       {liste.map((t) => (
-        <div key={t.cle} role="listitem" className="row-span-4 grid min-w-0 grid-rows-subgrid gap-y-1 bg-surface p-4 @min-[600px]:p-6">
+        <div key={t.cle} role="listitem" className="row-span-4 grid min-w-0 grid-rows-subgrid gap-y-1 bg-surface px-4 py-3 @min-[600px]:p-6">
           <span className="min-w-0 text-sm text-ink-2">{t.libelle}</span>
           {t.valeur === null ? (
-            <span className="mt-2 text-base font-medium text-ink-3">Pas encore assez de données</span>
+            <span className="self-center text-sm font-medium text-ink-3 @min-[600px]:mt-2 @min-[600px]:text-base">Pas encore assez de données</span>
           ) : (
-            <span className="chiffre-cle mt-2">{t.valeur}</span>
+            <span className="chiffre-cle @min-[600px]:mt-2">{t.valeur}</span>
           )}
           <span className="texte-meta text-ink-3">{t.base}</span>
-          <p className="mt-2 text-xs text-pretty text-ink-3">{t.definition}</p>
+          <p className={cn("mt-2 text-xs text-pretty text-ink-3", !publique && "@max-[599px]:hidden")}>{t.definition}</p>
         </div>
       ))}
-      {/* Cases restantes de la dernière rangée, sur 2 colonnes puis sur 3 (cinq à sept tuiles selon la bande et la tuile du
+      {/* Cases restantes de la dernière rangée, sur 2 colonnes puis sur 3 ou 4 (cinq à sept tuiles selon la bande et la tuile du
           jury) : elles prennent la couleur de la carte, sinon le fond de filet de la grille y faisait un bloc gris */}
-      {casesRestantes(liste.length).map((classes, i) => (
+      {casesRestantes(liste.length, large).map((classes, i) => (
         <div key={i} aria-hidden="true" className={cn("row-span-4 bg-surface", classes)} />
       ))}
     </Card>

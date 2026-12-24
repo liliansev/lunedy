@@ -15,6 +15,8 @@ import {
   Workflow,
   Wrench,
 } from "lucide-react";
+import { creemActif } from "@/lib/creem";
+import { clientStripe } from "@/lib/stripe";
 import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
@@ -26,8 +28,10 @@ import { CourbeActiviteDifferee } from "@/components/admin/statistiques/courbe-a
 import { GRILLE_INDICATEURS, Tuile } from "@/components/admin/statistiques/tuile-indicateur";
 import { Etat } from "@/components/etat";
 import { EtatVide } from "@/components/etat-vide";
+import { Scene } from "@/components/scene";
 import { GroupeTags } from "@/components/tag";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { buttonVariants as boutonScene } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Meter, MeterIndicator, MeterTrack } from "@/components/ui/meter";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -62,6 +66,7 @@ const CARTE = "gap-0 py-0 dark:border-line-strong";
 // se dessine sur la ligne entière (le `::after` étiré), rentré de 2 px : le fond de survol seul (1,1:1) ne disait pas où est le focus.
 const LIGNE =
   "relative flex min-w-0 items-center gap-3 border-t border-line px-carte py-3 transition-colors duration-150 ease-fil hover:bg-hover has-[a:focus-visible]:bg-hover";
+const PILE = "grid min-w-0 gap-4 max-sm:gap-3 @min-[840px]:gap-5";
 const LIEN_ETENDU =
   "outline-none after:absolute after:inset-0 focus-clavier:after:rounded-sm focus-clavier:after:outline-2 focus-clavier:after:-outline-offset-2 focus-clavier:after:outline-(color:--anneau)";
 
@@ -101,19 +106,9 @@ export default async function PageAccueilAdmin() {
       </div>
 
       <div className="grid items-start gap-4 max-sm:gap-3 @min-[840px]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] @min-[840px]:gap-5">
-        <Suspense fallback={<SqueletteCarte titre="À traiter" lignes={4} />}>
-          <BlocATraiter />
+        <Suspense fallback={<SqueletteTete lives={lives} />}>
+          <Tete lives={lives} />
         </Suspense>
-        <div className="grid min-w-0 gap-4 max-sm:gap-3">
-          <Suspense fallback={<SqueletteCarte titre="Suivi des accès" lignes={1} />}>
-            <BlocAcces />
-          </Suspense>
-          {lives ? (
-            <Suspense fallback={<SqueletteCarte titre="Prochain live" lignes={2} />}>
-              <BlocLive />
-            </Suspense>
-          ) : null}
-        </div>
       </div>
 
       <Suspense fallback={<SqueletteSemaine />}>
@@ -159,6 +154,37 @@ function EnteteCarte({ id, titre, lien, children }: { id: string; titre: string;
         </Link>
       ) : null}
     </div>
+  );
+}
+
+// Les cartes du haut en deux colonnes. « Suivi des accès » passe sous « À traiter » quand celle-ci est courte et qu'un
+// live occupe la droite : les deux colonnes finissent à peu près à la même hauteur. Au téléphone, l'ordre ne change pas.
+async function Tete({ lives }: { lives: boolean }) {
+  const t = await lireSuivi();
+  const taches = [t.questions.nombre, t.livrables.nombre, t.reclamations, t.automatisations.nombre, t.sujets].filter((n) => n > 0).length;
+  const live = lives ? (
+    <Suspense fallback={<SqueletteCarte titre="Prochain live" lignes={2} />}>
+      <BlocLive />
+    </Suspense>
+  ) : null;
+  if (lives && taches <= 2)
+    return (
+      <>
+        <div className={PILE}>
+          <BlocATraiter />
+          <BlocAcces />
+        </div>
+        {live}
+      </>
+    );
+  return (
+    <>
+      <BlocATraiter />
+      <div className={cn(PILE, "@max-[840px]:contents")}>
+        <BlocAcces />
+        {live}
+      </div>
+    </>
   );
 }
 
@@ -294,6 +320,7 @@ async function BlocLive() {
   await connection();
   const maintenant = new Date();
   const live = await prochainLive(maintenant);
+  if (live?.enDirect && !live.lienMeet) return <LiveSansLien live={live} />;
   return (
     <Card variant="cadre" role="region" aria-labelledby="titre-live" className={CARTE}>
       <EnteteCarte id="titre-live" titre={live?.enDirect ? "En direct" : "Prochain live"} lien={{ href: "/admin/evenements", libelle: "Lives" }} />
@@ -307,6 +334,28 @@ async function BlocLive() {
         </div>
       )}
     </Card>
+  );
+}
+
+// Un live a commencé et personne ne peut le rejoindre : rien n'est plus urgent sur cet écran, il prend la couverture
+function LiveSansLien({ live }: { live: ProchainLive }) {
+  return (
+    // En une colonne, il passe avant les autres cartes
+    <Scene reliure coins="panneau" className="@max-[840px]:order-first">
+      <section aria-labelledby="titre-live" className="grid justify-items-start gap-3 px-carte py-4">
+        <div className="grid gap-1">
+          <Etat ton="direct" className="texte-meta text-on-canvas-2">{`En direct jusqu’à ${HEURE.format(live.fin)}`}</Etat>
+          <h2 id="titre-live" className="titre-section text-pretty text-on-canvas">
+            {live.titre}
+          </h2>
+          <p className="texte-meta text-on-canvas-2">Sans lien de visio, personne ne peut entrer</p>
+        </div>
+        <Link href="/admin/evenements" className={boutonScene({ variant: "jaune" })}>
+          Ajouter le lien
+          <ArrowRight strokeWidth={1.75} aria-hidden="true" />
+        </Link>
+      </section>
+    </Scene>
   );
 }
 
@@ -403,13 +452,14 @@ async function BlocOffres() {
   await connection();
   const maintenant = new Date();
   const offres = await offresEnVente(maintenant);
+  const venteDisponible = clientStripe() !== null || creemActif();
   return (
     <Card variant="cadre" role="region" aria-labelledby="titre-offres" className={CARTE}>
       <EnteteCarte id="titre-offres" titre="Offres en vente" lien={{ href: "/admin/offres", libelle: "Offres" }} />
       {offres.length ? (
         <ul className="grid">
           {offres.slice(0, 5).map((o) => (
-            <LigneOffre key={o.id} offre={o} />
+            <LigneOffre key={o.id} offre={o} venteDisponible={venteDisponible} />
           ))}
         </ul>
       ) : (
@@ -423,12 +473,14 @@ async function BlocOffres() {
   );
 }
 
-function LigneOffre({ offre }: { offre: OffreEnVente }) {
+function LigneOffre({ offre, venteDisponible }: { offre: OffreEnVente; venteDisponible: boolean }) {
   const { ventes } = offre;
   // L'état de la vente en un point et un mot, comme la liste des offres : complet, inscriptions closes, lien éteint chez
   // le prestataire, vitrine pas publiée, sinon ouvert (avec la date de fin s'il y en a une).
   const etat = !ventes.ouvertes ? (
     <Etat ton="neutre">{ventes.raison === "complet" ? "Complet" : "Inscriptions closes"}</Etat>
+  ) : !venteDisponible ? (
+    <Etat ton="attention">Paiement non relié</Etat>
   ) : offre.eteintes ? (
     <Etat ton="attention">Lien éteint</Etat>
   ) : !offre.publiee ? (
@@ -481,7 +533,7 @@ async function BlocInscrits() {
   await exigerAdmin();
   await connection();
   const maintenant = new Date();
-  const arrivees = await derniersInscrits(6);
+  const arrivees = await derniersInscrits(4);
   return (
     <Card variant="cadre" role="region" aria-labelledby="titre-inscrits" className={CARTE}>
       <EnteteCarte id="titre-inscrits" titre="Derniers inscrits" lien={{ href: "/admin/eleves", libelle: "Élèves" }} />
@@ -541,6 +593,18 @@ function SqueletteCarte({ titre, lignes }: { titre: string; lignes: number }) {
         </div>
       ))}
     </Card>
+  );
+}
+
+function SqueletteTete({ lives }: { lives: boolean }) {
+  return (
+    <>
+      <SqueletteCarte titre="À traiter" lignes={4} />
+      <div className={PILE}>
+        <SqueletteCarte titre="Suivi des accès" lignes={1} />
+        {lives ? <SqueletteCarte titre="Prochain live" lignes={2} /> : null}
+      </div>
+    </>
   );
 }
 

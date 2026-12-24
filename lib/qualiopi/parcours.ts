@@ -134,6 +134,11 @@ const ETAPES_QUESTIONNAIRE = {
   satisfaction_froid: { type: "SATISFACTION_FROID", moment: "UNIQUE" },
 } as const satisfies Partial<Record<CleEtape, { type: TypeQuestionnaire; moment: MomentReponse }>>;
 
+// Ce qui devait se remplir avant de commencer ne se réclame plus une fois la formation terminée ; la page du questionnaire
+// reste ouverte à qui en a le lien.
+export const entreeDepassee = (e: Pick<Etape, "cle" | "etat">, statut: StatutInscription) =>
+  statut === "TERMINEE" && e.etat === "a_faire" && (e.cle === "besoins" || e.cle === "evaluation_entree");
+
 export function cleEtapeQuestionnaire(type: TypeQuestionnaire, moment: MomentReponse): CleEtape | null {
   const trouvee = Object.entries(ETAPES_QUESTIONNAIRE).find(([, v]) => v.type === type && v.moment === moment);
   return trouvee ? (trouvee[0] as CleEtape) : null;
@@ -402,7 +407,10 @@ async function construire(inscription: InscriptionLue, reglages: ReglagesQualiop
     etapes: gardees,
     enCours,
     // Formation terminée : les leçons restent ouvertes, sans être une étape à faire
-    prochaine: aSignerMaintenant ?? gardees.find((e) => e.etat === "a_faire" && !(e.cle === "formation" && inscription.statut === "TERMINEE")) ?? null,
+    prochaine:
+      aSignerMaintenant ??
+      gardees.find((e) => e.etat === "a_faire" && !(e.cle === "formation" && inscription.statut === "TERMINEE") && !entreeDepassee(e, inscription.statut)) ??
+      null,
   };
 }
 

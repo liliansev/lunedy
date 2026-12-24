@@ -41,6 +41,8 @@ export type SessionFormateur = {
   prochain: { debut: Date; fin: Date } | null;
   // Créneaux qui attendent la signature de ce formateur maintenant (fenêtre ouverte)
   aSigner: number;
+  // Le premier d'entre eux
+  creneauASigner: { intitule: string | null; debut: Date; fin: Date } | null;
   // Créneaux passés dont la fenêtre est close et qui attendaient encore sa signature
   manques: number;
 };
@@ -66,7 +68,10 @@ export async function mesSessions(userId: string, maintenant = new Date()): Prom
       lieu: true,
       formation: { select: { titre: true } },
       _count: { select: { inscriptions: true } },
-      creneaux: { orderBy: { debut: "asc" }, select: { id: true, debut: true, fin: true, signaturesFormateur: { select: { userId: true, nomSigne: true } } } },
+      creneaux: {
+        orderBy: { debut: "asc" },
+        select: { id: true, intitule: true, debut: true, fin: true, signaturesFormateur: { select: { userId: true, nomSigne: true } } },
+      },
     },
   });
   const attendus = await attendusParCreneau(sessions.map((s) => s.id));
@@ -74,7 +79,8 @@ export async function mesSessions(userId: string, maintenant = new Date()): Prom
     const siens = s.creneaux.filter((c) => (attendus.get(c.id) ?? AUCUN_ATTENDU).formateurs.some((f) => f.id === userId));
     const etats = siens
       .filter((c) => attendSaSignature(userId, attendus.get(c.id) ?? AUCUN_ATTENDU, c.signaturesFormateur))
-      .map((c) => etatCreneau(c, false, fenetre, maintenant));
+      .map((c) => ({ c, etat: etatCreneau(c, false, fenetre, maintenant) }));
+    const aSigner = etats.filter((e) => e.etat === "a_signer").map((e) => e.c);
     const prochain = siens.find((c) => c.fin >= maintenant) ?? null;
     return {
       id: s.id,
@@ -87,8 +93,9 @@ export async function mesSessions(userId: string, maintenant = new Date()): Prom
       stagiaires: s._count.inscriptions,
       etat: etatSession(s, maintenant),
       prochain: prochain ? { debut: prochain.debut, fin: prochain.fin } : null,
-      aSigner: etats.filter((e) => e === "a_signer").length,
-      manques: etats.filter((e) => e === "manque").length,
+      aSigner: aSigner.length,
+      creneauASigner: aSigner[0] ? { intitule: aSigner[0].intitule, debut: aSigner[0].debut, fin: aSigner[0].fin } : null,
+      manques: etats.filter((e) => e.etat === "manque").length,
     };
   });
 }

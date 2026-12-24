@@ -2,8 +2,19 @@ import { Check } from "lucide-react";
 import type { EtatAbsence } from "@/lib/qualiopi/emargement-regles";
 
 // Présence d'un stagiaire à un créneau, dans les grilles d'émargement de l'administration et du formateur : l'heure de
-// signature, l'absence notée, « non attendu » (entré après, sorti avant), sinon rien de signé.
-export function CellulePresence({ heure, absence, attendu = true }: { heure?: string; absence?: EtatAbsence; attendu?: boolean }) {
+// signature, l'absence notée, « non attendu » (entré après, sorti avant), sinon « non signé », ou « à venir » tant que le
+// créneau n'a pas commencé.
+export function CellulePresence({
+  heure,
+  absence,
+  attendu = true,
+  aVenir = false,
+}: {
+  heure?: string;
+  absence?: EtatAbsence;
+  attendu?: boolean;
+  aVenir?: boolean;
+}) {
   if (heure)
     return (
       <span className="inline-flex items-center gap-1 text-success-text">
@@ -14,10 +25,6 @@ export function CellulePresence({ heure, absence, attendu = true }: { heure?: st
     );
   if (!attendu) return <span className="text-xs text-ink-3">Non attendu</span>;
   if (absence) return <span className="text-xs text-ink-2">{absence === "justifiee" ? "Absence justifiée" : "Absence non justifiée"}</span>;
-  return (
-    <span className="texte-meta text-ink-3">
-      <span aria-hidden="true">·</span>
-      <span className="sr-only">pas signé</span>
-    </span>
-  );
+  if (aVenir) return <span className="text-xs text-ink-3">À venir</span>;
+  return <span className="text-xs text-ink-3">Non signé</span>;
 }

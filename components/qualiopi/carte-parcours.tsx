@@ -8,7 +8,7 @@ import { Scene } from "@/components/scene";
 import { buttonVariants } from "@/components/ui/button";
 import { cardVariants } from "@/components/ui/card";
 import { Progress, ProgressIndicator, ProgressTrack } from "@/components/ui/progress";
-import type { CreneauParcours, Etape, ParcoursInscription } from "@/lib/qualiopi/parcours";
+import { type CreneauParcours, entreeDepassee, type Etape, type ParcoursInscription } from "@/lib/qualiopi/parcours";
 import { styleMatiere } from "@/lib/matiere";
 import { INSECABLE, typographie } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
@@ -32,7 +32,7 @@ export function CarteParcours({ parcours, principale = false }: { parcours: Parc
   // Une salle ouverte se rejoint depuis toute carte ; une simple étape ne prend la couverture que sur la première
   const vedette = enCours ? <CreneauEnCours creneau={enCours} /> : actif && principale && prochaine?.href ? <EtapeEnCours etape={prochaine} /> : null;
 
-  const etapes = parcours.etapes.filter((e) => e.cle !== "documents");
+  const etapes = parcours.etapes.filter((e) => e.cle !== "documents" && !entreeDepassee(e, parcours.statut));
   const creneaux = parcours.etapes.flatMap((e) => e.creneaux ?? []);
   const passages = parcours.etapes.flatMap((e) => e.passages ?? []);
   // Chaque créneau et chaque épreuve compte à sa place, avec les rendez-vous : les étapes « Émargement » et « Épreuve » ne
@@ -60,7 +60,7 @@ export function CarteParcours({ parcours, principale = false }: { parcours: Parc
   const faites = simples.filter((e) => e.etat === "faite");
   const passes = creneaux.filter((c) => c.etat === "signe" || c.etat === "manque");
   const epreuves = passages.filter((p) => p.etat === "signe" || p.etat === "absent");
-  const nombreFait = faites.length + passes.length + epreuves.length;
+  const avecFait = faites.length + passes.length + epreuves.length > 0;
 
   const avancees = etapes.filter((e) => e.etat === "faite").length;
 
@@ -138,12 +138,10 @@ export function CarteParcours({ parcours, principale = false }: { parcours: Parc
         </Bloc>
       ) : null}
 
-      {nombreFait ? (
+      {avecFait ? (
         <details className="group/fait border-t border-line">
           <summary className="anneau-dedans flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 text-sm font-semibold text-ink hover:bg-hover sm:px-6 [&::-webkit-details-marker]:hidden">
-            <span className="flex-1">
-              Déjà fait <span className="ml-1 font-normal text-ink-3 tabular-nums">{nombreFait}</span>
-            </span>
+            <span className="flex-1">Déjà fait</span>
             <ChevronDown className="size-4 text-ink-3 transition-transform duration-150 group-open/fait:rotate-180" strokeWidth={1.75} aria-hidden="true" />
           </summary>
           <ul className="px-4 pb-3 sm:px-6">
@@ -297,8 +295,8 @@ function Jour({ date }: { date: Date | null }) {
       style={styleMatiere("bleu")}
       className="grid w-10 flex-none justify-items-center gap-0.5 rounded-md bg-(--matiere) py-1.5 leading-none text-encre-matiere"
     >
+      <span className="text-xs leading-none font-medium">{mois?.replace(".", "")}</span>
       <span className="text-base leading-none font-semibold tabular-nums">{numero}</span>
-      <span className="text-xs leading-none">{mois?.replace(".", "")}</span>
     </span>
   );
 }

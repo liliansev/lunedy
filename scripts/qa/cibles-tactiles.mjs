@@ -24,7 +24,8 @@ const audit = () => {
     const cs = getComputedStyle(el);
     if (cs.visibility === "hidden" || cs.display === "none" || cs.pointerEvents === "none" || el.disabled || el.tabIndex < 0) continue;
     if (el.getAttribute("aria-disabled") === "true") continue;
-    if (!el.getClientRects().length) continue;
+    // Contenu d'un volet replié (<details> fermé) : il garde une boîte, mais ne se voit ni ne se touche
+    if (!el.getClientRects().length || !el.checkVisibility()) continue;
     // Zone élargie par un pseudo-élément : seulement quand l'élément est positionné (sinon c'est un lien étendu à sa ligne).
     let pseudo = null;
     if (cs.position !== "static")

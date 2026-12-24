@@ -182,60 +182,52 @@ export function SectionParcours({
 }) {
   const { formations, lives, ateliers, accesLives } = offre;
   const avecLives = lives.length > 0 || accesLives !== null;
-  const vide = !formations.length && !avecLives && !ateliers;
+  if (!formations.length && !avecLives && !ateliers) return null;
   return (
     <section aria-labelledby="titre-parcours" className={cn("@container grid min-w-0 gap-2", className)}>
       <h2 id="titre-parcours" className="titre-section">
         Le parcours
       </h2>
-      {vide ? (
-        <p className="texte-meta text-ink-3">Le détail de l’offre arrive bientôt</p>
-      ) : (
-        <ol className="grid">
-          {formations.map((formation, i) => (
-            <GroupeFormation
-              key={formation.id}
-              formation={formation}
-              acces={acces?.get(formation.id)}
-              premier={i === 0}
-              dernier={i === formations.length - 1 && !avecLives && !ateliers}
-            />
-          ))}
-          {avecLives ? (
-            <li aria-labelledby="titre-lives">
-              <Ligne as="div" nature="live" appuye titre premier={!formations.length} dernier={!lives.length && !accesLives && !ateliers}>
-                <h3 id="titre-lives" className="titre-carte">
-                  {accesLives ? "Accès aux lives" : pluriel(lives.length, "live à venir", "lives à venir")}
-                </h3>
-                <p className="texte-meta mt-1 text-ink-3">
-                  {accesLives
-                    ? accesLives.jours
-                      ? `Pendant ${libelleDuree(accesLives.jours)}, dès l’achat`
-                      : "Sans limite de durée"
-                    : "Réservés aux inscrits"}
-                </p>
-              </Ligne>
-              {lives.length ? (
-                <ol aria-label="Lives à venir">
-                  {lives.map((live, i) => (
-                    <LigneLive key={live.id} live={live} dernier={!ateliers && i === lives.length - 1} />
-                  ))}
-                </ol>
-              ) : (
-                <Ligne as="div" nature="live" vide premier={false} dernier={!ateliers}>
-                  <p className="texte-meta text-ink-3">Les prochains lives s’affichent ici dès qu’ils sont programmés</p>
-                </Ligne>
-              )}
-            </li>
-          ) : null}
-          {ateliers ? (
-            <Ligne nature="livrable" appuye titre premier={!formations.length && !avecLives} dernier>
-              <h3 className="titre-carte">{pluriel(ateliers, "livrable à rendre", "livrables à rendre")}</h3>
-              <p className="texte-meta mt-1 text-pretty text-ink-3">Corrigés par l’équipe, avec un retour</p>
+      <ol className="grid">
+        {formations.map((formation, i) => (
+          <GroupeFormation
+            key={formation.id}
+            formation={formation}
+            acces={acces?.get(formation.id)}
+            premier={i === 0}
+            dernier={i === formations.length - 1 && !avecLives && !ateliers}
+          />
+        ))}
+        {avecLives ? (
+          <li aria-labelledby="titre-lives">
+            <Ligne as="div" nature="live" appuye titre premier={!formations.length} dernier={!lives.length && !accesLives && !ateliers}>
+              <h3 id="titre-lives" className="titre-carte">
+                {accesLives ? "Accès aux lives" : pluriel(lives.length, "live à venir", "lives à venir")}
+              </h3>
+              <p className="texte-meta mt-1 text-ink-3">
+                {accesLives ? (accesLives.jours ? `Pendant ${libelleDuree(accesLives.jours)}, dès l’achat` : "Sans limite de durée") : "Réservés aux inscrits"}
+              </p>
             </Ligne>
-          ) : null}
-        </ol>
-      )}
+            {lives.length ? (
+              <ol aria-label="Lives à venir">
+                {lives.map((live, i) => (
+                  <LigneLive key={live.id} live={live} dernier={!ateliers && i === lives.length - 1} />
+                ))}
+              </ol>
+            ) : (
+              <Ligne as="div" nature="live" vide premier={false} dernier={!ateliers}>
+                <p className="texte-meta text-ink-3">Les prochains lives s’affichent ici dès qu’ils sont programmés</p>
+              </Ligne>
+            )}
+          </li>
+        ) : null}
+        {ateliers ? (
+          <Ligne nature="livrable" appuye titre premier={!formations.length && !avecLives} dernier>
+            <h3 className="titre-carte">{pluriel(ateliers, "livrable à rendre", "livrables à rendre")}</h3>
+            <p className="texte-meta mt-1 text-pretty text-ink-3">Corrigés par l’équipe, avec un retour</p>
+          </Ligne>
+        ) : null}
+      </ol>
     </section>
   );
 }

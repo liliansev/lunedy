@@ -93,7 +93,7 @@ function LigneIndicateur({ i }: { i: IndicateurCouverture }) {
           <EtatIndicateur etat={i.etat} className="@min-[720px]:hidden" />
           {i.portee ? <span>{LIBELLES_PORTEE[i.portee]} seulement</span> : null}
         </p>
-        {i.preuve ? <p className="texte-meta text-pretty text-ink-2">{i.preuve}</p> : null}
+        {i.preuve ? <p className="texte-meta text-pretty text-ink-2 @max-[719px]:hidden">{i.preuve}</p> : null}
         {i.raisons.length ? (
           <ul className="grid gap-0.5">
             {i.raisons.map((r) => (
@@ -104,7 +104,7 @@ function LigneIndicateur({ i }: { i: IndicateurCouverture }) {
           </ul>
         ) : null}
         {i.aPreparer ? (
-          <p className="texte-meta text-pretty text-ink-3">
+          <p className="texte-meta text-pretty text-ink-3 @max-[719px]:hidden">
             <span className="font-medium text-ink-2">À préparer{FINE}:</span> {i.aPreparer}
           </p>
         ) : null}
@@ -117,13 +117,24 @@ function LigneIndicateur({ i }: { i: IndicateurCouverture }) {
               </Link>
             ) : null}
             <CollapsibleTrigger className="cible-tactile texte-meta relative -mx-1 inline-flex items-center gap-1 rounded-xs px-1 py-0.5 font-medium text-ink-2 hover:text-ink">
-              Texte officiel
+              <span className="@max-[719px]:hidden">Texte officiel</span>
+              <span className="@min-[720px]:hidden">Détail</span>
               <ChevronDown data-chevron className="size-4" strokeWidth={1.75} aria-hidden="true" />
             </CollapsibleTrigger>
           </div>
           <CollapsiblePanel>
             <div className="grid max-w-texte gap-1.5 border-l border-line-strong py-0.5 pl-3">
-              <p className="texte-meta text-pretty text-ink-2">{i.texteOfficiel}</p>
+              {/* Au téléphone, la preuve et ce qui reste à préparer se lisent ici : la liste ne garde que l'état et les manques */}
+              {i.preuve ? <p className="texte-meta text-pretty text-ink-2 @min-[720px]:hidden">{i.preuve}</p> : null}
+              {i.aPreparer ? (
+                <p className="texte-meta text-pretty text-ink-3 @min-[720px]:hidden">
+                  <span className="font-medium text-ink-2">À préparer{FINE}:</span> {i.aPreparer}
+                </p>
+              ) : null}
+              <p className="texte-meta text-pretty text-ink-2">
+                <span className="font-medium @min-[720px]:hidden">Texte officiel{FINE}: </span>
+                {i.texteOfficiel}
+              </p>
               <p className="texte-meta text-pretty text-ink-3">{champ(i)}</p>
               {i.nouveauxEntrants ? (
                 <p className="texte-meta text-pretty text-ink-3">
