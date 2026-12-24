@@ -12,7 +12,7 @@ export const CRITERES: Record<number, string> = {
   4: "Moyens pédagogiques",
   5: "Compétences des équipes",
   6: "Environnement professionnel",
-  7: "Amélioration continue",
+  7: "Appréciations et réclamations",
 };
 
 export const INDICATEURS: readonly Indicateur[] = [

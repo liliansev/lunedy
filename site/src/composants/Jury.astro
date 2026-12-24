@@ -14,13 +14,8 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
     <header>
       <h2 id="titre-jury"><span>Le jury note,</span> <span>la décision se calcule</span></h2>
       <p class="chapo">
-        Il reste deux critères à {odile.prenom}. Notez-les à sa place : le total, puis la décision, suivent la règle de départ de l'application.
+        Il reste deux critères à {odile.prenom}. Notez-les à sa place : le total et la décision se calculent sous vos yeux.
       </p>
-      <ul>
-        <li>Plusieurs jurés par épreuve, chacun avec sa grille</li>
-        <li>Échelle de notes, seuils et règle de décision : chaque grille se règle</li>
-        <li>La grille signée sort en PDF</li>
-      </ul>
     </header>
 
     <div class="feuille" data-grille>
@@ -30,6 +25,9 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
           <p class="titre">Grille d'évaluation</p>
           <p class="candidat">{yanis.nom}, candidat</p>
         </div>
+        <ol class="aide" start="0">
+          {LIBELLES_NOTES.map((l, n) => <li><strong>{n}</strong> {l.toLowerCase()}</li>)}
+        </ol>
       </div>
 
       {
@@ -68,14 +66,19 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
           <span>{odile.nom}, {odile.role.toLowerCase()}</span>
         </div>
       </div>
-      <p class="aide">0, non acquis. 1, partiellement acquis. 2, acquis.</p>
     </div>
+
+    <ul>
+      <li>Plusieurs jurés par épreuve, chacun avec sa grille</li>
+      <li>Échelle de notes, seuils et règle de décision : chaque grille se règle</li>
+      <li>La grille signée sort en PDF</li>
+    </ul>
   </div>
 </section>
 
 <style>
   .jury {
-    background: var(--rose);
+    background: var(--bleu);
   }
 
   .deux {
@@ -92,11 +95,11 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
   }
 
   ul {
-    margin-top: 28px;
+    align-self: start;
     border-top: 1px solid rgb(35 25 66 / 0.24);
   }
 
-  li {
+  ul li {
     padding-block: 12px;
     border-bottom: 1px solid rgb(35 25 66 / 0.24);
   }
@@ -112,8 +115,9 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
 
   .tete-grille {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 14px;
+    gap: 12px 14px;
     padding: 16px 20px;
     border-bottom: 1px solid var(--filet-appui);
   }
@@ -122,6 +126,7 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
     width: 52px;
     height: 52px;
     border-radius: var(--coin-tuile);
+    background: var(--rose);
   }
 
   .titre {
@@ -287,18 +292,28 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
   }
 
   .aide {
-    padding: 10px 20px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 16px;
+    margin-left: auto;
     color: var(--encre-2);
     font-size: 0.875rem;
+  }
+
+  .aide strong {
+    color: var(--violet-trait);
   }
 
   @media (max-width: 479px) {
     .critere,
     .competence header,
     .tete-grille,
-    .decision,
-    .aide {
+    .decision {
       padding-inline: 16px;
+    }
+
+    .aide {
+      margin-left: 0;
     }
 
     .critere {
@@ -321,8 +336,21 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
   @media (min-width: 960px) {
     .deux {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-      gap: 72px;
-      align-items: center;
+      grid-template-rows: 1fr auto auto 1fr;
+      gap: 0 72px;
+    }
+
+    .deux > header {
+      grid-row: 2;
+    }
+
+    .deux > ul {
+      grid-area: 3 / 1;
+      margin-top: 32px;
+    }
+
+    .feuille {
+      grid-area: 1 / 2 / 5 / 3;
     }
   }
 </style>

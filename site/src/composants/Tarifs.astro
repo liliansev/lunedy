@@ -163,13 +163,13 @@ const dernier = PALIERS.at(-1)!;
     text-align: right;
   }
 
-  /* Chaque offre a sa couleur, du haut de sa colonne jusqu'à sa feuille */
+  /* Rose pour les cours, menthe pour Qualiopi, comme partout ailleurs */
   .formation {
-    background: var(--bleu);
+    background: var(--rose);
   }
 
   .qualiopi {
-    background: var(--jaune);
+    background: var(--menthe);
   }
 
   .offre {
@@ -276,12 +276,12 @@ const dernier = PALIERS.at(-1)!;
     flex-direction: column;
     padding: 24px 20px 24px;
     border-radius: var(--coin-panneau);
-    background: var(--bleu);
+    background: var(--rose);
     transition: background-color 200ms ease;
   }
 
   .devis-feuille[data-offre="qualiopi"] {
-    background: var(--jaune);
+    background: var(--menthe);
   }
 
   .nom {

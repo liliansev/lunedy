@@ -13,12 +13,14 @@ Les six personnes de la page sont imaginées. Leurs portraits ont été génér�
 
 Outil : GPT Image 2.5, par ElevenLabs. Planche de 1536 × 1024 px, trois colonnes et deux rangées, recadrée en 508 × 508 px.
 
+Le fond gris d'origine a été retiré le même jour, sur la machine de travail, avec rembg (licence MIT) et son modèle ISNet (Apache 2.0). La page pose derrière chaque portrait la couleur de la rubrique où la personne travaille.
+
 ## Règles
 
 - Jamais de citation, d'avis ni de chiffre attribué à l'une de ces personnes.
 - La même personne garde partout la même photo et le même rôle (`src/donnees/personnages.ts`).
 - Le pied de page dit qu'elles sont imaginées.
-- Une septième personne se génère avec la même demande, pour la même lumière.
+- Une septième personne se génère avec la même demande, pour la même lumière, puis se détoure.
 
 ## Demande
 

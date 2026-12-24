@@ -23,9 +23,9 @@ const liens = [
         ))
       }
     </nav>
-    <a class="action" href={LIEN_DEMO} data-action-barre>{ACTION}</a>
+    <a class="action" href={LIEN_DEMO} data-action-barre data-discret>{ACTION}</a>
     <button type="button" class="ouvrir" popovertarget="menu" aria-label="Menu">
-      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 6.5h18M3 12h18M3 17.5h18"></path></svg>
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="traits" d="M3 6.5h18M3 12h18M3 17.5h18"></path><path class="croix" d="m5 5 14 14M19 5 5 19"></path></svg>
     </button>
   </div>
 </header>
@@ -62,9 +62,14 @@ const liens = [
     margin: 0;
     padding: 4px var(--bord) 20px;
     border: 0;
-    background: var(--violet);
-    color: var(--sur-violet);
-    box-shadow: 0 24px 32px -16px rgb(35 25 66 / 0.6);
+    border-radius: 0 0 var(--coin-panneau) var(--coin-panneau);
+    background: var(--papier);
+    color: var(--encre);
+  }
+
+  nav::backdrop {
+    top: 69px;
+    background: rgb(35 25 66 / 0.6);
   }
 
   nav:popover-open {
@@ -76,7 +81,7 @@ const liens = [
     align-items: center;
     gap: 14px;
     min-height: 60px;
-    border-top: 1px solid rgb(255 255 255 / 0.18);
+    border-top: 1px solid var(--filet);
     font-size: 1.1875rem;
     text-decoration: none;
   }
@@ -103,6 +108,15 @@ const liens = [
     stroke-width: 2;
   }
 
+  .croix,
+  .barre:has(nav:popover-open) .traits {
+    display: none;
+  }
+
+  .barre:has(nav:popover-open) .croix {
+    display: inline;
+  }
+
   @supports not selector(:popover-open) {
     .ouvrir {
       display: none;
@@ -110,7 +124,6 @@ const liens = [
   }
 
   nav a:hover {
-    color: var(--sur-violet);
     text-decoration: underline;
     text-decoration-thickness: 1.5px;
     text-underline-offset: 0.35em;
@@ -130,6 +143,13 @@ const liens = [
       background-color 160ms ease,
       border-color 160ms ease,
       color 160ms ease;
+  }
+
+  /* Au téléphone, le bouton de la barre n'apparaît que si aucun autre n'est à l'écran */
+  @media (max-width: 767px) {
+    .action[data-discret] {
+      visibility: hidden;
+    }
   }
 
   .action:hover {
@@ -159,7 +179,7 @@ const liens = [
       width: auto;
       padding: 0;
       background: none;
-      box-shadow: none;
+      color: var(--sur-violet);
     }
 
     nav a {
@@ -198,6 +218,7 @@ const liens = [
   const veille = new IntersectionObserver((entrees) => {
     for (const e of entrees) e.isIntersecting ? visibles.add(e.target) : visibles.delete(e.target);
     barre?.toggleAttribute("data-relais", visibles.size === 0);
+    barre?.toggleAttribute("data-discret", visibles.size > 0);
   });
   principaux.forEach((p) => veille.observe(p));
 

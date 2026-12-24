@@ -20,7 +20,7 @@ pnpm build    # vérifie les types, puis écrit dist/
 | Personnes imaginées, leurs photos et leurs écrans | `src/donnees/personnages.ts` |
 | Grille du jury | `src/donnees/jury.ts` |
 | Les 33 indicateurs | `src/donnees/indicateurs.ts` |
-| Extraits de code cités | `src/donnees/code.ts` |
+| Extrait de code cité | `src/donnees/code.ts` |
 | Icônes | `src/donnees/icones.ts` |
 
 Un montant ne s'écrit jamais dans un composant : la page, les questions et le tableau lisent tous `offres.ts`.

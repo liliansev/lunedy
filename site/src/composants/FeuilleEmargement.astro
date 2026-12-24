@@ -27,7 +27,7 @@ const presents = [
           const p = PERSONNAGES[cle];
           return (
             <li>
-              <Image src={p.portrait} alt="" width={96} height={96} loading="eager" />
+              <Image src={p.portrait} alt="" width={96} height={96} loading="eager" style={`background:var(--${p.couleur})`} />
               <p>
                 <span class="nom">{p.nom}</span>
                 <span class="role">{p.role}</span>

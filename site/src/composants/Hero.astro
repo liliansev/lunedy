@@ -113,21 +113,26 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
     padding: 0 18px;
     border: 0;
     border-radius: 14px 14px 0 0;
-    background: var(--bleu);
+    background: var(--menthe);
     color: var(--encre);
     font-weight: 600;
     font-size: var(--t-petit);
     white-space: nowrap;
   }
 
-  .onglets button:hover {
-    background: #b9e1ff;
+  #onglet-formation {
+    background: var(--rose);
   }
 
-  .onglets [aria-selected="true"],
-  .onglets [aria-selected="true"]:hover {
+  .onglets button:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.3em;
+  }
+
+  .onglets button[aria-selected="true"] {
     background: var(--papier);
-    color: var(--encre);
+    text-decoration: none;
   }
 
   @media (max-width: 359px) {

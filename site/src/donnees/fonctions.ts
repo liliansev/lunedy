@@ -3,20 +3,24 @@ import type { NomIcone } from "./icones";
 // Ce qui existe et ce qui arrive. Une fonction ne passe dans les disponibles qu'une fois dans l'application :
 // le reste de la page ne montre que des fonctions de la première liste.
 
-type Disponible = { nom: string; detail: string; icone: NomIcone; couleur: string };
+// La couleur est celle de la rubrique, la même que dans l'application : rose pour les cours, lilas pour la vente,
+// menthe pour Qualiopi, bleu pour les jurys, vert pour les personnes, jaune pour l'agenda, orange pour les automatisations.
+type Disponible = { nom: string; detail: string; icone: NomIcone; couleur: string; montree?: true };
 type AVenir = { nom: string; detail: string };
 
+// « montree » : la page la montre déjà plus haut, elle ne revient pas dans la liste « Et aussi, déjà prêt »
 export const DISPONIBLES: readonly Disponible[] = [
-  { nom: "Cours en ligne", detail: "Vidéo, texte, quiz, check-list, livrable corrigé", icone: "cours", couleur: "rose" },
-  { nom: "Vente et accès", detail: "Pages de vente, Stripe ou Creem, plusieurs fois", icone: "vente", couleur: "lilas" },
-  { nom: "Lives", detail: "Agenda, rappels par e-mail, rediffusions", icone: "agenda", couleur: "bleu" },
+  { nom: "Cours en ligne", detail: "Vidéo, texte, quiz, check-list, livrable corrigé", icone: "cours", couleur: "rose", montree: true },
+  { nom: "Vente et accès", detail: "Pages de vente, Stripe ou Creem, plusieurs fois", icone: "vente", couleur: "lilas", montree: true },
+  { nom: "Émargement", detail: "Sur son compte, par lien ou par QR code", icone: "signature", couleur: "menthe", montree: true },
+  { nom: "Jurys", detail: "Convocations, grilles, notes et signatures", icone: "jury", couleur: "bleu", montree: true },
+  { nom: "Suivi Qualiopi", detail: "Les 33 indicateurs et le dossier d'audit", icone: "qualiopi", couleur: "menthe", montree: true },
+  { nom: "Questions sous les leçons", detail: "Votre réponse part aussi par e-mail", icone: "question", couleur: "rose" },
+  { nom: "Lives", detail: "Agenda, rappels par e-mail, rediffusions", icone: "agenda", couleur: "jaune" },
   { nom: "Automatisations", detail: "Relances, e-mails, accès donnés ou retirés", icone: "automatisation", couleur: "orange" },
-  { nom: "Émargement", detail: "Sur son compte, par lien ou par QR code", icone: "signature", couleur: "menthe" },
   { nom: "Plusieurs formateurs", detail: "Chacun sa salle de visio, ses stagiaires, sa signature", icone: "formateurs", couleur: "vert" },
-  { nom: "Documents PDF", detail: "Conventions, convocations, certificats, relevés", icone: "document", couleur: "jaune" },
-  { nom: "Jurys", detail: "Convocations, grilles, notes et signatures", icone: "jury", couleur: "rose" },
-  { nom: "Suivi Qualiopi", detail: "Les 33 indicateurs et le dossier d'audit", icone: "qualiopi", couleur: "menthe" },
-  { nom: "Bilan pédagogique et financier", detail: "Les cadres calculables sont remplis", icone: "courbe", couleur: "bleu" },
+  { nom: "Questionnaires", detail: "Besoins, acquis, satisfaction à chaud et à froid", icone: "questionnaire", couleur: "menthe" },
+  { nom: "Bilan pédagogique et financier", detail: "Les cadres calculables sont remplis", icone: "courbe", couleur: "menthe" },
 ];
 
 export const A_VENIR: readonly AVenir[] = [

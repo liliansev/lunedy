@@ -1,1 +1,1 @@
-Portraits générés, personnes imaginées. Outil, date, profils et demande complète : `docs/portraits.md`.
+Portraits générés, personnes imaginées. Fond retiré, chaque page pose le sien. Outils, date, profils et demande complète : `docs/portraits.md`.

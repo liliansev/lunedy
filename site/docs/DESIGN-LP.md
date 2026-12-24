@@ -18,9 +18,9 @@ Direction « Les protège-cahiers », choisie par Lilian le 24 décembre 2026 po
 | Cours | Et si je veux seulement donner mes cours ? | Page de vente, leçon, statistiques |
 | Session | Comment se passe une session ? | Du premier e-mail au dossier d'audit |
 | Trombinoscope | Et mes formateurs, mes stagiaires, mes jurés ? | L'écran de chaque personne |
-| Indicateurs | Qu'est-ce que Lunedy couvre de Qualiopi ? | Les 33 indicateurs, un par un, avec ce qui reste à faire |
+| Indicateurs | Qu'est-ce que Lunedy couvre de Qualiopi ? | Les 33 indicateurs, un par un, avec ce que Lunedy garde et ce qui reste à prouver |
 | Jury | Comment se décide une validation ? | Une vraie grille, à remplir |
-| Code | Pourquoi vous croire ? | Les lignes de code qui tiennent trois règles de l'application, puis ce qui est prêt et ce qui arrive |
+| Code | Et si je veux partir ? | L'argument d'abord, la ligne de code qui protège une signature ensuite, puis ce qui est déjà prêt et ce qui arrive |
 | Tarifs | Combien ? | Un seul tableau, deux offres, cinq paliers |
 | Questions | Et si… ? | Les objections qui restent |
 | Dernier appel | Je m'y mets ? | Lundi prochain, avec la signature du visiteur |
@@ -37,11 +37,12 @@ Direction « Les protège-cahiers », choisie par Lilian le 24 décembre 2026 po
 | Action principale sur le violet, logo | `--soleil` | `#ffc933` |
 | Protège-cahiers | `--jaune`, `--bleu`, `--vert`, `--rose`, `--lilas`, `--orange`, `--menthe` | `#ffd766`, `#9fd6ff`, `#a9e5ad`, `#ffb3bd`, `#cdb8ff`, `#ffc79a`, `#9fe3dc` |
 
-Quatre règles :
+Cinq règles :
 
-- Une couleur de protège-cahier range, elle ne décore pas. Elle dit la rubrique (cours rose, vente lilas, sessions menthe, jurys rose), la personne, le critère Qualiopi, l'offre ou le jour.
+- Une couleur de protège-cahier range, elle ne décore pas. Elle dit la rubrique, la même du haut en bas de la page et dans l'application : cours rose, vente lilas, sessions et Qualiopi menthe, jurys bleu, personnes vert, agenda et accueil jaune, automatisations orange. Une personne prend la couleur de la rubrique où elle travaille, une offre celle de ce qu'elle ouvre.
+- Deux exceptions, chacune avec ses propres repères : les sept critères Qualiopi et les cinq jours de la semaine.
 - Sur une couleur, le texte est toujours à l'encre. Jamais de texte coloré sur fond clair, violet excepté.
-- Un seul bouton plein par écran : celui de la barre s'éteint quand un autre est visible.
+- Un seul bouton plein par écran : celui de la barre s'éteint quand un autre est visible, et disparaît au téléphone.
 - Les signatures et les notes entourées sont en violet de trait. Un bouton n'emploie jamais cette teinte.
 
 ## Typographie
@@ -50,6 +51,8 @@ Quatre règles :
 - **Texte** : Figtree, 400 à 700. **Code** : JetBrains Mono.
 - Les trois sont libres (SIL OFL) et servies par le site.
 - La grande promesse tient sur trois lignes à toutes les largeurs, de 320 à 1 920 px.
+- Un titre de section ne dépasse jamais la grande promesse, à aucune largeur (`--t-h2`).
+- « Session » et « Indicateurs » ouvrent sur deux colonnes à l'ordinateur (`.tete-double`), les autres sur une.
 - Aucun surtitre, aucun numéro de section, aucun titre qui finit par un point.
 
 ## Formes

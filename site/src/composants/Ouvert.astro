@@ -1,5 +1,5 @@
 ---
-import { EXTRAITS } from "@/donnees/code";
+import { EXTRAIT } from "@/donnees/code";
 import { A_VENIR, DISPONIBLES } from "@/donnees/fonctions";
 import { LIEN_CODE } from "@/donnees/site";
 import Pastille from "./Pastille.astro";
@@ -7,38 +7,28 @@ import Pastille from "./Pastille.astro";
 
 <section class="section" id="code" aria-labelledby="titre-code">
   <div class="cadre">
-    <header class="tete">
-      <h2 id="titre-code">Le code est public, vous pouvez vérifier</h2>
-      <p class="chapo">Trois règles de l'application, et les lignes de code qui les tiennent.</p>
-    </header>
-
-    <ul class="extraits">
-      {
-        EXTRAITS.map((e, i) => (
-          <li>
-            <p>{e.phrase}</p>
-            <details open data-extrait={i}>
-              <summary>
-                {e.fichier}
-                <span class="voir-code">Voir le code</span>
-              </summary>
-              <pre tabindex="0"><code>{e.code}</code></pre>
-            </details>
-          </li>
-        ))
-      }
-    </ul>
-    <p class="suite">
-      Vos données ne sont donc jamais enfermées chez nous : vous pouvez faire tourner Lunedy vous-même.
-    </p>
-    <a class="lien voir" href={LIEN_CODE}>Voir le code sur GitHub</a>
+    <div class="ouvert">
+      <header>
+        <h2 id="titre-code">Le code est public, vos données ne sont jamais enfermées</h2>
+        <p class="chapo">Vous pouvez lire chaque ligne, et faire tourner Lunedy vous-même. Même sans nous.</p>
+        <a class="lien voir" href={LIEN_CODE}>Voir le code sur GitHub</a>
+      </header>
+      <figure>
+        <figcaption>
+          <strong>Une signature retouchée, cela se voit</strong>
+          Voici la ligne qui donne une empreinte à chaque signature d'émargement.
+        </figcaption>
+        <pre tabindex="0"><code>{EXTRAIT.code}</code></pre>
+        <p class="fichier">{EXTRAIT.fichier}</p>
+      </figure>
+    </div>
 
     <div class="etat" id="fonctions">
       <div class="pret">
-        <h3>Ce qui est prêt</h3>
+        <h3>Et aussi, déjà prêt</h3>
         <ul>
           {
-            DISPONIBLES.map((f) => (
+            DISPONIBLES.filter((f) => !f.montree).map((f) => (
               <li>
                 <Pastille icone={f.icone} couleur={f.couleur} />
                 <strong>{f.nom}</strong>
@@ -70,83 +60,58 @@ import Pastille from "./Pastille.astro";
     scroll-margin-top: 32px;
   }
 
-  .extraits > li {
+  .ouvert {
     display: grid;
-    gap: 14px;
-    padding-block: 24px;
-    border-top: 1px solid var(--filet-appui);
-  }
-
-  .extraits p {
-    max-width: 24rem;
-    font: 700 var(--t-h3) / 1.25 var(--titres);
-    letter-spacing: -0.01em;
-  }
-
-  details {
-    min-width: 0;
-    border-radius: var(--coin);
-    background: var(--encre);
-    color: var(--sur-violet);
-  }
-
-  summary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0 16px;
-    min-height: 44px;
-    padding: 8px 18px;
-    color: var(--sur-violet-2);
-    font-size: 0.875rem;
-    list-style: none;
-    cursor: pointer;
-  }
-
-  summary::-webkit-details-marker {
-    display: none;
-  }
-
-  summary:hover {
-    color: var(--sur-violet);
-  }
-
-  .voir-code {
-    color: var(--sur-violet);
-    font-weight: 600;
-    text-decoration: underline;
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 0.35em;
-  }
-
-  [open] .voir-code {
-    display: none;
-  }
-
-  pre {
-    margin: 0;
-    padding: 0 18px 16px;
-    overflow-x: auto;
-    font: 400 clamp(0.8125rem, 0.7rem + 0.5vw, 0.9375rem) / 1.65 var(--code);
-  }
-
-  pre code {
-    font: inherit;
-  }
-
-  .suite {
-    max-width: 44rem;
-    margin-top: 12px;
-    color: var(--encre-2);
+    gap: 36px;
   }
 
   .voir {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    margin-top: 6px;
+    margin-top: 10px;
     font-weight: 600;
+  }
+
+  figure {
+    min-width: 0;
+    margin: 0;
+    border-radius: var(--coin-panneau);
+    background: var(--lavande);
+    overflow: hidden;
+  }
+
+  figcaption {
+    padding: 22px 24px 18px;
+    color: var(--encre-2);
+  }
+
+  figcaption strong {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--encre);
+    font: 700 var(--t-h3) / 1.25 var(--titres);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  pre {
+    margin: 0;
+    padding: 20px 24px;
+    border-block: 1px solid var(--filet-appui);
+    overflow-x: auto;
+    font: 400 clamp(0.75rem, 0.62rem + 0.55vw, 0.9375rem) / 1.7 var(--code);
+  }
+
+  pre code {
+    font: inherit;
+  }
+
+  .fichier {
+    padding: 12px 24px 14px;
+    color: var(--encre-2);
+    font: 400 0.8125rem / 1.5 var(--code);
+    overflow-wrap: anywhere;
   }
 
   .etat {
@@ -205,6 +170,12 @@ import Pastille from "./Pastille.astro";
     .pret li {
       padding-block: 9px 10px;
     }
+
+    figcaption,
+    pre,
+    .fichier {
+      padding-inline: 14px;
+    }
   }
 
   @media (min-width: 640px) {
@@ -216,9 +187,9 @@ import Pastille from "./Pastille.astro";
   }
 
   @media (min-width: 960px) {
-    .extraits > li {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-      gap: 48px;
+    .ouvert {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 64px;
       align-items: center;
     }
 
@@ -237,9 +208,3 @@ import Pastille from "./Pastille.astro";
     }
   }
 </style>
-
-<script>
-  // Au téléphone, seul le premier extrait reste ouvert : les deux autres s'ouvrent au toucher.
-  if (matchMedia("(max-width: 767px)").matches)
-    document.querySelectorAll<HTMLDetailsElement>('[data-extrait]:not([data-extrait="0"])').forEach((d) => (d.open = false));
-</script>

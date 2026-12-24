@@ -23,6 +23,6 @@ export function decisionBloc(competences: readonly (readonly (Note | null)[])[])
   const bilans = competences.map(bilanCompetence);
   if (competences.flat().some((n) => n === null)) return { texte: "Évaluation en cours", etat: "en-cours" };
   const ratees = bilans.filter((b) => b.etat !== "validee").length;
-  if (ratees === 0) return { texte: "Bloc VALIDÉ", etat: "validee" };
-  return { texte: `Bloc NON VALIDÉ : ${ratees} compétence${ratees > 1 ? "s" : ""} à retravailler`, etat: "non-validee" };
+  if (ratees === 0) return { texte: "Bloc validé", etat: "validee" };
+  return { texte: `Bloc non validé : ${ratees} compétence${ratees > 1 ? "s" : ""} à retravailler`, etat: "non-validee" };
 }

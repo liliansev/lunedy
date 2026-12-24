@@ -49,7 +49,7 @@ import Ecran from "./Ecran.astro";
           <p>Chaque leçon montre combien la terminent. Une automatisation écrit à ceux qui ne sont pas revenus.</p>
         </div>
         <Ecran
-          couleur="bleu"
+          couleur="rose"
           image={suivi}
           mobile={suiviMobile}
           alt="Statistiques d'une formation dans Lunedy : la part des élèves qui terminent chaque leçon, et celle où ils décrochent le plus."
@@ -58,7 +58,7 @@ import Ecran from "./Ecran.astro";
       </article>
     </div>
 
-    <p class="fin">Et le jour où tout est terminé, chacun télécharge son attestation de fin, à votre nom.</p>
+    <p class="fin">Une fois tout terminé, chacun télécharge son attestation de fin, à votre nom.</p>
   </div>
 </section>
 
@@ -91,11 +91,11 @@ import Ecran from "./Ecran.astro";
     margin-top: 56px;
     padding-top: 24px;
     border-top: 1px solid var(--filet-appui);
-    font: 700 var(--t-h3) / 1.3 var(--titres);
-    letter-spacing: -0.01em;
+    font-size: var(--t-chapo);
+    line-height: 1.5;
   }
 
-  /* La page de vente prend toute la hauteur des deux autres écrans : elle se coupe en bas, comme à l'écran */
+  /* La page de vente, plus haute, fait face aux deux autres écrans */
   @media (min-width: 768px) {
     .grille {
       grid-template-columns: 1fr 1fr;
@@ -107,26 +107,6 @@ import Ecran from "./Ecran.astro";
 
     .vendre {
       grid-row: 1 / 3;
-      grid-template-rows: minmax(0, 1fr) auto;
-      align-content: stretch;
-    }
-
-    .vendre > :global(.couverture) {
-      display: grid;
-      padding-bottom: 0;
-    }
-
-    .vendre :global(.ecran) {
-      position: relative;
-      border-radius: var(--coin-tuile) var(--coin-tuile) 0 0;
-    }
-
-    .vendre :global(.ecran img) {
-      position: absolute;
-      inset: 0;
-      height: 100%;
-      object-fit: cover;
-      object-position: top;
     }
   }
 </style>

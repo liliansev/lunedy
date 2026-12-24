@@ -26,8 +26,8 @@ export type Personnage = {
   prenom: string;
   role: string;
   portrait: ImageMetadata;
-  /** Le protège-cahier de la personne : sa carte et le tour de son écran */
-  couleur: "jaune" | "bleu" | "vert" | "orange" | "lilas" | "rose";
+  /** La couleur de la rubrique où la personne travaille : fond de son portrait, sa carte et le tour de son écran */
+  couleur: "jaune" | "vert" | "rose" | "menthe" | "bleu";
   titre: string;
   texte: string;
   ecran: ImageMetadata;
@@ -53,7 +53,7 @@ export const PERSONNAGES = {
     prenom: "Bruno",
     role: "Formateur",
     portrait: bruno,
-    couleur: "bleu",
+    couleur: "vert",
     titre: "Bruno signe ses créneaux, puis donne son cours",
     texte: "Son espace ne montre que les sessions qui lui sont confiées. Il peut animer la même session que Maëlle, chacun dans sa salle.",
     ecran: seance,
@@ -77,7 +77,7 @@ export const PERSONNAGES = {
     prenom: "Yanis",
     role: "Stagiaire",
     portrait: yanis,
-    couleur: "orange",
+    couleur: "rose",
     titre: "Yanis sait toujours quelle est l'étape suivante",
     texte: "Livret d'accueil, questionnaires, leçons, émargement, épreuve : tout est rangé dans l'ordre, au même endroit.",
     ecran: parcours,
@@ -89,7 +89,7 @@ export const PERSONNAGES = {
     prenom: "Linh",
     role: "Stagiaire",
     portrait: linh,
-    couleur: "lilas",
+    couleur: "menthe",
     titre: "Linh signe au doigt, sans rien installer",
     texte: "Elle ouvre le lien du créneau ou scanne le QR code affiché en salle. Si tracer est difficile pour elle, elle peut signer sans tracer.",
     ecran: signer,
@@ -101,7 +101,7 @@ export const PERSONNAGES = {
     prenom: "Odile",
     role: "Jurée",
     portrait: odile,
-    couleur: "rose",
+    couleur: "bleu",
     titre: "Odile note pendant la soutenance",
     texte: "Elle ne voit que les candidats qu'elle évalue. Le total et la décision se calculent pendant qu'elle remplit la grille.",
     ecran: jury,

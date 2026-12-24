@@ -1,13 +1,12 @@
 ---
 import documents from "@/assets/ecrans/documents.webp";
-import documentsMobile from "@/assets/ecrans/documents-mobile.webp";
 import { ETAPES } from "@/donnees/session";
 import Ecran from "./Ecran.astro";
 ---
 
 <section class="section section-fond" id="session" aria-labelledby="titre-session">
   <div class="cadre">
-    <header class="tete">
+    <header class="tete tete-double">
       <h2 id="titre-session">Avec Qualiopi, chaque session garde ses preuves au fil des jours</h2>
       <p class="chapo">Vous formez. Lunedy range ce que l'auditeur demandera, à la date où cela se passe.</p>
     </header>
@@ -30,8 +29,8 @@ import Ecran from "./Ecran.astro";
         <Ecran
           couleur="menthe"
           image={documents}
-          mobile={documentsMobile}
-          alt="Documents d'une session dans Lunedy : conventions, convocations, feuilles d'émargement et certificats à télécharger."
+          mobile={documents}
+          alt="Documents d'une session dans Lunedy : la feuille d'émargement, le dossier d'audit, puis les documents de chaque stagiaire à télécharger."
           tailles="(min-width: 1280px) 520px, (min-width: 1024px) 43vw, 90vw"
         />
         <p>L'écran Documents d'une session. La convention se signe encore à part : sa signature en ligne est à venir.</p>
@@ -114,8 +113,8 @@ import Ecran from "./Ecran.astro";
 
   @media (min-width: 1024px) {
     .deux {
-      grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
-      gap: 48px;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 56px;
       align-items: start;
     }
 
