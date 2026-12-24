@@ -6,7 +6,8 @@ import type { MENTIONS_TVA } from "@/lib/validations/qualiopi";
 // Contrat commun des adaptateurs et appel HTTP. Sans `server-only` : scripts/qa/facturation.ts les essaie contre une
 // fausse API ; l'adresse et la clé arrivent toujours en argument, depuis lib/facturation/index.ts.
 
-export type Acces = { base: string; cle: string };
+// `jeton` : adresse où la clé s'échange contre un jeton (Sellsy) ; `entetes` : en-têtes de plus (bac à sable de Qonto)
+export type Acces = { base: string; cle: string; jeton?: string; entetes?: Record<string, string> };
 
 export type CompteRelie = { compteId: string; compteNom: string; comptes: CompteBancaire[] };
 
@@ -40,8 +41,8 @@ export type Adaptateur = {
 };
 
 // - cle : clé refusée ou droit manquant ; - refus : demande refusée, rien n'a été créé ; - introuvable ;
-// - incertain : pas de réponse exploitable, la demande a pu aboutir.
-export type NatureEchec = "cle" | "droit" | "refus" | "introuvable" | "debit" | "incertain";
+// - incertain : pas de réponse exploitable, la demande a pu aboutir ; - muet : pas de réponse, mais rien n'est resté chez l'outil.
+export type NatureEchec = "cle" | "droit" | "refus" | "introuvable" | "debit" | "incertain" | "muet";
 export class EchecOutil extends Error {
   constructor(
     readonly nature: NatureEchec,
@@ -53,14 +54,22 @@ export class EchecOutil extends Error {
   }
 }
 
+// Échec survenu avant la création d'une facture, ou après son retrait : rien n'est à vérifier chez l'outil
+export const sansTrace = (erreur: unknown) =>
+  erreur instanceof EchecOutil && erreur.nature === "incertain" ? new EchecOutil("muet", erreur.detail, erreur.statut) : erreur;
+
 const DELAI_MS = 15_000;
 
-// Message d'erreur de l'outil : Pennylane rend { error }, Qonto { errors: [{ detail }] } ou { message }
+// Message d'erreur de l'outil : { error } ou { error: { message, details } }, { errors: [{ detail }] } ou
+// { errors: [{ constraints: { regle: message } }] }, { message }
 function lireDetail(corps: unknown): string | null {
-  if (typeof corps !== "object" || corps === null) return null;
-  const c = corps as { error?: unknown; message?: unknown; errors?: unknown };
-  const premiers = Array.isArray(c.errors) ? c.errors.map((e: { detail?: unknown } | null) => e?.detail).filter((d) => typeof d === "string") : [];
-  const texte = premiers.length ? premiers.join(" ") : typeof c.error === "string" ? c.error : typeof c.message === "string" ? c.message : null;
+  const objet = (v: unknown) => (typeof v === "object" && v !== null ? (v as Record<string, unknown>) : {});
+  const textes = (v: unknown): string[] => (typeof v === "string" ? [v] : Object.values(objet(v)).flatMap(textes));
+  const c = objet(corps);
+  const premiers = Array.isArray(c.errors) ? c.errors.flatMap((e) => textes(objet(e).detail ?? objet(e).constraints)) : [];
+  const { message, details } = objet(c.error);
+  const trouves = premiers.length ? premiers : [c.error, message, c.message].filter((t) => typeof t === "string").slice(0, 1);
+  const texte = [...trouves, ...textes(details)].join(" ");
   return texte ? texte.slice(0, 240) : null;
 }
 
@@ -69,8 +78,8 @@ const NATURES: Record<number, NatureEchec> = { 401: "cle", 403: "droit", 404: "i
 export async function appeler<T extends z.ZodType>(
   schema: T,
   adresse: string,
-  autorisation: string,
-  options: { corps?: unknown; parametres?: Record<string, string> } = {},
+  autorisation: string | null,
+  options: { methode?: "POST" | "PATCH" | "DELETE"; corps?: unknown; parametres?: Record<string, string>; entetes?: Record<string, string> } = {},
 ): Promise<z.output<T>> {
   const url = new URL(adresse);
   for (const [nom, valeur] of Object.entries(options.parametres ?? {})) url.searchParams.set(nom, valeur);
@@ -78,9 +87,10 @@ export async function appeler<T extends z.ZodType>(
   let texte: string;
   try {
     reponse = await fetch(url, {
-      method: options.corps === undefined ? "GET" : "POST",
+      method: options.methode ?? (options.corps === undefined ? "GET" : "POST"),
       headers: {
-        Authorization: autorisation,
+        ...options.entetes,
+        ...(autorisation === null ? {} : { Authorization: autorisation }),
         Accept: "application/json",
         ...(options.corps === undefined ? {} : { "Content-Type": "application/json" }),
       },

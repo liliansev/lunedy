@@ -108,21 +108,21 @@ export function RelierFacturation({ sessions }: { sessions: boolean }) {
           )}
         />
       </Field>
-      <div className="grid gap-1">
-        <p className="max-w-texte text-sm text-pretty text-ink-2">{fiche.chemin}</p>
-        <LienExterne href={fiche.aide}>Voir comment créer la clé</LienExterne>
+      <div className="grid max-w-md gap-2">
+        <p className="text-sm text-pretty text-ink-2">{fiche.chemin}</p>
+        <p className="text-sm text-pretty text-ink-2">{fiche.portee}</p>
+        <LienExterne href={fiche.aide}>Voir la marche à suivre</LienExterne>
       </div>
       {fiche.identifiant ? (
         <Field invalid={errors.identifiant ? true : undefined} className="gap-1.5">
-          <FieldLabel>Identifiant</FieldLabel>
+          <FieldLabel>{fiche.identifiant}</FieldLabel>
           <Input autoComplete="off" spellCheck={false} className="max-w-md" {...form.register("identifiant")} />
           <FieldError match>{errors.identifiant?.message}</FieldError>
         </Field>
       ) : null}
       <Field invalid={errors.cle ? true : undefined} className="gap-1.5">
-        <FieldLabel>{fiche.identifiant ? "Clé secrète" : "Clé d’API"}</FieldLabel>
+        <FieldLabel>{fiche.cle}</FieldLabel>
         <Input type="password" autoComplete="off" spellCheck={false} className="max-w-md" {...form.register("cle")} />
-        <FieldDescription>{fiche.portee}</FieldDescription>
         <FieldError match>{errors.cle?.message}</FieldError>
       </Field>
       {erreurServeur ? (

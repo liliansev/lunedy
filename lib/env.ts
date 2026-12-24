@@ -114,6 +114,8 @@ const envSchema = z.object({
     .string()
     .regex(/^http:\/\/(127\.0\.0\.1|localhost):\d+$/, "Adresse locale seulement, par exemple http://127.0.0.1:3212")
     .optional(),
+  // Essais seulement : jeton du bac à sable de Qonto (https://developers.qonto.com). Réglé, Qonto ne parle qu'à ce bac à sable.
+  QONTO_BAC_A_SABLE: z.string().min(1).optional(),
 });
 
 // Plusieurs organismes : la base, l'adresse, la clé de l'API d'accès et l'envoi d'e-mails sont ceux de chaque
