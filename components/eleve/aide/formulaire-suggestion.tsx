@@ -40,7 +40,7 @@ export function FormulaireSuggestion() {
         <Textarea rows={4} maxLength={SUGGESTION_MAX} className="min-h-28" {...form.register("texte")} />
         {/* Une ligne sous le champ (2026-11-13) : l'exemple dit déjà quoi proposer, le compteur à sa droite. */}
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <FieldExemple>relancer par e-mail une facture impayée depuis 15 jours</FieldExemple>
+          <FieldExemple>préparer un entretien d’évaluation en une demi-heure</FieldExemple>
           <span className={cn("donnee text-xs", longueur > SUGGESTION_MAX ? "text-error" : "text-ink-3")} aria-hidden="true">
             {formaterNombre(longueur)}
             {FINE}/{FINE}

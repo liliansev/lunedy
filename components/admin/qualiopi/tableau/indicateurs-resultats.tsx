@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 // passages jugés : un organisme sans jury ne la voit jamais.
 
 const UNE_DECIMALE = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
-export const dateDuJour = (d: Date) => dateInsecable(format(d, "d MMMM yyyy", { locale: fr }));
+export const dateDuJour = (d: Date) => dateInsecable(format(d, "do MMMM yyyy", { locale: fr }));
 
 const base = (n: number, un: string, plusieurs: string) => `sur ${formaterNombre(n)}${INSECABLE}${n > 1 ? plusieurs : un}`;
 

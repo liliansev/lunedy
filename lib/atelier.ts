@@ -29,7 +29,7 @@ export type DepotAffiche = {
   corrigeLe: string | null;
 };
 
-const ecrire = (d: Date) => format(d, "d MMMM 'à' HH:mm", { locale: fr });
+const ecrire = (d: Date) => format(d, "do MMMM 'à' HH:mm", { locale: fr });
 
 // Le dépôt le plus récent d'un élève sur un atelier (un nouveau dépôt remplace le précédent à l'écran).
 export async function depotDeLEleve(userId: string, leconId: string): Promise<DepotAffiche | null> {

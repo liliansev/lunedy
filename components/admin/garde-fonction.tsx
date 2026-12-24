@@ -1,4 +1,4 @@
-import { BadgeCheck, CalendarDays, type LucideIcon, MessageCircle } from "lucide-react";
+import { BadgeCheck, CalendarDays, FlaskConical, type LucideIcon, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { buttonVariants } from "@/components/admin/controles";
@@ -14,6 +14,7 @@ const ETATS: Record<CleFonction, { Icone: LucideIcon; titre: string; texte: stri
   lives: { Icone: CalendarDays, titre: "Les lives sont coupés", texte: "Rallumez-les dans Réglages, Fonctions" },
   qualiopi: { Icone: BadgeCheck, titre: "Qualiopi est coupé", texte: "Rallumez-le dans Réglages, Fonctions" },
   chat: { Icone: MessageCircle, titre: "Le chat d’aide est coupé", texte: "Rallumez-le dans Réglages, Fonctions" },
+  bacASable: { Icone: FlaskConical, titre: "Les bacs à sable sont coupés", texte: "Rallumez-les dans Réglages, Fonctions" },
 };
 
 export async function GardeFonction({ cle, children }: { cle: CleFonction; children: ReactNode }) {

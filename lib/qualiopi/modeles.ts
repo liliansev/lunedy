@@ -78,37 +78,33 @@ export function modelesQuestionnaires(): ModeleQuestionnaire[] {
       note: "Cinq questions d’exemple, à remplacer par les vôtres",
       questions: [
         choix(
-          "declencheur",
-          `Qu’est-ce qu’un déclencheur dans une automatisation${FINE}?`,
-          ["L’événement qui lance le scénario", "La dernière étape du scénario", "Un message d’erreur"],
-          {
-            bonnes: [0],
-          },
-        ),
-        choix(
-          "filtre",
-          `À quoi sert un filtre entre deux étapes${FINE}?`,
-          ["À ne laisser passer que les éléments qui remplissent une condition", "À accélérer le scénario", "À changer le format des dates"],
+          "objectif",
+          `Qu’est-ce qu’un objectif bien formulé${FINE}?`,
+          ["Un résultat précis, que l’on peut vérifier", "Une intention générale", "La liste de tout ce qu’il reste à faire"],
           { bonnes: [0] },
         ),
         choix(
-          "secrets",
-          `Que faut-il retirer avant de partager une automatisation${FINE}?`,
-          ["Les clés d’API et les mots de passe", "Le nom du scénario", "Les notes de chaque étape"],
-          {
-            bonnes: [0],
-          },
-        ),
-        choix(
-          "erreur",
-          `Un scénario échoue sur une donnée manquante. Que faites-vous d’abord${FINE}?`,
-          ["Je lis le détail de l’exécution qui a échoué", "Je supprime le scénario et je recommence", "Je le relance sans rien changer"],
+          "priorite",
+          `Deux tâches se présentent en même temps. Laquelle traiter d’abord${FINE}?`,
+          ["Celle qui est importante et dont l’échéance est proche", "La plus agréable", "La dernière arrivée"],
           { bonnes: [0] },
         ),
         choix(
-          "taches",
-          `Parmi ces tâches, lesquelles se prêtent bien à l’automatisation${FINE}?`,
-          ["Recopier des données d’un outil à un autre", "Envoyer un rappel à date fixe", "Mener un entretien annuel"],
+          "confidentialite",
+          `Que faut-il retirer avant de partager un document de travail${FINE}?`,
+          ["Les données personnelles et les mots de passe", "Le titre du document", "La date de création"],
+          { bonnes: [0] },
+        ),
+        choix(
+          "difficulte",
+          `Un exercice ne donne pas le résultat attendu. Que faites-vous d’abord${FINE}?`,
+          ["Je relis la consigne et je cherche l’étape qui bloque", "J’efface tout et je recommence", "Je passe à l’exercice suivant sans rien noter"],
+          { bonnes: [0] },
+        ),
+        choix(
+          "progression",
+          `Qu’est-ce qui aide à retenir ce que l’on apprend${FINE}?`,
+          ["Mettre en pratique peu après", "Revoir la notion plusieurs fois", "Tout lire en une seule fois, sans exercice"],
           { multiple: true, bonnes: [0, 1] },
         ),
       ],

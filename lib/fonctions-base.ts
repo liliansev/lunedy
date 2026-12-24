@@ -28,6 +28,14 @@ export const FONCTIONS = [
     aide: "Bulle de discussion des élèves connectés",
     defaut: true,
   },
+  {
+    // Exercices façon n8n (expression, code, requête HTTP) : utiles à une formation technique seulement. Coupés, le menu
+    // quitte l'éditeur et les bacs déjà écrits ne se montrent plus à l'élève (lib/bac-a-sable/retrait.ts).
+    cle: "bacASable",
+    libelle: "Bacs à sable",
+    aide: "Exercices de code dans les leçons",
+    defaut: false,
+  },
 ] as const satisfies readonly { cle: string; libelle: string; aide: string; defaut: boolean }[];
 
 export type CleFonction = (typeof FONCTIONS)[number]["cle"];

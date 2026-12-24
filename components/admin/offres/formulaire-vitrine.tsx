@@ -189,7 +189,7 @@ export function FormulaireVitrine({ offreId, valeurs, publiee }: { offreId: stri
             {FINE}/{FINE}
             <span className="donnee text-xs">{ACCROCHE_MAX}</span>
           </FieldDescription>
-          {accroche.trim() ? null : <FieldExemple>Cinq jours pour construire vos premiers scénarios.</FieldExemple>}
+          {accroche.trim() ? null : <FieldExemple>Cinq jours pour mener vos premiers entretiens.</FieldExemple>}
           {erreur("accroche")}
         </Field>
 

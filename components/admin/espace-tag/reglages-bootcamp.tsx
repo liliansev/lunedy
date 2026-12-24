@@ -159,7 +159,7 @@ export function ReglagesBootcamp({ tagId, valeurs, lives = true }: { tagId: stri
                   autoResize={false}
                   spellCheck
                   maxLength={CONSIGNE_SUJET_MAX}
-                  placeholder={`Décrivez le projet que vous voulez automatiser pendant le bootcamp${FINE}:\n\n- l’outil ou le processus de départ\n- ce que le scénario doit faire\n- le résultat attendu à la fin`}
+                  placeholder={`Décrivez le projet que vous voulez mener pendant le bootcamp${FINE}:\n\n- la situation de départ\n- ce que vous voulez produire\n- le résultat attendu à la fin`}
                   // Éditeur posé à fond perdu dans la carte : ni contour, ni ombre, ni coins ; anneau rentré au focus.
                   className="block size-full min-h-[220px] resize-y rounded-none border-0 bg-surface px-bloc py-[18px] font-mono text-base leading-[1.75] shadow-none hover:border-0 focus:border-0 focus:shadow-none focus-visible:shadow-[inset_0_0_0_2px_var(--primary)] @min-[760px]:text-[0.875rem] pointer-coarse:text-base"
                   {...form.register("consigneSujet", { onChange: () => setErreurServeur(null) })}

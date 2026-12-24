@@ -282,7 +282,7 @@ export function EditeurMarkdown({
 // (use-sauvegarde-auto.ts).
 // `version` : le texte en base tel que reçu (contrôle de version, lib/version-contenu.ts) ; `nom` : ce que c'est, dit à la
 // publication (« le texte », « la description », « l’introduction »). `fichiers` : « Joindre un fichier » au bout de la
-// barre (texte d'une leçon Texte, description d'une vidéo).
+// barre (texte d'une leçon Texte, description d'une vidéo). `bacASable` : fonction « Bacs à sable » allumée.
 export function ContenuLecon({
   leconId,
   contenuInitial,
@@ -291,6 +291,7 @@ export function ContenuLecon({
   libelle,
   compact = false,
   fichiers = false,
+  bacASable,
   placeholder,
   autoFocus,
 }: {
@@ -301,6 +302,7 @@ export function ContenuLecon({
   libelle: string;
   compact?: boolean;
   fichiers?: boolean;
+  bacASable: boolean;
   placeholder?: string;
   autoFocus?: boolean;
 }) {
@@ -319,7 +321,7 @@ export function ContenuLecon({
       onBlur={() => enregistrer()}
       libelle={libelle}
       compact={compact}
-      bacASable
+      bacASable={bacASable}
       outils={fichiers ? <JoindreFichier leconId={leconId} changer={changer} /> : undefined}
       autoFocus={autoFocus}
       placeholder={placeholder ?? "Écrivez la leçon ici, la barre met en forme titres, gras, listes, encadrés, code et liens"}
@@ -335,11 +337,13 @@ export function IntroductionLecon({
   contenuInitial,
   version,
   aide,
+  bacASable,
 }: {
   leconId: string;
   contenuInitial: string;
   version: string | null;
   aide: string;
+  bacASable: boolean;
 }) {
   const [ouverte, setOuverte] = useState(contenuInitial.trim() !== "");
   // Ouverte par le bouton : le curseur s'y pose dès que l'éditeur est chargé.
@@ -360,6 +364,7 @@ export function IntroductionLecon({
           nom="l’introduction"
           libelle="Introduction de la leçon, en Markdown"
           compact
+          bacASable={bacASable}
           placeholder="Quelques lignes pour situer la leçon"
           autoFocus={focaliser}
         />

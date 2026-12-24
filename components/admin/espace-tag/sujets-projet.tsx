@@ -246,8 +246,8 @@ function FenetreDecision({
                   maxLength={COMMENTAIRE_SUJET_MAX}
                   placeholder={
                     decision === "VALIDE"
-                      ? "Bon sujet, commencez par le déclencheur."
-                      : `Le sujet est trop large${FINE}: choisissez un seul processus à automatiser.`
+                      ? "Bon sujet, commencez par le plan."
+                      : `Le sujet est trop large${FINE}: choisissez un seul objectif.`
                   }
                   {...form.register("commentaire", { onChange: () => setErreurServeur(null) })}
                 />

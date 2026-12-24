@@ -145,7 +145,7 @@ const TARIF_CENTIMES = 120_000;
 const HORAIRES = "Classes virtuelles de 14 h à 16 h ; leçons en ligne à votre rythme";
 const LIEN_VISIO = "https://meet.google.com/abc-defg-hij";
 const SESSION_OCTOBRE = "Session d’octobre 2026";
-const SESSION_NOVEMBRE = "Session de novembre 2026";
+const SESSION_EN_COURS = "Session en classe virtuelle";
 const EMAIL_FORMATRICE = "lucie.morel@qualiopi-demo.invalid";
 
 // ---------- Épreuves de certification avec jury ----------
@@ -154,7 +154,7 @@ const EMAIL_FORMATRICE = "lucie.morel@qualiopi-demo.invalid";
 const JURE = { nom: "Marc Leroy", email: "marc.leroy@qualiopi-demo.invalid" };
 const GRILLE_DEMO = "demo-jury-grille";
 const EPREUVE_OCTOBRE = "demo-jury-epreuve-octobre";
-const EPREUVE_NOVEMBRE = "demo-jury-epreuve-novembre";
+const EPREUVE_A_VENIR = "demo-jury-epreuve-novembre";
 const COMPETENCES_DEMO: { code: string; intitule: string; criteres: [string, string, string] }[] = [
   {
     code: "C1",
@@ -536,12 +536,13 @@ async function main() {
     }
   }
 
-  // 7. Session en cours (novembre 2026) : l'élève de test, avec un créneau ouvert maintenant pour essayer l'émargement
-  const debutC = new Date("2026-11-09T00:00:00Z");
+  // 7. Session en cours, commencée il y a deux semaines quel que soit le jour de l'amorçage : l'élève de test, avec un
+  // créneau ouvert maintenant pour essayer l'émargement
+  const debutC = new Date(`${new Date(Date.now() - 14 * 86_400_000).toISOString().slice(0, 10)}T00:00:00Z`);
   const sessionC = await prisma.sessionFormation.create({
     data: {
       formationId: formation.id,
-      nom: SESSION_NOVEMBRE,
+      nom: SESSION_EN_COURS,
       debut: jour(debutC, 0, 9),
       fin: jour(debutC, 26, 18),
       modalite: "MIXTE",
@@ -672,7 +673,7 @@ async function main() {
   });
 
   // 9. Épreuves de certification avec jury
-  const jury = await semerJury({ sessionOctobreId: sessionT.id, sessionNovembreId: sessionC.id, formatriceId: formatrice.id, maintenant: new Date() });
+  const jury = await semerJury({ sessionOctobreId: sessionT.id, sessionEnCoursId: sessionC.id, formatriceId: formatrice.id, maintenant: new Date() });
 
   console.info(
     `Démo Qualiopi prête : 3 sessions (dont mars 2025 pour le bilan pédagogique et financier), une formatrice (${EMAIL_FORMATRICE}), ${stagiaires.length} stagiaires fictifs${eleve ? " et l’élève de test" : ""}, 4 questionnaires, 2 réclamations, 3 actions d’amélioration, 4 entrées de veille.`,
@@ -681,10 +682,10 @@ async function main() {
 }
 
 // Seulement les données du jury, sur une démo déjà semée (base en ligne : rien d'autre n'est effacé). Il faut la
-// session d'octobre 2026 de la formation de démonstration ; celle de novembre et la formatrice sont facultatives.
+// session d'octobre 2026 de la formation de démonstration ; celle en cours et la formatrice sont facultatives.
 async function juryUniquement() {
   const sessions = await prisma.sessionFormation.findMany({
-    where: { nom: { in: [SESSION_OCTOBRE, SESSION_NOVEMBRE] }, formation: { slug: "demonstration" } },
+    where: { nom: { in: [SESSION_OCTOBRE, SESSION_EN_COURS] }, formation: { slug: "demonstration" } },
     orderBy: { createdAt: "desc" },
     select: { id: true, nom: true },
   });
@@ -694,7 +695,7 @@ async function juryUniquement() {
   console.info(
     await semerJury({
       sessionOctobreId: octobre.id,
-      sessionNovembreId: sessions.find((s) => s.nom === SESSION_NOVEMBRE)?.id ?? null,
+      sessionEnCoursId: sessions.find((s) => s.nom === SESSION_EN_COURS)?.id ?? null,
       formatriceId: formatrice?.id ?? null,
       maintenant: new Date(),
     }),
@@ -704,18 +705,18 @@ async function juryUniquement() {
 const JOUR_MS = 86_400_000;
 const UA_DEMO = "Mozilla/5.0 (démonstration)";
 
-// Grille d'exemple, juré, épreuve d'octobre (un passage par stagiaire non abandonné, dans tous les états) et épreuve de
-// novembre (l'élève de test, planifiée demain, pour essayer le côté stagiaire). Remplace d'abord les seules données
+// Grille d'exemple, juré, épreuve d'octobre (un passage par stagiaire non abandonné, dans tous les états) et épreuve
+// à venir (l'élève de test, planifiée demain, pour essayer le côté stagiaire). Remplace d'abord les seules données
 // du jury de la démo (identifiants fixes) ; la grille d'exemple est gardée telle quelle si une autre épreuve l'utilise.
-async function semerJury(o: { sessionOctobreId: string; sessionNovembreId: string | null; formatriceId: string | null; maintenant: Date }) {
+async function semerJury(o: { sessionOctobreId: string; sessionEnCoursId: string | null; formatriceId: string | null; maintenant: Date }) {
   const { maintenant } = o;
   // Jour de Paris décalé de n jours, à l'heure dite (heure de Paris)
   const aParis = (n: number, h: string) => dateParis(partiesParis(new Date(maintenant.getTime() + n * JOUR_MS)).jour, h);
   const minutes = (d: Date, m: number) => new Date(d.getTime() + m * 60_000);
 
   // Ménage ciblé : les deux épreuves de la démo (passages, jurés et notes en cascade), puis la grille d'exemple
-  const autres = await prisma.epreuveCertification.count({ where: { grilleId: GRILLE_DEMO, id: { notIn: [EPREUVE_OCTOBRE, EPREUVE_NOVEMBRE] } } });
-  await prisma.epreuveCertification.deleteMany({ where: { id: { in: [EPREUVE_OCTOBRE, EPREUVE_NOVEMBRE] } } });
+  const autres = await prisma.epreuveCertification.count({ where: { grilleId: GRILLE_DEMO, id: { notIn: [EPREUVE_OCTOBRE, EPREUVE_A_VENIR] } } });
+  await prisma.epreuveCertification.deleteMany({ where: { id: { in: [EPREUVE_OCTOBRE, EPREUVE_A_VENIR] } } });
   if (!autres) await prisma.grilleEvaluation.deleteMany({ where: { id: GRILLE_DEMO } });
   else console.warn(`Grille d’exemple gardée telle quelle : ${autres} autre(s) épreuve(s) l’utilisent.`);
 
@@ -905,13 +906,13 @@ async function semerJury(o: { sessionOctobreId: string; sessionNovembreId: strin
     bilan.push(`${inscription.user.name} : ${scenario}`);
   }
 
-  // Épreuve de novembre : l'élève de test (et tout autre inscrit), en visio demain, sans copie figée de la grille
-  let novembre = 0;
-  if (o.sessionNovembreId) {
+  // Épreuve à venir : l'élève de test (et tout autre inscrit), en visio demain, sans copie figée de la grille
+  let aVenir = 0;
+  if (o.sessionEnCoursId) {
     await prisma.epreuveCertification.create({
       data: {
-        id: EPREUVE_NOVEMBRE,
-        sessionId: o.sessionNovembreId,
+        id: EPREUVE_A_VENIR,
+        sessionId: o.sessionEnCoursId,
         grilleId: grille.id,
         modalite: "VISIO",
         lienVisio: LIEN_VISIO,
@@ -920,7 +921,7 @@ async function semerJury(o: { sessionOctobreId: string; sessionNovembreId: strin
       },
     });
     const inscrits = await prisma.inscription.findMany({
-      where: { sessionId: o.sessionNovembreId, statut: { not: "ABANDON" } },
+      where: { sessionId: o.sessionEnCoursId, statut: { not: "ABANDON" } },
       orderBy: { createdAt: "asc" },
       select: { id: true },
     });
@@ -928,7 +929,7 @@ async function semerJury(o: { sessionOctobreId: string; sessionNovembreId: strin
       const debut = aParis(1, `${String(10 + k).padStart(2, "0")}:00`);
       await prisma.passageEpreuve.create({
         data: {
-          epreuveId: EPREUVE_NOVEMBRE,
+          epreuveId: EPREUVE_A_VENIR,
           inscriptionId: i.id,
           debut,
           fin: minutes(debut, 30),
@@ -937,12 +938,12 @@ async function semerJury(o: { sessionOctobreId: string; sessionNovembreId: strin
           jures: { create: jures.map((j, n) => ({ userId: j.id, createdAt: minutes(maintenant, n - 120) })) },
         },
       });
-      novembre += 1;
+      aVenir += 1;
     }
   }
 
   return `Jury : grille « ${grille.titre} » (${instantane.competences.length} compétences), juré ${JURE.email}, épreuve d’octobre (${bilan.join(", ")})${
-    o.sessionNovembreId ? `, épreuve de novembre (${novembre} passage${novembre > 1 ? "s" : ""} demain)` : ""
+    o.sessionEnCoursId ? `, épreuve à venir (${aVenir} passage${aVenir > 1 ? "s" : ""} demain)` : ""
   }.`;
 }
 
