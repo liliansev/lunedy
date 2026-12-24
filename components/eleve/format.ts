@@ -2,7 +2,7 @@
 // Partagé entre serveur et navigateur. Ce qui se compte se pose en chiffres tabulaires par l'appelant (Mesure, classe donnee).
 
 import { formaterMinutes } from "@/lib/duree";
-import { dateInsecable, INSECABLE } from "@/lib/typographie";
+import { dateInsecable, INSECABLE, premierDuMois } from "@/lib/typographie";
 
 const PARIS = "Europe/Paris";
 const JOUR_MOIS = new Intl.DateTimeFormat("fr-FR", { timeZone: PARIS, day: "numeric", month: "short" });
@@ -13,11 +13,11 @@ const HEURE = new Intl.DateTimeFormat("fr-FR", { timeZone: PARIS, hour: "2-digit
 
 // « 2 oct. », « 30 sept. » ; l'année s'ajoute hors de l'année en cours (« 30 sept. 2025 »).
 export function dateCourte(date: Date, maintenant = new Date()) {
-  return ANNEE.format(date) === ANNEE.format(maintenant) ? JOUR_MOIS.format(date) : JOUR_MOIS_AN.format(date);
+  return premierDuMois(ANNEE.format(date) === ANNEE.format(maintenant) ? JOUR_MOIS.format(date) : JOUR_MOIS_AN.format(date));
 }
 
 // « jeudi 31 octobre », le jour lié à son mois (jamais « 31 / octobre » en fin de ligne)
-export const dateLongue = (date: Date) => dateInsecable(JOUR_LONG.format(date));
+export const dateLongue = (date: Date) => dateInsecable(premierDuMois(JOUR_LONG.format(date)));
 
 // « 18:30 »
 export const heure = (date: Date) => HEURE.format(date);

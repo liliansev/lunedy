@@ -392,13 +392,13 @@ async function TableauEleves({ recherche, tri, tags, nomTag }: { recherche: Para
       <div className={cn(cardVariants({ variant: "cadre" }), "hidden @min-[760px]:block dark:border-line-strong")}>
         <Table etiquette="Liste des élèves" className="table-fixed">
           <colgroup>
-            {/* Dès 1 100 px de zone de contenu, l'élève prend la largeur libre (son adresse se lit en entier, revue du
-                2026-12-04, D3) et les groupes, une pastille et « +N », une colonne fixe ; en dessous, comme avant. */}
+            {/* Dès 1 100 px de zone de contenu, l'élève prend la largeur libre (son adresse se lit en entier) ; les groupes,
+                une pastille et « +N », et la formation suivie ont une colonne fixe */}
             {/* Sous 1 100 px, l'élève prend 35 % (son adresse se lit) et la colonne des groupes le reste, environ 165 px à
                 1 024 px d'écran */}
-            <col className="w-[35%] @min-[1100px]:w-[300px]" />
-            <col />
-            <col className="w-[134px] @min-[1100px]:w-[176px]" />
+            <col className="w-[35%] @min-[1100px]:w-auto" />
+            <col className="@min-[1100px]:w-[236px]" />
+            <col className="w-[134px] @min-[1100px]:w-[236px]" />
             {avecActivite ? <col className="w-[140px]" /> : null}
             <col className="hidden w-[120px] @min-[1180px]:table-column" />
             <col className="w-[52px]" />

@@ -31,7 +31,7 @@ import type { TypeEtape } from "@/lib/validations/automatisations";
 // « Étapes » (la toile et le panneau du bloc choisi) et « Exécutions ». Panneau : colonne à droite dès 1 100 px (les
 // toasts passent à sa gauche), feuille ailleurs (par le bas au téléphone). Après chaque enregistrement, la page relit
 // l'automatisation (router.refresh) : résumés et états viennent du serveur. `passages` : les exécutions groupées par étape
-// atteinte, d'où la toile tire le chemin déjà parcouru (en jaune) et les membres en route sur chaque bloc.
+// atteinte, d'où la toile tire le chemin déjà parcouru (à l'accent) et les membres en route sur chaque bloc.
 
 export function EditeurWorkflow({ workflow, choix, passages }: { workflow: WorkflowEditeur; choix: ChoixAutomatisations; passages: Passage[] }) {
   const router = useRouter();
@@ -71,6 +71,8 @@ export function EditeurWorkflow({ workflow, choix, passages }: { workflow: Workf
 
   const choisir = (id: string) =>
     setSelection(id === "declencheur" ? { genre: "declencheur" } : id === "objectif" ? { genre: "objectif" } : { genre: "etape", id });
+  // Le premier bloc à compléter : l'avertissement de la barre y mène
+  const aCompleter = workflow.etapes.find((e) => e.problemes.length)?.id ?? (workflow.objectif?.problemes.length ? "objectif" : null);
   const idChoisi = selection ? (selection.genre === "etape" ? selection.id : selection.genre) : null;
   const panneau = selection ? (
     <ContenuPanneau
@@ -102,7 +104,17 @@ export function EditeurWorkflow({ workflow, choix, passages }: { workflow: Workf
 
   return (
     <main className="flex h-[calc(100dvh-60px)] min-h-[480px] flex-col min-[880px]:h-panneau">
-      <BarreWorkflow workflow={workflow} />
+      <BarreWorkflow
+        workflow={workflow}
+        completer={
+          aCompleter
+            ? () => {
+                setOnglet("toile");
+                choisir(aCompleter);
+              }
+            : null
+        }
+      />
       <Tabs value={onglet} onValueChange={(v) => v && setOnglet(v)} className="min-h-0 flex-1">
         <TabsList aria-label="Vues de l’automatisation" alignement="cadre" className="bg-surface px-2 sm:px-3">
           <TabsTab value="toile">Étapes</TabsTab>
@@ -155,7 +167,7 @@ export function EditeurWorkflow({ workflow, choix, passages }: { workflow: Workf
 
 // ---------- Barre du haut ----------
 
-function BarreWorkflow({ workflow }: { workflow: WorkflowEditeur }) {
+function BarreWorkflow({ workflow, completer }: { workflow: WorkflowEditeur; completer: (() => void) | null }) {
   // L'interrupteur dit seul « active » ou non (nom accessible) : plus de mot d'état à côté qui redit la même chose
   // (2026-11-13). Reste « Brouillon », qui ajoute une information ; « en pause » est dit une fois, avec le nombre de
   // membres, par SanteAutomatisation sous la barre.
@@ -180,7 +192,7 @@ function BarreWorkflow({ workflow }: { workflow: WorkflowEditeur }) {
           <MenuAutomatisation id={workflow.id} cite={cite} membresEnCours={workflow.executions.enCours} apres="liste" />
         </div>
       </div>
-      {workflow.problemes.length ? <PourquoiInactif problemes={workflow.problemes} active={workflow.active} /> : null}
+      {workflow.problemes.length ? <PourquoiInactif problemes={workflow.problemes} active={workflow.active} completer={completer} /> : null}
       <SanteAutomatisation a={workflow} />
     </div>
   );
@@ -188,18 +200,26 @@ function BarreWorkflow({ workflow }: { workflow: WorkflowEditeur }) {
 
 // Ce qui empêche d'activer le workflow, en une ligne, détaillé dans une bulle.
 // Actif mais incomplet (étape ajoutée depuis) : un membre qui atteint une étape incomplète s'arrête là.
-function PourquoiInactif({ problemes, active }: { problemes: string[]; active: boolean }) {
+function PourquoiInactif({ problemes, active, completer }: { problemes: string[]; active: boolean; completer: (() => void) | null }) {
   const sansAction = problemes.some((p) => /au moins une action/.test(p));
   return (
-    <p className={cn("texte-meta flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1", active ? "text-warn-text" : "text-ink-3")}>
-      <CircleAlert className="size-3.5 flex-none text-warn-text" strokeWidth={1.75} aria-hidden="true" />
+    <p className={cn("texte-meta flex min-w-0 items-start gap-x-2", active ? "text-warn-text" : "text-ink-3")}>
+      <CircleAlert className="mt-0.5 size-3.5 flex-none text-warn-text" strokeWidth={1.75} aria-hidden="true" />
       <span>
         {active
           ? sansAction
             ? `Active mais sans action${FINE}: rien ne se passe. Ajoutez une action ou désactivez-la.`
-            : `Active mais incomplète${FINE}: un membre s’arrête à l’étape à compléter. `
+            : `Incomplète${FINE}: `
           : `Pas encore activable${FINE}: `}
-        {active ? (sansAction ? null : problemes[0]) : problemes[0]!.charAt(0).toLowerCase() + problemes[0]!.slice(1)}
+        {active && sansAction ? null : problemes[0]!.charAt(0).toLowerCase() + problemes[0]!.slice(1)}
+        {completer ? (
+          <>
+            {" "}
+            <button type="button" onClick={completer} className="lien relative inline-block cible-tactile font-medium">
+              Y aller
+            </button>
+          </>
+        ) : null}
       </span>
       {problemes.length > 1 ? (
         <Popover>

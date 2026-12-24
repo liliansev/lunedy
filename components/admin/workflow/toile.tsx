@@ -2,6 +2,7 @@
 
 import "@xyflow/react/dist/base.css";
 import {
+  Background,
   BaseEdge,
   type Edge,
   EdgeLabelRenderer,
@@ -62,10 +63,10 @@ import { cn } from "@/lib/utils";
 import type { Disposition, TypeEtape } from "@/lib/validations/automatisations";
 
 // Toile d'une automatisation (/admin/automatisations/<id>), sur React Flow (@xyflow/react, depuis le 2026-12-18, à la
-// place de l'arbre posé en flex), à la manière de Circle, posée sur la scène de la direction C (components/scene.tsx) : un
-// parcours est une exécution qui avance. Blocs empilés de haut en bas (déclencheur, puis étapes), reliés par un trait fin,
+// place de l'arbre posé en flex), à la manière de Circle : un parcours est une exécution
+// qui avance. Blocs empilés de haut en bas (déclencheur, puis étapes), reliés par un trait fin,
 // une condition qui se divise en deux colonnes « Oui » / « Non ». Le chemin déjà parcouru par des membres s'allume en
-// jaune (trait et nœud de l'étape), et un bloc où des membres sont en route le dit dans une pastille jaune (neutre quand
+// couleur d'accent (trait et nœud de l'étape), et un bloc où des membres sont en route le dit dans une pastille (neutre quand
 // l'automatisation est en pause). Un « + » sur chaque trait et en bas de chaque suite insère une étape.
 //
 // La disposition (components/admin/workflow/disposition.ts) reste celle de l'arbre du moteur ; React Flow apporte le
@@ -92,7 +93,7 @@ const ZOOM_MAX = 1.6;
 const LARGEUR_MINI_CARTE = 720;
 // Un bloc lâché il y a moins de 250 ms : le clic qui suit le lâcher n'ouvre pas son panneau
 const APRES_GLISSER = 250;
-// Boutons de la barre de zoom, posés sur la scène : texte de scène, survol en voile blanc (celui des contrôles du lecteur)
+// Boutons de la barre de zoom, posés sur la scène : texte de scène, survol en voile d'encre
 const BOUTON_SCENE =
   "text-on-canvas-2 hover:bg-on-canvas/8 dark:hover:bg-on-canvas/13 hover:text-on-canvas active:bg-on-canvas/8 dark:active:bg-on-canvas/13 active:text-on-canvas";
 const borne = (z: number) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
@@ -128,12 +129,13 @@ const LIBELLES_ARIA = {
   "handle.ariaLabel": "",
 };
 
-// Ce que dit le jaune de la toile (jamais la couleur seule) : posé au-dessus de la barre de zoom, décrit aussi la région.
+// Ce que dit l'accent de la toile (jamais la couleur seule) : posé au-dessus de la barre de zoom, décrit aussi la région.
 function LegendeParcours() {
   return (
     <p
       id="toile-legende"
-      className="legende pointer-events-none inline-flex items-center gap-2 rounded-full border border-canvas-line bg-canvas-2 px-3 py-1.5 text-on-canvas-2 shadow-flottant"
+      // Toile étroite : elle couvrirait un bloc, le trait et les pastilles « en cours » suffisent à l'œil
+      className="legende sr-only pointer-events-none items-center gap-2 rounded-full border border-canvas-line bg-canvas-2 px-3 py-1.5 text-on-canvas-2 shadow-flottant @min-[880px]/toile:not-sr-only @min-[880px]/toile:inline-flex @min-[880px]/toile:border @min-[880px]/toile:px-3 @min-[880px]/toile:py-1.5"
     >
       <span className="h-0.5 w-5 flex-none rounded-full bg-canvas-accent" aria-hidden="true" />
       Chemin déjà parcouru par des membres
@@ -418,17 +420,15 @@ function ToileInterne({ workflow, parcours, selection, choisir, ajouter, ajoutEn
 
   const legende = parcours.atteintes.size > 0;
   return (
-    // La scène reste sombre dans les deux thèmes (The Constant Stage Rule) : `.dark` y bascule tous les jetons (états,
-    // pastilles, « + », barre de zoom), comme dans la barre d'administration. Le panneau, la feuille et les menus, rendus
-    // hors de la toile, gardent le thème de la page : l'édition reste claire.
-    <div className="dark relative min-h-0 min-w-0 flex-1 overflow-clip">
+    // La toile suit le thème de la page : blocs, « + », barre de zoom et mini-carte y sont des cartes posées sur le canevas
+    <div className="@container/toile relative [--canvas-2:var(--surface)] min-h-0 min-w-0 flex-1 overflow-clip">
       <div
         ref={cadre}
         tabIndex={0}
         role="region"
         aria-label="Toile de l’automatisation (glisser pour déplacer, Ctrl et molette pour zoomer)"
         aria-describedby={legende ? "toile-aide toile-legende" : "toile-aide"}
-        // Focus au clavier : l'anneau jaune de la scène, rentré (la toile occupe tout le cadre)
+        // Focus au clavier : l'anneau de la scène, rentré (la toile occupe tout le cadre)
         className={cn(sceneClasses({ coins: "aucun" }), "absolute inset-0 anneau-dedans overflow-clip", !visible && "invisible")}
         onKeyDown={surTouche}
         // Seuls les éléments de l'automatisation (blocs, « + ») se ramènent dans la vue : les boutons de zoom et la mini-carte
@@ -453,7 +453,6 @@ function ToileInterne({ workflow, parcours, selection, choisir, ajouter, ajoutEn
             defaultViewport={{ x: 0, y: 32, zoom: 1 }}
             minZoom={ZOOM_MIN}
             maxZoom={ZOOM_MAX}
-            forceColorMode="dark"
             // Rien à choisir, relier ni supprimer sur la toile : l'arbre se modifie par les « + » et les panneaux
             elementsSelectable={false}
             nodesConnectable={false}
@@ -477,6 +476,7 @@ function ToileInterne({ workflow, parcours, selection, choisir, ajouter, ajoutEn
             // Fond de la scène sous la toile (dégradé de sceneClasses), anneaux de focus des blocs et des « + » à l'extérieur
             className="bg-transparent [--anneau-decalage:2px] [&_.react-flow\_\_attribution]:px-2 [&_.react-flow\_\_attribution_a]:text-on-canvas-2"
           >
+            <Background gap={24} size={2} color="var(--canvas-buffer)" />
             <Panel position="bottom-left" className="pointer-events-none m-3 grid justify-items-start gap-2">
               {legende ? <LegendeParcours /> : null}
               <BarreZoom recentrer={recentrer} ranger={deplaces ? ranger : null} />
@@ -500,7 +500,7 @@ function ToileInterne({ workflow, parcours, selection, choisir, ajouter, ajoutEn
   );
 }
 
-// Les blocs sur la mini-carte : gris, jaunes sur le chemin parcouru ; ni « + », ni fins de suite
+// Les blocs sur la mini-carte : gris, à l'accent sur le chemin parcouru ; ni « + », ni fins de suite
 function classeMiniCarte(n: NoeudToile) {
   if (n.type === "bloc") return n.data.allume ? "fill-canvas-accent" : "";
   return n.type === "objectif" ? "" : "hidden";
@@ -607,7 +607,11 @@ function NoeudObjectifVue({ data }: NodeProps<NoeudObjectif>) {
         aria-label={`${data.resume}${data.complet ? "" : ", à compléter"}. Atteint, le membre termine son parcours.`}
         className={cn(
           "inline-flex h-7 max-w-[292px] items-center gap-1.5 rounded-full border bg-canvas-2 px-3 text-xs font-medium text-on-canvas-2 shadow-pose transition-[border-color,color] hover:border-on-canvas hover:text-on-canvas",
-          choisi ? "border-on-canvas text-on-canvas ring-2 ring-on-canvas/20" : data.complet ? "border-on-canvas/24" : "border-dashed border-warn",
+          choisi
+            ? "border-on-canvas text-on-canvas ring-2 ring-on-canvas/20"
+            : data.complet
+              ? "border-on-canvas/40 dark:border-on-canvas/24"
+              : "border-dashed border-warn",
         )}
       >
         {data.complet ? (
@@ -641,7 +645,7 @@ const TYPES_NOEUDS = { bloc: NoeudBlocVue, objectif: NoeudObjectifVue, ajout: No
 
 // ---------- Traits ----------
 
-// Trait de la toile, coudé : neutre en blanc à 36 % (3:1 sur la scène, contour utile), parcouru en jaune et plus épais. Une
+// Trait de la toile, coudé : neutre (3:1 sur le canevas, contour utile), parcouru à l'accent et plus épais. Une
 // branche porte sa pastille « Oui » ou « Non » sous la barre de sa condition : deux pastilles neutres identiques, même sur
 // le chemin parcouru (« Non » n'est pas un état désactivé, ni « Oui » une réussite).
 function Trait({ id, sourceX, sourceY, targetX, targetY, data }: EdgeProps<AreteToile>) {
@@ -663,14 +667,14 @@ function Trait({ id, sourceX, sourceY, targetX, targetY, data }: EdgeProps<Arete
         id={id}
         path={chemin}
         interactionWidth={0}
-        className={cn("fill-none", data?.parcouru ? "stroke-canvas-accent stroke-2" : "stroke-on-canvas/36 stroke-1")}
+        className={cn("fill-none", data?.parcouru ? "stroke-canvas-accent stroke-2" : "stroke-on-canvas/55 stroke-1 dark:stroke-on-canvas/36")}
       />
       {data?.pastille ? (
         <EdgeLabelRenderer>
           <span
             aria-hidden="true"
             style={{ transform: `translate(-50%, -50%) translate(${targetX}px, ${centrePastille(sourceY)}px)` }}
-            className="pointer-events-none absolute top-0 left-0 inline-flex h-6 items-center rounded-full border border-on-canvas/24 bg-canvas-2 px-2.5 text-xs font-semibold text-on-canvas-2"
+            className="pointer-events-none absolute top-0 left-0 inline-flex h-6 items-center rounded-full border border-on-canvas/40 dark:border-on-canvas/24 bg-canvas-2 px-2.5 text-xs font-semibold text-on-canvas-2"
           >
             {data.pastille}
           </span>
@@ -686,7 +690,7 @@ const TYPES_ARETES = { trait: Trait };
 
 function MenuAjout({ ajout, precedent, fin = false }: { ajout: Insertion; precedent: string | null; fin?: boolean }) {
   const { ajouter, ajoutEnCours } = useToile();
-  // Le menu se rend dans <body>, au thème de la page : l'édition reste claire sur la scène sombre de la toile.
+  // Le menu se rend dans <body>, hors du canevas et de son zoom.
   const conteneur = useConteneurFenetre(undefined);
   const ou = precedent
     ? `après ${guillemets(precedent)}`
@@ -701,10 +705,10 @@ function MenuAjout({ ajout, precedent, fin = false }: { ajout: Insertion; preced
             type="button"
             disabled={ajoutEnCours}
             aria-label={`Ajouter une étape ${ou}`}
-            // Sur la scène : carte de scène cernée de blanc à 24 %, « + » en texte de scène (9,7:1) ; survol et menu ouvert en
-            // blanc plein. Le jaune reste au chemin parcouru.
+            // Sur la scène : carte cernée d'encre adoucie, « + » en texte de scène ; survol et menu ouvert à l'encre
+            // pleine. L'accent reste au chemin parcouru.
             className={cn(
-              "relative inline-flex size-7 items-center justify-center rounded-full border border-on-canvas/24 bg-canvas-2 text-on-canvas-2 shadow-pose transition-[color,border-color] hover:border-on-canvas hover:text-on-canvas disabled:opacity-60 data-[open]:border-on-canvas data-[open]:text-on-canvas",
+              "relative inline-flex size-7 items-center justify-center rounded-full border border-on-canvas/40 dark:border-on-canvas/24 bg-canvas-2 text-on-canvas-2 shadow-pose transition-[color,border-color] hover:border-on-canvas hover:text-on-canvas disabled:opacity-60 data-[open]:border-on-canvas data-[open]:text-on-canvas",
               // 44 px au doigt à l'écran, quel que soit le zoom de la toile (la zone est dans la vue mise à l'échelle), sans
               // dépasser le trait entre deux blocs (64 px)
               "pointer-coarse:before:absolute pointer-coarse:before:content-[''] pointer-coarse:before:[inset:min(0px,calc(50%_-_min(32px,22px_/_var(--zoom-toile,1))))]",
@@ -754,8 +758,8 @@ function MenuAjout({ ajout, precedent, fin = false }: { ajout: Insertion; preced
 }
 
 // Un bloc : carte de scène (icône, titre, état complet ou à compléter, résumé en une phrase) ; un clic ouvre son panneau.
-// Atteint par un membre : son nœud s'allume en jaune. Des membres en route sur l'étape : pastille jaune « 3 en cours »
-// (neutre « 3 en pause » quand l'automatisation est inactive). Le bloc choisi est cerné de blanc : le jaune ne dit que
+// Atteint par un membre : son contour prend l'accent, comme le trait qui y mène. Des membres en route sur l'étape : pastille à l'accent « 3 en cours »
+// (neutre « 3 en pause » quand l'automatisation est inactive). Le bloc choisi est cerné d'encre : l'accent ne dit que
 // le parcours.
 function Bloc({
   cle,
@@ -790,11 +794,17 @@ function Bloc({
       aria-label={`${titre}${FINE}: ${suite}${complet ? "" : ", à compléter"}${parcours}${contexte ? `, ${contexte}` : ""}`}
       className={cn(
         "grid w-[292px] gap-2 rounded-lg border bg-canvas-2 px-3.5 py-3 text-left text-on-canvas shadow-repos transition-[border-color,box-shadow] hover:shadow-survol",
-        choisi ? "border-on-canvas ring-2 ring-on-canvas/20" : complet ? "border-on-canvas/14 hover:border-on-canvas/30" : "border-dashed border-warn",
+        choisi
+          ? "border-on-canvas ring-2 ring-on-canvas/20"
+          : !complet
+            ? "border-dashed border-warn"
+            : allume
+              ? "border-canvas-accent"
+              : "border-on-canvas/14 hover:border-on-canvas/30",
       )}
     >
       <span className="flex min-w-0 items-center gap-2.5">
-        <PastilleEtape type={type} action={action} taille="petite" ton={allume ? "allume" : "scene"} />
+        <PastilleEtape type={type} action={action} taille="petite" />
         <span className="surtitre min-w-0 flex-1 truncate text-on-canvas-2">{titre}</span>
         {complet ? (
           <CircleCheck className="size-4 flex-none text-success" strokeWidth={1.75} aria-hidden="true" />

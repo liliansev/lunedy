@@ -299,7 +299,7 @@ const declarations = (jetons: Record<string, string>) =>
 // Variables de app/globals.css remplacées par l'accent : l'aplat, ses traits et ses textes, le bouton d'action, la
 // couverture pleine (.reliure) et le fond des pages publiques. `html:root` et `html.dark` l'emportent sur `:root` et `.dark`
 // de la feuille, dans cet ordre (le thème sombre de <html> après le clair) ; `html .dark` couvre les sous-arbres
-// sombres (barre d'administration, toile des automatisations).
+// sombres.
 export function cssAccent(accent: Accent) {
   const aplat = { marque: accent.couleur, "on-marque": accent.encre, "marque-survol": accent.survol };
   const clair = {

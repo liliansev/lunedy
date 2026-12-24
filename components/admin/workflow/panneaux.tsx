@@ -957,6 +957,7 @@ function ChampUnite({
       min={min}
       max={max}
       disabled={disabled}
+      className="w-auto flex-none"
     >
       <NumberInputGroup className={cn(className)}>
         <NumberInputControl ref={champ} aria-label={nom} aria-invalid={invalide || undefined} className="donnee" />
@@ -1472,7 +1473,7 @@ function ChampsEmail({ form, objet, message }: { form: FormulaireAction; objet: 
         ) : null}
       </div>
       <AvertissementQuota
-        message={`Compté dans les 60 e‑mails facultatifs du jour (Resend en envoie 100, liens de connexion compris)${FINE}: au-delà, il attend minuit (heure UTC) et la fiche du membre le dit. Jamais envoyé lors d’une opération en masse de plus de 20 élèves, d’un ${guillemets("Donner un accès")} ou d’un appel de l’API sans e‑mail, ni à un membre qui a coupé ces e‑mails.`}
+        message={`60 e‑mails de ce type au plus par jour, les suivants partent la nuit d’après. Aucun ne part vers un membre qui les a coupés, ni lors d’une opération sur plus de 20 élèves.`}
       />
     </>
   );

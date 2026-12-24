@@ -14,7 +14,7 @@ import { cardVariants } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { type AutomatisationListe, etiquetteDuFiltre, listerAutomatisations } from "@/lib/automatisations-admin";
 import { exigerAdmin } from "@/lib/session";
-import { FINE, formaterNombre } from "@/lib/typographie";
+import { FINE, formaterNombre, INSECABLE } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Automatisations" };
@@ -66,7 +66,7 @@ async function Automatisations({ searchParams }: Pick<PageProps<"/admin/automati
         }
         // Liste vide : l'état vide porte la seule action
         action={toutes.length ? <NouvelleAutomatisation enTete /> : null}
-        description="Ce qui arrive à un membre lance des étapes"
+        description="Des actions qui se lancent toutes seules"
         filtres={
           filtre ? (
             <>
@@ -134,7 +134,7 @@ function Ligne({ a }: { a: AutomatisationListe }) {
   );
   const aCompleter = a.etapes.filter((e) => !e.complete).length;
   const derniere = a.derniereExecution;
-  const executions = `${formaterNombre(a.executions.total)} exécution${a.executions.total > 1 ? "s" : ""}`;
+  const executions = `${formaterNombre(a.executions.total)}${INSECABLE}exécution${a.executions.total > 1 ? "s" : ""}`;
   return (
     <li className="relative grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 border-b border-line px-4 py-3.5 transition-colors last:border-b-0 hover:bg-hover/60">
       <div className={cn("grid min-w-0 gap-1.5", !a.active && "text-ink-2")}>
@@ -167,8 +167,12 @@ function Ligne({ a }: { a: AutomatisationListe }) {
           {" · "}
           {derniere ? (
             <>
+              {/* Au téléphone, la date garde un mot qui la nomme et ne se coupe pas */}
               <span className="@max-[560px]:hidden">Dernière exécution le </span>
-              <span className="donnee">{quandParis(derniere.le)}</span>
+              <span className="whitespace-nowrap">
+                <span className="@min-[560px]:hidden">Dernière le </span>
+                <span className="donnee">{quandParis(derniere.le)}</span>
+              </span>
               <span className="@max-[560px]:hidden">, {STATUT_EXECUTION[derniere.statut] ?? derniere.statut}</span>
             </>
           ) : (

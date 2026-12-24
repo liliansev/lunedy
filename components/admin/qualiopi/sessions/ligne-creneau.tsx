@@ -90,6 +90,7 @@ export function LigneCreneau({
   const [semaine, numero, mois] = jour.split(/\s/).map((m) => m.replace(".", ""));
   const passe = moment === "passe";
   const titre = intitule ? typographie(intitule) : "Créneau";
+  const personne = attendus === 0;
   return (
     <div>
       <div className="group/creneau relative grid grid-cols-[40px_minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-2 px-ligne py-2 has-[[data-deplier]:hover]:bg-hover @min-[760px]:grid-cols-[40px_minmax(0,1fr)_172px_112px_132px_auto] @min-[760px]:gap-x-4">
@@ -124,10 +125,16 @@ export function LigneCreneau({
             </span>
             {/* Au téléphone, le compte des signatures suit l'heure ; plus large, il a sa colonne */}
             <span className="whitespace-nowrap @min-[760px]:hidden">
-              <span className="font-medium text-ink-2 tabular-nums">
-                {formaterNombre(signatures)}/{formaterNombre(attendus)}
-              </span>{" "}
-              signé{signatures > 1 ? "s" : ""}
+              {personne ? (
+                "Personne d’attendu"
+              ) : (
+                <>
+                  <span className="font-medium text-ink-2 tabular-nums">
+                    {formaterNombre(signatures)}/{formaterNombre(attendus)}
+                  </span>{" "}
+                  signé{signatures > 1 ? "s" : ""}
+                </>
+              )}
             </span>
             {alertes.length ? (
               <span className="inline-flex items-center gap-1 font-medium whitespace-nowrap text-warn-text">
@@ -143,21 +150,27 @@ export function LigneCreneau({
           <Animateurs animateurs={animateurs} />
         </div>
         <div className="hidden gap-1.5 @min-[760px]:grid">
-          <span className="text-xs whitespace-nowrap text-ink-3">
-            <span className="font-semibold text-ink tabular-nums">
-              {formaterNombre(signatures)}/{formaterNombre(attendus)}
-            </span>{" "}
-            {signatures > 1 ? "signatures" : "signature"}
-          </span>
-          <Progress
-            value={attendus ? Math.round((signatures / attendus) * 100) : 0}
-            taille="fine"
-            aria-label={`${signatures} stagiaires sur ${attendus} ont signé`}
-          >
-            <ProgressTrack>
-              <ProgressIndicator />
-            </ProgressTrack>
-          </Progress>
+          {personne ? (
+            <span className="text-xs whitespace-nowrap text-ink-3">Personne d’attendu</span>
+          ) : (
+            <>
+              <span className="text-xs whitespace-nowrap text-ink-3">
+                <span className="font-semibold text-ink tabular-nums">
+                  {formaterNombre(signatures)}/{formaterNombre(attendus)}
+                </span>{" "}
+                {signatures > 1 ? "signatures" : "signature"}
+              </span>
+              <Progress
+                value={attendus ? Math.round((signatures / attendus) * 100) : 0}
+                taille="fine"
+                aria-label={`${signatures} stagiaires sur ${attendus} ont signé`}
+              >
+                <ProgressTrack>
+                  <ProgressIndicator />
+                </ProgressTrack>
+              </Progress>
+            </>
+          )}
         </div>
 
         {/* Au téléphone, `actions` se défait : « Signer » passe sous le titre, le menu reste à droite */}

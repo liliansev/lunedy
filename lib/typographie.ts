@@ -21,6 +21,9 @@ export function dateInsecable(texte: string) {
   return texte.replace(JOUR_MOIS, lierDate);
 }
 
+// Le premier du mois s'écrit « 1er » (Intl rend « 1 déc. »), dans une date déjà écrite ou un jour seul
+export const premierDuMois = (texte: string) => texte.replace(/(?<!\d)1(?=$|[ \u00a0]\p{L})/gu, "1er");
+
 // Espaces insécables du français dans un texte saisi par l'admin : avant « ? ! ; : % » et « », après « et avant ».
 // Une espace normale y laisserait le signe partir seul à la ligne. Apostrophe droite entre deux lettres : ’.
 // « e-mail » et « 23 nov. » ne se coupent pas non plus.

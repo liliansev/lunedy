@@ -63,13 +63,11 @@ export const bloc = {
     `<p style="margin:0 0 20px;padding:14px 16px;border:1px solid ${COULEURS.filet};border-radius:12px;background:${COULEURS.papierGris};font-size:15px;line-height:1.55;color:${COULEURS.encre};white-space:pre-line">${echapper(fr(texte))}</p>`,
   // Encadré d'un moment (le live d'un rappel, une session) : papier gris, coins de 12 px, titre en encre 16 px 600 (voix
   // Title), puis une ligne par information en encre 2 (jamais enchaînées par des « · », qui cassent n'importe où au
-  // téléphone) et, en dernier, un lien éventuel (la classe virtuelle) en encre soulignée, seul sur sa ligne.
-  encadre: (titre: string, lignes: string | string[], lien?: { libelle: string; url: string }) => {
+  // téléphone) et, en dernier, un lien éventuel (la classe virtuelle) en encre soulignée, nommé et seul sur sa
+  // ligne ; l'adresse en clair reste dans la version texte.
+  encadre: (titre: string, lignes: string | string[], lien?: { texte: string; url: string }) => {
     const texte = (Array.isArray(lignes) ? lignes : [lignes]).map((l) => echapper(fr(l)));
-    if (lien)
-      texte.push(
-        `${echapper(fr(lien.libelle))}<br><a href="${echapper(lien.url)}" style="color:${COULEURS.encre};text-decoration:underline;overflow-wrap:anywhere">${echapper(lien.url)}</a>`,
-      );
+    if (lien) texte.push(`<a href="${echapper(lien.url)}" style="color:${COULEURS.encre};text-decoration:underline">${echapper(fr(lien.texte))}</a>`);
     return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px"><tr><td bgcolor="${COULEURS.papierGris}" style="padding:14px 16px;border:1px solid ${COULEURS.filet};border-radius:12px;background:${COULEURS.papierGris}"><p style="margin:0 0 6px;font-size:16px;line-height:1.35;font-weight:600;color:${COULEURS.encre}">${echapper(fr(titre))}</p><p style="margin:0;font-size:15px;line-height:1.6;color:${COULEURS.encre2}">${texte.join("<br>")}</p></td></tr></table>`;
   },
   // Bouton principal : pilule violette au texte blanc (9,9:1), 46 px de haut au doigt (16 px, marges de 15 × 24).
@@ -78,9 +76,13 @@ export const bloc = {
     `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 4px"><tr><td bgcolor="${COULEURS.action}" style="border-radius:999px;background:${COULEURS.action}"><a href="${echapper(url)}" style="display:inline-block;padding:15px 24px;border-radius:999px;background:${COULEURS.action};color:#ffffff;font-family:${POLICE};font-size:16px;font-weight:600;line-height:16px;text-decoration:none">${echapper(fr(libelle))}</a></td></tr></table>`,
   // Note sous le bouton, 13 px encre 3, avec un lien éventuel en encre soulignée ; plusieurs lignes (une liste de
   // contacts) passent chacune à la ligne
-  note: (texte: string | string[], lien?: { libelle: string; url: string }) => {
+  // `titre` : première ligne en gras (« Vos contacts »)
+  note: (texte: string | string[], lien?: { libelle: string; url: string }, titre?: string) => {
     const suite = lien ? ` <a href="${echapper(lien.url)}" style="color:${COULEURS.encre};text-decoration:underline">${echapper(lien.libelle)}</a>.` : "";
-    const lignes = (Array.isArray(texte) ? texte : [texte]).map((l) => echapper(fr(l))).join("<br>");
+    const lignes = [
+      ...(titre ? [`<strong style="font-weight:600;color:${COULEURS.encre2}">${echapper(fr(titre))}</strong>`] : []),
+      ...(Array.isArray(texte) ? texte : [texte]).map((l) => echapper(fr(l))),
+    ].join("<br>");
     return `<p style="margin:20px 0 0;font-size:13px;line-height:1.55;color:${COULEURS.encre3}">${lignes}${suite}</p>`;
   },
 };

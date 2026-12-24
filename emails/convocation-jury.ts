@@ -38,15 +38,13 @@ export function emailConvocationJury(d: DonneesEmailConvocationJury) {
   const decale = "Votre passage a été déplacé : voici le nouvel horaire. Il remplace celui de la convocation précédente.";
   const ou = d.modalite === "VISIO" ? "En visio" : d.lieu ? `En présentiel, ${d.lieu}` : "En présentiel";
   const quand = [`${d.jour}, ${d.horaire}`, ou];
-  const visio = d.modalite === "VISIO" && d.lienVisio ? { libelle: "Lien de la visio :", url: d.lienVisio } : undefined;
+  const visio = d.modalite === "VISIO" && d.lienVisio ? { libelle: "Lien de la visio :", texte: "Rejoindre la visio", url: d.lienVisio } : undefined;
   const deroule =
     d.dureeQuestionsMin > 0
       ? `Déroulé : ${minutes(d.dureePresentationMin)} de présentation, puis ${minutes(d.dureeQuestionsMin)} de questions du jury.`
       : `Déroulé : ${minutes(d.dureePresentationMin)} de présentation devant le jury.`;
   const avant =
-    d.modalite === "VISIO"
-      ? "Connectez-vous quelques minutes avant l’heure, caméra et micro prêts."
-      : "Présentez-vous quelques minutes avant l’heure.";
+    d.modalite === "VISIO" ? "Connectez-vous quelques minutes avant l’heure, caméra et micro prêts." : "Présentez-vous quelques minutes avant l’heure.";
   const espace = "Votre convocation et votre auto-évaluation, facultative, sont dans votre espace de formation.";
   const empechement = "Un empêchement ? Prévenez l’organisme au plus tôt.";
   const pourquoi = `Vous recevez ce message à la suite de votre inscription à la session ${guillemets(d.session)}.`;

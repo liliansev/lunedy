@@ -1,4 +1,4 @@
-import { ExternalLink, ReceiptText } from "lucide-react";
+import { ChevronDown, ExternalLink, ReceiptText } from "lucide-react";
 import Link from "next/link";
 import { Actualiser, CreerBrouillon, OublierFacture } from "@/components/admin/qualiopi/sessions/facturation-actions";
 import { buttonVariants } from "@/components/admin/controles";
@@ -6,6 +6,7 @@ import { Etat, type TonEtat } from "@/components/etat";
 import { EtatVide } from "@/components/etat-vide";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { cardVariants } from "@/components/ui/card";
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@/components/ui/collapsible";
 import type { facturationSession } from "@/lib/facturation";
 import { FICHES, LIBELLES_STATUT_FACTURE, type StatutFacture } from "@/lib/facturation/outils";
 import { euros } from "@/lib/qualiopi/documents/format";
@@ -19,6 +20,9 @@ const CADRE = cn(cardVariants({ variant: "cadre" }), "dark:border-line-strong");
 const LIGNE = "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 border-t border-line px-ligne py-3.5 first:border-t-0 max-[560px]:grid-cols-1";
 const TONS: Record<StatutFacture, TonEtat> = { A_VERIFIER: "attention", BROUILLON: "creux", A_PAYER: "neutre", PAYEE: "succes" };
 const REGLAGES = "/admin/reglages/facturation";
+
+// « Stagiaire : Inès Belkacem » : le nom en gras au-dessus est celui du payeur
+const stagiaires = (noms: string[]) => `Stagiaire${noms.length > 1 ? "s" : ""}${FINE}: ${noms.join(", ")}`;
 
 type Donnees = Awaited<ReturnType<typeof facturationSession>>;
 
@@ -83,7 +87,7 @@ export function SectionFacturation({ sessionId, donnees }: { sessionId: string; 
                     {p.nom}
                     <span className="font-normal tabular-nums text-ink-2">{` · ${euros(p.totalCentimes)}${ttc}`}</span>
                   </p>
-                  <p className="texte-meta text-pretty text-ink-3">{p.lignes.map((l) => l.stagiaire).join(", ")}</p>
+                  <p className="texte-meta text-pretty text-ink-3">{stagiaires(p.lignes.map((l) => l.stagiaire))}</p>
                   {p.manques.length ? <p className="texte-meta text-pretty text-warn-text">{`Manque${FINE}: ${p.manques.join(", ")}`}</p> : null}
                   {p.opco && outil ? (
                     <p className="texte-meta text-pretty text-ink-3">{`Si l’OPCO vous paie directement, changez le client du brouillon chez ${outil.nom}.`}</p>
@@ -109,7 +113,7 @@ export function SectionFacturation({ sessionId, donnees }: { sessionId: string; 
 
       {factures.length ? (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <h2 className="titre-carte text-ink">Factures</h2>
             {factures.some(suivie) ? <Actualiser sessionId={sessionId} /> : null}
           </div>
@@ -125,7 +129,7 @@ export function SectionFacturation({ sessionId, donnees }: { sessionId: string; 
                         <span className="font-normal tabular-nums text-ink-2">{` · ${euros(f.montantCentimes)}${ttc}`}</span>
                       </p>
                       <p className="texte-meta text-pretty text-ink-3">
-                        {[f.numero, f.lignes.map((l) => l.inscription.user.name).join(", ")].filter(Boolean).join(" · ")}
+                        {[f.numero, stagiaires(f.lignes.map((l) => l.inscription.user.name))].filter(Boolean).join(" · ")}
                       </p>
                       {f.statut === "A_VERIFIER" ? (
                         <p className="texte-meta text-pretty text-ink-2">
@@ -169,17 +173,28 @@ export function SectionFacturation({ sessionId, donnees }: { sessionId: string; 
 
       {ailleurs.length ? (
         <>
-          <h2 className="titre-carte text-ink">Non facturés ici</h2>
-          <div className={CADRE}>
-            <ul aria-label="Stagiaires non facturés ici">
-              {ailleurs.map((a) => (
-                <li key={a.inscriptionId} className="grid gap-0.5 border-t border-line px-ligne py-3 first:border-t-0">
-                  <span className="text-sm text-ink">{a.stagiaire}</span>
-                  <span className="texte-meta text-pretty text-ink-3">{a.raison}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {/* Rien à y faire : la liste reste repliée tant qu'il y a des factures à préparer ou à suivre */}
+          <Collapsible className={cn(CADRE, "mt-3")} defaultOpen={!payeurs.length && !factures.length}>
+            <h2>
+              <CollapsibleTrigger className="flex min-h-11 w-full items-center justify-between gap-3 px-ligne py-2.5 text-left text-sm font-semibold text-ink hover:bg-hover">
+                <span>
+                  {`Non facturés ici `}
+                  <span className="font-normal text-ink-3 tabular-nums">{ailleurs.length}</span>
+                </span>
+                <ChevronDown data-chevron className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
+              </CollapsibleTrigger>
+            </h2>
+            <CollapsiblePanel>
+              <ul aria-label="Stagiaires non facturés ici" className="border-t border-line">
+                {ailleurs.map((a) => (
+                  <li key={a.inscriptionId} className="grid gap-0.5 border-t border-line px-ligne py-3 first:border-t-0">
+                    <span className="text-sm text-ink">{a.stagiaire}</span>
+                    <span className="texte-meta text-pretty text-ink-3">{a.raison}</span>
+                  </li>
+                ))}
+              </ul>
+            </CollapsiblePanel>
+          </Collapsible>
         </>
       ) : null}
     </>
