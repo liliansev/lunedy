@@ -20,8 +20,8 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
       <div class="gestes">
         <a class="bouton bouton-jaune" href={LIEN_DEMO} data-action>{ACTION}</a>
         <a class="lien" href={LIEN_CODE}>Voir le code sur GitHub</a>
+        <p class="frein">Dès {euros(PREMIER_PRIX)} HT par mois, sans engagement.</p>
       </div>
-      <p class="frein">Dès {euros(PREMIER_PRIX)} HT par mois, sans engagement.</p>
     </div>
 
     <div class="demo" data-demo>
@@ -101,9 +101,16 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
   }
 
   .frein {
-    margin-top: 12px;
+    flex-basis: 100%;
     color: var(--craie-2);
     font-size: var(--t-petit);
+  }
+
+  /* Au téléphone, le prix reste sous le bouton et le lien passe après */
+  @media (max-width: 479px) {
+    .gestes .lien {
+      order: 1;
+    }
   }
 
   .demo {

@@ -55,7 +55,8 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 88px;
+  /* Hauteur de la barre : une section appelée par la navigation se cale juste dessous */
+  scroll-padding-top: 69px;
   -webkit-text-size-adjust: 100%;
 }
 
