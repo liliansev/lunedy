@@ -42,7 +42,7 @@ async function Tableau({ searchParams }: Pick<PageProps<"/admin/qualiopi">, "sea
             href="/admin/qualiopi/bpf"
             className={cn(buttonVariants({ variant: "outline" }), "relative cible-tactile @max-[560px]:size-9 @max-[560px]:gap-0 @max-[560px]:px-0")}
           >
-            <FileSpreadsheet data-icon="inline-start" strokeWidth={1.75} aria-hidden="true" />
+            <FileSpreadsheet strokeWidth={1.75} aria-hidden="true" />
             <span className="@max-[560px]:sr-only">Bilan pédagogique et financier</span>
           </Link>
         }

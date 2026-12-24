@@ -108,16 +108,14 @@ function tuiles(ind: IndicateursResultats): Tuile[] {
   ];
 }
 
-// Cases vides qui complètent la dernière rangée : `restantes2` sur 2 colonnes, `restantes3` sur 3 (dès 960 px de
-// conteneur). Chaque case dit sous quelle grille elle se montre.
-function casesRestantes(n: number): string[] {
-  const restantes2 = (2 - (n % 2)) % 2;
-  const restantes3 = (3 - (n % 3)) % 3;
-  return Array.from({ length: Math.max(restantes2, restantes3) }, (_, i) => {
-    const sur2 = i < restantes2;
-    const sur3 = i < restantes3;
-    if (sur2 && sur3) return "";
-    return sur2 ? "@min-[960px]:hidden" : "hidden @min-[960px]:block";
+// Cases vides qui complètent la dernière rangée, sur 2 colonnes puis sur `large` (dès 960 px de conteneur). Chaque case
+// dit sous quelle grille elle se montre.
+function casesRestantes(n: number, large: number): string[] {
+  const etroites = (2 - (n % 2)) % 2;
+  const larges = (large - (n % large)) % large;
+  return Array.from({ length: Math.max(etroites, larges) }, (_, i) => {
+    if (i < etroites && i < larges) return "";
+    return i < etroites ? "@min-[960px]:hidden" : "hidden @min-[960px]:block";
   });
 }
 
@@ -179,11 +177,17 @@ export function IndicateursResultatsBande({
   publique?: boolean;
 }) {
   const liste = tuiles(indicateurs).filter((t) => !publique || t.cle !== "reclamations");
+  // Sept tuiles : quatre puis trois, plutôt qu'une seule sur sa rangée
+  const large = liste.length > 6 ? 4 : 3;
   return (
     <Card
       role="list"
       aria-labelledby={titreId}
-      className={cn("grid grid-cols-2 gap-px bg-line py-0 @min-[960px]:grid-cols-3 dark:border-line-strong", className)}
+      className={cn(
+        "grid grid-cols-2 gap-px bg-line py-0 dark:border-line-strong",
+        large === 4 ? "@min-[960px]:grid-cols-4" : "@min-[960px]:grid-cols-3",
+        className,
+      )}
     >
       {liste.map((t) => (
         <div key={t.cle} role="listitem" className="row-span-4 grid min-w-0 grid-rows-subgrid gap-y-1 bg-surface px-4 py-3 @min-[600px]:p-6">
@@ -197,9 +201,9 @@ export function IndicateursResultatsBande({
           <p className={cn("mt-2 text-xs text-pretty text-ink-3", !publique && "@max-[599px]:hidden")}>{t.definition}</p>
         </div>
       ))}
-      {/* Cases restantes de la dernière rangée, sur 2 colonnes puis sur 3 (cinq à sept tuiles selon la bande et la tuile du
+      {/* Cases restantes de la dernière rangée, sur 2 colonnes puis sur 3 ou 4 (cinq à sept tuiles selon la bande et la tuile du
           jury) : elles prennent la couleur de la carte, sinon le fond de filet de la grille y faisait un bloc gris */}
-      {casesRestantes(liste.length).map((classes, i) => (
+      {casesRestantes(liste.length, large).map((classes, i) => (
         <div key={i} aria-hidden="true" className={cn("row-span-4 bg-surface", classes)} />
       ))}
     </Card>

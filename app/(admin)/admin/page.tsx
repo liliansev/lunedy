@@ -527,7 +527,7 @@ async function BlocInscrits() {
   await exigerAdmin();
   await connection();
   const maintenant = new Date();
-  const arrivees = await derniersInscrits(6);
+  const arrivees = await derniersInscrits(4);
   return (
     <Card variant="cadre" role="region" aria-labelledby="titre-inscrits" className={CARTE}>
       <EnteteCarte id="titre-inscrits" titre="Derniers inscrits" lien={{ href: "/admin/eleves", libelle: "Élèves" }} />

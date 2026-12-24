@@ -397,8 +397,8 @@ async function TableauEleves({ recherche, tri, tags, nomTag }: { recherche: Para
             {/* Sous 1 100 px, l'élève prend 35 % (son adresse se lit) et la colonne des groupes le reste, environ 165 px à
                 1 024 px d'écran */}
             <col className="w-[35%] @min-[1100px]:w-auto" />
-            <col className="@min-[1100px]:w-[232px]" />
-            <col className="w-[134px] @min-[1100px]:w-[200px]" />
+            <col className="@min-[1100px]:w-[264px]" />
+            <col className="w-[134px] @min-[1100px]:w-[176px]" />
             {avecActivite ? <col className="w-[140px]" /> : null}
             <col className="hidden w-[120px] @min-[1180px]:table-column" />
             <col className="w-[52px]" />
