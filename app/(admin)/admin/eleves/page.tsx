@@ -24,7 +24,7 @@ import { RechercheEleves } from "@/components/admin/recherche-eleves";
 import { ControleSegmente } from "@/components/controle-segmente";
 import { Etat } from "@/components/etat";
 import { EtatVide } from "@/components/etat-vide";
-import { GroupeTags } from "@/components/tag";
+import { GroupeTags, TagReste } from "@/components/tag";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cardVariants } from "@/components/ui/card";
 import { Progress, ProgressIndicator, ProgressTrack } from "@/components/ui/progress";
@@ -307,19 +307,17 @@ async function TableauEleves({ recherche, tri, tags, nomTag }: { recherche: Para
   const avecActivite = recherche.filtre !== "invitations";
   const identite = (eleve: Ligne) => ({ id: eleve.id, nom: eleve.name, email: eleve.email, jamaisConnecte: !eleve.emailVerified });
   const accesLignes = (eleve: Ligne) =>
-    eleve.acces.map(
-      (a): AccesLigne => ({
-        id: a.id,
-        tag: a.tag.nom,
-        cle: a.tag.cle,
-        statut: a.statut,
-        origine: LIBELLE_ORIGINE[a.origine],
-        finPassee: a.fin !== null && a.fin <= maintenant,
-        abonnement: a.abonnementStripeId !== null,
-        // Durée d'un accès ouvert (« À vie », « Jusqu’au 23 nov. »), lue dans « Gérer les accès »
-        etat: a.statut === "actif" || a.statut === "fin_programmee" ? motEtat("actif", a, false) : undefined,
-      }),
-    );
+    eleve.acces.map((a): AccesLigne => ({
+      id: a.id,
+      tag: a.tag.nom,
+      cle: a.tag.cle,
+      statut: a.statut,
+      origine: LIBELLE_ORIGINE[a.origine],
+      finPassee: a.fin !== null && a.fin <= maintenant,
+      abonnement: a.abonnementStripeId !== null,
+      // Durée d'un accès ouvert (« À vie », « Jusqu’au 23 nov. »), lue dans « Gérer les accès »
+      etat: a.statut === "actif" || a.statut === "fin_programmee" ? motEtat("actif", a, false) : undefined,
+    }));
   const vide = recherche.q
     ? `Aucun élève ne correspond à ${guillemets(recherche.q)}. Vérifiez l’orthographe ou cherchez par e-mail.`
     : recherche.etiquette
@@ -348,35 +346,42 @@ async function TableauEleves({ recherche, tri, tags, nomTag }: { recherche: Para
       <ul className={cn(cardVariants({ variant: "cadre" }), "grid gap-px bg-line @min-[760px]:hidden dark:border-line-strong")} aria-label="Liste des élèves">
         {lignes.length ? (
           lignes.map(({ eleve, puces, echeance, activite }) => (
-            <CarteEleve key={eleve.id} id={eleve.id} className="relative grid gap-2.5 bg-surface px-ligne py-3">
+            <CarteEleve key={eleve.id} id={eleve.id} className="relative grid gap-1.5 bg-surface px-ligne py-2.5">
               <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5">
                 <AvatarEleve nom={eleve.name} />
-                <Link
-                  href={`/admin/eleves/${eleve.id}`}
-                  className="font-semibold [overflow-wrap:anywhere] transition-colors after:absolute after:inset-0 hover:text-accent-text"
-                >
-                  {eleve.name}
-                </Link>
+                <div className="grid min-w-0">
+                  <Link
+                    href={`/admin/eleves/${eleve.id}`}
+                    className="leading-snug font-semibold [overflow-wrap:anywhere] transition-colors after:absolute after:inset-0 hover:text-accent-text"
+                  >
+                    {eleve.name}
+                  </Link>
+                  <span className="texte-meta truncate text-ink-3">{eleve.email}</span>
+                </div>
                 <BoutonGererAccesCarte eleve={identite(eleve)} acces={accesLignes(eleve)} tags={tags} />
-                <span className="texte-meta col-span-full text-ink-3 [overflow-wrap:anywhere]">{eleve.email}</span>
               </div>
-              {puces.length ? (
-                <GroupeTags tags={pastilles(puces)} max={1} />
-              ) : (
-                <span className="texte-meta text-ink-3">Aucun groupe d’accès</span>
-              )}
-              {eleve.progression ? (
-                <div className="flex min-w-0 items-center justify-between gap-2">
-                  <span className="texte-meta min-w-0 text-ink-2 [overflow-wrap:anywhere]">{eleve.progression.titre}</span>
-                  <MiniProgression progression={eleve.progression} />
-                </div>
-              ) : null}
-              {avecActivite || echeance ? (
-                <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                  {avecActivite ? <Activite activite={activite} carte /> : null}
-                  {echeance ? <CelluleEtat {...echeance} retour /> : null}
-                </div>
-              ) : null}
+              {/* Une seule ligne : groupe, dernière activité, progression (la formation suivie se lit sur la fiche) */}
+              <div className="flex min-w-0 items-center gap-2.5">
+                {puces.length ? (
+                  <span className="flex min-w-0 items-center gap-1">
+                    <GroupeTags tags={pastilles(puces.slice(0, 1))} className="min-w-0 flex-nowrap [&>*]:min-w-0" />
+                    {puces.length > 1 ? <TagReste noms={puces.slice(1).map((a) => a.tag.nom)} /> : null}
+                  </span>
+                ) : (
+                  <span className="texte-meta min-w-0 truncate text-ink-3">Aucun groupe d’accès</span>
+                )}
+                {avecActivite ? (
+                  <span className="flex-none whitespace-nowrap">
+                    <Activite activite={activite} carte />
+                  </span>
+                ) : null}
+                {eleve.progression ? (
+                  <span className="ml-auto flex-none">
+                    <MiniProgression progression={eleve.progression} />
+                  </span>
+                ) : null}
+              </div>
+              {echeance ? <CelluleEtat {...echeance} retour /> : null}
             </CarteEleve>
           ))
         ) : (
@@ -428,7 +433,9 @@ async function TableauEleves({ recherche, tri, tags, nomTag }: { recherche: Para
                           {eleve.name}
                         </Link>
                         <span className="flex min-w-0 items-center gap-0.5">
-                          <span className="texte-meta truncate text-ink-3" title={eleve.email}>{eleve.email}</span>
+                          <span className="texte-meta truncate text-ink-3" title={eleve.email}>
+                            {eleve.email}
+                          </span>
                           {/* Au survol de la ligne sur ordinateur, toujours visible au doigt */}
                           <BoutonCopier
                             valeur={eleve.email}
@@ -554,7 +561,7 @@ function MiniProgression({ progression }: { progression: ProgressionFormation | 
   }
   const valeur = Math.round((progression.terminees / progression.total) * 100);
   return (
-    <div className="grid shrink-0 grid-cols-[56px_auto] items-center gap-2 @min-[760px]:grid-cols-[70px_auto]" title={progression.titre}>
+    <div className="grid shrink-0 grid-cols-[32px_auto] items-center gap-1.5 @min-[760px]:gap-2 @min-[760px]:grid-cols-[70px_auto]" title={progression.titre}>
       <Progress value={valeur} aria-label={`Progression dans ${progression.titre}`}>
         <ProgressTrack className="h-[5px]">
           <ProgressIndicator />
@@ -608,18 +615,17 @@ function SqueletteTableau() {
       </p>
       <div className={cn(cardVariants({ variant: "cadre" }), "grid gap-px bg-line @min-[760px]:hidden dark:border-line-strong")}>
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="grid gap-2.5 bg-surface px-ligne py-3">
-            <div className="flex items-center gap-3">
+          <div key={i} className="grid gap-1.5 bg-surface px-ligne py-2.5">
+            <div className="flex items-center gap-2.5">
               <Skeleton className="size-[30px] rounded-full" />
               <div className="grid flex-1 gap-1.5">
                 <Skeleton className="h-4 w-36" />
                 <Skeleton className="h-3 w-52 max-w-full" />
               </div>
             </div>
-            <Skeleton className="h-6 w-32 rounded-full" />
             <div className="flex items-center justify-between gap-3">
-              <Skeleton className="h-3 w-40" />
-              <Skeleton className="h-8 w-36" />
+              <Skeleton className="h-6 w-32 rounded-full" />
+              <Skeleton className="h-3 w-24" />
             </div>
           </div>
         ))}
@@ -659,8 +665,8 @@ function SqueletteEleves() {
         <div className="flex items-center justify-between gap-3">
           <Skeleton className="h-8 w-32" />
           <div className="flex gap-2">
-            <Skeleton className="h-8 w-44 @max-[560px]:size-11" />
-            <Skeleton className="size-8 @max-[560px]:size-11" />
+            <Skeleton className="h-8 w-44 @max-[560px]:size-9" />
+            <Skeleton className="size-8 @max-[560px]:size-9" />
           </div>
         </div>
       </div>

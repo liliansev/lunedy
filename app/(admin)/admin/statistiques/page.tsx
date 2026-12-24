@@ -77,7 +77,7 @@ async function Contenu({ searchParams }: Pick<PageProps<"/admin/statistiques">, 
         <p id="titre-indicateurs" className="texte-meta text-ink-3">
           7 derniers jours, comparés aux 7{INSECABLE}jours d’avant
         </p>
-        <Card className={cn(GRILLE_INDICATEURS, "gap-px bg-line py-0 dark:border-line-strong")}>
+        <Card className={GRILLE_INDICATEURS}>
           {kpis.map((k) => (
             <Tuile key={k.cle} k={k} />
           ))}
@@ -291,9 +291,9 @@ function Squelette() {
         Chargement des statistiques…
       </p>
       <Skeleton className="-mb-4 h-3.5 w-64 max-w-full" />
-      <Card className={cn(GRILLE_INDICATEURS, "gap-px bg-line py-0 dark:border-line-strong")} aria-busy="true">
+      <Card className={GRILLE_INDICATEURS} aria-busy="true">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="grid gap-2 bg-surface p-4 @min-[600px]:p-6">
+          <div key={i} className="grid gap-2 fond-matiere p-4 @min-[600px]:p-6">
             <Skeleton className="h-4 w-32" />
             <Skeleton className="mt-2 h-8 w-16" />
             <Skeleton className="h-3 w-10" />

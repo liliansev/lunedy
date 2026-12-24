@@ -339,7 +339,7 @@ export function SectionDocuments({ sessionId, stagiaires }: { sessionId: string;
             </span>
             <a href={d.href} className={LIEN_DOCUMENT} {...NOUVEL_ONGLET} aria-label={`Télécharger${FINE}: ${d.libelle} (nouvel onglet)`}>
               <Download className="size-4" strokeWidth={1.75} aria-hidden="true" />
-              Télécharger
+              <span className="max-[359px]:hidden">Télécharger</span>
             </a>
           </li>
         ))}

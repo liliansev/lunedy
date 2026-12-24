@@ -6,7 +6,7 @@ import { CadrePublic } from "@/components/auth/cadre-public";
 import { EnTeteConnexion, PhraseAdresse, SqueletteEnTete } from "@/components/auth/entete-connexion";
 import { EtapesConnexion } from "@/components/auth/etapes-connexion";
 import { PiedCarte } from "@/components/auth/pied-carte";
-import { LienContact } from "@/components/contact";
+import { LienContact, SiContact } from "@/components/contact";
 import { AttenteAcces } from "@/components/eleve/boutique/attente-acces";
 import { MerciAchat } from "@/components/eleve/boutique/merci-achat";
 import { buttonVariants } from "@/components/ui/button";
@@ -171,9 +171,11 @@ function PaiementDiffere() {
             Aller à l’accueil
           </Link>
         </div>
-        <PiedCarte>
-          Rien après 5{INSECABLE}jours ouvrés{FINE}? Écrivez à <LienContact className="lien" />.
-        </PiedCarte>
+        <SiContact>
+          <PiedCarte>
+            Rien après 5{INSECABLE}jours ouvrés{FINE}? Écrivez à <LienContact className="lien" />.
+          </PiedCarte>
+        </SiContact>
       </Card>
     </>
   );

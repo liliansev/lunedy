@@ -53,7 +53,7 @@ export function MenuEleve({
   return (
     <>
       <Menu>
-        <MenuTrigger render={<Button variant="outline" size="icon" className="relative cible-tactile" aria-label={`Autres actions pour ${eleve.nom}`} />}>
+        <MenuTrigger render={<Button variant="outline" size="icon" className="relative cible-tactile" aria-label={`Actions pour ${eleve.nom}`} />}>
           <MoreHorizontal strokeWidth={1.75} aria-hidden="true" />
         </MenuTrigger>
         <MenuContent align="end" className="w-56">

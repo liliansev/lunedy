@@ -8,6 +8,7 @@ import { ModaliteClavier } from "@/components/modalite-clavier";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ToastRegion } from "@/components/ui/toast";
 import { cssAccent, type Marque, marqueCourante } from "@/lib/marque";
+import { COULEURS_LUNEDY } from "@/lib/marque-base";
 import { multiConstruit } from "@/lib/organisme/construction";
 import { classesPolices } from "@/lib/polices";
 import { contactDeRepli, lireReglages } from "@/lib/reglages";
@@ -33,11 +34,11 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// Barre du navigateur mobile aux couleurs du fond : papier en clair, noir neutre en sombre (depuis le 2026-11-12)
+// Barre du navigateur mobile aux couleurs du fond : papier en clair, aubergine de nuit en sombre
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fcfcfc" },
-    { media: "(prefers-color-scheme: dark)", color: "#101011" },
+    { media: "(prefers-color-scheme: light)", color: COULEURS_LUNEDY.papier },
+    { media: "(prefers-color-scheme: dark)", color: COULEURS_LUNEDY.papierSombre },
   ],
 };
 

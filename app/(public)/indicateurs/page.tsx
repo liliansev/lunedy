@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function PageIndicateurs() {
   return (
-    <CadrePublic className="max-w-page-formulaire">
+    <CadrePublic fond="papier" className="max-w-page-formulaire">
       <Suspense fallback={<Squelette />}>
         <Indicateurs />
       </Suspense>

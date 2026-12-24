@@ -8,6 +8,7 @@ import { type MouseEvent, type ReactNode, useEffect, useState, useSyncExternalSt
 import { AvecRaccourci } from "@/components/raccourcis/avec-raccourci";
 import { Spinner } from "@/components/ui/spinner";
 import { echecAction } from "@/lib/action-echouee";
+import { type Matiere, styleMatiere } from "@/lib/matiere";
 import { raccourciDuLien } from "@/lib/raccourcis-navigation";
 import { pourcentage } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
@@ -32,6 +33,8 @@ export type LienBarre = {
   exact?: boolean;
   aussi?: string[];
   icone?: ReactNode;
+  // Teinte de la rubrique : l'icône se pose à l'encre sur un carré de cette couleur
+  matiere?: Matiere;
   compteur?: number;
   compteurEtiquette?: string;
   progression?: number;
@@ -350,16 +353,26 @@ const LIBELLE_LONG = 30;
 export function LienLateral({ lien, actif = false, variante }: { lien: LienBarre; actif?: boolean; variante: VarianteBarre }) {
   const terminee = lien.progression !== undefined && lien.progression >= 100;
   const infobulle = variante === "eleve" && lien.libelle.length > LIBELLE_LONG ? lien.libelle : undefined;
-  // Page courante (2026-12-10) : voile de l'accent, icône en accent, libellé en encre (600). Survol : `survol-barre`,
-  // un gris léger, toujours en dessous de la page courante. Élève : un nom long passe sur deux lignes, coupé au-delà
+  // Page courante : voile de l'accent chez l'élève, pilule blanche sur la barre plus soutenue de l'administration ;
+  // libellé en encre (600). Survol : `survol-barre`, toujours en dessous de la page courante. Élève : un nom long passe sur deux lignes, coupé au-delà
   // (points de suspension, nom entier en infobulle). Pas de césure : avec la coupe, elle donnait « ver-… »
   // (2026-11-13).
   const classes =
-    "group anneau-dedans flex min-h-[30px] items-center gap-2.5 rounded-md px-2 py-1 text-[0.8125rem] font-medium text-ink-2 transition-colors hover:bg-survol-barre hover:text-ink active:bg-survol-barre active:text-ink active:duration-0 aria-[current=page]:bg-marque-voile aria-[current=page]:font-semibold aria-[current=page]:text-ink aria-[current=page]:hover:bg-marque-voile pointer-coarse:min-h-11";
+    "group anneau-dedans flex min-h-8 items-center gap-2.5 rounded-md px-2 py-1 text-[0.8125rem] font-medium text-ink-2 transition-colors hover:bg-survol-barre hover:text-ink active:bg-survol-barre active:text-ink active:duration-0 aria-[current=page]:font-semibold aria-[current=page]:text-ink pointer-coarse:min-h-11";
+  const courante =
+    variante === "admin"
+      ? "aria-[current=page]:bg-barre-admin-actif aria-[current=page]:hover:bg-barre-admin-actif"
+      : "aria-[current=page]:bg-marque-voile aria-[current=page]:hover:bg-marque-voile";
   const contenu = (
     <>
       <span
-        className="grid size-4 shrink-0 place-items-center text-ink-3 group-hover:text-ink-2 group-aria-[current=page]:text-accent-text [&_svg]:size-4"
+        className={cn(
+          "grid size-[22px] shrink-0 place-items-center",
+          lien.matiere
+            ? "rounded-noeud bg-(--matiere) text-encre-matiere [&_svg]:size-3.5"
+            : "text-ink-3 group-hover:text-ink-2 group-aria-[current=page]:text-accent-text [&_svg]:size-4",
+        )}
+        style={lien.matiere ? styleMatiere(lien.matiere) : undefined}
         aria-hidden="true"
       >
         {/* Sans icône (une formation), un carré : cerclé d'accent avec un point quand on y est, plein d'accent quand elle est
@@ -396,7 +409,7 @@ export function LienLateral({ lien, actif = false, variante }: { lien: LienBarre
 
   if (lien.action) {
     return (
-      <LienAvecAction lien={lien} action={lien.action} title={infobulle} className={classes}>
+      <LienAvecAction lien={lien} action={lien.action} title={infobulle} className={cn(classes, courante)}>
         {contenu}
       </LienAvecAction>
     );
@@ -409,7 +422,7 @@ export function LienLateral({ lien, actif = false, variante }: { lien: LienBarre
         target={lien.nouvelOnglet ? "_blank" : undefined}
         rel={lien.nouvelOnglet ? "noopener noreferrer" : undefined}
         title={infobulle}
-        className={classes}
+        className={cn(classes, courante)}
       >
         {contenu}
       </a>
@@ -423,7 +436,7 @@ export function LienLateral({ lien, actif = false, variante }: { lien: LienBarre
       aria-current={actif ? "page" : undefined}
       title={infobulle}
       onClick={lien.href.includes("#") ? () => defilerVersAncre(lien.href) : undefined}
-      className={classes}
+      className={cn(classes, courante)}
     >
       {contenu}
     </Link>

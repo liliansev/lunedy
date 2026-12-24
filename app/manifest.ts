@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { connection } from "next/server";
 import { marqueCourante } from "@/lib/marque";
+import { COULEURS_LUNEDY } from "@/lib/marque-base";
 import { multiConstruit } from "@/lib/organisme/construction";
 
 // Appli web installable (« Sur l'écran d'accueil ») : remplace les applis iOS et Android de Circle. Icônes de la marque
@@ -18,8 +19,8 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: "#fcfcfc",
-    theme_color: "#18181b",
+    background_color: COULEURS_LUNEDY.papier,
+    theme_color: marque.accent?.texte ?? COULEURS_LUNEDY.violet,
     icons: marque.icones.manifeste,
   };
 }

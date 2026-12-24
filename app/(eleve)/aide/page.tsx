@@ -1,7 +1,7 @@
 import { Mail, MessageSquareWarning } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LienContact } from "@/components/contact";
+import { LienContact, SiContact } from "@/components/contact";
 import { aideParDefaut } from "@/components/eleve/aide/aide-par-defaut";
 import { EntetePageEleve } from "@/components/eleve/entete-page-eleve";
 import { FormulaireSuggestion } from "@/components/eleve/aide/formulaire-suggestion";
@@ -45,14 +45,16 @@ export default async function PageAide() {
         </div>
 
         <aside aria-label="Contact" className="grid gap-4 @min-[900px]:col-start-2 @min-[900px]:row-span-2 @min-[900px]:row-start-1">
-          <Card className="gap-2 px-5 py-4">
-            <h2 className="titre-carte">Nous écrire</h2>
-            <p className="texte-meta text-pretty text-ink-3">Accès, facture ou compte</p>
-            <LienContact className="lien relative cible-tactile mt-1 inline-flex items-center gap-2 justify-self-start font-semibold [overflow-wrap:anywhere] text-ink">
-              <Mail className="size-4 shrink-0 text-ink-3" strokeWidth={1.75} aria-hidden="true" />
-              {reglages.contact}
-            </LienContact>
-          </Card>
+          <SiContact>
+            <Card className="gap-2 px-5 py-4">
+              <h2 className="titre-carte">Nous écrire</h2>
+              <p className="texte-meta text-pretty text-ink-3">Accès, facture ou compte</p>
+              <LienContact className="lien relative cible-tactile mt-1 inline-flex items-center gap-2 justify-self-start font-semibold [overflow-wrap:anywhere] text-ink">
+                <Mail className="size-4 shrink-0 text-ink-3" strokeWidth={1.75} aria-hidden="true" />
+                {reglages.contact}
+              </LienContact>
+            </Card>
+          </SiContact>
           {/* Réclamation ou difficulté pendant la formation (indicateur 31 de Qualiopi, /reclamation), quand Qualiopi est
               allumé dans les réglages (Fonctions) */}
           {fonctions.qualiopi ? (

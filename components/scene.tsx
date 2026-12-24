@@ -2,9 +2,9 @@ import { Play } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-// Scène : le fond tramé d'une grille où passent les moments d'apprentissage. Elle suit le thème depuis le 2026-11-12 :
-// blanc cassé en clair, noir neutre en sombre. Son accent (progression, nœuds faits, coches) est l'encre en clair et le
-// jaune en sombre ; le bouton de lecture reste jaune dans les deux thèmes (2026-11-13, règle du jaune de globals.css).
+// Scène : le fond tramé d'une grille où passent les moments d'apprentissage. Elle suit le thème : lavande très pâle en
+// clair, aubergine en sombre ; son accent (progression, nœuds faits, coches) est le violet. - reliure : couverture de
+// cahier, violet plein au bouton jaune dans les deux thèmes, pour ce qui porte un titre (formation, offre, module fini).
 // Sert au lecteur, à l'affiche « Reprendre », au jalon, aux couvertures de formation et aux vignettes de l'admin. -
 // trame : pas de la grille, 14 (défaut : 28 px, couvertures, affiche, vignettes) ou 18 (30 px, lecteur) ; les valeurs
 // gardent les anciens noms ; - coins : "carte" 22 px (défaut), "affiche" 26 px (« Reprendre »), "panneau" 18 px
@@ -21,14 +21,17 @@ export function sceneClasses({
   coins = "carte",
   filet = false,
   lueur = false,
+  reliure = false,
 }: {
   trame?: 14 | 18;
   coins?: "carte" | "affiche" | "panneau" | "tuile" | "aucun";
   filet?: boolean;
   lueur?: boolean;
+  reliure?: boolean;
 } = {}) {
   return cn(
     "trame-canevas group/scene @container/scene relative isolate overflow-hidden text-on-canvas [--anneau:var(--canvas-anneau)]",
+    reliure && "dark reliure",
     trame === 18 && "trame-large",
     coins === "carte" && "rounded-carte",
     coins === "affiche" && "rounded-affiche",
@@ -41,8 +44,8 @@ export function sceneClasses({
   );
 }
 
-export function Scene({ trame, coins, filet, lueur, className, ...props }: ComponentProps<"div"> & Parameters<typeof sceneClasses>[0]) {
-  return <div data-slot="scene" className={cn(sceneClasses({ trame, coins, filet, lueur }), className)} {...props} />;
+export function Scene({ trame, coins, filet, lueur, reliure, className, ...props }: ComponentProps<"div"> & Parameters<typeof sceneClasses>[0]) {
+  return <div data-slot="scene" className={cn(sceneClasses({ trame, coins, filet, lueur, reliure }), className)} {...props} />;
 }
 
 // Ligne de méta sur la scène : Inter 12 px 500 (voix surtitre), texte de scène secondaire (« Make · Module 3 · Leçon 3 »).

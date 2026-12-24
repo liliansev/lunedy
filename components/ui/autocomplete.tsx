@@ -27,7 +27,7 @@ function AutocompleteInput({ className, ...props }: AvecClasse<React.ComponentPr
   return (
     <Base.AutocompleteInput
       className={cn(
-        "h-10 w-full min-w-0 rounded-controle border border-control-line bg-surface px-3 text-base text-ink shadow-pose transition-[border-color,box-shadow] duration-150 ease-fil outline-none placeholder:text-indicatif hover:border-ink-3 focus:border-primary focus:shadow-[0_0_0_3px_var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-error",
+        "h-(--h-controle) w-full min-w-0 rounded-controle border border-control-line bg-surface px-3 text-base text-ink shadow-pose transition-[border-color,box-shadow] duration-150 ease-fil outline-none placeholder:text-indicatif hover:border-ink-3 focus:border-primary focus:shadow-[0_0_0_3px_var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-error",
         "in-data-[slot=input-group]:h-full in-data-[slot=input-group]:flex-1 in-data-[slot=input-group]:rounded-none in-data-[slot=input-group]:border-0 in-data-[slot=input-group]:bg-transparent in-data-[slot=input-group]:shadow-none in-data-[slot=input-group]:focus:shadow-none",
         className,
       )}
@@ -36,7 +36,12 @@ function AutocompleteInput({ className, ...props }: AvecClasse<React.ComponentPr
   );
 }
 
-function AutocompleteTrigger({ className, children, "aria-label": nom = "Afficher les suggestions", ...props }: AvecClasse<React.ComponentProps<typeof Base.AutocompleteTrigger>>) {
+function AutocompleteTrigger({
+  className,
+  children,
+  "aria-label": nom = "Afficher les suggestions",
+  ...props
+}: AvecClasse<React.ComponentProps<typeof Base.AutocompleteTrigger>>) {
   return (
     <Base.AutocompleteTrigger
       aria-label={nom}
@@ -56,7 +61,13 @@ function AutocompleteClear({ className, children, "aria-label": nom = "Effacer",
   );
 }
 
-function AutocompleteContent({ side = "bottom", align = "start", sideOffset = 6, className, ...props }: AvecClasse<React.ComponentProps<typeof Base.AutocompleteContent>>) {
+function AutocompleteContent({
+  side = "bottom",
+  align = "start",
+  sideOffset = 6,
+  className,
+  ...props
+}: AvecClasse<React.ComponentProps<typeof Base.AutocompleteContent>>) {
   return (
     <Base.AutocompleteContent
       side={side}
@@ -90,7 +101,9 @@ function AutocompleteItem({ className, ...props }: AvecClasse<React.ComponentPro
 }
 
 function AutocompleteItemText({ className, ...props }: AvecClasse<React.ComponentProps<typeof Base.AutocompleteItemText>>) {
-  return <Base.AutocompleteItemText className={cn("min-w-0 truncate [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-inherit", className)} {...props} />;
+  return (
+    <Base.AutocompleteItemText className={cn("min-w-0 truncate [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-inherit", className)} {...props} />
+  );
 }
 
 function AutocompleteGroupLabel({ className, ...props }: AvecClasse<React.ComponentProps<typeof Base.AutocompleteGroupLabel>>) {

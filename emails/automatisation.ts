@@ -1,4 +1,4 @@
-import { bloc, echapper, enveloppe, fr, piedTexte } from "@/emails/enveloppe";
+import { bloc, COULEURS, echapper, enveloppe, fr, piedTexte } from "@/emails/enveloppe";
 import { rendreMessage } from "@/emails/fin";
 import { guillemets } from "@/lib/typographie";
 import { marque } from "@/lib/marque";
@@ -75,12 +75,12 @@ export function emailAlerteAutomatisation({
   const pourquoi = "Vous recevez ce message parce qu’une automatisation de l’espace de formation vous alerte, à l’adresse de contact des réglages.";
   const lignes = membres.map(
     (m) =>
-      `<li style="margin:0 0 8px"><a href="${echapper(m.fiche)}" style="color:#18181b;text-decoration:underline">${echapper(fr(m.nom))}</a> · ${echapper(m.email)} · ${echapper(fr(m.quand))}</li>`,
+      `<li style="margin:0 0 8px"><a href="${echapper(m.fiche)}" style="color:${COULEURS.encre};text-decoration:underline">${echapper(fr(m.nom))}</a> · ${echapper(m.email)} · ${echapper(fr(m.quand))}</li>`,
   );
   const corps = [
     bloc.paragraphe(resume),
     message ? bloc.citation(message) : null,
-    `<ul style="margin:0 0 16px;padding:0 0 0 20px;font-size:15px;line-height:1.5;color:#4a4a44">${lignes.join("")}</ul>`,
+    `<ul style="margin:0 0 16px;padding:0 0 0 20px;font-size:15px;line-height:1.5;color:${COULEURS.encre2}">${lignes.join("")}</ul>`,
     autres ? bloc.paragraphe(`Et ${autres} autre${autres > 1 ? "s" : ""}.`, 16) : null,
     autres ? bloc.bouton(`Voir les ${total} membres`, liste) : null,
   ]

@@ -121,7 +121,7 @@ export function BoutonModifierGroupe({ tag, formations, autres }: { tag: TagModi
   return (
     <>
       {/* Libellé gardé au téléphone (2026-11-13) : seule action en bouton, le reste dans le menu « … » de l'en-tête */}
-      <Button variant="outline" className="@max-[560px]:h-11" onClick={() => setOuvert(true)}>
+      <Button variant="outline" className="@max-[560px]:h-9" onClick={() => setOuvert(true)}>
         <Pencil strokeWidth={1.75} aria-hidden="true" />
         Modifier
       </Button>

@@ -143,7 +143,7 @@ function ModuleAccompli({
 }) {
   const finie = formation.total > 0 && formation.terminees === formation.total;
   return (
-    <Scene coins="carte" lueur className="grid max-w-lecon gap-6 p-carte">
+    <Scene coins="carte" reliure className="grid max-w-lecon gap-6 p-carte">
       <div className="grid gap-3">
         {comptees ? <FilDuModule lecons={comptees} /> : null}
         <h2 className="mt-2 titre-page titres-denses text-balance text-on-canvas">
@@ -163,7 +163,6 @@ function ModuleAccompli({
           <ul className="grid gap-2.5">
             {competences.map((c, i) => (
               <li key={i} className="grid grid-cols-[18px_minmax(0,1fr)] items-start gap-2.5 text-on-canvas">
-                {/* Coche en or foncé sur la scène claire (5,5:1), jaune sur la scène sombre : jamais de jaune sur du clair. */}
                 <Check className="mt-[3px] size-[18px] text-canvas-accent-trait" strokeWidth={2.25} aria-hidden="true" />
                 <span>{typographie(c)}</span>
               </li>

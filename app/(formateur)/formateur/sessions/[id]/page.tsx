@@ -7,7 +7,7 @@ import { Suspense } from "react";
 import { buttonVariants } from "@/components/admin/controles";
 import { EntetePage } from "@/components/admin/entete-page";
 import { heure, heures as ecrireHeures, jourAvecAnnee, jourSemaine, periode, phraseOuverture, plageHoraire } from "@/components/admin/qualiopi/sessions/format";
-import { alerteSansSalle, versSallesLigne } from "@/components/admin/qualiopi/sessions/reunions-creneau";
+import { alerteSansSalle, momentCreneau, versSallesLigne } from "@/components/admin/qualiopi/sessions/reunions-creneau";
 import { OngletsSession } from "@/components/admin/qualiopi/sessions/onglets";
 import { Etat, type TonEtat } from "@/components/etat";
 import { EtatVide } from "@/components/etat-vide";
@@ -87,7 +87,7 @@ async function Session({ params, searchParams }: PageProps<"/formateur/sessions/
     signatures: c.signatures,
     // Même règle que peutSignerCreneau (lib/qualiopi/affectations.ts), que l'action revérifie
     aMoi: utilisateur.role === "ADMIN" || c.attendus.some((f) => f.id === utilisateur.id),
-    animateurs: s.formateurs.length > 1 ? c.attendus.filter((f) => c.affectes.includes(f.id)).map((f) => f.nom) : [],
+    moment: momentCreneau(c, maintenant),
     salles: versSallesLigne(c.salles),
     alertes:
       organise && c.fin > maintenant

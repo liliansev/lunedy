@@ -14,7 +14,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
-import { LienContact } from "@/components/contact";
+import { LienContact, SiContact } from "@/components/contact";
 import { POSTER_BAS, POSTER_DROITE, POSTER_GAUCHE } from "@/components/lecon/gabarit";
 import { sceneClasses, SceneBoutonLecture, SceneTitre } from "@/components/scene";
 import { annonceDeFin, dejaCelebre, FinLecture, noterCelebration, type Celebration, type SuiteLecon } from "@/components/lecteur/fin-lecture";
@@ -683,11 +683,13 @@ export function Lecteur({
                 <Button variant="scene" size="icon" onClick={reessayer} aria-label="Réessayer" title="Réessayer">
                   <RefreshCw strokeWidth={1.75} aria-hidden="true" />
                 </Button>
-                <p className="texte-meta text-on-canvas-2 @max-[480px]/lecteur:text-xs">
-                  Si le problème continue, écrivez à{" "}
-                  <LienContact className="text-on-canvas underline decoration-canvas-accent/50 decoration-[1.5px] underline-offset-3 hover:decoration-canvas-accent" />
-                  .
-                </p>
+                <SiContact>
+                  <p className="texte-meta text-on-canvas-2 @max-[480px]/lecteur:text-xs">
+                    Si le problème continue, écrivez à{" "}
+                    <LienContact className="text-on-canvas underline decoration-canvas-accent/50 decoration-[1.5px] underline-offset-3 hover:decoration-canvas-accent" />
+                    .
+                  </p>
+                </SiContact>
               </div>
             </div>
           ) : null}

@@ -14,8 +14,8 @@ export function SqueletteEquipe() {
         <div className="flex items-start justify-between gap-4">
           <Skeleton className="h-8 w-32" />
           <div className="flex gap-2">
-            <Skeleton className="h-10 w-40 @max-[560px]:size-11" />
-            <Skeleton className="h-10 w-48 @max-[560px]:size-11" />
+            <Skeleton className="h-10 w-40 @max-[560px]:size-9" />
+            <Skeleton className="h-10 w-48 @max-[560px]:size-9" />
           </div>
         </div>
         {[2, 1, 1].map((n, g) => (
