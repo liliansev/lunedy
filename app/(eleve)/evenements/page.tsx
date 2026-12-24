@@ -43,7 +43,7 @@ import {
 import { fonctionActive } from "@/lib/fonctions";
 import { exigerUtilisateur } from "@/lib/session";
 import { tagsDesLives } from "@/lib/catalogue";
-import { FINE, guillemets, INSECABLE } from "@/lib/typographie";
+import { FINE, guillemets, INSECABLE, typographie } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
 import { idLiveSchema } from "@/lib/validations/espace-offre";
 import { urlApp } from "@/lib/organisme/contexte";
@@ -379,6 +379,7 @@ function AvisRejoindre({
         {libelle}
       </a>
     ) : null;
+  const salles = e?.salles ?? [];
   const textes: Record<RetourRejoindre, { titre: string; texte: ReactNode; action?: ReactNode }> = {
     "pas-encore": {
       titre: "Le lien de la visio n’est pas encore ouvert",
@@ -434,9 +435,25 @@ function AvisRejoindre({
       ),
       action: lienLive("Rejoindre le live", "default"),
     },
+    choisir: {
+      titre: "Choisissez votre salle",
+      texte: salles.length ? <>{nom} a plusieurs salles de réunion.</> : <>Les salles de ce live ne sont pas ouvertes{FINE}: rechargez la page.</>,
+      action:
+        live && salles.length ? (
+          <div className="flex flex-wrap gap-2">
+            {salles.map((s) => (
+              <a key={s.id} href={lienRejoindre(live, s.id)} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                <Radio data-icon="inline-start" strokeWidth={1.75} aria-hidden="true" />
+                {typographie(s.libelle)}
+              </a>
+            ))}
+          </div>
+        ) : null,
+    },
   };
   const { titre, texte, action } = textes[raison];
-  const Icone = raison === "reserve" ? Lock : raison === "termine" || raison === "erreur" ? TriangleAlert : raison === "confirmer" ? Radio : Info;
+  const Icone =
+    raison === "reserve" ? Lock : raison === "termine" || raison === "erreur" ? TriangleAlert : raison === "confirmer" || raison === "choisir" ? Radio : Info;
   return (
     <Alert variant={raison === "reserve" || raison === "erreur" ? "attention" : "info"} role="status">
       <Icone strokeWidth={1.75} aria-hidden="true" />

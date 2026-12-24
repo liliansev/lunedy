@@ -403,7 +403,7 @@ async function main() {
       horaires: HORAIRES,
       dureeHeures: 14,
       formateurNom: "Lucie Morel",
-      formateurs: { connect: { id: formatrice.id } },
+      formateurs: { create: { userId: formatrice.id, droit: "REFERENT" } },
     },
   });
   for (const { user, i } of stagiaires.slice(0, 5)) {
@@ -444,7 +444,7 @@ async function main() {
       lienVisio: LIEN_VISIO,
       dureeHeures: 14,
       formateurNom: "Lucie Morel",
-      formateurs: { connect: { id: formatrice.id } },
+      formateurs: { create: { userId: formatrice.id, droit: "REFERENT" } },
     },
   });
   const creneauxT = [];
@@ -559,7 +559,7 @@ async function main() {
       lienVisio: LIEN_VISIO,
       dureeHeures: 14,
       formateurNom: "Lucie Morel",
-      formateurs: { connect: { id: formatrice.id } },
+      formateurs: { create: { userId: formatrice.id, droit: "REFERENT" } },
     },
   });
   const maintenant = new Date();

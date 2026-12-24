@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { FINE, INSECABLE } from "@/lib/typographie";
+import { sallesLiveSchema } from "@/lib/validations/salles";
 
 const jour = z.iso.date("Choisissez une date.");
 const VISIO = /(meet\.google\.com|zoom\.us|teams\.microsoft\.com|teams\.live\.com|whereby\.com)\//i;
@@ -27,11 +28,14 @@ export const evenementSchema = z
       .trim()
       .max(300)
       .refine((v) => v === "" || /^https:\/\/\S+$/.test(v), "Collez une adresse complète, qui commence par https://."),
+    // Autres salles du même live, au choix de l'élève (ateliers en parallèle, un formateur par groupe)
+    salles: sallesLiveSchema,
     tags: z.array(z.string().min(1).max(60)).max(10),
     rediffusionLeconId: z.string().max(40),
   })
   // Une fin plus tôt que le début compte pour le lendemain (live de 22 h 30 à 0 h 30).
-  .refine((v) => v.fin !== v.debut, { message: "La fin doit être différente du début.", path: ["fin"] });
+  .refine((v) => v.fin !== v.debut, { message: "La fin doit être différente du début.", path: ["fin"] })
+  .refine((v) => !v.salles.length || v.lienMeet !== "", { message: "Indiquez d’abord le lien de la salle principale.", path: ["lienMeet"] });
 export type EvenementInput = z.infer<typeof evenementSchema>;
 
 export const modifierEvenementSchema = z.object({ id: z.string().min(1).max(40), evenement: evenementSchema });

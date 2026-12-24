@@ -33,7 +33,7 @@ export async function enregistrerSession(entree: unknown): Promise<Resultat<{ id
   await exigerAdmin();
   const v = sessionSchema.safeParse(entree);
   if (!v.success) return premiereErreur(v.error);
-  const { id, formateursIds, ...d } = v.data;
+  const { id, formateursIds, referentsIds, ...d } = v.data;
   if (!(await formationExiste(d.formationId))) return { ok: false, erreur: "Cette formation n’existe plus. Rechargez la page." };
   // Formateurs : seulement des comptes FORMATEUR ou ADMIN existants (un rôle retiré entre-temps est refusé)
   const formateurs = formateursIds === undefined ? undefined : await sessions.formateursValides(formateursIds);
@@ -47,6 +47,7 @@ export async function enregistrerSession(entree: unknown): Promise<Resultat<{ id
     lienVisio: d.lienVisio ?? null,
     notes: d.notes ?? null,
     formateursIds: formateurs,
+    referentsIds,
   };
   try {
     if (id) return (await sessions.modifierSession(id, donnees)) ? { ok: true, donnees: { id } } : SESSION_ABSENTE;
@@ -164,13 +165,10 @@ export async function enregistrerCreneau(entree: unknown): Promise<Resultat> {
   const { id, sessionId, ...d } = v.data;
   if (d.fin.getTime() - d.debut.getTime() > 12 * 3_600_000) return { ok: false, erreur: "Un créneau dure 12 heures au plus." };
   if (!(await liveExiste(d.evenementId))) return { ok: false, erreur: "Ce live n’existe plus. Choisissez-en un autre." };
-  const donnees = { debut: d.debut, fin: d.fin, intitule: d.intitule ?? null, evenementId: d.evenementId ?? null };
+  const donnees = { ...d, intitule: d.intitule ?? null, evenementId: d.evenementId ?? null };
   try {
-    if (id)
-      return (await sessions.modifierCreneau(id, sessionId, donnees))
-        ? { ok: true, donnees: null }
-        : { ok: false, erreur: "Ce créneau n’existe plus. Rechargez la page." };
-    return (await sessions.creerCreneau(sessionId, donnees)) ? { ok: true, donnees: null } : SESSION_ABSENTE;
+    const r = await sessions.ecrireCreneau(id, sessionId, donnees);
+    return r.ok ? { ok: true, donnees: null } : { ok: false, erreur: sessions.ERREURS_CRENEAU[r.raison] };
   } catch (erreur) {
     console.error(`[sessions] créneau non enregistré (session ${sessionId})`, erreur);
     return echec("Le créneau n’a pas été enregistré.");

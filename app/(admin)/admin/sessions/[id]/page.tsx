@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { EntetePage } from "@/components/admin/entete-page";
 import { type EpreuveVue, OngletJury, type PassageVue } from "@/components/admin/qualiopi/jury/onglet-jury";
 import { type CreneauLigne, Emargement } from "@/components/admin/qualiopi/sessions/emargement";
+import { alerteSansSalle, versSallesLigne } from "@/components/admin/qualiopi/sessions/reunions-creneau";
 import { MenuSession } from "@/components/admin/qualiopi/sessions/fenetre-session";
 import { heure, heures as ecrireHeures, jourAvecAnnee, jourCourt, jourSemaine, periode, plageHoraire } from "@/components/admin/qualiopi/sessions/format";
 import { OngletsSession } from "@/components/admin/qualiopi/sessions/onglets";
@@ -21,7 +22,7 @@ import { type EpreuveSession, epreuvesDeSession, grillesProposees, juresChoix, t
 import { detailSession, formateursChoix, formationsChoix, livesChoix, satisfactionDe } from "@/lib/qualiopi/sessions";
 import { stagiairesSansActivite } from "@/lib/qualiopi/suivi";
 import { exigerAdmin, utilisateurCourant } from "@/lib/session";
-import { typographie } from "@/lib/typographie";
+import { FINE, typographie } from "@/lib/typographie";
 import { premier } from "@/lib/validations/eleves";
 import { LIBELLES_MODALITE, modeleConvention } from "@/lib/validations/qualiopi";
 
@@ -194,7 +195,28 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
       formateurSigneLe: c.formateurSigneLe ? `${jourAvecAnnee(c.formateurSigneLe)} à ${heure(c.formateurSigneLe)}` : null,
       commence: c.debut <= maintenant,
       signatures: c.signatures,
-      valeurs: { jour: p.jour, debut: p.heure, fin: partiesParis(c.fin).heure, intitule: c.intitule ?? "", evenementId: c.evenement?.id ?? "" },
+      animateurs: c.formateurs.map((f) => f.nom),
+      salles: versSallesLigne(c.salles),
+      alertes: [
+        ...c.conflits.map(
+          (x) => `${x.formateur} a un autre créneau au même moment${FINE}: ${typographie(x.session)}, ${jourSemaine(x.debut)}, ${plageHoraire(x.debut, x.fin)}`,
+        ),
+        ...(c.fin > maintenant
+          ? alerteSansSalle(
+              c.salles,
+              s.stagiaires.filter((st) => st.statut !== "ABANDON").map((st) => st.id),
+            )
+          : []),
+      ],
+      valeurs: {
+        jour: p.jour,
+        debut: p.heure,
+        fin: partiesParis(c.fin).heure,
+        intitule: c.intitule ?? "",
+        evenementId: c.evenement?.id ?? "",
+        formateursIds: c.formateurs.map((f) => f.id),
+        salles: c.sallesPropres,
+      },
     };
   });
 
@@ -212,6 +234,7 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
     dureeHeures: s.dureeHeures === null ? "" : String(s.dureeHeures).replace(".", ","),
     formateurNom: s.formateurNom ?? "",
     formateursIds: s.formateurs.map((f) => f.id),
+    referentsIds: s.formateurs.filter((f) => f.referent).map((f) => f.id),
     horaires: s.horaires ?? "",
     lienVisio: s.lienVisio ?? "",
     notes: s.notes ?? "",
@@ -264,7 +287,9 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
         {s.formateurs.length ? (
           <div className="flex min-w-0 gap-1.5">
             <dt>{s.formateurs.length > 1 ? "Formateurs" : "Formateur"}</dt>
-            <dd className="min-w-0 text-ink-2">{s.formateurs.map((f) => f.nom).join(", ")}</dd>
+            <dd className="min-w-0 text-ink-2">
+              {s.formateurs.map((f) => (f.referent && s.formateurs.length > 1 ? `${f.nom} (référent)` : f.nom)).join(", ")}
+            </dd>
           </div>
         ) : s.formateurNom ? (
           <div className="flex gap-1.5">
@@ -314,6 +339,7 @@ async function Session({ params, searchParams }: PageProps<"/admin/sessions/[id]
                   signatures: Object.fromEntries(Object.entries(st.signatures).map(([c, d]) => [c, heure(d)])),
                 }))}
                 lives={lives.map((l) => ({ id: l.id, libelle: `${jourAvecAnnee(l.debut)} · ${l.titre}` }))}
+                formateurs={s.formateurs}
                 formateurParDefaut={s.formateurNom ?? ""}
                 jourParDefaut={partiesParis(s.debut > maintenant ? s.debut : maintenant).jour}
               />

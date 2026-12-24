@@ -1,4 +1,5 @@
 import "server-only";
+import { reunionsDuStagiaire } from "@/lib/qualiopi/salles";
 import { prisma } from "@/lib/db";
 import { rolePourDocument } from "@/lib/qualiopi/jury/acces";
 import { lireReglagesQualiopi } from "@/lib/qualiopi/organisme";
@@ -109,7 +110,14 @@ export async function produireConvocation(id: string, utilisateur: UtilisateurCo
   if (!ctx || (!admin && (ctx.inscription.userId !== utilisateur.id || ctx.inscription.statut === "ABANDON"))) return INTROUVABLE;
   if (!ctx.organisme.raisonSociale) return organismeIncomplet(["raison sociale"], admin);
   const espace = new URL("/parcours", urlApp()).toString();
-  return { ok: true, ...(await pdfConvocation(ctx, { espace, accueil: Boolean(reglages.livretMd || reglages.reglementMd) })) };
+  return {
+    ok: true,
+    ...(await pdfConvocation(ctx, {
+      espace,
+      accueil: Boolean(reglages.livretMd || reglages.reglementMd),
+      reunions: await reunionsDuStagiaire(ctx.inscription.id),
+    })),
+  };
 }
 
 // Grille d'évaluation d'un passage d'épreuve de certification (rolePourDocument, lib/qualiopi/jury/acces.ts) : l'admin et

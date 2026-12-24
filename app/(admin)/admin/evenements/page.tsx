@@ -21,7 +21,7 @@ import { partiesParis } from "@/lib/heure-paris";
 import { exigerAdmin } from "@/lib/session";
 import { premier } from "@/lib/validations/eleves";
 import { marquerArchives } from "@/lib/tags";
-import { FINE, formaterNombre, typographie } from "@/lib/typographie";
+import { FINE, INSECABLE, formaterNombre, typographie } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
 
 // Dans l'admin comme chez l'élève, les lives s'appellent « Lives » ; l'adresse reste /admin/evenements.
@@ -75,6 +75,7 @@ async function Evenements({ searchParams }: Pick<PageProps<"/admin/evenements">,
       debut: debut.heure,
       fin: partiesParis(e.fin).heure,
       lienMeet: e.lienMeet ?? "",
+      salles: e.salles,
       tags: e.tags.map((t) => t.cle),
       rediffusionLeconId: e.rediffusionLeconId ?? "",
     };
@@ -115,6 +116,7 @@ async function Evenements({ searchParams }: Pick<PageProps<"/admin/evenements">,
               <span className="inline-flex items-center gap-1.5">
                 <Video className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
                 {e.lienMeet ? (plateforme ?? "Lien de visio renseigné") : "Lien de visio à ajouter"}
+                {e.lienMeet && e.salles.length ? `, ${e.salles.length + 1}${INSECABLE}salles` : null}
               </span>
             ) : null}
             {/* La rediffusion n'existe qu'après le live : avant, la ligne ne dit rien ; après, sans rediffusion, le bouton

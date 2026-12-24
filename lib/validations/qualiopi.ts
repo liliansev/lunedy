@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { adresseVisioValide, sallesCreneauSchema } from "@/lib/validations/salles";
 
 // Pack Qualiopi (branche claude/qualiopi, 2026-11-14) : schémas partagés par l'admin, l'espace stagiaire, les documents
 // et les pages publiques. Les données JSON de la base (Formation.fiche, Reglages.organisme, Questionnaire.questions,
@@ -259,14 +260,7 @@ export const LIBELLES_MODALITE: Record<(typeof MODALITES_SESSION)[number], strin
 const dateIso = z.iso.datetime({ offset: true }).transform((v) => new Date(v));
 
 // Lien de la classe virtuelle : vide, ou une adresse complète en https:// (jamais en clair sur http)
-export const adresseVisioValide = (v: string) => {
-  try {
-    const url = new URL(v);
-    return url.protocol === "https:" && url.hostname.includes(".") && !url.username && !url.password;
-  } catch {
-    return false;
-  }
-};
+export { adresseVisioValide };
 const lienVisioSchema = z
   .string()
   .trim()
@@ -289,6 +283,8 @@ export const sessionSchema = z
     formateurNom: texteFacultatif(200),
     // Comptes formateurs (FORMATEUR ou ADMIN) à qui la session est confiée : ils la voient et l'émargent dans /formateur
     formateursIds: z.array(z.string().min(1).max(40)).max(20, "20 formateurs au plus.").optional(),
+    // Parmi eux, ceux qui organisent aussi la session (créneaux, affectations, salles)
+    referentsIds: z.array(z.string().min(1).max(40)).max(20).optional(),
     // Convocation : horaires en texte libre, lien de la classe virtuelle (https seulement)
     horaires: texteFacultatif(300),
     lienVisio: lienVisioSchema,
@@ -326,6 +322,9 @@ export const creneauSchema = z
     fin: dateIso,
     intitule: texteFacultatif(200),
     evenementId: z.string().min(1).max(40).nullable().optional(),
+    // Formateurs affectés (aucun : tous ceux de la session) et salles de réunion ; absents : inchangés
+    formateursIds: z.array(z.string().min(1).max(40)).max(20, "20 formateurs au plus.").optional(),
+    salles: sallesCreneauSchema.optional(),
   })
   .refine((c) => c.fin > c.debut, { message: "La fin doit suivre le début.", path: ["fin"] });
 
