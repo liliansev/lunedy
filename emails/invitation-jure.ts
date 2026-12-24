@@ -38,7 +38,7 @@ export function emailInvitationJure(d: DonneesEmailInvitationJure) {
       ? `Chaque passage : ${minutes(d.dureePresentationMin)} de présentation, puis ${minutes(d.dureeQuestionsMin)} de questions.`
       : `Chaque passage : ${minutes(d.dureePresentationMin)} de présentation.`;
   const espace = "Dans votre espace jury, vous notez chaque candidat sur la grille d’évaluation, puis vous signez la grille.";
-  const visio = d.modalite === "VISIO" && d.lienVisio ? { libelle: "Lien de la visio :", url: d.lienVisio } : undefined;
+  const visio = d.modalite === "VISIO" && d.lienVisio ? { libelle: "Lien de la visio :", texte: "Rejoindre la visio", url: d.lienVisio } : undefined;
   const pourquoi = `Vous recevez ce message parce que vous faites partie du jury de la session ${guillemets(d.session)}.`;
 
   const corps = [

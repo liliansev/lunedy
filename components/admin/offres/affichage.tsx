@@ -1,6 +1,6 @@
 import type { OrigineAcces } from "@/generated/prisma/enums";
 import { Etat } from "@/components/etat";
-import { FINE } from "@/lib/typographie";
+import { FINE, premierDuMois } from "@/lib/typographie";
 import { finDesInscriptions, libellePlacesRestantes } from "@/lib/validations/offres";
 import type { EtatVentes } from "@/lib/ventes";
 
@@ -17,7 +17,7 @@ const HEURE = new Intl.DateTimeFormat("fr-FR", { timeZone: FUSEAU, hour: "2-digi
 const JOUR_SEMAINE = new Intl.DateTimeFormat("fr-FR", { timeZone: FUSEAU, weekday: "short", day: "numeric", month: "short" });
 
 // « 14 nov. 2026 »
-export const jourParis = (d: Date) => JOUR_MOIS_ANNEE.format(d);
+export const jourParis = (d: Date) => premierDuMois(JOUR_MOIS_ANNEE.format(d));
 // « 18:30 », en mono à l'affichage (même écriture que les lives)
 export const heureParis = (d: Date) => HEURE.format(d);
 // « sam. 14 nov. », l'année en plus si ce n’est pas celle de `maintenant` (« sam. 9 janv. 2027 »)
@@ -30,7 +30,11 @@ export function periodeProgramme(debut: Date | null, fin: Date | null) {
   if (debut && fin) {
     const memeAnnee = ANNEE.format(debut) === ANNEE.format(fin);
     if (memeAnnee && JOUR_MOIS_ANNEE.format(debut) === JOUR_MOIS_ANNEE.format(fin)) return `Le ${jourParis(fin)}`;
-    const depart = !memeAnnee ? jourParis(debut) : MOIS_ANNEE.format(debut) === MOIS_ANNEE.format(fin) ? JOUR.format(debut) : JOUR_MOIS.format(debut);
+    const depart = !memeAnnee
+      ? jourParis(debut)
+      : MOIS_ANNEE.format(debut) === MOIS_ANNEE.format(fin)
+        ? premierDuMois(JOUR.format(debut))
+        : premierDuMois(JOUR_MOIS.format(debut));
     return `Du ${depart} au ${jourParis(fin)}`;
   }
   if (debut) return `À partir du ${jourParis(debut)}`;

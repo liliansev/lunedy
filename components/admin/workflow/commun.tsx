@@ -36,6 +36,7 @@ import { toastAnnulable } from "@/components/ui/toast";
 import { Switch } from "@/components/ui/switch";
 import { FINE, INSECABLE } from "@/lib/typographie";
 import { cn } from "@/lib/utils";
+import { type Matiere, styleMatiere } from "@/lib/matiere";
 import type { ActionAuto, ConditionAuto, Declencheur, TypeEtapeLue } from "@/lib/validations/automatisations";
 import { useMarque } from "@/components/marque";
 
@@ -85,37 +86,35 @@ export function IconeEtape({ type, action, className }: { type: TypeEtapeLue | "
   }
 }
 
-// Pastille d'icône d'une étape (liste, toile, panneau). `ton` :
-// - "papier" (liste, panneau) : le déclencheur sur le voile jaune, les autres sur le papier gris ;
-// - "scene" (toile, pas encore atteinte) : voile blanc de la scène, déclencheur compris (le jaune y dit le parcours) ;
-// - "allume" (toile, atteinte par un membre) : nœud jaune, icône noire, comme les nœuds faits du fil.
+// Pastille d'icône d'une étape : une teinte par sorte, la même sur la toile et dans le panneau. Elle classe, elle ne dit
+// aucun état.
+const MATIERES: Record<TypeEtapeLue | "DECLENCHEUR", Matiere> = {
+  DECLENCHEUR: "jaune",
+  ACTION: "bleu",
+  ATTENTE: "menthe",
+  CONDITION: "violet",
+  OBJECTIF: "vert",
+};
 export function PastilleEtape({
   type,
   action,
   taille = "normale",
-  ton = "papier",
   className,
 }: {
   type: TypeEtapeLue | "DECLENCHEUR";
   action?: ActionAuto | null;
   taille?: "petite" | "normale";
-  ton?: "papier" | "scene" | "allume";
   className?: string;
 }) {
   return (
     <span
       className={cn(
-        "inline-flex flex-none items-center justify-center rounded-md border",
+        "inline-flex flex-none items-center justify-center rounded-md bg-(--matiere) text-encre-matiere",
         taille === "petite" ? "size-7" : "size-8",
-        ton === "allume"
-          ? "border-transparent bg-canvas-accent text-on-canvas-accent"
-          : ton === "scene"
-            ? "border-canvas-line bg-on-canvas/8 dark:bg-on-canvas/13 text-on-canvas-2"
-            : type === "DECLENCHEUR"
-              ? "border-transparent bg-choisi text-ink"
-              : "border-line bg-surface-2 text-ink-2 dark:bg-hover",
+
         className,
       )}
+      style={styleMatiere(MATIERES[type])}
       aria-hidden="true"
     >
       <IconeEtape type={type} action={action} className={taille === "petite" ? "size-3.5" : "size-4"} />

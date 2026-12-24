@@ -14,6 +14,7 @@ Choisie par Lilian le 24 décembre 2026, pour l'application et la page de prése
 | États | `--success`, `--warn`, `--error`, `--live` | | Toujours avec un mot ou une icône. Le corail `--live` est réservé au direct. |
 
 - Une rubrique se pose par `styleMatiere("bleu")` (`lib/matiere.ts`), puis `bg-(--matiere) text-encre-matiere` (pastille, tuile) ou `fond-matiere` (teinte pâle en clair, foncée et saturée en sombre).
+- La toile des automatisations suit le thème : blocs en cartes, une teinte par sorte d'étape (déclencheur jaune, action bleue, attente menthe, condition violette, objectif vert) sur la toile et dans le panneau ; l'accent n'y dit que le chemin parcouru.
 - Rendez-vous (lives, créneaux) : tuile de date bleue à venir, papier éteint une fois passé, corail pendant un live en direct.
 - Contrastes : 4,5:1 pour un texte, 3:1 pour un contour utile. En sombre, deux surfaces voisines s'écartent d'au moins 1,2, sauf une bande d'en-tête, que son filet sépare déjà.
 

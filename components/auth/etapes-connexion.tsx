@@ -35,7 +35,7 @@ export function EtapesConnexion({ etape }: { etape: 1 | 2 | 3 }) {
             <span
               className={cn(
                 "relative grid size-[22px] place-items-center rounded-noeud border-[1.5px] border-control-line bg-surface text-ink-3",
-                faite && "border-wire bg-wire text-on-marque",
+                faite && "border-wire bg-wire text-on-trait",
                 courante && "border-2 border-marque-trait bg-surface text-ink shadow-[0_0_0_3px_var(--focus-ring)]",
               )}
               aria-hidden="true"

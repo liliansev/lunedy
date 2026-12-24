@@ -6,7 +6,7 @@ import type { TonEtat } from "@/components/etat";
 import type { DureeIncluse, FormuleVente, OffreBoutique } from "@/lib/boutique";
 import { formaterMinutes } from "@/lib/duree";
 import { libelleDuree } from "@/lib/durees-offre";
-import { FINE, INSECABLE } from "@/lib/typographie";
+import { FINE, INSECABLE, premierDuMois } from "@/lib/typographie";
 import { finApresJours } from "@/lib/validations/acces";
 import { formaterPrix, joursOfferts, LIBELLE_MODE, montantEcheance } from "@/lib/validations/offres";
 import type { EtatVentes } from "@/lib/ventes";
@@ -118,7 +118,7 @@ export function periode(debut: Date | null, fin: Date | null, maintenant = new D
     const [d, f] = [dateCourte(debut, maintenant), dateCourte(fin, maintenant)];
     if (d === f) return `Le ${d}`;
     // Une date ne se coupe pas (« 9 / févr. 2027 ») : la ligne ne passe à la suivante qu'avant « au ».
-    if (MOIS_AN.format(debut) === MOIS_AN.format(fin)) return `Du ${JOUR_SEUL.format(debut)} au ${insecable(f)}`;
+    if (MOIS_AN.format(debut) === MOIS_AN.format(fin)) return `Du ${premierDuMois(JOUR_SEUL.format(debut))} au ${insecable(f)}`;
     return `Du ${insecable(d)} au${INSECABLE}${insecable(f)}`;
   }
   if (debut) return `À partir du ${dateCourte(debut, maintenant)}`;

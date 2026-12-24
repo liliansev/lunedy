@@ -24,7 +24,7 @@ const TEINTES_AVATAR = [
 export function teinteAvatar(nom: string) {
   let empreinte = 7;
   for (const lettre of nom.trim().toLowerCase()) empreinte = (empreinte * 31 + lettre.codePointAt(0)!) >>> 0;
-  return `${TEINTES_AVATAR[empreinte % TEINTES_AVATAR.length]} text-ink dark:text-on-jaune`;
+  return `${TEINTES_AVATAR[empreinte % TEINTES_AVATAR.length]} text-ink dark:text-encre-matiere`;
 }
 
 // « de » devant un nom, élidé devant une voyelle ou un h : « l’adresse d’Aïcha Bouaziz », « l’adresse de Camille Martin ».

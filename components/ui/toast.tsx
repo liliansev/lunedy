@@ -130,11 +130,11 @@ const classesToast = [
   "data-ending-style:opacity-0 data-ending-style:data-front:not-data-swipe-direction:[--y:calc(-100%*var(--sens))]",
   "data-[swipe-direction=right]:[--sortie-x:100%] data-[swipe-direction=left]:[--sortie-x:-100%]",
   "data-[swipe-direction=down]:[--sortie-y:100%] data-[swipe-direction=up]:[--sortie-y:-100%] data-swiping:transition-none",
-  "focus-clavier:outline-2 focus-clavier:outline-offset-1 focus-clavier:outline-jaune",
+  "focus-clavier:outline-2 focus-clavier:outline-offset-1 focus-clavier:outline-marque-trait",
 ].join(" ");
 
 const classesBouton =
-  "shrink-0 cursor-pointer rounded-[6px] px-1 py-1.5 text-[0.8125rem] leading-none font-semibold text-on-toast underline decoration-on-toast/40 underline-offset-[3px] hover:decoration-on-toast focus-visible:shadow-(--elev-flottant) focus-clavier:outline-2 focus-clavier:outline-offset-1 focus-clavier:outline-jaune data-pending:opacity-70";
+  "shrink-0 cursor-pointer rounded-[6px] px-1 py-1.5 text-[0.8125rem] leading-none font-semibold text-on-toast underline decoration-on-toast/40 underline-offset-[3px] hover:decoration-on-toast focus-visible:shadow-(--elev-flottant) focus-clavier:outline-2 focus-clavier:outline-offset-1 focus-clavier:outline-marque-trait data-pending:opacity-70";
 
 function rendreToast(t: ToastData<React.ReactNode>) {
   const { icone, fermeture } = lireDonnees(t.data);
@@ -146,7 +146,10 @@ function rendreToast(t: ToastData<React.ReactNode>) {
       render={(props, etat) => <li {...props} inert={etat.leaving || (!etat.expanded && etat.index > 0) || undefined} />}
     >
       {symbole ? (
-        <span aria-hidden="true" className="flex size-[18px] shrink-0 items-center justify-center text-jaune group-data-[type=error]/toast:text-toast-error">
+        <span
+          aria-hidden="true"
+          className="flex size-[18px] shrink-0 items-center justify-center text-marque-trait group-data-[type=error]/toast:text-error group-data-[type=success]/toast:text-success-text group-data-[type=warning]/toast:text-warn-text"
+        >
           {symbole}
         </span>
       ) : null}
@@ -163,7 +166,7 @@ function rendreToast(t: ToastData<React.ReactNode>) {
       {fermeture ? (
         <Base.ToastClose
           aria-label="Fermer la notification"
-          className="absolute top-0 left-0 flex size-5 -translate-x-[35%] -translate-y-[35%] cursor-pointer items-center justify-center rounded-full border border-toast-line bg-toast text-on-toast focus-clavier:outline-2 focus-clavier:outline-offset-1 focus-clavier:outline-jaune"
+          className="absolute top-0 left-0 flex size-5 -translate-x-[35%] -translate-y-[35%] cursor-pointer items-center justify-center rounded-full border border-toast-line bg-toast text-on-toast focus-clavier:outline-2 focus-clavier:outline-offset-1 focus-clavier:outline-marque-trait"
         >
           <XIcon className="size-3" strokeWidth={1.75} aria-hidden="true" />
         </Base.ToastClose>

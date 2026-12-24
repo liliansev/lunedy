@@ -93,7 +93,9 @@ export function CarteOffre({ offre, disposition = "carte", className }: { offre:
         )}
       >
         <div className="grid min-w-0 gap-1.5">
-          <MotTitre className={complet ? "text-ink-3" : "text-ink"}>{offre.titre}</MotTitre>
+          <MotTitre className={complet ? "text-ink-3" : "text-ink"} style={{ fontSize: "1.1875rem" }}>
+            {offre.titre}
+          </MotTitre>
           {fait ? <p className="texte-meta truncate text-ink-2">{fait}</p> : null}
         </div>
         <FilOffre groupes={groupesFil(offre)} sur="page" />

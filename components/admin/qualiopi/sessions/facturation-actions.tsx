@@ -131,7 +131,7 @@ export function OublierFacture({ id, payeur, outil, relier }: { id: string; paye
 
   return (
     <>
-      <Button variant="ghost" size="sm" onClick={() => setOuvert(true)}>
+      <Button variant="outline" size="sm" onClick={() => setOuvert(true)}>
         Retirer
         <span className="sr-only">{` la facture de ${payeur}`}</span>
       </Button>

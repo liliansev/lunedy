@@ -88,7 +88,7 @@ export function LigneEleve({ id, className, children }: { id: string; className?
       onClickCapture={(e) => {
         if ((e.target as HTMLElement).closest("a[href^='/admin/eleves/']")) noterVue(id);
       }}
-      className={cn("has-aria-expanded:bg-choisi", className, nouveau && "animate-eclairer motion-reduce:animate-none motion-reduce:bg-jaune-voile")}
+      className={cn("has-aria-expanded:bg-hover", className, nouveau && "animate-eclairer motion-reduce:animate-none motion-reduce:bg-jaune-voile")}
     >
       {children}
     </TableRow>

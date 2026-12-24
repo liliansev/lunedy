@@ -113,7 +113,6 @@
   --color-success-text: var(--success-text);
   --color-on-live: var(--on-live);
   --color-control-line: var(--control-line);
-  --color-toast-error: var(--toast-error);
   --color-on-error: var(--on-error);
   --color-error-soft: var(--error-soft);
   /* Jaune de la marque : un aplat, jamais un texte sur fond clair (1,5:1) */
@@ -425,7 +424,6 @@
   --warn-text: #7d4f05;
   --success-text: #1b6238;
   --on-live: #ffffff;
-  --toast-error: #ff7b6b;
 
   /* Bouton de lecture : disque blanc et triangle à l'encre, dans les deux thèmes */
   --lecture: #ffffff;
@@ -685,7 +683,8 @@
   --barre-admin: #ece6fa;
   --barre-admin-actif: #ffffff;
 }
-:root.dark {
+/* .dark et non :root.dark : la marque d'un client (html.dark, lib/marque-base.ts) doit pouvoir la remplacer */
+.dark {
   --barre-admin: #0a0713;
   --barre-admin-actif: #33265c;
 }
@@ -1059,6 +1058,10 @@
     height: 7px;
     border-radius: 9999px;
     background-color: var(--live);
+  }
+  /* Sur la couverture, le corail se perd dans un accent chaud (marque blanche) : le point prend l'encre de la scène */
+  .text-on-canvas-2 > * > .point-onde {
+    background-color: var(--on-canvas);
   }
   .point-onde::after {
     content: "";
