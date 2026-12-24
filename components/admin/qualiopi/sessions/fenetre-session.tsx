@@ -371,7 +371,10 @@ function enumerer(c: Contenu) {
     c.creneaux ? pluriel(c.creneaux, "créneau d’émargement", "créneaux d’émargement") : null,
     c.signatures ? pluriel(c.signatures, "signature", "signatures") : null,
     c.reponses ? pluriel(c.reponses, "réponse aux questionnaires", "réponses aux questionnaires") : null,
-    c.passages ? pluriel(c.passages, "grille de jury", "grilles de jury") + (c.grillesSignees ? ` (dont ${formaterNombre(c.grillesSignees)} signée${c.grillesSignees > 1 ? "s" : ""})` : "") : null,
+    c.passages
+      ? pluriel(c.passages, "grille de jury", "grilles de jury") +
+        (c.grillesSignees ? ` (dont ${formaterNombre(c.grillesSignees)} signée${c.grillesSignees > 1 ? "s" : ""})` : "")
+      : null,
   ].filter((p): p is string => p !== null);
   return parties.length > 1 ? `${parties.slice(0, -1).join(", ")} et ${parties.at(-1)}` : (parties[0] ?? "");
 }
@@ -487,7 +490,9 @@ export function MenuSession({
               <Alert variant="attention">
                 <CircleAlert strokeWidth={1.75} aria-hidden="true" />
                 <AlertDescription>
-                  {contenu.grillesSignees > 1 ? `${formaterNombre(contenu.grillesSignees)} grilles de jury signées seront supprimées` : "Une grille de jury signée sera supprimée"}
+                  {contenu.grillesSignees > 1
+                    ? `${formaterNombre(contenu.grillesSignees)} grilles de jury signées seront supprimées`
+                    : "Une grille de jury signée sera supprimée"}
                   {FINE}: ce sont des pièces de certification. Exportez les résultats et les grilles avant de supprimer.
                 </AlertDescription>
               </Alert>

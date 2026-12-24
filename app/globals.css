@@ -738,6 +738,12 @@
   --rayon-panneau: 16px;
   --rayon-carte: 16px;
 }
+/* Au doigt, un champ se touche comme un bouton : 44 px */
+@media (pointer: coarse) {
+  :root {
+    --h-controle: 2.75rem;
+  }
+}
 @media (pointer: fine) {
   :root:has(.espace-admin) {
     --h-controle: 2rem;

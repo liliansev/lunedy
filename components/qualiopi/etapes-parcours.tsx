@@ -2,6 +2,7 @@ import { ArrowRight, Check, Clock, Download } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Etat } from "@/components/etat";
+import { Signature } from "@/components/icones";
 import { actionEtape, detailEtape, detailPassage, horaireCreneau, metaSession, STATUTS, TITRES_ETAPE } from "@/components/qualiopi/textes-parcours";
 import { RejoindreCreneau } from "@/components/qualiopi/rejoindre-creneau";
 import { buttonVariants } from "@/components/ui/button";
@@ -20,6 +21,7 @@ const LIBELLES_DOCUMENT: Record<NonNullable<Etape["documents"]>[number]["cle"], 
   attestation: "Attestation de fin de formation",
   convocation: "Convocation",
   contrat: "Contrat de formation",
+  contrat_a_signer: "Contrat à signer",
   grille: "Grille d’évaluation",
 };
 
@@ -163,7 +165,11 @@ function EtapeParcours({ etape, statut }: { etape: Etape; statut: ParcoursInscri
         <div className="flex flex-wrap gap-2 pb-3 pl-9">
           {etape.documents.map((d) => (
             <a key={d.href} href={d.href} className={buttonVariants({ variant: "outline", size: "sm" })}>
-              <Download data-icon="inline-start" strokeWidth={1.75} aria-hidden="true" />
+              {d.cle === "contrat_a_signer" ? (
+                <Signature data-icon="inline-start" aria-hidden="true" />
+              ) : (
+                <Download data-icon="inline-start" strokeWidth={1.75} aria-hidden="true" />
+              )}
               {LIBELLES_DOCUMENT[d.cle]}
             </a>
           ))}

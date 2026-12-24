@@ -72,9 +72,9 @@ function Horaire({ p }: { p: PassageVue }) {
 function Candidat({ p }: { p: PassageVue }) {
   return (
     <span className="grid min-w-0 gap-0.5">
-      <span className="min-w-28 truncate text-sm font-medium text-ink">{p.nom}</span>
+      <span className="truncate text-sm font-medium text-ink">{p.nom}</span>
       {p.abandon ? <span className="texte-meta text-warn-text">A abandonné la formation</span> : null}
-      {p.reporteDepuis ? <span className="texte-meta truncate text-ink-3">Prévu d’abord le {p.reporteDepuis}</span> : null}
+      {p.reporteDepuis ? <span className="texte-meta text-pretty text-ink-3">Prévu d’abord le {p.reporteDepuis}</span> : null}
     </span>
   );
 }
@@ -351,7 +351,15 @@ export function CartePassage(props: Proprietes) {
         {ligne("Statut", <Statut p={p} />)}
         {ligne("Convocation", <Invitation p={p} />)}
         {ligne("Livrable", <Livrable p={p} />)}
-        {p.resultat ? ligne("Résultat", <span className="flex flex-wrap items-center gap-x-3 gap-y-1"><Score p={p} /><Decision p={p} /></span>) : null}
+        {p.resultat
+          ? ligne(
+              "Résultat",
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <Score p={p} />
+                <Decision p={p} />
+              </span>,
+            )
+          : null}
       </dl>
     </li>
   );

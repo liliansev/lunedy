@@ -7,7 +7,8 @@ import { BAREME_DEFAUT, type ObjetEvalue } from "@/lib/qualiopi/jury/calcul";
 import { baremeInstantane, lireInstantane } from "@/lib/qualiopi/jury/instantane";
 import { leconsComptees } from "@/lib/lecons-comptees";
 import { fonctionActive } from "@/lib/fonctions";
-import { creneauOuvert, type EtatCreneau, etatCreneau, fenetreReunion, fenetreSignature } from "@/lib/qualiopi/emargement-regles";
+import { creneauOuvert, type EtatCreneau, etatCreneau, fenetreReunion, fenetreSignature, raisonNonAttendu } from "@/lib/qualiopi/emargement-regles";
+import { cheminConvention } from "@/lib/qualiopi/lien-convention";
 import { SELECTION_LIVE_SALLES, SELECTION_SALLES, sallesDuCreneau, sallesDuStagiaire } from "@/lib/qualiopi/salles";
 import { lireReglagesQualiopi, manquesOrganisme, type ReglagesQualiopi } from "@/lib/qualiopi/organisme";
 import { modeleConvention } from "@/lib/validations/qualiopi";
@@ -92,7 +93,7 @@ export type Etape = {
   progression?: { terminees: number; total: number };
   creneaux?: CreneauParcours[];
   passages?: PassageParcours[];
-  documents?: { cle: "certificat" | "attestation" | "convocation" | "contrat" | "grille"; href: string }[];
+  documents?: { cle: "certificat" | "attestation" | "convocation" | "contrat" | "contrat_a_signer" | "grille"; href: string }[];
 };
 
 export type ParcoursInscription = {
@@ -142,12 +143,13 @@ const selectionInscription = {
   id: true,
   userId: true,
   statut: true,
+  entreeLe: true,
+  sortieLe: true,
   financement: true,
   typeStagiaire: true,
   tarifCentimes: true,
   reglementAccepteLe: true,
   froidEnvoyeLe: true,
-  sortieLe: true,
   updatedAt: true,
   session: {
     select: {
@@ -167,6 +169,8 @@ const selectionInscription = {
   },
   reponses: { select: { moment: true, score: true, createdAt: true, questionnaire: { select: { type: true } } } },
   signatures: { select: { creneauId: true, signeLe: true } },
+  user: { select: { email: true } },
+  conventions: { where: { active: true, modele: "contrat" }, select: { id: true, statut: true, signataireEmail: true } },
   // Épreuves de certification : jamais les notes ni le résultat avant le gel (seulement la décision, posée au gel)
   passages: {
     orderBy: [{ debut: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }],
@@ -199,6 +203,11 @@ function documentsAccueil(inscription: InscriptionLue, reglages: ReglagesQualiop
   if (inscription.statut === "ABANDON") return [];
   const base = `/api/qualiopi/inscriptions/${inscription.id}`;
   const documents: NonNullable<Etape["documents"]> = [{ cle: "convocation", href: `${base}/convocation` }];
+  // Contrat envoyé à signer à cette adresse : son lien de signature, puis le document figé
+  const envoye = inscription.conventions[0];
+  if (envoye?.statut === "ENVOYEE" && envoye.signataireEmail === inscription.user.email.toLowerCase())
+    return [...documents, { cle: "contrat_a_signer", href: cheminConvention(envoye.id) }];
+  if (envoye) return [...documents, { cle: "contrat", href: `${base}/convention` }];
   const contratPret =
     modeleConvention(inscription) === "contrat" &&
     inscription.tarifCentimes !== null &&
@@ -318,9 +327,11 @@ async function construire(inscription: InscriptionLue, reglages: ReglagesQualiop
     progression,
   });
 
-  if (session.creneaux.length) {
-    const signes = new Map(inscription.signatures.map((s) => [s.creneauId, s.signeLe]));
-    const creneaux: CreneauParcours[] = session.creneaux.map((c) => {
+  const signes = new Map(inscription.signatures.map((s) => [s.creneauId, s.signeLe]));
+  // Une séance hors de ses dates d'entrée et de sortie ne lui est pas proposée, sauf si elle porte déjà sa signature
+  const seances = session.creneaux.filter((c) => signes.has(c.id) || !raisonNonAttendu(inscription, c));
+  if (seances.length) {
+    const creneaux: CreneauParcours[] = seances.map((c) => {
       const toutes = sallesDuCreneau(c, session).salles;
       const siennes = sallesDuStagiaire(toutes, inscription.id);
       return {

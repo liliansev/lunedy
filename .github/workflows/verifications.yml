@@ -62,6 +62,11 @@ jobs:
         env:
           BETTER_AUTH_SECRET: secret-factice-des-verifications-0123456789
 
+      - name: Signature des conventions
+        run: pnpm exec tsx --conditions=react-server scripts/qa/convention-signature.ts
+        env:
+          BETTER_AUTH_SECRET: secret-factice-des-verifications-0123456789
+
       - name: Inscrits actifs
         run: pnpm exec tsx scripts/qa/inscrits-actifs.ts
         env:

@@ -88,23 +88,25 @@ export function PlanningPassages({ epreuve, affecterJures }: { epreuve: EpreuveV
                 </Button>
               ) : null}
             </div>
-            <div className="hidden @min-[860px]:block">
-              <Table etiquette={`Passages, ${j.libelle}`} className="min-w-[860px]">
+            <div className="hidden @min-[960px]:block">
+              <Table etiquette={`Passages, ${j.libelle}`} className="min-w-[960px] table-fixed">
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
-                    <TableHead scope="col" className="w-[120px] px-4">
+                    <TableHead scope="col" className="w-[116px] px-4">
                       Horaire
                     </TableHead>
                     <TableHead scope="col">Candidat</TableHead>
                     <TableHead scope="col">Jurés</TableHead>
                     <TableHead scope="col">Statut</TableHead>
                     <TableHead scope="col">Convocation</TableHead>
-                    <TableHead scope="col">Livrable</TableHead>
-                    <TableHead scope="col" className="text-right">
+                    <TableHead scope="col" className="w-[148px]">
+                      Livrable
+                    </TableHead>
+                    <TableHead scope="col" className="w-[76px] text-right">
                       Score
                     </TableHead>
                     <TableHead scope="col">Décision</TableHead>
-                    <TableHead scope="col" className="w-12 px-2">
+                    <TableHead scope="col" className="w-[52px] px-2">
                       <span className="sr-only">Actions</span>
                     </TableHead>
                   </TableRow>
@@ -116,7 +118,7 @@ export function PlanningPassages({ epreuve, affecterJures }: { epreuve: EpreuveV
                 </TableBody>
               </Table>
             </div>
-            <ul className="grid @min-[860px]:hidden" aria-label={`Passages, ${j.libelle}`}>
+            <ul className="grid @min-[960px]:hidden" aria-label={`Passages, ${j.libelle}`}>
               {j.passages.map((p) => (
                 <CartePassage key={p.id} {...proprietes(p)} />
               ))}
@@ -163,9 +165,7 @@ function HoraireDialog({ passage: p, dureeMin, fermer }: { passage: PassageVue; 
     <form onSubmit={form.handleSubmit(envoyer)} noValidate className="contents">
       <DialogHeader>
         <DialogTitle>{p.debut ? "Changer l’horaire" : "Donner un horaire"}</DialogTitle>
-        <DialogDescription>
-          {p.nom}, heure de Paris
-        </DialogDescription>
+        <DialogDescription>{p.nom}, heure de Paris</DialogDescription>
       </DialogHeader>
       <DialogBody>
         {p.invitation ? (
@@ -219,9 +219,7 @@ function HoraireDialog({ passage: p, dureeMin, fermer }: { passage: PassageVue; 
             <Controller
               control={form.control}
               name="fin"
-              render={({ field }) => (
-                <TimeInput value={field.value || null} onValueChange={(h) => field.onChange(h ?? "")} onBlur={field.onBlur} />
-              )}
+              render={({ field }) => <TimeInput value={field.value || null} onValueChange={(h) => field.onChange(h ?? "")} onBlur={field.onBlur} />}
             />
             <FieldError match>{errors.fin?.message}</FieldError>
           </Field>
