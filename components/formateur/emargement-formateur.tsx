@@ -39,7 +39,7 @@ export type CreneauFormateurLigne = {
   alertes: string[];
   valeurs: FormulaireCreneau;
 };
-export type StagiaireEmargementFormateur = { id: string; nom: string; signatures: Record<string, string> };
+export type StagiaireEmargementFormateur = { id: string; nom: string; actif: boolean; signatures: Record<string, string> };
 
 // Émargement d'une session vu par un formateur : chaque créneau, qui a signé, et la signature du formateur au nom de son
 // compte quand la fenêtre est ouverte (15 minutes avant le début, jusqu'à 30 minutes après la fin, comme les stagiaires).
@@ -68,7 +68,7 @@ export function EmargementFormateur({
   const [aSigner, setASigner] = useState<CreneauFormateurLigne | null>(null);
   // Créneau ouvert dans la fenêtre : un existant, ou « nouveau »
   const [edite, setEdite] = useState<CreneauFormateurLigne | "nouveau" | null>(null);
-  const inscrits = stagiaires.map((s) => ({ id: s.id, nom: s.nom }));
+  const inscrits = stagiaires.filter((s) => s.actif).map((s) => ({ id: s.id, nom: s.nom }));
 
   return (
     <>
@@ -87,7 +87,7 @@ export function EmargementFormateur({
             {creneaux.map((c) => (
               <li
                 key={c.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-t border-line px-ligne py-3.5 first:border-t-0 max-[480px]:grid-cols-1"
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2 border-t border-line px-ligne py-3.5 first:border-t-0 max-[480px]:grid-cols-1"
               >
                 <div className="grid min-w-0 gap-1">
                   <span className="text-sm font-semibold text-ink">
@@ -182,6 +182,7 @@ export function EmargementFormateur({
                   : edite.valeurs
               }
               signatures={edite === "nouveau" ? 0 : edite.signatures}
+              formateurASigne={edite !== "nouveau" && edite.signature !== null}
               horairesFiges={edite !== "nouveau" && (edite.signatures > 0 || edite.signature !== null)}
               enregistrer={enregistrerCreneauFormateur}
               supprimer={

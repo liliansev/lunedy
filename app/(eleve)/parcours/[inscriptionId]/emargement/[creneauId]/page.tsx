@@ -61,7 +61,7 @@ export default async function PageEmargement({ params }: PageProps<"/parcours/[i
           </div>
         ) : null}
 
-        <RejoindreCreneau creneau={creneau} annonce />
+        <RejoindreCreneau creneau={creneau} />
 
         {creneau.etat === "a_signer" ? <SignerCreneau inscriptionId={parcours.id} creneauId={creneau.id} /> : null}
 
