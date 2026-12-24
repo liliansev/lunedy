@@ -87,6 +87,7 @@ export function CarteOffre({ offre, disposition = "carte", className }: { offre:
     >
       <Scene
         coins="aucun"
+        reliure
         aria-hidden="true"
         className={cn(
           "flex min-h-[188px] min-w-0 flex-col justify-between gap-5 px-5 pt-[18px] pb-4",

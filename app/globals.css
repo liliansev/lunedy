@@ -413,7 +413,7 @@
   --fond-accueil: #ffd766;
 
   /* Direct (réservé au live), succès, attention, erreur */
-  --live: #e2443b;
+  --live: #d4362d;
   --live-soft: #fdeae9;
   --live-text: #a3231c;
   --success: #1f8a4c;
@@ -793,6 +793,13 @@
     hyphenate-limit-chars: 10 4 4;
     -webkit-hyphenate-limit-before: 4;
     -webkit-hyphenate-limit-after: 4;
+  }
+  /* Gouttière de la barre de défilement (Windows, Linux) : à la couleur du cadre, sinon une bande blanche au bord droit */
+  html:has(.page-accueil) {
+    background-color: var(--fond-accueil);
+  }
+  html:has(.espace-admin) {
+    background-color: var(--barre-admin);
   }
   /* Fenêtre ouverte avec des barres de défilement toujours affichées (Windows, Mac avec souris) : le voile ne couvre
      pas la gouttière réservée par scrollbar-gutter, qui restait claire à sa droite. Elle prend la teinte du voile

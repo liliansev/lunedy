@@ -31,7 +31,7 @@ export function CadrePublic({
     <main
       className={cn(
         "grid min-h-dvh grid-rows-[auto_1fr_auto] gap-y-6 px-4 pt-6 pb-[max(24px,env(safe-area-inset-bottom))] sm:px-8",
-        fond === "accueil" ? "bg-fond-accueil" : "bg-canvas",
+        fond === "accueil" ? "page-accueil bg-fond-accueil" : "bg-canvas",
       )}
     >
       <header>

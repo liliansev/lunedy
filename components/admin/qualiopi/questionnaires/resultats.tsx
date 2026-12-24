@@ -94,12 +94,12 @@ export function ResultatsQuestionnaire({ resultats, type, filtres }: { resultats
   );
 }
 
-// Tuile de la bande (voix Figure, comme les statistiques) ; une moyenne à virgule passe en Inter à chiffres tabulaires
-function Chiffre({ libelle, valeur, decimal: aVirgule = false }: { libelle: string; valeur: ReactNode; decimal?: boolean }) {
+// Tuile de la bande (voix Figure, comme les statistiques)
+function Chiffre({ libelle, valeur }: { libelle: string; valeur: ReactNode }) {
   return (
     <div className="grid content-start gap-2 bg-surface p-4">
       <dt className="text-sm text-ink-2">{libelle}</dt>
-      <dd className={aVirgule ? "chiffre-cle font-sans font-semibold text-ink" : "chiffre-cle text-ink"}>{valeur}</dd>
+      <dd className="chiffre-cle text-ink">{valeur}</dd>
     </div>
   );
 }

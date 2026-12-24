@@ -14,9 +14,9 @@ import { cn } from "@/lib/utils";
 // « Jury » pour un formateur désigné juré d'un passage d'épreuve), puis les sessions en cours et à venir pour y aller
 // d'un clic (le compteur dit les créneaux à signer maintenant). Mêmes composants que l'espace élève (barre claire),
 // sans recherche.
-const MES_SESSIONS: LienBarre = { href: "/formateur", libelle: "Mes sessions", exact: true, icone: <Formateur /> };
-const MON_PROFIL: LienBarre = { href: "/formateur/profil", libelle: "Mon profil", exact: true, icone: <Compte /> };
-const JURY: LienBarre = { href: "/jury", libelle: "Jury", icone: <Sceau /> };
+const MES_SESSIONS: LienBarre = { href: "/formateur", libelle: "Mes sessions", exact: true, matiere: "jaune", icone: <Formateur /> };
+const MON_PROFIL: LienBarre = { href: "/formateur/profil", libelle: "Mon profil", exact: true, matiere: "bleu", icone: <Compte /> };
+const JURY: LienBarre = { href: "/jury", libelle: "Jury", matiere: "menthe", icone: <Sceau /> };
 export const GROUPES_ATTENTE: GroupeLiens[] = [{ liens: [MES_SESSIONS, MON_PROFIL] }];
 
 // Lues une fois par requête pour la barre latérale et le tiroir

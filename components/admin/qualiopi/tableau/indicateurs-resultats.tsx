@@ -17,8 +17,7 @@ export const dateDuJour = (d: Date) => dateInsecable(format(d, "do MMMM yyyy", {
 
 const base = (n: number, un: string, plusieurs: string) => `sur ${formaterNombre(n)}${INSECABLE}${n > 1 ? plusieurs : un}`;
 
-// `decimal` : valeur à virgule, en Inter à chiffres tabulaires (la virgule de JetBrains Mono se détache : « 4 , 2 »)
-type Tuile = { cle: string; libelle: string; valeur: ReactNode | null; base: string; definition: string; decimal?: boolean };
+type Tuile = { cle: string; libelle: string; valeur: ReactNode | null; base: string; definition: string };
 
 function tuiles(ind: IndicateursResultats): Tuile[] {
   const { satisfaction: s, completion, abandon, realisation: r, acquis: a, reclamations: rec, certification: jury } = ind;
@@ -39,7 +38,6 @@ function tuiles(ind: IndicateursResultats): Tuile[] {
     {
       cle: "satisfaction",
       libelle: "Satisfaction",
-      decimal: true,
       valeur:
         s.suffisant && s.moyenne !== null ? (
           <>
@@ -81,7 +79,6 @@ function tuiles(ind: IndicateursResultats): Tuile[] {
     {
       cle: "acquis",
       libelle: "Progression des acquis",
-      decimal: true,
       valeur:
         a.suffisant && a.progression !== null ? (
           <>
@@ -182,7 +179,7 @@ export function IndicateursResultatsBande({
           {t.valeur === null ? (
             <span className="mt-2 text-base font-medium text-ink-3">Pas encore assez de données</span>
           ) : (
-            <span className={cn("chiffre-cle mt-2 tabular-nums", t.decimal && "font-sans font-semibold")}>{t.valeur}</span>
+            <span className="chiffre-cle mt-2">{t.valeur}</span>
           )}
           <span className="texte-meta text-ink-3">{t.base}</span>
           <p className="mt-2 text-xs text-pretty text-ink-3">{t.definition}</p>
