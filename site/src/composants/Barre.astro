@@ -1,0 +1,241 @@
+---
+import { ACTION, LIEN_DEMO } from "@/donnees/site";
+import Marque from "./Marque.astro";
+import Pastille from "./Pastille.astro";
+
+const liens = [
+  { vers: "#cours", nom: "Cours", icone: "cours", couleur: "rose" },
+  { vers: "#qualiopi", nom: "Qualiopi", icone: "qualiopi", couleur: "menthe" },
+  { vers: "#tarifs", nom: "Tarifs", icone: "tarifs", couleur: "lilas" },
+] as const;
+---
+
+<header class="barre sur-violet">
+  <div class="cadre dedans">
+    <a href="#haut" class="accueil" aria-label="Lunedy, haut de la page"><Marque /></a>
+    <nav id="menu" popover aria-label="Dans cette page">
+      {
+        liens.map((l) => (
+          <a href={l.vers}>
+            <Pastille icone={l.icone} couleur={l.couleur} />
+            {l.nom}
+          </a>
+        ))
+      }
+    </nav>
+    <a class="action" href={LIEN_DEMO} data-action-barre data-discret>{ACTION}</a>
+    <button type="button" class="ouvrir" popovertarget="menu" aria-label="Menu">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="traits" d="M3 6.5h18M3 12h18M3 17.5h18"></path><path class="croix" d="m5 5 14 14M19 5 5 19"></path></svg>
+    </button>
+  </div>
+</header>
+
+<style>
+  .barre {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-bottom: 1px solid rgb(255 255 255 / 0.16);
+  }
+
+  .dedans {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 68px;
+  }
+
+  .accueil {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin-right: auto;
+    text-decoration: none;
+  }
+
+  /* Au téléphone, les trois liens se déplient sous la barre ; à partir de 768 px, ils y tiennent */
+  nav {
+    display: none;
+    position: fixed;
+    inset: 69px 0 auto;
+    width: 100%;
+    margin: 0;
+    padding: 4px var(--bord) 20px;
+    border: 0;
+    border-radius: 0 0 var(--coin-panneau) var(--coin-panneau);
+    background: var(--papier);
+    color: var(--encre);
+  }
+
+  nav::backdrop {
+    top: 69px;
+    background: rgb(35 25 66 / 0.6);
+  }
+
+  nav:popover-open {
+    display: grid;
+  }
+
+  nav a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 60px;
+    border-top: 1px solid var(--filet);
+    font-size: 1.1875rem;
+    text-decoration: none;
+  }
+
+  nav a:first-child {
+    border-top: 0;
+  }
+
+  .ouvrir {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--sur-violet);
+  }
+
+  .ouvrir path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+
+  .croix,
+  .barre:has(nav:popover-open) .traits {
+    display: none;
+  }
+
+  .barre:has(nav:popover-open) .croix {
+    display: inline;
+  }
+
+  @supports not selector(:popover-open) {
+    .ouvrir {
+      display: none;
+    }
+  }
+
+  nav a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.35em;
+  }
+
+  .action {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 18px;
+    border: 1.5px solid rgb(255 255 255 / 0.55);
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease;
+  }
+
+  /* Au téléphone, le bouton de la barre n'apparaît que si aucun autre n'est à l'écran */
+  @media (max-width: 767px) {
+    .action[data-discret] {
+      display: none;
+    }
+  }
+
+  .action:hover {
+    border-color: var(--sur-violet);
+  }
+
+  /* Le bouton principal du haut de page a quitté l'écran : celui de la barre prend le relais */
+  .action[data-relais] {
+    border-color: var(--soleil);
+    background: var(--soleil);
+    color: var(--encre);
+  }
+
+  @media (min-width: 768px) {
+    .dedans {
+      gap: 32px;
+    }
+
+    .ouvrir {
+      display: none;
+    }
+
+    nav {
+      display: flex;
+      position: static;
+      gap: 4px;
+      width: auto;
+      padding: 0;
+      background: none;
+      color: var(--sur-violet);
+    }
+
+    nav a {
+      gap: 9px;
+      min-height: 44px;
+      padding-inline: 12px;
+      border: 0;
+      font-weight: 500;
+      font-size: inherit;
+    }
+
+    nav :global(.pastille) {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+    }
+  }
+
+  /* La marque, le bouton et le menu tiennent ensemble ; sous 368 px, l'initiale suffit à côté du bouton */
+  @media (max-width: 411px) {
+    .dedans {
+      gap: 8px;
+    }
+
+    .action {
+      padding-inline: 14px;
+      font-size: 0.9375rem;
+    }
+  }
+
+  @media (max-width: 367px) {
+    .barre:has(.action:not([data-discret])) .accueil {
+      width: 32px;
+      overflow: hidden;
+    }
+  }
+</style>
+
+<script>
+  // Un seul bouton plein à l'écran : celui de la barre se remplit quand aucun autre n'est visible.
+  const barre = document.querySelector<HTMLElement>("[data-action-barre]");
+  const principaux = document.querySelectorAll("[data-action]");
+  const visibles = new Set<Element>();
+  const veille = new IntersectionObserver((entrees) => {
+    for (const e of entrees) e.isIntersecting ? visibles.add(e.target) : visibles.delete(e.target);
+    barre?.toggleAttribute("data-relais", visibles.size === 0);
+    barre?.toggleAttribute("data-discret", visibles.size > 0);
+  });
+  principaux.forEach((p) => veille.observe(p));
+
+  // Le menu du téléphone se referme sur le lien choisi, et quand la fenêtre s'élargit
+  const menu = document.getElementById("menu")!;
+  const fermer = () => menu.matches(":popover-open") && menu.hidePopover();
+  if ("popover" in HTMLElement.prototype) {
+    menu.addEventListener("click", (e) => (e.target as Element).closest("a") && fermer());
+    matchMedia("(min-width: 768px)").addEventListener("change", fermer);
+  }
+</script>

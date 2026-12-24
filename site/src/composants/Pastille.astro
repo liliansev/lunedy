@@ -1,0 +1,10 @@
+---
+import { ICONES, type NomIcone } from "@/donnees/icones";
+
+type Props = { icone: NomIcone; couleur: string; class?: string };
+const { icone, couleur, class: classe } = Astro.props;
+---
+
+<span class:list={["pastille", classe]} style={`--couleur:var(--${couleur})`} aria-hidden="true">
+  <svg viewBox="0 0 256 256"><path d={ICONES[icone]}></path></svg>
+</span>

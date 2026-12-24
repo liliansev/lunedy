@@ -1,0 +1,296 @@
+---
+import { CRITERES, INDICATEURS, NB_AILLEURS, NB_GARDES } from "@/donnees/indicateurs";
+
+const parDefaut = 19;
+// Un critère, une matière : sa couleur se retrouve sur la fiche de chacun de ses indicateurs
+const COULEURS = ["jaune", "bleu", "vert", "rose", "lilas", "orange", "menthe"] as const;
+const couleur = (critere: number) => `--couleur:var(--${COULEURS[critere - 1]})`;
+const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom, liste: INDICATEURS.filter((i) => i.critere === Number(n)) }));
+---
+
+<section class="section sur-violet" id="qualiopi" aria-labelledby="titre-qualiopi">
+  <div class="cadre">
+    <header class="tete tete-double">
+      <h2 id="titre-qualiopi">Lunedy garde des preuves pour {NB_GARDES} indicateurs Qualiopi sur {INDICATEURS.length}</h2>
+      <p class="chapo">Les {NB_AILLEURS} autres se prouvent de votre côté, et le tableau vous dit quoi préparer. Choisissez une case.</p>
+    </header>
+
+    <div class="deux" data-indicateurs>
+      <fieldset>
+        <legend class="lu-seulement">Les 33 indicateurs du référentiel, par critère</legend>
+        {
+          criteres.map((c) => (
+            <div class="critere" style={couleur(c.n)}>
+              <p>{c.nom}</p>
+              <div class:list={["cases", c.liste.length === 8 && "huit"]}>
+                {c.liste.map((i) => (
+                  <label class:list={["case", i.preuve && "gardee"]}>
+                    <input type="radio" name="indicateur" value={i.numero} checked={i.numero === parDefaut} />
+                    <span aria-hidden="true">{i.numero}</span>
+                    <span class="lu-seulement">
+                      Indicateur {i.numero}, {i.intitule}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+        <ul class="legende">
+          <li><span class="gardee"></span>Preuves gardées par Lunedy</li>
+          <li><span></span>À prouver de votre côté</li>
+        </ul>
+      </fieldset>
+
+      <div class="fiches" aria-live="polite">
+        {
+          INDICATEURS.map((i) => (
+            <article class="feuille" style={couleur(i.critere)} data-indicateur={i.numero} hidden={i.numero !== parDefaut}>
+              <header>
+                <p class="numero">Indicateur {i.numero}</p>
+                <h3>{i.intitule}</h3>
+              </header>
+              {i.preuve && (
+                <>
+                  <h4>Ce que Lunedy garde</h4>
+                  <p>{i.preuve}</p>
+                </>
+              )}
+              {i.aPreparer && (
+                <>
+                  <h4>{i.preuve ? "Ce que vous ajoutez" : "Ce que vous préparez"}</h4>
+                  <p>{i.aPreparer}</p>
+                </>
+              )}
+              {i.portee && <p class="portee">Seulement si vous êtes concerné : {i.portee.toLowerCase()}</p>}
+            </article>
+          ))
+        }
+      </div>
+    </div>
+
+    <p class="limite">
+      Dans l'application, ce tableau lit vos sessions et dit ce qui manque encore, avant l'auditeur. Lunedy prépare vos preuves ; la
+      certification, elle, se décide avec votre certificateur.
+    </p>
+  </div>
+</section>
+
+<style>
+  .chapo {
+    color: var(--sur-violet-2);
+  }
+
+  .deux {
+    display: grid;
+    gap: 28px;
+  }
+
+  .critere {
+    display: grid;
+    gap: 8px;
+    padding-block: 12px;
+    border-top: 1px solid rgb(255 255 255 / 0.2);
+  }
+
+  .critere > p {
+    color: var(--sur-violet-2);
+    font-size: var(--t-petit);
+  }
+
+  .cases {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .case {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1.5px solid rgb(255 255 255 / 0.5);
+    border-radius: var(--coin-tuile);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+
+  .case input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .case.gardee {
+    border-color: var(--couleur);
+    background: var(--couleur);
+    color: var(--encre);
+  }
+
+  .case:hover {
+    border-color: var(--papier);
+  }
+
+  /* La case choisie garde sa couleur et reçoit un anneau */
+  .case:has(:checked) {
+    border-color: var(--couleur);
+    box-shadow:
+      0 0 0 2px var(--violet),
+      0 0 0 5px var(--papier);
+  }
+
+  .case:has(:focus-visible) {
+    outline: 3px solid var(--soleil);
+    outline-offset: 6px;
+  }
+
+  .legende {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+    padding-top: 14px;
+    border-top: 1px solid rgb(255 255 255 / 0.2);
+    color: var(--sur-violet-2);
+    font-size: var(--t-petit);
+  }
+
+  .legende li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .legende span {
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid rgb(255 255 255 / 0.5);
+    border-radius: 6px;
+  }
+
+  /* Trois des sept couleurs : pleine, quelle que soit la matière */
+  .legende .gardee {
+    border: 0;
+    background: linear-gradient(90deg, var(--jaune) 33%, var(--vert) 33% 67%, var(--rose) 67%);
+  }
+
+  .fiches {
+    display: grid;
+    align-items: start;
+  }
+
+  .fiches .feuille {
+    grid-area: 1 / 1;
+    overflow: hidden;
+    padding: 0 24px 26px;
+    border-radius: var(--coin);
+    background: var(--papier);
+    color: var(--encre);
+    box-shadow: var(--ombre-feuille);
+  }
+
+  .feuille header {
+    margin: 0 -24px;
+    padding: 18px 24px 20px;
+    background: var(--couleur);
+  }
+
+  .numero {
+    font-weight: 600;
+    font-size: var(--t-petit);
+  }
+
+  .feuille h3 {
+    margin-top: 2px;
+  }
+
+  h4 {
+    margin: 18px 0 4px;
+    font: 600 1rem / 1.4 var(--texte);
+  }
+
+  .feuille h4 + p {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  /* Au téléphone, la fiche vient sous la rangée touchée */
+  .critere .fiches {
+    grid-column: 1 / -1;
+    margin-block: 6px 4px;
+  }
+
+  .portee {
+    margin-top: 16px;
+    color: var(--encre-2);
+    font-size: var(--t-petit);
+  }
+
+  .limite {
+    max-width: 44rem;
+    margin-top: clamp(32px, 4vw, 48px);
+    color: var(--sur-violet-2);
+  }
+
+  /* Huit cases : deux rangées de quatre plutôt que sept et une */
+  @media (max-width: 639px) {
+    .huit {
+      max-width: 194px;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .critere {
+      grid-template-columns: 200px 1fr;
+      align-items: center;
+      gap: 16px;
+    }
+  }
+
+  /* À côté de la fiche, la rangée est trop courte pour le nom et sept cases */
+  @media (min-width: 960px) and (max-width: 1179px) {
+    .critere {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .deux {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 56px;
+    }
+  }
+</style>
+
+<script>
+  const bloc = document.querySelector<HTMLElement>("[data-indicateurs]");
+  const fiches = bloc?.querySelector<HTMLElement>(".fiches");
+  if (bloc && fiches) {
+    const large = matchMedia("(min-width: 960px)");
+
+    // En une colonne, la fiche se range sous la rangée du critère touché : la réponse arrive sous le doigt.
+    const ranger = () => {
+      const case_ = bloc.querySelector<HTMLInputElement>("input:checked")!;
+      if (large.matches) bloc.append(fiches);
+      else case_.closest(".cases")!.after(fiches);
+    };
+
+    bloc.addEventListener("change", (e) => {
+      const touchee = e.target as HTMLInputElement;
+      const racine = document.documentElement;
+      const avant = touchee.getBoundingClientRect().top;
+      racine.style.overflowAnchor = "none";
+      bloc.querySelectorAll<HTMLElement>("[data-indicateur]").forEach((f) => (f.hidden = f.dataset.indicateur !== touchee.value));
+      ranger();
+      // La fiche quitte parfois une rangée plus haute : la case touchée ne doit pas bouger.
+      scrollBy({ top: touchee.getBoundingClientRect().top - avant, behavior: "instant" });
+      requestAnimationFrame(() => (racine.style.overflowAnchor = ""));
+    });
+    large.addEventListener("change", ranger);
+    ranger();
+  }
+</script>

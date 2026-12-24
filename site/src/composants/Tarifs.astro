@@ -1,0 +1,591 @@
+---
+import { enChiffres, euros, HEBERGEMENT_COMPREND, INSTALLATION, MOIS_PAYES_A_LANNEE, OFFRES, PALIER_PAR_DEFAUT, PALIERS, SUPPORT, type CleOffre } from "@/donnees/offres";
+import { ACTION, LIEN_CODE, LIEN_DEMO } from "@/donnees/site";
+
+const cles = Object.keys(OFFRES) as CleOffre[];
+const depart = PALIERS[PALIER_PAR_DEFAUT]!;
+const dernier = PALIERS.at(-1)!;
+---
+
+<section class="section section-fond" id="tarifs" aria-labelledby="titre-tarifs">
+  <div class="cadre">
+    <header class="tete">
+      <h2 id="titre-tarifs">Vous payez pour les stagiaires qui se forment</h2>
+      <p class="chapo">Les inscrits qui ne viennent jamais ne comptent pas. Votre équipe, vos formateurs et vos jurés non plus.</p>
+      <p class="renvoi">Vous avez un serveur ? <a class="lien" href="#auto-heberge">Lunedy y est gratuit</a></p>
+    </header>
+
+    <div class="heberge" data-tarifs>
+      <form>
+        <p class="mode">Prix HT par mois. Choisissez un prix pour voir ce qu'il comprend.</p>
+        <table>
+          <caption class="lu-seulement">Prix par mois, hors taxes, selon le nombre de stagiaires actifs. Choisissez une case.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Stagiaires actifs<span class="par-mois"> par mois</span></th>
+              {
+                cles.map((c) => (
+                  <th scope="col" class={c}>
+                    <span class="offre">{OFFRES[c].nom}</span>
+                    <span class="pour">{OFFRES[c].pour}</span>
+                  </th>
+                ))
+              }
+            </tr>
+          </thead>
+          <tbody>
+            {
+              PALIERS.map((p, i) => (
+                <tr>
+                  <th scope="row">
+                    <span class="jusqua">Jusqu'à </span>
+                    {enChiffres(p.jusqua)}
+                  </th>
+                  {cles.map((c) => (
+                    <td>
+                      <label>
+                        <input
+                          type="radio"
+                          name="tarif"
+                          value={`${c}-${i}`}
+                          checked={c === "qualiopi" && i === PALIER_PAR_DEFAUT}
+                          data-offre={c}
+                          data-prix={p[c]}
+                          data-jusqua={p.jusqua}
+                        />
+                        <span class="rond" aria-hidden="true"></span>
+                        <span class="somme">{euros(p[c])}</span>
+                      </label>
+                    </td>
+                  ))}
+                </tr>
+              ))
+            }
+            <tr class="devis">
+              <th scope="row">Au-delà<span class="par-mois"> de {enChiffres(dernier.jusqua)}</span></th>
+              <td colspan="2">Sur devis</td>
+            </tr>
+          </tbody>
+        </table>
+      </form>
+
+      <div class="devis-feuille" data-feuille data-offre="qualiopi">
+        <p class="nom">Offre <span data-nom>{OFFRES.qualiopi.nom}</span></p>
+        <p class="prix" aria-live="polite">
+          <span data-prix>{euros(depart.qualiopi)}</span>
+          <small>HT par mois</small>
+        </p>
+        <p class="annee">
+          Jusqu'à <span data-jusqua>{enChiffres(depart.jusqua)}</span> stagiaires actifs. À l'année,{" "}
+          <span data-annee>{euros(depart.qualiopi * MOIS_PAYES_A_LANNEE)}</span> : deux mois offerts.
+        </p>
+        {
+          cles.map((c) => (
+            <ul data-compris={c} hidden={c !== "qualiopi"}>
+              {OFFRES[c].compris.map((l) => (
+                <li>{l}</li>
+              ))}
+            </ul>
+          ))
+        }
+        <a class="bouton" href={LIEN_DEMO} data-action>{ACTION}</a>
+        <p class="compris">{HEBERGEMENT_COMPREND}</p>
+      </div>
+
+      <p class="actif">
+        <strong>Un stagiaire actif</strong> a suivi sa formation au moins une fois dans le mois : une leçon ouverte, une feuille signée, un live, un
+        quiz, un livrable ou un passage devant le jury.
+      </p>
+    </div>
+
+    <section class="chez-vous" id="auto-heberge" aria-labelledby="titre-auto-heberge">
+      <h3 id="titre-auto-heberge">Ou sur votre propre serveur</h3>
+      <p>Les deux offres auto-hébergées ont toutes les fonctions, Qualiopi compris.</p>
+      <div class="autres">
+        <article>
+          <h4>Installé par vous</h4>
+          <p class="montant">Gratuit <small>tout le code, sans limite de stagiaires</small></p>
+          <dl>
+            <div>
+              <dt>Compris</dt>
+              <dd>Lunedy en entier, avec son code.</dd>
+            </div>
+            <div>
+              <dt>À votre charge</dt>
+              <dd>Le serveur, l'installation, les e-mails, les mises à jour et les sauvegardes.</dd>
+            </div>
+            <div>
+              <dt>Support</dt>
+              <dd>Entraide en public, sur GitHub.</dd>
+            </div>
+          </dl>
+          <a class="lien suite" href={LIEN_CODE}>Voir le code sur GitHub</a>
+        </article>
+        <article>
+          <h4>Installé et maintenu par nous</h4>
+          <p class="montant">
+            {euros(INSTALLATION.prix)} HT <small>une fois, puis {euros(INSTALLATION.maintenance)} HT par mois de maintenance. Sur devis au-delà de {INSTALLATION.jusqua} stagiaires actifs</small>
+          </p>
+          <dl>
+            <div>
+              <dt>Compris</dt>
+              <dd>
+                L'installation à votre nom de domaine et une prise en main. Puis la maintenance : nous vérifions que Lunedy marche et nous garantissons
+                son fonctionnement.
+              </dd>
+            </div>
+            <div>
+              <dt>À votre charge</dt>
+              <dd>La location du serveur, à votre nom.</dd>
+            </div>
+            <div>
+              <dt>Support</dt>
+              <dd>
+                Pas compris dans la maintenance. En option, <strong>{euros(SUPPORT.prix)} HT par mois</strong> : une réponse sous {SUPPORT.delai}.
+              </dd>
+            </div>
+          </dl>
+          <a class="lien suite" href={LIEN_DEMO}>{ACTION}</a>
+        </article>
+      </div>
+    </section>
+  </div>
+</section>
+
+<style>
+  .heberge {
+    display: grid;
+    gap: 28px;
+  }
+
+  form {
+    min-width: 0;
+  }
+
+  .mode {
+    margin-bottom: 12px;
+    color: var(--encre-2);
+  }
+
+  table {
+    width: 100%;
+    overflow: hidden;
+    border-spacing: 0;
+    border-radius: var(--coin);
+    background: var(--papier);
+    font-variant-numeric: tabular-nums;
+  }
+
+  th {
+    font-weight: 400;
+    text-align: left;
+  }
+
+  thead th {
+    padding: 16px 12px 14px;
+    vertical-align: bottom;
+    line-height: 1.3;
+  }
+
+  thead th:first-child {
+    color: var(--encre-2);
+    font-size: var(--t-petit);
+  }
+
+  thead th + th {
+    text-align: right;
+  }
+
+  /* Rose pour les cours, menthe pour Qualiopi, comme partout ailleurs */
+  .formation {
+    background: var(--rose);
+  }
+
+  .qualiopi {
+    background: var(--menthe);
+  }
+
+  .offre {
+    display: block;
+    font: 700 1.3125rem / 1.2 var(--titres);
+    letter-spacing: -0.01em;
+  }
+
+  .pour {
+    display: block;
+    font-size: 0.875rem;
+  }
+
+  tbody tr + tr > * {
+    border-top: 1px solid var(--filet);
+  }
+
+  tbody th {
+    padding: 0 12px;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 0;
+  }
+
+  label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    min-height: 56px;
+    padding-inline: 12px;
+    font-weight: 600;
+    font-size: 1.125rem;
+    cursor: pointer;
+  }
+
+  label input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .rond {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--contour);
+    border-radius: 50%;
+  }
+
+  .somme {
+    min-width: 3.1em;
+    text-align: right;
+  }
+
+  label:hover {
+    background: var(--voile);
+  }
+
+  label:has(:checked) {
+    background: var(--violet);
+    color: var(--sur-violet);
+  }
+
+  :checked + .rond {
+    border: 5.5px solid var(--soleil);
+    background: var(--encre);
+  }
+
+  label:has(:focus-visible) {
+    outline: 3px solid var(--violet-trait);
+    outline-offset: -3px;
+  }
+
+  .devis th,
+  .devis td {
+    height: 56px;
+    padding-inline: 12px;
+  }
+
+  .devis td {
+    text-align: right;
+  }
+
+  .actif {
+    margin-top: -8px;
+    max-width: 38rem;
+    color: var(--encre-2);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .actif strong {
+    color: var(--encre);
+  }
+
+  .devis-feuille {
+    display: flex;
+    flex-direction: column;
+    padding: 24px 20px 24px;
+    border-radius: var(--coin-panneau);
+    background: var(--rose);
+    transition: background-color 200ms ease;
+  }
+
+  .devis-feuille[data-offre="qualiopi"] {
+    background: var(--menthe);
+  }
+
+  .nom {
+    font: 700 1.3125rem / 1.2 var(--titres);
+  }
+
+  .prix {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 12px;
+    margin-top: 10px;
+    font: 700 clamp(3.5rem, 2.6rem + 3.4vw, 5.25rem) / 1 var(--titres);
+    letter-spacing: -0.03em;
+  }
+
+  .prix small,
+  .montant small {
+    font: 400 1.0625rem / 1.4 var(--texte);
+    letter-spacing: 0;
+  }
+
+  .annee {
+    margin-top: 10px;
+  }
+
+  .devis-feuille ul {
+    margin-block: 20px 24px;
+  }
+
+  .devis-feuille li {
+    padding-block: 10px;
+    border-top: 1px solid rgb(35 25 66 / 0.2);
+    line-height: 1.4;
+  }
+
+  .devis-feuille .bouton {
+    margin-top: auto;
+  }
+
+  .compris {
+    margin-top: 14px;
+    font-size: var(--t-petit);
+    line-height: 1.45;
+  }
+
+  .renvoi {
+    margin-top: 14px;
+  }
+
+  .renvoi a {
+    padding-block: 12px;
+  }
+
+  .chez-vous {
+    margin-top: clamp(48px, 6vw, 72px);
+    scroll-margin-top: 32px;
+  }
+
+  .chez-vous h3 {
+    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+    letter-spacing: -0.015em;
+  }
+
+  .chez-vous > p {
+    margin: 6px 0 20px;
+    color: var(--encre-2);
+  }
+
+  .autres {
+    display: grid;
+    gap: 16px;
+  }
+
+  .autres article {
+    padding: 22px 20px 10px;
+    border-radius: var(--coin);
+    background: var(--papier);
+  }
+
+  h4 {
+    margin: 0;
+    font: 700 1.1875rem / 1.3 var(--titres);
+    text-wrap: balance;
+  }
+
+  .montant {
+    margin: 8px 0 18px;
+    font: 700 2.125rem / 1.2 var(--titres);
+    letter-spacing: -0.015em;
+  }
+
+  .montant small {
+    display: block;
+  }
+
+  dl {
+    margin: 0;
+  }
+
+  dl > div {
+    padding-block: 12px;
+    border-top: 1px solid var(--filet);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--encre-2);
+  }
+
+  dd strong {
+    color: var(--encre);
+    font-weight: 600;
+  }
+
+  .suite {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: 44px;
+    color: var(--encre);
+    font-weight: 600;
+  }
+
+  @media (max-width: 479px) {
+    .par-mois {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+
+    .pour {
+      display: none;
+    }
+
+    .offre {
+      font-size: 1.125rem;
+    }
+
+    tbody th {
+      font-size: 1rem;
+    }
+
+    label {
+      gap: 6px;
+      font-size: 1.0625rem;
+    }
+
+    .somme {
+      min-width: 2.9em;
+    }
+
+    thead th,
+    tbody th,
+    label,
+    .devis th,
+    .devis td {
+      padding-inline: 10px;
+    }
+  }
+
+  @media (max-width: 359px) {
+    .rond {
+      width: 15px;
+      height: 15px;
+    }
+
+    .offre,
+    label {
+      font-size: 1rem;
+    }
+
+    thead th,
+    tbody th,
+    label,
+    .devis th,
+    .devis td {
+      padding-inline: 6px;
+    }
+  }
+
+  @media (min-width: 640px) {
+    thead th,
+    tbody th,
+    label,
+    .devis th,
+    .devis td {
+      padding-inline: 20px;
+    }
+
+    .devis-feuille,
+    .autres article {
+      padding-inline: 28px;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .autres {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: repeat(6, auto);
+      gap: 0 32px;
+    }
+
+    /* Les mêmes lignes à la même hauteur dans les deux offres */
+    .autres article,
+    dl {
+      display: grid;
+      grid-row: span 6;
+      grid-template-rows: subgrid;
+    }
+
+    dl {
+      grid-row: span 3;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .heberge {
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      gap: 24px 32px;
+    }
+
+    .devis-feuille {
+      grid-area: 1 / 2 / 3 / 3;
+    }
+
+    .actif {
+      margin-top: 0;
+    }
+
+    .devis-feuille {
+      padding: 32px 36px;
+    }
+  }
+</style>
+
+<script>
+  import { enChiffres, euros, MOIS_PAYES_A_LANNEE, OFFRES, type CleOffre } from "@/donnees/offres";
+  import { typo } from "@/lib/typo";
+
+  const tarifs = document.querySelector<HTMLElement>("[data-tarifs]");
+  if (tarifs) {
+    const feuille = tarifs.querySelector<HTMLElement>("[data-feuille]")!;
+    const ecrire = (nom: string, texte: string) => (feuille.querySelector(`[data-${nom}]`)!.textContent = typo(texte));
+
+    const montrer = () => {
+      const choix = tarifs.querySelector<HTMLInputElement>("input:checked")!;
+      const offre = choix.dataset.offre as CleOffre;
+      const prix = Number(choix.dataset.prix);
+      feuille.dataset.offre = offre;
+      ecrire("nom", OFFRES[offre].nom);
+      ecrire("prix", euros(prix));
+      ecrire("jusqua", enChiffres(Number(choix.dataset.jusqua)));
+      ecrire("annee", euros(prix * MOIS_PAYES_A_LANNEE));
+      feuille.querySelectorAll<HTMLElement>("[data-compris]").forEach((l) => (l.hidden = l.dataset.compris !== offre));
+    };
+    tarifs.addEventListener("change", montrer);
+
+    // L'onglet choisi en haut de page mène à la bonne colonne, au même palier
+    document.addEventListener("public", (e) => {
+      const palier = tarifs.querySelector<HTMLInputElement>("input:checked")!.value.split("-")[1];
+      const cible = tarifs.querySelector<HTMLInputElement>(`input[value="${(e as CustomEvent<string>).detail}-${palier}"]`);
+      if (!cible) return;
+      cible.checked = true;
+      montrer();
+    });
+  }
+</script>
