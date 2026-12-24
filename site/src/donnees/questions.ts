@@ -35,7 +35,7 @@ export const QUESTIONS: readonly Question[] = [
   },
   {
     question: "Faut-il un développeur pour l'installer soi-même ?",
-    reponse: `Il faut savoir tenir un serveur, une base PostgreSQL et des sauvegardes. Sinon, nous l'installons chez vous pour ${euros(INSTALLATION.prix)} HT, ou nous l'hébergeons.`,
+    reponse: `Il faut savoir tenir un serveur, une base PostgreSQL et des sauvegardes. Sinon, nous l'installons chez vous pour ${euros(INSTALLATION.prix)} HT, puis ${euros(INSTALLATION.maintenance)} HT par mois de maintenance, ou nous l'hébergeons.`,
   },
   {
     question: "Mes formateurs et mes stagiaires doivent-ils installer quelque chose ?",

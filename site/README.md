@@ -29,7 +29,7 @@ La typographie française (espaces insécables, apostrophes) se pose toute seule
 
 ## Règle de vérité
 
-Une fonction n'est « disponible » que si elle est dans l'application, sur la branche `main`. Sinon, elle reste dans la liste « à venir ». Une fonction présente dans `main` mais jamais essayée pour de vrai y reste aussi, avec la mention « en cours d'essai » : c'est le cas du lien avec Pennylane, Qonto, Abby et Sellsy.
+Une fonction n'est « disponible » que si elle est dans l'application, sur la branche `main`. Sinon, elle reste dans la liste « à venir ». Une fonction présente dans `main` mais jamais essayée pour de vrai y reste aussi : c'est le cas du lien avec Pennylane, Abby et Sellsy. Celui avec Qonto a été essayé dans l'espace de test de Qonto.
 
 La page ne promet jamais la certification Qualiopi, ne montre ni client, ni avis, ni note, et dit que ses personnages sont imaginés.
 

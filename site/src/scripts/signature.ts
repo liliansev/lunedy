@@ -11,8 +11,8 @@ export const lireTrace = () => trace;
 const SVG = "http://www.w3.org/2000/svg";
 const LONGUEUR_MIN = 70;
 const REPOS_MS = 650;
-const REPOS_DOIGT_MS = 900;
-const VEILLE_MS = 4000;
+const REPOS_DOIGT_MS = 1200;
+const VEILLE_MS = 3000;
 const ELAN_MS = 250;
 const DEBORD = 24;
 
@@ -90,6 +90,7 @@ export function brancherSignature({ cadre, dessin, sansTracer, effacer, auChange
   let enCours = false;
   let muet = false;
   let elan = false;
+  let vertical = false;
   let sorti: number | null = null;
   let longueur = 0;
 
@@ -152,6 +153,9 @@ export function brancherSignature({ cadre, dessin, sansTracer, effacer, auChange
     const defile = e.type === "pointercancel" || sorti !== null;
     if (chemin && defile) chemin.remove();
     else if (chemin) {
+      const [x, y] = points[0]!;
+      const [x2, y2] = points.at(-1)!;
+      vertical = Math.abs(y2 - y) > 4 * Math.abs(x2 - x);
       traits.push(enCourbe(points));
       parcouru += longueur;
     }
@@ -162,6 +166,8 @@ export function brancherSignature({ cadre, dessin, sansTracer, effacer, auChange
     minuteur = window.setTimeout(
       () => {
         armer(false);
+        // Un seul trait, presque vertical, au doigt : la personne voulait faire défiler la page
+        if (e.pointerType !== "mouse" && traits.length === 1 && vertical) return vider();
         publier({ l: cadre.clientWidth, h: cadre.clientHeight, traits: [...traits] });
       },
       e.pointerType === "mouse" ? REPOS_MS : REPOS_DOIGT_MS,

@@ -116,14 +116,15 @@ const dernier = PALIERS.at(-1)!;
             </div>
             <div>
               <dt>Support</dt>
-              <dd>Entraide en public, <a class="lien" href={LIEN_CODE}>sur GitHub</a>.</dd>
+              <dd>Entraide en public, sur GitHub.</dd>
             </div>
           </dl>
+          <a class="lien suite" href={LIEN_CODE}>Voir le code sur GitHub</a>
         </article>
         <article>
           <h4>Installé et maintenu par nous</h4>
           <p class="montant">
-            {euros(INSTALLATION.prix)} HT <small>une fois, puis {euros(INSTALLATION.maintenance)} HT par mois de maintenance</small>
+            {euros(INSTALLATION.prix)} HT <small>une fois, puis {euros(INSTALLATION.maintenance)} HT par mois de maintenance. Sur devis au-delà de {INSTALLATION.jusqua} stagiaires actifs</small>
           </p>
           <dl>
             <div>
@@ -135,7 +136,7 @@ const dernier = PALIERS.at(-1)!;
             </div>
             <div>
               <dt>À votre charge</dt>
-              <dd>Le serveur. Au-delà de {INSTALLATION.jusqua} stagiaires actifs, la maintenance est sur devis.</dd>
+              <dd>La location du serveur, à votre nom.</dd>
             </div>
             <div>
               <dt>Support</dt>
@@ -144,6 +145,7 @@ const dernier = PALIERS.at(-1)!;
               </dd>
             </div>
           </dl>
+          <a class="lien suite" href={LIEN_DEMO}>{ACTION}</a>
         </article>
       </div>
     </section>
@@ -434,8 +436,13 @@ const dernier = PALIERS.at(-1)!;
     font-weight: 600;
   }
 
-  .autres .lien {
+  .suite {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: 44px;
     color: var(--encre);
+    font-weight: 600;
   }
 
   @media (max-width: 479px) {
@@ -512,7 +519,7 @@ const dernier = PALIERS.at(-1)!;
   @media (min-width: 768px) {
     .autres {
       grid-template-columns: 1fr 1fr;
-      grid-template-rows: repeat(5, auto);
+      grid-template-rows: repeat(6, auto);
       gap: 0 32px;
     }
 
@@ -520,7 +527,7 @@ const dernier = PALIERS.at(-1)!;
     .autres article,
     dl {
       display: grid;
-      grid-row: span 5;
+      grid-row: span 6;
       grid-template-rows: subgrid;
     }
 
