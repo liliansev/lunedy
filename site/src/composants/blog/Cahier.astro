@@ -1,0 +1,107 @@
+---
+import { RUBRIQUE } from "@/donnees/rubriques";
+import { adresse, type Article } from "@/lib/blog";
+import Reperes from "./Reperes.astro";
+
+// Un article dans la liste : un cahier, son dos plus foncé et son étiquette. Le plus récent est posé en grand.
+type Props = { article: Article; grand?: boolean; niveau?: "h2" | "h3" };
+const { article, grand = false, niveau: Titre = "h2" } = Astro.props;
+---
+
+<article class:list={["cahier", { grand }]} style={`--couleur:var(--${RUBRIQUE[article.data.rubrique].couleur})`}>
+  <div class="etiquette">
+    <Titre><a href={adresse(article)}>{article.data.titre}</a></Titre>
+    <p class="resume">{article.data.description}</p>
+    <Reperes article={article} />
+  </div>
+</article>
+
+<style>
+  .cahier {
+    position: relative;
+    display: grid;
+    align-items: start;
+    padding: 28px 16px 40px 36px;
+    border-radius: 8px var(--coin-panneau) var(--coin-panneau) 8px;
+    background: linear-gradient(90deg, rgb(35 25 66 / 0.14) 20px, transparent 20px) var(--couleur);
+  }
+
+  .etiquette {
+    display: grid;
+    gap: 10px;
+    padding: 20px;
+    border-radius: var(--coin-tuile);
+    background: var(--papier);
+  }
+
+  h2,
+  h3 {
+    font-size: var(--t-h3);
+    line-height: 1.18;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  /* Tout le cahier se touche */
+  a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .cahier:hover a {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.16em;
+  }
+
+  a:focus-visible {
+    outline: none;
+  }
+
+  .cahier:has(a:focus-visible) {
+    outline: 3px solid var(--violet-trait);
+    outline-offset: 3px;
+  }
+
+  .resume,
+  .etiquette :global(.reperes) {
+    color: var(--encre-2);
+  }
+
+  @media (min-width: 48rem) {
+    .cahier {
+      padding: 40px 28px 72px 56px;
+      background-image: linear-gradient(90deg, rgb(35 25 66 / 0.14) 28px, transparent 28px);
+    }
+
+    .etiquette {
+      padding: 28px;
+    }
+
+    .grand {
+      padding: 56px 56px 112px 84px;
+    }
+
+    .grand .etiquette {
+      gap: 16px;
+      max-width: 46rem;
+      padding: 36px 40px;
+    }
+
+    .grand h2 {
+      font-size: clamp(1.75rem, 1rem + 1.8vw, 2.5rem);
+      line-height: 1.1;
+    }
+
+    .grand .resume {
+      font-size: var(--t-chapo);
+      line-height: 1.5;
+    }
+  }
+</style>

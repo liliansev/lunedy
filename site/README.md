@@ -1,6 +1,6 @@
 # Page de présentation de Lunedy
 
-Site statique (Astro), une page et ses deux pages légales, sans serveur ni service extérieur. Les polices sont servies par le site, aucun traceur.
+Site statique (Astro) : une page, un blog et deux pages légales, sans serveur ni service extérieur. Les polices sont servies par le site, aucun traceur.
 
 ```bash
 cd site
@@ -23,6 +23,8 @@ pnpm build    # vérifie les types, puis écrit dist/
 | Les 33 indicateurs | `src/donnees/indicateurs.ts` |
 | Extrait de code cité | `src/donnees/code.ts` |
 | Icônes | `src/donnees/icones.ts` |
+| Articles du blog | `src/content/blog/` |
+| Rubriques du blog, renvoi en fin d'article | `src/donnees/rubriques.ts` |
 
 Un montant ne s'écrit jamais dans un composant : la page, les questions et le tableau lisent tous `offres.ts`.
 
@@ -56,4 +58,5 @@ Le site est **fermé par défaut** : il demande le code `SITE_CODE` (variable du
 ## Documents
 
 - [docs/DESIGN-LP.md](docs/DESIGN-LP.md) : direction visuelle, jetons, règles, références.
+- [docs/BLOG.md](docs/BLOG.md) : écrire, faire relire et publier un article, sujets à venir.
 - [docs/portraits.md](docs/portraits.md) : comment les portraits ont été faits.

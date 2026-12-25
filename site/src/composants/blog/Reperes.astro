@@ -1,0 +1,29 @@
+---
+import { RUBRIQUE } from "@/donnees/rubriques";
+import { type Article, dateLisible, jourIso, minutes } from "@/lib/blog";
+
+// Matière, date et durée de lecture : la même ligne dans la liste et en tête d'article
+type Props = { article: Article };
+const { article } = Astro.props;
+const { rubrique, date, maj } = article.data;
+---
+
+<p class="reperes">
+  <span>{RUBRIQUE[rubrique].nom}</span>
+  <time datetime={jourIso(date)}>{dateLisible(date)}</time>
+  {maj && <span>mis à jour le {dateLisible(maj)}</span>}
+  <span>{minutes(article)} min de lecture</span>
+</p>
+
+<style>
+  .reperes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 20px;
+    font-size: var(--t-petit);
+  }
+
+  .reperes > :first-child {
+    font-weight: 600;
+  }
+</style>

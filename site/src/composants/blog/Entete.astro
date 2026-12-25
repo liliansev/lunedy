@@ -1,0 +1,84 @@
+---
+import { ACTION, LIEN_DEMO } from "@/donnees/site";
+import Marque from "@/composants/Marque.astro";
+
+const ici = Astro.url.pathname.replace(/\.html$/, "") === "/blog";
+---
+
+<header class="sur-violet">
+  <div class="cadre">
+    <a class="accueil" href="/" aria-label="Lunedy, accueil"><Marque /></a>
+    <nav aria-label="Navigation principale">
+      <a href="/#qualiopi">Qualiopi</a>
+      <a href="/#tarifs">Tarifs</a>
+      <a class="blog" href="/blog" aria-current={ici ? "page" : undefined}>Blog</a>
+    </nav>
+    <a class="action" href={LIEN_DEMO}>{ACTION}</a>
+  </div>
+</header>
+
+<style>
+  header {
+    border-bottom: 1px solid var(--filet-clair);
+  }
+
+  .cadre {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    min-height: 68px;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+  }
+
+  .accueil {
+    margin-right: auto;
+  }
+
+  nav {
+    display: flex;
+    gap: 4px;
+    font-weight: 600;
+  }
+
+  nav a {
+    padding-inline: 12px;
+  }
+
+  nav a:hover,
+  nav a[aria-current] {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.35em;
+  }
+
+  .action {
+    padding: 8px 18px;
+    border: 1.5px solid var(--contour-clair);
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: border-color 160ms ease;
+  }
+
+  .action:hover {
+    border-color: var(--sur-violet);
+  }
+
+  /* Au téléphone, la marque et le blog : la démo attend la fin de l'article */
+  @media (max-width: 47.9375rem) {
+    .action,
+    nav a:not(.blog) {
+      display: none;
+    }
+
+    .blog {
+      margin-right: -12px;
+    }
+  }
+</style>
