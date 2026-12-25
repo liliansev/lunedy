@@ -12,6 +12,8 @@ Direction « Les protège-cahiers », choisie par Lilian le 24 décembre 2026 po
 
 ## Une section, une question
 
+Pas de section sur le code ni sur l'auto-hébergement : Lilian les a fait retirer (« on s'en fout de ça »). Le code public se dit dans les tarifs et dans les questions.
+
 | Section | Question du visiteur | Ce qu'elle montre |
 | --- | --- | --- |
 | Haut de page | C'est quoi, pour qui ? | La promesse, la feuille à signer, l'onglet « Cours seulement » |
@@ -20,7 +22,6 @@ Direction « Les protège-cahiers », choisie par Lilian le 24 décembre 2026 po
 | Trombinoscope | Et mes formateurs, mes stagiaires, mes jurés ? | La photo de classe, et l'écran de la personne choisie |
 | Indicateurs | Qu'est-ce que Lunedy couvre de Qualiopi ? | Les 33 indicateurs, un par un, avec ce que Lunedy garde et ce qui reste à prouver, puis le tableau de l'application |
 | Jury | Comment se décide une validation ? | Une vraie grille, à remplir |
-| Code | Et si je veux partir ? | L'argument d'abord, puis ce qui protège une signature, en français avant le code |
 | Fonctions | Qu'est-ce qui est prêt ? | Cinq fonctions qui marchent déjà, chacune avec son écran, ce qui vient ensuite et ce que Lunedy ne fait pas |
 | Tarifs | Combien ? | Qui compte comme actif, avec l'écran qui le compte ; puis un seul tableau, deux offres hébergées, cinq paliers ; puis deux offres auto-hébergées, mêmes lignes (compris, à votre charge, vos questions) |
 | Questions | Et si… ? | Les objections qui restent |
@@ -34,7 +35,7 @@ Direction « Les protège-cahiers », choisie par Lilian le 24 décembre 2026 po
 | Ce qu'une personne écrit, et les signes d'action | `--violet-trait` | `#6a45cf` |
 | Texte sur le violet | `--sur-violet`, `--sur-violet-2` | `#ffffff`, `#dcd0fb` |
 | Fonds calmes | `--papier`, `--lavande`, `--lavande-2` | `#ffffff`, `#f6f3fc`, `#ece6fa` |
-| Encre, et panneau du code | `--encre`, `--encre-2`, `--encre-3` | `#231942`, `#43386a`, `#5f5587` |
+| Encre | `--encre`, `--encre-2`, `--encre-3` | `#231942`, `#43386a`, `#5f5587` |
 | Action principale sur le violet, logo | `--soleil` | `#ffc933` |
 | Protège-cahiers | `--jaune`, `--bleu`, `--vert`, `--rose`, `--lilas`, `--orange`, `--menthe` | `#ffd766`, `#9fd6ff`, `#a9e5ad`, `#ffb3bd`, `#cdb8ff`, `#ffc79a`, `#9fe3dc` |
 
@@ -49,8 +50,8 @@ Cinq règles :
 ## Typographie
 
 - **Titres** : Gabarito 700. Ronde et franche, elle rappelle les lettres de l'étiquette d'un cahier.
-- **Texte** : Figtree, 400 à 700. **Code** : JetBrains Mono.
-- Les trois sont libres (SIL OFL) et servies par le site.
+- **Texte** : Figtree, 400 à 700.
+- Les deux sont libres (SIL OFL) et servies par le site.
 - La grande promesse tient sur trois lignes à toutes les largeurs, de 320 à 1 920 px.
 - Un titre de section ne dépasse jamais la grande promesse, à aucune largeur (`--t-h2`).
 - Un titre de section et son chapô s'empilent toujours : jamais le titre à gauche et le texte seul à droite.
@@ -61,14 +62,15 @@ Cinq règles :
 - La pochette : une carte de couleur (`--tuile` de marge) avec son texte en haut et une feuille, un vrai écran, qui en sort par le bas. C'est la forme de base de la page : cours, trombinoscope, fonctions, « qui compte comme actif », tableau Qualiopi.
 - `.couverture` : le protège-cahier. Un aplat de couleur, arrondi à 20 px, qui dépasse autour d'un écran de l'application.
 - Les deux feuillets qui sortent sous une feuille signée prennent la couleur de sa rubrique, le second plus clair. Deux personnes de même rôle ont la même couleur.
-- Une personne détourée peut sortir du cadre une fois dans la page : Odile, dans le jury, se tient derrière le panneau du code.
+- Une personne détourée peut sortir du cadre une fois dans la page : Odile, dans le jury, au bord bas de sa section.
 - La session occupe une couverture menthe d'un bord à l'autre. Chaque étape est une page blanche avec sa ligne de marge rose ; sur ordinateur, les huit moments sont les onglets du classeur.
 - `.pastille` : une icône pleine à l'encre (Phosphor, licence MIT) sur un petit carré de couleur.
 - Un filet se pose par jeton, selon le fond : `--filet-encre` sur une couleur, `--filet-clair` sur le violet, `--contour-clair` pour un contrôle posé sur le violet. Un seul filet ouvre une liste, pas un sous chaque ligne ; le tableau des prix garde les siens.
 - Sur ordinateur, dès 1 024 px, la page est pleine sans être serrée. Lilian a refusé les deux excès le 25 décembre 2026 : « trop resserrés, tout s'entasse », puis « le design m'ennuie, ya trop d'espace maintenant ». Trois règles en sortent :
-  - deux sections voisines n'ont ni le même fond ni la même composition. Dans l'ordre : pochettes inégales, classeur à onglets, photo de classe et grand écran, cases et fiche, grille avec sa jurée, panneau d'encre à cheval sur deux fonds, rangée qui défile, tableau et carte, questions en deux colonnes ;
+  - deux sections voisines n'ont ni le même fond ni la même composition. Dans l'ordre : pochettes inégales, classeur à onglets, photo de classe et grand écran, cases et fiche, grille avec sa jurée, rangée qui défile, tableau et carte, questions en deux colonnes ;
   - deux écrans de l'application à la fois, pas plus (la rangée des fonctions en montre trois), et jamais une colonne vide à côté d'un grand visuel : on y met une personne, une définition ou un écran ;
   - 76 à 100 px entre deux sections (`--section`), 36 à 44 px sous une tête (`--tete`). Plus d'air ne remplace pas une composition.
+- Un écran n'a jamais de marge blanche autour de son bloc : Lilian l'a trouvée « super moche » le 25 décembre. La capture se coupe juste à l'intérieur du bord, coins compris.
 - Une capture ne s'affiche pas plus large que sa taille dans l'application, à peu de chose près : une grande place se remplit de couleur, pas de pixels étirés. Une prise de téléphone reste à 390 px au plus, le choix de la formule à 465 px. De 1 024 à 1 279 px, la colonne est trop étroite pour une prise d'ordinateur : la version `-etroit` ou `-mobile` la remplace.
 - Dans « Cours », la page de vente montre deux feuilles dès 1 280 px, le choix de la formule devant. En dessous, le choix de la formule suffit.
 - `Rail` : une rangée de cartes qui défile de côté, au doigt, avec sa position (« 2 sur 5 ») et deux flèches dès 640 px, au bout de la ligne du titre sur ordinateur. Avec `reperes`, elle devient sur ordinateur un classeur : une page à la fois, un onglet par moment. Sans JavaScript, les onglets se cachent et le moment revient sur la page.
@@ -126,5 +128,4 @@ Principes retenus, aucun visuel ni texte repris.
 | Session | [Seed](https://mobbin.com/sites/sections/0a635ee3-8326-4ebe-bd7f-89a3230a8d2e) | Une frise qui se lit dans l'ordre du temps |
 | Documents | [Legora](https://mobbin.com/sites/sections/52da7800-f423-4600-b006-d45e08d7cbba) | Le document et ce qu'on en sait, côte à côte |
 | Tarifs | [Lightdash](https://mobbin.com/sites/sections/923ce9ff-1152-446a-8654-ce0b7ff3e537), [Retool](https://mobbin.com/sites/sections/1c81921c-5508-4857-919e-dc8820f89c45), [Retool, auto-hébergement](https://mobbin.com/sites/sections/ec886bd7-cfbf-4c80-861d-bb69db7fe9fb) | Séparer nettement « hébergé par nous » et « chez vous » |
-| Code | [Photon](https://mobbin.com/sites/sections/2cb31f6b-6daa-4156-90cd-08c93386eade), [Mintlify](https://mobbin.com/sites/sections/f1c394de-4424-4e13-9f10-1aac2bb2ae17) | Montrer le code comme une preuve, pas comme un décor |
 | Dernier appel | [Shopify Supply](https://mobbin.com/sites/sections/191f7874-a537-497c-8a04-272a1e36fa27), [DICE](https://mobbin.com/sites/sections/2637453b-9a0a-48b9-b432-7730757b4a2a) | Une date en grand suffit à donner envie d'y être |
