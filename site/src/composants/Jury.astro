@@ -75,11 +75,9 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
       </div>
     </div>
 
-    <ul>
-      <li>Plusieurs jurés par épreuve, chacun avec sa grille</li>
-      <li>Échelle de notes, seuils et règle de décision : chaque grille se règle</li>
-      <li>La grille signée sort en PDF</li>
-    </ul>
+    <p class="regle">
+      Plusieurs jurés par épreuve, chacun avec sa grille. Échelle, seuils et règle de décision se règlent. La grille signée sort en PDF.
+    </p>
   </div>
 </section>
 
@@ -97,18 +95,9 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
     display: inline-block;
   }
 
-  .chapo {
+  .chapo,
+  .regle {
     color: var(--encre-2);
-  }
-
-  ul {
-    align-self: start;
-    border-top: 1px solid var(--filet-encre);
-  }
-
-  ul li {
-    padding-block: 12px;
-    border-bottom: 1px solid var(--filet-encre);
   }
 
   .feuille {
@@ -367,21 +356,19 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
   @media (min-width: 60rem) {
     .deux {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-      grid-template-rows: 1fr auto auto 1fr;
-      gap: 0 72px;
-    }
-
-    .deux > header {
-      grid-row: 2;
-    }
-
-    .deux > ul {
-      grid-area: 3 / 1;
-      margin-top: 32px;
+      grid-template-rows: auto 1fr;
+      gap: 24px 72px;
     }
 
     .feuille {
-      grid-area: 1 / 2 / 5 / 3;
+      grid-area: 1 / 2 / 3 / 3;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .deux {
+      grid-template-columns: var(--texte-ecran);
+      column-gap: var(--gouttiere);
     }
   }
 </style>

@@ -1,11 +1,11 @@
 ---
 // Un vrai écran de l'application. « etroits » : les versions servies aux fenêtres plus petites, de la plus étroite à la plus large,
-// chacune jusqu'à une largeur en rem (« jusque » compris), pour que le texte de l'application reste lisible.
+// chacune jusqu'à une largeur en rem (« jusque » compris), et depuis une autre au besoin, pour que le texte de l'application reste lisible.
 // « couleur » : la matière dont l'écran relève, qui lui sert de protège-cahier. Sans elle, l'écran se pose nu dans sa carte.
 import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 
-type Props = { image: ImageMetadata; etroits?: { image: ImageMetadata; jusque: number }[]; alt: string; tailles: string; couleur?: string };
+type Props = { image: ImageMetadata; etroits?: { image: ImageMetadata; jusque: number; depuis?: number }[]; alt: string; tailles: string; couleur?: string };
 const { image, etroits = [], alt, tailles, couleur } = Astro.props;
 
 const deux = async (src: ImageMetadata) => {
@@ -25,7 +25,7 @@ const [principale, sources] = await Promise.all([
     <picture>
       {
         sources.map((s) => (
-          <source media={`(max-width: ${s.jusque}rem)`} srcset={s.srcset} sizes={tailles} width={s.image.width} height={s.image.height} />
+          <source media={`${s.depuis ? `(min-width: ${s.depuis}rem) and ` : ""}(max-width: ${s.jusque}rem)`} srcset={s.srcset} sizes={tailles} width={s.image.width} height={s.image.height} />
         ))
       }
       <img src={principale.src} srcset={principale.srcset} sizes={tailles} width={image.width} height={image.height} alt={alt} loading="lazy" decoding="async" />

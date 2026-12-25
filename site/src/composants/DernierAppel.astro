@@ -225,6 +225,18 @@ const journee = [
       height: 112px;
     }
   }
+
+  @media (min-width: 64rem) {
+    .dedans {
+      grid-template-columns: var(--texte-ecran);
+      gap: var(--gouttiere);
+    }
+
+    /* Deux lignes, jamais plus grand que la promesse du haut */
+    h2 {
+      font-size: min(var(--t-h2), 2.9375rem);
+    }
+  }
 </style>
 
 <script>

@@ -1,11 +1,8 @@
 import type { ImageMetadata } from "astro";
-import actifs from "@/assets/ecrans/actifs.webp";
-import actifsMobile from "@/assets/ecrans/actifs-mobile.webp";
-import automatisation from "@/assets/ecrans/automatisation.webp";
-import automatisationMobile from "@/assets/ecrans/automatisation-mobile.webp";
+import actifs from "@/assets/ecrans/actifs-mobile.webp";
+import automatisation from "@/assets/ecrans/automatisation-mobile.webp";
 import bilan from "@/assets/ecrans/bilan.webp";
-import facturation from "@/assets/ecrans/facturation.webp";
-import facturationMobile from "@/assets/ecrans/facturation-mobile.webp";
+import facturation from "@/assets/ecrans/facturation-mobile.webp";
 import lives from "@/assets/ecrans/lives.webp";
 import question from "@/assets/ecrans/question.webp";
 
@@ -17,10 +14,8 @@ import question from "@/assets/ecrans/question.webp";
 type Fonction = { nom: string; detail: string; couleur: string };
 
 // Une fonction est montrée plus haut dans la page (« montree »), ou elle revient dans « Et aussi, déjà prêt » avec sa capture.
-// « place » : sa case dans la grille des grands écrans (Fonctions.astro).
 type Montree = Fonction & { montree: true };
-export type EnPlus = Fonction & { montree?: never; place: Place; ecran: ImageMetadata; ecranMobile?: ImageMetadata; alt: string };
-export type Place = "haute" | "large" | "simple";
+export type EnPlus = Fonction & { montree?: never; ecran: ImageMetadata; alt: string };
 type Disponible = Montree | EnPlus;
 type AVenir = { nom: string; detail: string };
 
@@ -37,25 +32,20 @@ export const DISPONIBLES: readonly Disponible[] = [
     nom: "Automatisations",
     detail: "Relances, e-mails, accès donnés ou retirés",
     couleur: "orange",
-    place: "haute",
     ecran: automatisation,
-    ecranMobile: automatisationMobile,
     alt: "Une automatisation dans Lunedy : quand l'accès à une formation est donné, un tag s'ajoute tout seul.",
   },
   {
     nom: "Brouillons de facture",
     detail: "Dans Qonto, depuis la session, un par payeur",
     couleur: "lilas",
-    place: "large",
     ecran: facturation,
-    ecranMobile: facturationMobile,
     alt: "La facturation d'une session dans Lunedy : une ligne par payeur, son montant et le bouton « Créer le brouillon ».",
   },
   {
     nom: "Questions sous les leçons",
     detail: "Votre réponse part aussi par e-mail",
     couleur: "rose",
-    place: "simple",
     ecran: question,
     alt: "Les questions sous une leçon Lunedy : la question d'une stagiaire, puis la réponse de l'équipe.",
   },
@@ -63,7 +53,6 @@ export const DISPONIBLES: readonly Disponible[] = [
     nom: "Lives",
     detail: "Agenda, rappels par e-mail, rediffusions",
     couleur: "jaune",
-    place: "simple",
     ecran: lives,
     alt: "Un live à venir dans Lunedy : sa date, son heure et le bouton « Me rappeler ».",
   },
@@ -71,22 +60,19 @@ export const DISPONIBLES: readonly Disponible[] = [
     nom: "Stagiaires actifs",
     detail: "Et ceux qui ne sont jamais venus, ou ont abandonné",
     couleur: "vert",
-    place: "large",
     ecran: actifs,
-    ecranMobile: actifsMobile,
     alt: "Les inscrits d'un mois dans Lunedy : 9 actifs, 97 inactifs, 25 jamais venus, 1 abandon, puis les premiers noms de la liste des actifs.",
   },
   {
     nom: "Bilan pédagogique et financier",
     detail: "Les cadres calculables sont remplis",
     couleur: "menthe",
-    place: "simple",
     ecran: bilan,
     alt: "Le cadre C du bilan dans Lunedy : l'origine des produits, avec le montant de chaque ligne.",
   },
 ];
 
-/** Dans l'ordre de la grille et du défilement */
+/** Dans l'ordre du défilement */
 export const EN_PLUS = DISPONIBLES.filter((f): f is EnPlus => !f.montree);
 
 export const A_VENIR: readonly AVenir[] = [

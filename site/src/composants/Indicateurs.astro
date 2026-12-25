@@ -80,9 +80,12 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
       <Ecran
         couleur="menthe"
         image={tableau}
-        etroits={[{ image: tableauMobile, jusque: 39.99 }]}
+        etroits={[
+          { image: tableauMobile, jusque: 39.99 },
+          { image: tableauMobile, depuis: 64, jusque: 79.99 },
+        ]}
         alt="Le tableau Qualiopi de Lunedy : 4 indicateurs restent à compléter, puis l'état des indicateurs du premier critère."
-        tailles="(min-width: 80rem) 620px, (min-width: 60rem) 52vw, 90vw"
+        tailles="(min-width: 80rem) 620px, (min-width: 64rem) 390px, (min-width: 60rem) 56vw, 90vw"
       />
     </div>
   </div>
@@ -291,6 +294,48 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
 
     .limite {
       order: 1;
+    }
+  }
+
+  /* Sur ordinateur, les cases d'abord, l'application ensuite : jamais les deux dans le même écran */
+  @media (min-width: 64rem) {
+    .deux {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: var(--gouttiere);
+    }
+
+    .critere,
+    .legende {
+      border-top: 0;
+    }
+
+    .legende {
+      margin-top: 16px;
+    }
+
+    .appli {
+      align-items: start;
+      margin-top: var(--souffle);
+    }
+
+    .limite {
+      padding-top: 40px;
+    }
+
+    .limite h3 {
+      font-size: var(--t-idee);
+    }
+
+    .limite p {
+      margin-top: 16px;
+      font-size: var(--t-recit);
+    }
+  }
+
+  @media (min-width: 64rem) and (max-width: 79.99rem) {
+    .appli :global(.ecran) {
+      max-width: 390px;
+      margin-inline: auto;
     }
   }
 

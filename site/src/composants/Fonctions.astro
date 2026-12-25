@@ -2,24 +2,21 @@
 import { A_VENIR, EN_PLUS } from "@/donnees/fonctions";
 import Ecran from "./Ecran.astro";
 import Rail from "./Rail.astro";
-
-// Une case de la grille ne mesure jamais plus de 390 px, sauf les deux larges : elles ont leur capture d'ordinateur
-const TAILLES = { haute: "(min-width: 70rem) 346px, 80vw", large: "(min-width: 70rem) 744px, (min-width: 40rem) 312px, 75vw", simple: "(min-width: 40rem) 346px, 75vw" };
 ---
 
 <section class="section" id="fonctions" aria-labelledby="titre-fonctions">
   <div class="cadre"><h2 id="titre-fonctions">Et aussi, déjà prêt</h2></div>
 
   <Rail nom="Et aussi, déjà prêt">
-    <ul class="grille">
+    <ul class="cartes">
       {
         EN_PLUS.map((f) => (
-          <li class={f.place} style={`background:var(--${f.couleur})`}>
+          <li style={`background:var(--${f.couleur})`}>
             <div class="texte">
               <h3>{f.nom}</h3>
               <p>{f.detail}</p>
             </div>
-            <Ecran image={f.ecran} etroits={f.ecranMobile && [{ image: f.ecranMobile, jusque: 69.99 }]} alt={f.alt} tailles={TAILLES[f.place]} />
+            <Ecran image={f.ecran} alt={f.alt} tailles="(min-width: 64rem) 390px, (min-width: 40rem) 312px, 75vw" />
           </li>
         ))
       }
@@ -53,7 +50,7 @@ const TAILLES = { haute: "(min-width: 70rem) 346px, 80vw", large: "(min-width: 7
     margin-bottom: 24px;
   }
 
-  .grille {
+  .cartes {
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: min(82vw, 340px);
@@ -62,7 +59,7 @@ const TAILLES = { haute: "(min-width: 70rem) 346px, 80vw", large: "(min-width: 7
   }
 
   /* L'écran sort par le bas de sa carte. Chaque capture finit entre deux lignes : la rangée prend la hauteur de la plus haute, rien ne la coupe */
-  .grille li {
+  .cartes li {
     display: grid;
     align-content: space-between;
     gap: 16px;
@@ -70,15 +67,15 @@ const TAILLES = { haute: "(min-width: 70rem) 346px, 80vw", large: "(min-width: 7
     border-radius: var(--coin-panneau);
   }
 
-  .grille h3 {
+  .cartes h3 {
     margin-bottom: 4px;
   }
 
-  .grille p {
+  .cartes p {
     line-height: 1.4;
   }
 
-  .grille :global(.ecran) {
+  .cartes :global(.ecran) {
     border-radius: var(--coin-tuile) var(--coin-tuile) 0 0;
   }
 
@@ -97,6 +94,7 @@ const TAILLES = { haute: "(min-width: 70rem) 346px, 80vw", large: "(min-width: 7
 
   .venir li {
     display: grid;
+    align-content: start;
     line-height: 1.4;
   }
 
@@ -106,12 +104,12 @@ const TAILLES = { haute: "(min-width: 70rem) 346px, 80vw", large: "(min-width: 7
   }
 
   @media (min-width: 40rem) {
-    .grille {
+    .cartes {
       grid-auto-columns: 352px;
       gap: 20px;
     }
 
-    .grille li {
+    .cartes li {
       padding: 24px 20px 0;
     }
 
@@ -125,35 +123,51 @@ const TAILLES = { haute: "(min-width: 70rem) 346px, 80vw", large: "(min-width: 7
     }
   }
 
-  /* Tout tient : la rangée devient une grille, une case par fonction */
-  @media (min-width: 70rem) {
-    .grille {
-      grid-auto-flow: row;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      width: auto;
+  /* Sur ordinateur, deux fonctions à la fois, la suivante dépasse du bord */
+  @media (min-width: 64rem) {
+    section {
+      padding-top: var(--section);
     }
 
-    .haute {
-      grid-row: span 2;
+    h2 {
+      margin-bottom: 56px;
     }
 
-    .large {
-      grid-column: span 2;
+    .cartes {
+      grid-auto-columns: 544px;
+      gap: 32px;
     }
 
-    .grille li.large {
-      padding-inline: 24px;
+    .cartes li {
+      align-content: start;
+      gap: 32px;
+      padding: 36px 40px 48px;
+    }
+
+    /* La largeur d'un téléphone, jamais plus : le reste de la carte est de la couleur */
+    .cartes :global(.ecran) {
+      width: 390px;
+      margin-inline: auto;
+      border-radius: var(--coin-tuile);
+    }
+
+    .cartes h3 {
+      margin-bottom: 8px;
     }
 
     .venir {
       display: grid;
-      grid-template-columns: 1fr 2fr;
-      gap: 20px;
-      align-items: center;
-      margin-top: 20px;
+      grid-template-columns: var(--texte-ecran);
+      gap: var(--gouttiere);
+      margin-top: 72px;
+      padding: 40px 0 0;
+      border-top: 1px solid var(--filet-appui);
+      border-radius: 0;
+      background: none;
     }
 
     .venir ul {
+      gap: 48px;
       margin-top: 0;
     }
   }
