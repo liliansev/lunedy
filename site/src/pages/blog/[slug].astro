@@ -1,0 +1,309 @@
+---
+import { Image } from "astro:assets";
+import { render } from "astro:content";
+import type { GetStaticPaths } from "astro";
+import Cahier from "@/composants/blog/Cahier.astro";
+import Entete from "@/composants/blog/Entete.astro";
+import Reperes from "@/composants/blog/Reperes.astro";
+import Page from "@/composants/Page.astro";
+import Pied from "@/composants/Pied.astro";
+import { RUBRIQUE } from "@/donnees/rubriques";
+import { ACTION, LIEN_DEMO, NOM } from "@/donnees/site";
+import { adresse, type Article, articles, jourIso } from "@/lib/blog";
+import { typo } from "@/lib/typo";
+
+export const getStaticPaths = (async () => {
+  const tous = await articles();
+  return tous.map((article) => ({ params: { slug: article.id }, props: { article, suite: tous.filter((a) => a !== article).slice(0, 2) } }));
+}) satisfies GetStaticPaths;
+
+type Props = { article: Article; suite: Article[] };
+const { article, suite } = Astro.props;
+const { titre, titreMoteurs = titre, description, enBref, rubrique, date, maj } = article.data;
+const { couleur, appel } = RUBRIQUE[rubrique];
+const { Content, headings } = await render(article);
+const sommaire = headings.filter((h) => h.depth === 2);
+
+const complete = (vers: string) => new URL(vers, Astro.site).href;
+const editeur = { "@type": "Organization", name: NOM, url: complete("/") };
+const donnees = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: typo(titre),
+  description: typo(description),
+  datePublished: jourIso(date),
+  dateModified: jourIso(maj ?? date),
+  inLanguage: "fr",
+  image: complete("/partage.png"),
+  mainEntityOfPage: complete(adresse(article)),
+  author: editeur,
+  publisher: editeur,
+};
+---
+
+<Page titre={titreMoteurs} titrePartage={titre} description={description} chemin={adresse(article)} article={{ date, maj }}>
+  <script is:inline slot="tete" type="application/ld+json" set:html={JSON.stringify(donnees).replace(/</g, "\\u003c")} />
+  <Entete />
+  <main id="contenu" tabindex="-1">
+    <article>
+      <header style={`--couleur:var(--${couleur})`}>
+        <div class="cadre">
+          <a class="retour lien" href="/blog">Tous les articles</a>
+          <h1>{titre}</h1>
+          <Reperes article={article} />
+        </div>
+      </header>
+      <div class="cadre corps">
+        <nav aria-labelledby="titre-sommaire">
+          <p id="titre-sommaire">Dans cet article</p>
+          <ul>
+            {
+              sommaire.map((h) => (
+                <li>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+        <div class="texte">
+          <p class="bref"><strong>En bref :</strong> {enBref}</p>
+          <Content />
+        </div>
+      </div>
+    </article>
+
+    <section class="appel sur-violet" aria-labelledby="titre-appel">
+      <div class="cadre">
+        <div class="propos">
+          <h2 id="titre-appel">{appel.titre}</h2>
+          <p>{appel.texte}</p>
+          <a class="bouton bouton-jaune" href={LIEN_DEMO}>{ACTION}</a>
+        </div>
+        <figure class="couverture" style={`--couleur:var(--${couleur})`}>
+          <div class="ecran"><Image src={appel.ecran} alt={appel.alt} widths={[640, 960, 1490]} sizes="(min-width: 64rem) 620px, 90vw" /></div>
+        </figure>
+      </div>
+    </section>
+
+    {
+      suite.length > 0 && (
+        <section class="cadre suite" aria-labelledby="titre-suite">
+          <h2 id="titre-suite">À lire ensuite</h2>
+          <div>
+            {suite.map((a) => (
+              <Cahier article={a} niveau="h3" />
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </main>
+  <Pied />
+</Page>
+
+<style>
+  /* L'article est un cahier ouvert : sa couverture prend la couleur de la matière */
+  article > header {
+    padding-block: 20px clamp(32px, 5vw, 64px);
+    background: var(--couleur);
+  }
+
+  .retour {
+    display: inline-block;
+    margin-bottom: clamp(12px, 3vw, 32px);
+    padding-block: 10px;
+    font-size: var(--t-petit);
+  }
+
+  h1 {
+    max-width: 24ch;
+    margin-bottom: 20px;
+    font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3.25rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .corps {
+    padding-block: clamp(28px, 5vw, 64px) var(--section);
+  }
+
+  nav {
+    display: none;
+  }
+
+  .texte {
+    max-width: 42rem;
+  }
+
+  .bref {
+    padding: 18px 20px;
+    border-radius: var(--coin);
+    background: var(--jaune);
+  }
+
+  .texte :global(> * + *) {
+    margin-top: 18px;
+  }
+
+  .texte :global(> .bref + p) {
+    margin-top: 28px;
+  }
+
+  .texte :global(h2) {
+    margin-top: clamp(40px, 5vw, 56px);
+    font-size: clamp(1.4375rem, 1.3rem + 0.7vw, 1.875rem);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    scroll-margin-top: 24px;
+  }
+
+  .texte :global(h3) {
+    margin-top: 28px;
+  }
+
+  .texte :global(h2 + *),
+  .texte :global(h3 + *) {
+    margin-top: 12px;
+  }
+
+  .texte :global(a) {
+    color: var(--violet);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.2em;
+  }
+
+  .texte :global(a:hover) {
+    text-decoration-thickness: 3px;
+  }
+
+  .texte :global(ul),
+  .texte :global(ol) {
+    display: grid;
+    gap: 10px;
+    padding-left: 22px;
+  }
+
+  .texte :global(li::marker) {
+    color: var(--violet);
+    font-weight: 600;
+  }
+
+  .texte :global(blockquote) {
+    margin-inline: 0;
+    padding: 16px 20px;
+    border-radius: var(--coin-tuile);
+    background: var(--lavande);
+  }
+
+  /* Un tableau trop large défile sans élargir la page */
+  .texte :global(table) {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: var(--t-petit);
+    line-height: 1.45;
+  }
+
+  .texte :global(:is(th, td)) {
+    padding: 12px 14px 12px 0;
+    border-bottom: 1px solid var(--filet-appui);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .texte :global(th) {
+    border-bottom-color: var(--encre);
+  }
+
+  .texte :global(:is(th, td):last-child) {
+    padding-right: 0;
+  }
+
+  .appel .cadre {
+    display: grid;
+    gap: 32px;
+    padding-block: clamp(40px, 6vw, 80px);
+  }
+
+  .appel h2,
+  .suite h2 {
+    font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.375rem);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .appel p {
+    max-width: 32rem;
+    margin: 14px 0 24px;
+    color: var(--sur-violet-2);
+  }
+
+  .suite {
+    padding-block: clamp(40px, 6vw, 80px);
+  }
+
+  .suite > div {
+    display: grid;
+    gap: 24px;
+    margin-top: 24px;
+  }
+
+  @media (min-width: 48rem) {
+    .suite > div {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .corps {
+      display: grid;
+      grid-template-columns: 15rem minmax(0, 42rem);
+      gap: clamp(56px, 7vw, 104px);
+      align-items: start;
+    }
+
+    .texte {
+      font-size: 1.125rem;
+    }
+
+    nav {
+      display: block;
+      position: sticky;
+      top: 32px;
+      font-size: 0.9375rem;
+      line-height: 1.4;
+    }
+
+    nav p {
+      font-weight: 600;
+    }
+
+    nav ul {
+      margin-top: 8px;
+      padding: 0;
+      list-style: none;
+    }
+
+    nav a {
+      display: block;
+      padding-block: 8px;
+      border-top: 1px solid var(--filet);
+      color: var(--encre-2);
+      text-decoration: none;
+    }
+
+    nav a:hover {
+      color: var(--violet);
+      text-decoration: underline;
+    }
+
+    .appel .cadre {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: center;
+      gap: 72px;
+    }
+  }
+</style>

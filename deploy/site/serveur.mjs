@@ -24,6 +24,7 @@ const TYPES = {
   ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".svg": "image/svg+xml",
+  ".xml": "application/xml; charset=utf-8",
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".webp": "image/webp",
@@ -37,7 +38,7 @@ for (const entree of await readdir(SITE_DOSSIER, { recursive: true, withFileType
   const extension = extname(chemin);
   const corps = await readFile(chemin);
   const adresse = `/${relative(SITE_DOSSIER, chemin)}`;
-  const texte = [".html", ".css", ".js", ".svg"].includes(extension);
+  const texte = [".html", ".css", ".js", ".svg", ".xml"].includes(extension);
   fichiers.set(extension === ".html" ? adresse.replace(/(index)?\.html$/, "") : adresse, {
     corps,
     type: TYPES[extension] ?? "application/octet-stream",
@@ -109,7 +110,7 @@ createServer((requete, reponse) => {
   if (chemin === "/api/sante") return repondre(200, '{"ok":true}', { "content-type": "application/json" });
   if (!["GET", "HEAD"].includes(requete.method ?? "")) return repondre(405, "", { allow: "GET, HEAD" });
   if (requete.headers.host !== PUBLIQUE.host) return repondre(OUVERT ? 301 : 302, "", { location: PUBLIQUE.origin + chemin + adresse.search });
-  if (chemin === "/robots.txt") return repondre(200, `User-agent: *\n${OUVERT ? "Allow" : "Disallow"}: /\n`, { "content-type": "text/plain" });
+  if (chemin === "/robots.txt") return repondre(200, `User-agent: *\n${OUVERT ? `Allow: /\n\nSitemap: ${PUBLIQUE.origin}/plan-du-site.xml` : "Disallow: /"}\n`, { "content-type": "text/plain" });
 
   const code = adresse.searchParams.get("code");
   if (!OUVERT && code !== null) {

@@ -1,0 +1,96 @@
+---
+import Cahier from "@/composants/blog/Cahier.astro";
+import Entete from "@/composants/blog/Entete.astro";
+import Page from "@/composants/Page.astro";
+import Pied from "@/composants/Pied.astro";
+import { articles, BLOG_DESCRIPTION, BLOG_TITRE } from "@/lib/blog";
+
+const [premier, ...autres] = await articles();
+---
+
+<Page titre={BLOG_TITRE} description={BLOG_DESCRIPTION} chemin="/blog">
+  <Entete />
+  <main id="contenu" tabindex="-1">
+    <div class="tete sur-violet">
+      <div class="cadre">
+        <h1>{BLOG_TITRE}</h1>
+        <p class="chapo">
+          Qualiopi, émargement, jurys, cours en ligne : un article par semaine, écrit à partir des textes officiels, pour les organismes de formation.
+        </p>
+      </div>
+    </div>
+    <div class="cadre liste">
+      {premier && <Cahier article={premier} grand />}
+      {
+        autres.length > 0 && (
+          <div class="autres">
+            {autres.map((a) => (
+              <Cahier article={a} />
+            ))}
+          </div>
+        )
+      }
+      <p class="flux">Pour suivre le blog dans votre lecteur : <a class="lien" href="/blog/flux.xml">flux RSS</a></p>
+    </div>
+  </main>
+  <Pied />
+</Page>
+
+<style>
+  :global(body) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+
+  main {
+    flex: 1 0 auto;
+  }
+
+  /* Le premier cahier dépasse sur le violet */
+  .tete {
+    max-width: none;
+    margin: 0;
+    padding-block: clamp(32px, 5vw, 64px) clamp(88px, 12vw, 152px);
+  }
+
+  h1 {
+    font-size: clamp(2rem, 1.4rem + 2.6vw, 3.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .chapo {
+    max-width: 36rem;
+    color: var(--sur-violet-2);
+  }
+
+  .liste {
+    display: grid;
+    gap: 24px;
+    margin-top: clamp(-104px, -8vw, -56px);
+    padding-bottom: var(--section);
+  }
+
+  .autres {
+    display: grid;
+    gap: 24px;
+  }
+
+  .flux {
+    margin-top: 8px;
+    color: var(--encre-2);
+    font-size: var(--t-petit);
+  }
+
+  .flux a {
+    display: inline-block;
+    padding-block: 10px;
+  }
+
+  @media (min-width: 48rem) {
+    .autres {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
