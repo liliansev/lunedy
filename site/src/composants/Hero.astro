@@ -11,8 +11,7 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
   <div class="cadre propos">
     <h1 id="promesse">
       <span>La plateforme de formation</span>{" "}
-      <span>qui vous aide à former,</span>{" "}
-      <span>sans faire de l'administratif</span>
+      <span>qui s'occupe de l'administratif</span>
     </h1>
     <p class="chapo">Vos cours en ligne, vos sessions, vos signatures et votre dossier Qualiopi, au même endroit.</p>
     <div class="gestes">
@@ -47,8 +46,8 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
 
 <style>
   .hero {
-    /* La plus longue des trois lignes mesure 11,3 fois la taille du titre */
-    --h1: min((100vw - 2 * var(--bord)) / 11.4, 3rem);
+    /* La plus longue des deux lignes mesure 12,3 fois la taille du titre */
+    --h1: min((100vw - 2 * var(--bord)) / 12.45, 3rem);
     overflow: clip;
   }
 
@@ -119,7 +118,7 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
 
   @media (min-width: 48rem) {
     .hero {
-      --h1: clamp(2.875rem, 5.4vw, 5.25rem);
+      --h1: clamp(3rem, 6.3vw, 5.875rem);
     }
 
     .propos {
