@@ -73,7 +73,7 @@
     --tuile: clamp(28px, 2.8vw, 40px);
     --t-petit: 1rem;
     --t-recit: 1.125rem;
-    --t-h2: clamp(2.25rem, 0.6rem + 2.6vw, 3.125rem);
+    --t-h2: clamp(2.5rem, 0.9rem + 2.9vw, 3.75rem);
   }
 }
 
@@ -132,8 +132,8 @@ h3 {
 
 h2 {
   font-size: var(--t-h2);
-  line-height: 1.08;
-  letter-spacing: -0.015em;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
 }
 
 h3 {

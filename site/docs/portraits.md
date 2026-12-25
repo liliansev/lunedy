@@ -13,7 +13,7 @@ Les six personnes de la page sont imaginées. Leurs portraits ont été génér�
 
 Outil : GPT Image 2.5, par ElevenLabs. Planche de 1536 × 1024 px, trois colonnes et deux rangées, recadrée en 508 × 508 px.
 
-Le fond gris d'origine a été retiré le même jour, sur la machine de travail, avec rembg (licence MIT) et son modèle ISNet (Apache 2.0). La page pose derrière chaque portrait la couleur de la rubrique où la personne travaille.
+Le fond gris d'origine a été retiré le même jour, sur la machine de travail, avec rembg (licence MIT) et son modèle ISNet (Apache 2.0). La page pose derrière chaque portrait la couleur de la personne (`src/donnees/personnages.ts`). Le 25 décembre 2026, le détourage des cheveux de `yanis.webp` a été repris à la main, sans toucher au visage.
 
 ## Règles
 

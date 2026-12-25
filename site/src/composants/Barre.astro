@@ -13,7 +13,7 @@ const liens = [
 ] as const satisfies readonly { vers: string; nom: string; icone: NomIcone; couleur: string }[];
 ---
 
-<header class="barre sur-violet">
+<header class="barre">
   <div class="cadre dedans">
     <a href="#haut" class="accueil" aria-label="Lunedy, haut de la page"><Marque /></a>
     <nav id="menu" popover aria-label="Menu">
@@ -39,7 +39,8 @@ const liens = [
     position: sticky;
     top: 0;
     z-index: 20;
-    border-bottom: 1px solid var(--filet-clair);
+    border-bottom: 1px solid var(--filet);
+    background: var(--papier);
   }
 
   .dedans {
@@ -104,7 +105,6 @@ const liens = [
     padding: 0;
     border: 0;
     background: none;
-    color: var(--sur-violet);
   }
 
   .ouvrir path {
@@ -139,7 +139,7 @@ const liens = [
     align-items: center;
     min-height: 44px;
     padding: 8px 18px;
-    border: 1.5px solid var(--contour-clair);
+    border: 1.5px solid var(--contour);
     border-radius: 999px;
     font-weight: 600;
     white-space: nowrap;
@@ -158,19 +158,19 @@ const liens = [
   }
 
   .action:hover {
-    border-color: var(--sur-violet);
+    border-color: var(--encre);
   }
 
   /* Le bouton principal du haut de page a quitté l'écran : celui de la barre prend le relais */
   .action[data-relais] {
-    border-color: var(--soleil);
-    background: var(--soleil);
-    color: var(--encre);
+    border-color: var(--violet);
+    background: var(--violet);
+    color: var(--sur-violet);
   }
 
   .action[data-relais]:hover {
-    border-color: var(--soleil-appui);
-    background: var(--soleil-appui);
+    border-color: var(--violet-appui);
+    background: var(--violet-appui);
   }
 
   @media (min-width: 48rem) {
@@ -189,7 +189,6 @@ const liens = [
       width: auto;
       padding: 0;
       background: none;
-      color: var(--sur-violet);
     }
 
     nav a {
@@ -199,6 +198,10 @@ const liens = [
       border: 0;
       font-weight: 600;
       font-size: inherit;
+    }
+
+    nav :global(.pastille) {
+      display: none;
     }
 
     /* La rubrique lue garde sa couleur sous son nom */
@@ -278,8 +281,8 @@ const liens = [
   });
   principaux.forEach((p) => veille.observe(p));
 
-  // La rubrique en cours, au tiers haut de l'écran ; « Qualiopi » couvre aussi l'équipe, les indicateurs et le jury
-  const suites: Record<string, string> = { equipe: "session", qualiopi: "session", jury: "session" };
+  // La rubrique en cours, au tiers haut de l'écran ; « Qualiopi » couvre aussi le jury et les indicateurs
+  const suites: Record<string, string> = { qualiopi: "session", jury: "session" };
   const sections = [...document.querySelectorAll<HTMLElement>("main > section[id]")];
   const liens = new Map([...document.querySelectorAll<HTMLAnchorElement>("#menu a")].map((a) => [a.hash.slice(1), a]));
   const passees = new Set<Element>();

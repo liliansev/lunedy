@@ -1,62 +1,63 @@
 ---
+import { Image } from "astro:assets";
+import quiz from "@/assets/ecrans/quiz-etroit.webp";
+import atelier from "@/assets/photos/atelier.webp";
 import { euros, PREMIER_PRIX, PREMIER_PRIX_QUALIOPI } from "@/donnees/offres";
-import { ACTION, FORMAT_DEMO, LIEN_DEMO } from "@/donnees/site";
-import FeuilleCours from "./FeuilleCours.astro";
+import { ACTION, LIEN_DEMO } from "@/donnees/site";
 import FeuilleEmargement from "./FeuilleEmargement.astro";
 ---
 
-<section class="hero sur-violet" id="haut" aria-labelledby="promesse">
-  <div class="cadre dedans">
-    <div class="propos">
-      <h1 id="promesse">
-        <span>Vos cours en ligne,</span>
-        <span>et les preuves Qualiopi</span>
-        <span>quand il vous en faut</span>
-      </h1>
-      <p class="chapo">
-        La plateforme open source pour vendre et donner vos cours, et garder chaque preuve si vous êtes certifié Qualiopi, ou en passe de l'être.
-      </p>
-      <div class="gestes">
-        <a class="bouton bouton-jaune" href={LIEN_DEMO} data-action>{ACTION}</a>
-        <a class="lien" href="#tarifs">Voir les tarifs</a>
-        <p class="frein">Dès {euros(PREMIER_PRIX)} HT par mois, {euros(PREMIER_PRIX_QUALIOPI)} avec Qualiopi. <span>La démo dure {FORMAT_DEMO}.</span></p>
-      </div>
+<section class="hero" id="haut" aria-labelledby="promesse">
+  <div class="cadre propos">
+    <h1 id="promesse">
+      <span>Vous formez,</span>
+      <span>Lunedy garde les preuves</span>
+    </h1>
+    <p class="chapo">Vos cours en ligne, vos sessions, vos signatures et votre dossier Qualiopi, au même endroit.</p>
+    <div class="gestes">
+      <a class="bouton" href={LIEN_DEMO} data-action>{ACTION}</a>
+      <a class="lien" href="#tarifs">Voir les tarifs</a>
     </div>
+    <p class="frein">Dès {euros(PREMIER_PRIX)} HT par mois, {euros(PREMIER_PRIX_QUALIOPI)} avec Qualiopi</p>
+  </div>
 
-    <div class="demo" data-demo>
-      <div class="onglets" role="tablist" aria-label="Essayer Lunedy">
-        <button type="button" role="tab" id="onglet-qualiopi" aria-controls="demo-qualiopi" aria-selected="true">Avec Qualiopi</button>
-        <button type="button" role="tab" id="onglet-formation" aria-controls="demo-formation" aria-selected="false" tabindex="-1">
-          Cours seulement
-        </button>
-      </div>
-      <div class="feuilles">
-        <div role="tabpanel" id="demo-qualiopi" aria-labelledby="onglet-qualiopi"><FeuilleEmargement /></div>
-        <div role="tabpanel" id="demo-formation" aria-labelledby="onglet-formation" data-ferme inert><FeuilleCours /></div>
-      </div>
+  <div class="scene">
+    <Image
+      src={atelier}
+      alt="Un formateur debout parmi quatre adultes, autour d'une table couverte de cahiers de couleur. L'un d'eux signe une feuille."
+      class="photo"
+      widths={[800, 1280, 1920, 2560, 3200]}
+      sizes="(min-width: 64rem) 96vw, 190vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div class="quiz">
+      <Image
+        src={quiz}
+        alt="Question d'un quiz dans Lunedy, corrigée aussitôt : la bonne réponse est en vert."
+        widths={[320, 640, 780]}
+        sizes="320px"
+        loading="eager"
+      />
     </div>
+    <div class="signer"><FeuilleEmargement /></div>
   </div>
 </section>
 
 <style>
   .hero {
-    --h1: clamp(1.525rem, 7.55vw, 2.5rem);
-    --ligne: calc(var(--h1) * 1.16);
-    position: relative;
-    overflow: hidden;
+    --h1: clamp(1.625rem, 8.05vw, 3rem);
+    overflow: clip;
   }
 
-  .dedans {
-    display: grid;
-    gap: 32px;
-    /* La liasse réserve déjà la place des deux cahiers qui sortent après la signature */
-    padding-block: calc(var(--ligne) / 2) 16px;
+  .propos {
+    padding-top: clamp(28px, 7vw, 56px);
   }
 
   h1 {
     font-size: var(--h1);
-    line-height: var(--ligne);
-    letter-spacing: -0.015em;
+    line-height: 1.06;
+    letter-spacing: -0.025em;
   }
 
   h1 span {
@@ -64,16 +65,14 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
   }
 
   .hero .chapo {
-    margin-top: 20px;
-    max-width: 35rem;
-    color: var(--sur-violet-2);
+    max-width: 34rem;
   }
 
   .gestes {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 20px;
+    gap: 8px 24px;
     margin-top: 24px;
   }
 
@@ -81,157 +80,146 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    font-weight: 600;
   }
 
   .frein {
-    flex-basis: 100%;
-    color: var(--sur-violet-2);
+    margin-top: 12px;
+    color: var(--encre-2);
     font-size: var(--t-petit);
   }
 
-  /* Au téléphone, la place va à la feuille à signer */
-  @media (max-width: 39.9375rem) {
-    .dedans {
-      gap: 24px;
-    }
-
-    .frein span {
-      display: none;
-    }
+  /* Au téléphone, la photo se cale sur le formateur, et la feuille à signer la recouvre par le bas */
+  .scene {
+    position: relative;
+    margin-top: 28px;
+    padding-inline: 12px;
   }
 
-  .demo {
-    min-width: 0;
-    max-width: 560px;
-    padding-right: 12px;
+  .photo {
+    width: 100%;
+    height: clamp(300px, 82vw, 460px);
+    border-radius: var(--coin-panneau);
+    object-fit: cover;
+    object-position: 36% 0;
   }
 
-  .onglets {
-    display: flex;
-    gap: 4px;
+  .quiz {
+    display: none;
   }
 
-  .onglets button {
-    min-height: 46px;
-    padding: 0 18px;
-    border: 0;
-    border-radius: 14px 14px 0 0;
-    background: var(--menthe);
-    color: var(--encre);
-    font-weight: 600;
-    font-size: var(--t-petit);
+  .signer {
+    position: relative;
+    width: min(100% - 24px, 440px);
+    margin: -72px auto 0;
   }
 
-  .onglets button[aria-controls="demo-formation"] {
-    background: var(--rose);
-  }
-
-  .onglets button:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 0.3em;
-  }
-
-  .onglets button[aria-selected="true"] {
-    background: var(--papier);
-    text-decoration: none;
-  }
-
-  @media (max-width: 22.4375rem) {
-    .onglets button {
-      padding-inline: 9px;
-    }
-  }
-
-  .feuilles {
-    display: grid;
-  }
-
-  .feuilles > div {
-    display: grid;
-    grid-area: 1 / 1;
-    min-width: 0;
-  }
-
-  .feuilles > [data-ferme] {
-    visibility: hidden;
-  }
-
-  /* Au téléphone, la feuille fermée ne garde pas sa place : elle est plus haute que l'autre */
-  @media (max-width: 39.9375rem) {
-    .feuilles > [data-ferme] {
-      display: none;
-    }
-  }
-
-  /* Sans JavaScript, les onglets ne changent rien : la première feuille reste seule */
-  @media (scripting: none) {
-    .onglets,
-    .feuilles > [data-ferme] {
-      display: none;
-    }
-  }
-
-  @media (min-width: 40rem) {
+  @media (min-width: 48rem) {
     .hero {
-      --h1: clamp(2.5rem, 5.6vw, 3.25rem);
-    }
-
-    .dedans {
-      padding-bottom: 40px;
-    }
-  }
-
-  @media (min-width: 64rem) {
-    .hero {
-      --h1: clamp(2.5rem, 4vw, 3.5rem);
-      --ligne: calc(var(--h1) * 8 / 7);
-    }
-
-    .dedans {
-      grid-template-columns: minmax(0, 1fr) minmax(0, min(520px, 47vw));
-      gap: 48px;
-      align-items: start;
-      padding-block: var(--ligne) 40px;
+      --h1: clamp(3.5rem, 7.1vw, 6.5rem);
     }
 
     .propos {
-      padding-top: calc(var(--ligne) * 1);
+      text-align: center;
     }
 
     .hero .chapo {
+      margin: 20px auto 0;
+      max-width: 38rem;
+      font-size: clamp(1.25rem, 1rem + 0.5vw, 1.5rem);
+      line-height: 1.45;
+    }
+
+    .gestes {
+      justify-content: center;
+      margin-top: 28px;
+    }
+
+    .scene {
       margin-top: 44px;
-      max-width: 33rem;
+      padding-inline: clamp(24px, 2.8vw, 56px);
+    }
+
+    .photo {
+      height: clamp(620px, 46vw, 860px);
+      border-radius: 32px;
+      object-position: 50% 26%;
+    }
+
+    /* Deux écrans posés sur la photo, qui en dépassent par le bas : les visages restent au-dessus */
+    .quiz,
+    .signer {
+      position: absolute;
+      bottom: -56px;
+      margin: 0;
+    }
+
+    .quiz {
+      display: block;
+      right: calc(clamp(24px, 2.8vw, 56px) + 2.6vw);
+      width: clamp(270px, 21vw, 340px);
+      overflow: hidden;
+      border-radius: 18px;
+      box-shadow: var(--ombre-feuille);
+      transform: rotate(1.6deg);
+    }
+
+    .quiz img {
+      width: 100%;
+    }
+
+    .signer {
+      left: calc(clamp(24px, 2.8vw, 56px) + 2.6vw);
+      width: clamp(330px, 27vw, 420px);
+      transform: rotate(-1.6deg);
+    }
+
+    /* La place de ce qui dépasse, ombre comprise */
+    .hero {
+      padding-bottom: 128px;
+    }
+  }
+
+  /* Sur tablette et petit ordinateur, la feuille descend sous le visage du formateur */
+  @media (min-width: 48rem) and (max-width: 89.9375rem) {
+    .signer {
+      bottom: -136px;
+    }
+
+    .hero {
+      padding-bottom: 160px;
+    }
+  }
+
+  /* La photo se cale pour qu'aucun écran ne coupe un visage : de 864 à 1 100 px sur l'homme de droite, en dessous sur les trois de la table */
+  @media (min-width: 54rem) and (max-width: 68.75rem) {
+    .photo {
+      object-position: max(100%, 100vw - 1068px) 26%;
+    }
+  }
+
+  @media (min-width: 48rem) and (max-width: 53.9375rem) {
+    .photo {
+      object-position: max(100%, -300px) 26%;
+    }
+  }
+
+  @media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
+    .quiz,
+    .signer {
+      animation: poser 620ms cubic-bezier(0.22, 1, 0.36, 1) 180ms backwards;
+    }
+
+    .signer {
+      animation-delay: 300ms;
+    }
+  }
+
+  @keyframes poser {
+    from {
+      opacity: 0;
+      translate: 0 28px;
+      rotate: 1.5deg;
     }
   }
 </style>
-
-<script>
-  // Deux publics, un seul choix : l'onglet règle aussi l'offre montrée dans les tarifs (événement « public »).
-  const demo = document.querySelector<HTMLElement>("[data-demo]");
-  const onglets = [...(demo?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [])];
-
-  const ouvrir = (choisi: HTMLButtonElement) => {
-    for (const o of onglets) {
-      const actif = o === choisi;
-      o.setAttribute("aria-selected", String(actif));
-      o.tabIndex = actif ? 0 : -1;
-      const panneau = document.getElementById(o.getAttribute("aria-controls")!)!;
-      panneau.toggleAttribute("data-ferme", !actif);
-      panneau.inert = !actif;
-    }
-    document.dispatchEvent(new CustomEvent("public", { detail: choisi.id.replace("onglet-", "") }));
-  };
-
-  onglets.forEach((o, i) => {
-    o.addEventListener("click", () => ouvrir(o));
-    o.addEventListener("keydown", (e) => {
-      // Deux onglets : chaque flèche mène à l'autre
-      const suivant = { ArrowRight: onglets[1 - i], ArrowLeft: onglets[1 - i], Home: onglets[0], End: onglets[1] }[e.key];
-      if (!suivant) return;
-      e.preventDefault();
-      ouvrir(suivant);
-      suivant.focus();
-    });
-  });
-</script>

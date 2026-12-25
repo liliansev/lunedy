@@ -26,7 +26,7 @@ export const QUESTIONS: readonly Question[] = [
       "Non, et aucun logiciel ne le peut. Lunedy range vos preuves et vous dit ce qui manque, indicateur par indicateur. La décision revient à votre certificateur.",
   },
   {
-    question: "L'émargement en ligne sera-t-il accepté ?",
+    question: "L'émargement en ligne est‑il accepté ?",
     reponse:
       "Nous ne pouvons pas le promettre à sa place : chaque certificateur et chaque financeur décide. C'est une signature électronique simple : le tracé, l'heure, l'adresse IP et une empreinte sont gardés pour chaque créneau. Une signature faite sans compte, par lien ou QR code, est indiquée comme telle sur la feuille. Montrez-lui un exemple avant votre première session : vous pouvez en signer un pendant la démo.",
   },

@@ -1,10 +1,12 @@
 ---
-import quiz from "@/assets/ecrans/quiz-etroit.webp";
+import { Image } from "astro:assets";
+import lecon from "@/assets/ecrans/lecon-mobile.webp";
 import suivi from "@/assets/ecrans/suivi-etroit.webp";
-import vitrine from "@/assets/ecrans/vitrine.webp";
 import formules from "@/assets/ecrans/vitrine-formules.webp";
 import formulesMobile from "@/assets/ecrans/vitrine-formules-mobile.webp";
 import attestation from "@/assets/ecrans/attestation.webp";
+import apprendre from "@/assets/photos/apprendre.webp";
+import enregistrement from "@/assets/photos/enregistrement.webp";
 import Ecran from "./Ecran.astro";
 ---
 
@@ -15,58 +17,84 @@ import Ecran from "./Ecran.astro";
       <p class="chapo">Certifié ou non, c'est la même base : vous vendez, vous enseignez, vous suivez.</p>
     </header>
 
-    <div class="pochettes">
+    <div class="planche">
       <article class="vendre">
+        <div class="vue">
+          <Image
+            src={enregistrement}
+            alt="Une formatrice enregistre un cours à son bureau, devant un mur violet."
+            class="photo"
+            widths={[640, 960, 1280, 1920, 2560]}
+            sizes="(min-width: 80rem) 1200px, (min-width: 48rem) 94vw, 230vw"
+            loading="lazy"
+          />
+          <div class="pose">
+            <Ecran
+              image={formules}
+              etroits={[{ image: formulesMobile, coupe: 326, jusque: 47.99 }]}
+              alt="Page de vente d'une formation dans Lunedy : les places restantes, puis le choix entre un paiement unique de 240 € et trois fois 80 €."
+              tailles="(min-width: 48rem) 414px, 80vw"
+            />
+          </div>
+        </div>
         <div class="texte">
           <h3>Vendez votre formation</h3>
           <p>Chaque offre a sa page, avec son programme, son prix et ses places restantes. Le paiement ouvre l'accès tout seul.</p>
         </div>
-        <div class="feuilles">
-          <Ecran
-            image={vitrine}
-            alt="Le haut d'une page de vente dans Lunedy : la photo et le titre de la formation, puis ce que l'offre comprend."
-            tailles="(min-width: 40rem) 465px, 85vw"
-          />
-          <Ecran
-            image={formules}
-            etroits={[{ image: formulesMobile, jusque: 39.99 }]}
-            alt="Le bas de la même page : les places restantes, puis le choix entre un paiement unique de 240 € et trois fois 80 €."
-            tailles="(min-width: 40rem) 465px, 85vw"
-          />
-        </div>
       </article>
+
       <article class="enseigner">
+        <div class="vue">
+          <Image
+            src={apprendre}
+            alt="Une stagiaire suit une leçon sur son ordinateur et prend des notes dans un cahier."
+            class="photo"
+            widths={[640, 960, 1280, 1920]}
+            sizes="(min-width: 64rem) 900px, 230vw"
+            loading="lazy"
+          />
+          <div class="pose">
+            <Ecran
+              image={lecon}
+              etroits={[{ image: lecon, coupe: 372, jusque: 63.99 }]}
+              alt="Une leçon écrite dans Lunedy : son titre, sa durée et son texte."
+              tailles="(min-width: 40rem) 340px, 80vw"
+            />
+          </div>
+        </div>
         <div class="texte">
           <h3>Enseignez comme vous voulez</h3>
           <p>Vidéo, texte, quiz corrigé, check-list, livrable que vous corrigez. Dans l'ordre que vous fixez, ou au choix de chacun.</p>
         </div>
-        <div class="feuilles">
-          <Ecran image={quiz} alt="Un quiz dans une leçon Lunedy : la bonne réponse, cochée en vert, et son explication." tailles="(min-width: 40rem) 390px, 85vw" />
-        </div>
       </article>
+
       <article class="suivre">
+        <div class="vue">
+          <div class="pose">
+            <Ecran
+              image={suivi}
+              alt="Statistiques d'une formation dans Lunedy : la part de ceux qui terminent chaque leçon, et celle où ils décrochent le plus."
+              tailles="(min-width: 40rem) 345px, 80vw"
+            />
+          </div>
+        </div>
         <div class="texte">
           <h3>Voyez où ça décroche</h3>
           <p>Leçon par leçon. Une automatisation écrit à ceux qui ne sont pas revenus.</p>
         </div>
-        <div class="feuilles">
-          <Ecran
-            image={suivi}
-            alt="Statistiques d'une formation dans Lunedy : la part de ceux qui terminent chaque leçon, et celle où ils décrochent le plus."
-            tailles="(min-width: 40rem) 390px, 85vw"
-          />
-        </div>
       </article>
+
       <article class="attester sur-violet">
         <div class="texte">
           <h3>Chacun repart avec son attestation</h3>
-          <p>Elle sort à votre nom, avec votre couleur et le programme suivi. Une adresse en ligne prouve qu'elle est vraie.</p>
+          <p>Elle sort à votre nom, avec votre couleur et le programme suivi. Une adresse en ligne permet de vérifier qu'elle est vraie.</p>
         </div>
-        <div class="feuilles">
+        <div class="pose">
           <Ecran
             image={attestation}
-            alt="Une attestation de fin de formation faite par Lunedy au nom de l'organisme : la formation, les dates, la durée et les trois modules terminés."
-            tailles="570px"
+            coupe={338}
+            alt="Une attestation de fin de formation faite par Lunedy au nom de l'organisme : le stagiaire, la formation, les dates et la durée."
+            tailles="(min-width: 48rem) 570px, 85vw"
           />
         </div>
       </article>
@@ -75,131 +103,148 @@ import Ecran from "./Ecran.astro";
 </section>
 
 <style>
-  /* Quatre pochettes de couleur, et une feuille qui sort de chacune par le bas */
-  .pochettes {
+  .planche {
     display: grid;
-    gap: 16px;
+    gap: 40px;
   }
 
   article {
-    display: grid;
-    grid-template-rows: auto 1fr;
-    gap: 20px;
     min-width: 0;
-    /* « clip » et non « hidden » : le mouvement plus bas suit le défilement de la page, pas celui de la pochette */
-    overflow: clip;
-    padding: var(--tuile) var(--tuile) 0;
+  }
+
+  /* Une photo ou une couverture, et un vrai écran posé dessus : entier dans le cadre, ou qui en dépasse, jamais coupé par son bord */
+  .vue {
+    position: relative;
+    height: clamp(440px, 124vw, 540px);
     border-radius: var(--coin-panneau);
   }
 
-  .vendre {
-    background: var(--lilas);
+  .photo {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
   }
 
-  .enseigner,
-  .suivre {
-    background: var(--rose);
+  .vendre .photo {
+    object-position: 15% 50%;
+  }
+
+  .enseigner .photo {
+    object-position: 80% 50%;
+  }
+
+  .suivre .vue {
+    height: clamp(360px, 104vw, 440px);
+    background: var(--jaune);
+  }
+
+  .vue .pose {
+    position: absolute;
+    bottom: -48px;
+    left: 50%;
+    width: min(84%, 345px);
+    translate: -50% 0;
+  }
+
+  .suivre .pose {
+    top: 50%;
+    bottom: auto;
+    translate: -50% -50%;
+  }
+
+  .pose :global(.ecran) {
+    border-radius: 14px;
+    box-shadow: var(--ombre-feuille);
   }
 
   .texte p {
     margin-top: 6px;
-    max-width: 32rem;
+    max-width: 34rem;
+  }
+
+  .vue + .texte {
+    margin-top: 66px;
+  }
+
+  .suivre .texte {
+    margin-top: 18px;
+  }
+
+  .attester {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 24px var(--tuile) 28px;
+    border-radius: var(--coin-panneau);
   }
 
   .attester p {
     color: var(--sur-violet-2);
   }
 
-  .feuilles {
-    align-self: end;
-    min-width: 0;
-  }
-
-  .feuilles :global(.ecran) {
-    max-width: 465px;
-    margin-inline: auto;
-    border-radius: var(--coin-tuile) var(--coin-tuile) 0 0;
-    box-shadow: var(--ombre-feuille);
-  }
-
-  /* Le seul mouvement au défilement : les feuilles finissent de sortir de leur pochette pendant qu'elle arrive à l'écran */
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .feuilles {
-        animation: sortir linear both;
-        animation-timeline: view();
-        animation-range: entry 0% cover 40%;
-      }
-    }
-  }
-
-  @keyframes sortir {
-    from {
-      translate: 0 72px;
-    }
-  }
-
-  /* Au téléphone, le choix de la formule suffit à montrer la vente, et l'attestation sort aussi par la droite */
-  @media (max-width: 39.9375rem) {
-    .vendre .feuilles > :global(:first-child) {
-      display: none;
-    }
-
-    .attester .feuilles {
-      height: 300px;
-    }
-
-    .attester .feuilles :global(.ecran) {
-      width: 540px;
-      max-width: none;
-      margin-inline: 0;
-    }
-  }
-
-  @media (min-width: 40rem) {
-    .pochettes {
+  @media (min-width: 48rem) {
+    .planche {
       grid-template-columns: 1fr 1fr;
-      gap: 24px;
+      gap: 56px 24px;
     }
 
     .vendre,
     .attester {
       grid-column: 1 / -1;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-      grid-template-rows: none;
-      gap: 32px;
     }
 
-    .vendre .texte,
-    .attester .texte {
-      padding-bottom: var(--tuile);
+    .vendre .vue {
+      height: clamp(400px, 47vw, 600px);
     }
 
-    .vendre .feuilles > :global(:first-child) {
-      display: none;
+    .vendre .photo {
+      object-position: 20% 40%;
     }
 
-    .feuilles :global(.ecran) {
-      max-width: 390px;
+    /* Le choix de la formule tient dans le mur violet, et dépasse de la photo */
+    .vendre .pose {
+      right: 6%;
+      bottom: -72px;
+      left: auto;
+      width: clamp(330px, 34vw, 414px);
+      translate: none;
     }
 
-    .vendre .feuilles :global(.ecran) {
-      max-width: 465px;
+    .vendre .texte {
+      width: 50%;
     }
 
-    .attester .feuilles :global(.ecran) {
-      max-width: 570px;
+    .vue {
+      border-radius: 28px;
+    }
+
+    .enseigner .vue,
+    .suivre .vue {
+      height: 480px;
+    }
+
+    .enseigner .pose {
+      bottom: 28px;
+    }
+
+    .vue + .texte {
+      margin-top: 24px;
+    }
+
+    .attester {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      align-items: center;
+      gap: 40px;
+      padding: var(--tuile);
+      border-radius: 28px;
     }
   }
 
-  /* Sur ordinateur, une grande pochette et une petite, puis l'inverse */
   @media (min-width: 64rem) {
-    .pochettes {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-    }
-
-    article {
-      gap: 32px;
+    .planche {
+      grid-template-columns: 7fr 5fr;
+      row-gap: 72px;
     }
 
     h3 {
@@ -212,59 +257,49 @@ import Ecran from "./Ecran.astro";
       line-height: 1.5;
     }
 
-    .vendre,
+    .enseigner .vue,
+    .suivre .vue {
+      height: clamp(460px, 38vw, 540px);
+    }
+
+    .enseigner .photo {
+      object-position: 62% 40%;
+    }
+
+    /* La leçon se pose sur le mur, à côté de la personne qui la lit */
+    .enseigner .pose {
+      top: 50%;
+      bottom: auto;
+      left: 44px;
+      width: clamp(270px, 24vw, 340px);
+      translate: 0 -50%;
+    }
+
     .attester {
-      grid-template-columns: none;
-      grid-template-rows: auto 1fr;
+      padding: 56px clamp(32px, 3.4vw, 48px) 56px clamp(40px, 5vw, 72px);
     }
 
-    .vendre,
-    .attester,
-    .enseigner,
-    .suivre {
-      grid-column: span 6;
-    }
-
-    .vendre .texte,
-    .attester .texte {
-      padding-bottom: 0;
+    .attester .pose {
+      justify-self: end;
+      width: min(570px, 100%);
+      rotate: -1.6deg;
     }
   }
 
-  @media (min-width: 80rem) {
-    .vendre,
-    .attester {
-      grid-column: span 7;
+  /* Le seul mouvement au défilement : les écrans finissent de monter pendant que leur vue arrive */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .pose > :global(*) {
+        animation: monter linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 40%;
+      }
     }
+  }
 
-    .enseigner,
-    .suivre {
-      grid-column: span 5;
-    }
-
-    /* La page de vente en deux feuilles : le haut derrière, le choix de la formule devant */
-    .vendre .feuilles {
-      display: grid;
-    }
-
-    .vendre .feuilles > :global(*) {
-      grid-area: 1 / 1;
-    }
-
-    .vendre .feuilles > :global(:first-child) {
-      display: block;
-      align-self: start;
-      justify-self: start;
-    }
-
-    .vendre .feuilles > :global(:last-child) {
-      z-index: 1;
-      justify-self: end;
-      margin-top: 104px;
-    }
-
-    .vendre .feuilles :global(.ecran) {
-      width: 430px;
+  @keyframes monter {
+    from {
+      translate: 0 72px;
     }
   }
 </style>

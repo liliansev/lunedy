@@ -15,7 +15,6 @@ const dernier = PALIERS.at(-1)!;
       <header class="tete">
         <h2 id="titre-tarifs">Vous payez pour les stagiaires qui se forment</h2>
         <p class="chapo">Les inscrits qui ne viennent jamais ne comptent pas. Votre équipe, vos formateurs et vos jurés non plus.</p>
-        <p class="renvoi">Vous avez un serveur ? <a class="lien" href="#auto-heberge">Lunedy y est gratuit</a></p>
       </header>
       <div class="actif">
         <div>
@@ -36,7 +35,7 @@ const dernier = PALIERS.at(-1)!;
     <div class="heberge" data-tarifs>
       <fieldset>
         <legend class="lu-seulement">Votre offre et votre nombre de stagiaires actifs</legend>
-        <p class="mode" data-mode>Choisissez votre offre et votre nombre de stagiaires actifs. Prix HT par mois.</p>
+        <p class="mode">Choisissez votre offre et votre nombre de stagiaires actifs. Prix HT par mois.</p>
         <table>
           <caption class="lu-seulement">Prix par mois, hors taxes, selon le nombre de stagiaires actifs</caption>
           <thead>
@@ -287,8 +286,10 @@ const dernier = PALIERS.at(-1)!;
     text-align: right;
   }
 
-  td:has(label:hover) {
-    background: var(--voile);
+  @media (hover: hover) {
+    td:has(label:hover):not(:has(:checked)) {
+      background: var(--voile);
+    }
   }
 
   td:has(:checked) {
@@ -433,14 +434,6 @@ const dernier = PALIERS.at(-1)!;
     margin-top: 12px;
     font-size: var(--t-petit);
     line-height: 1.45;
-  }
-
-  .renvoi {
-    margin-top: 4px;
-  }
-
-  .renvoi a {
-    padding-block: 12px;
   }
 
   .chez-vous {
@@ -668,10 +661,6 @@ const dernier = PALIERS.at(-1)!;
       margin-bottom: 0;
     }
 
-    .renvoi {
-      margin-top: 8px;
-    }
-
     .heberge {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
       gap: 24px;
@@ -767,13 +756,7 @@ const dernier = PALIERS.at(-1)!;
       ecrire("annee", euros(prix * MOIS_PAYES_A_LANNEE));
       feuille.querySelectorAll<HTMLElement>("[data-compris]").forEach((l) => (l.hidden = l.dataset.compris !== offre));
     };
-    const mode = tarifs.querySelector("[data-mode]")!;
-    const consigne = mode.textContent;
-    const choisir = () => {
-      montrer();
-      mode.textContent = consigne;
-    };
-    tarifs.addEventListener("change", choisir);
+    tarifs.addEventListener("change", montrer);
 
     // Au clavier, les flèches suivent le tableau : haut et bas changent de palier, gauche et droite changent d'offre
     const cases = [...tarifs.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
@@ -787,17 +770,7 @@ const dernier = PALIERS.at(-1)!;
       if (!cible || (Math.abs(pas) === 1 && Math.floor(ici / parLigne) !== Math.floor((ici + pas) / parLigne))) return;
       cible.checked = true;
       cible.focus();
-      choisir();
-    });
-
-    // L'onglet choisi en haut de page mène à la bonne colonne, au même palier
-    document.addEventListener("public", (e) => {
-      const palier = tarifs.querySelector<HTMLInputElement>("input:checked")!.value.split("-")[1];
-      const cible = tarifs.querySelector<HTMLInputElement>(`input[value="${(e as CustomEvent<string>).detail}-${palier}"]`);
-      if (!cible) return;
-      cible.checked = true;
       montrer();
-      mode.textContent = typo(`Prix montré pour l'offre ${OFFRES[cible.dataset.offre as CleOffre].nom}, votre choix du haut de page. Changez-en dans le tableau. Prix HT par mois.`);
     });
   }
 </script>

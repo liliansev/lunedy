@@ -79,7 +79,7 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
     <div class="appli">
       <div class="limite">
         <h3>Dans l'application, ce tableau lit vos sessions</h3>
-        <p>Il dit ce qui manque encore, avant l'auditeur : ici, 19 indicateurs couverts et 4 à compléter. Lunedy prépare vos preuves ; la certification, elle, se décide avec votre certificateur.</p>
+        <p>Il dit ce qui manque encore, avant l'auditeur : ici, sur ces {NB_GARDES}, 19 sont couverts et 4 restent à compléter. Lunedy prépare vos preuves ; la certification, elle, se décide avec votre certificateur.</p>
       </div>
       <Ecran
         image={tableau}
@@ -149,8 +149,10 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
     color: var(--encre);
   }
 
-  .case:hover {
-    border-color: var(--papier);
+  @media (hover: hover) {
+    .case:hover {
+      border-color: var(--papier);
+    }
   }
 
   /* La case choisie garde sa couleur et reçoit un anneau */
@@ -449,6 +451,10 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
 
   /* À sa taille dans l'application, contre le bord droit de la couverture */
   @media (min-width: 80rem) {
+    .tete {
+      max-width: 62rem;
+    }
+
     .appli :global(.ecran) {
       width: 745px;
       margin-right: 0;

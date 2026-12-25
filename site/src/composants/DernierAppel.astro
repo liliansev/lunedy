@@ -1,13 +1,9 @@
 ---
+import { Image } from "astro:assets";
+import salle from "@/assets/photos/salle.webp";
 import { euros, PREMIER_PRIX, PREMIER_PRIX_QUALIOPI } from "@/donnees/offres";
 import { ACTION, FORMAT_DEMO, LIEN_DEMO } from "@/donnees/site";
 
-const jours = [
-  { nom: "mardi", couleur: "bleu" },
-  { nom: "mercredi", couleur: "vert" },
-  { nom: "jeudi", couleur: "rose" },
-  { nom: "vendredi", couleur: "lilas" },
-];
 const journee = [
   ["9 h", "Émargement"],
   ["9 h 15", "Cadrer le besoin"],
@@ -21,49 +17,52 @@ const journee = [
 <section class="appel sur-violet" id="demo" aria-labelledby="titre-appel">
   <div class="cadre dedans">
     <div class="propos">
-      <h2 id="titre-appel">Votre prochaine session commence ici</h2>
+      <h2 id="titre-appel"><span>Votre prochaine</span> <span>session commence ici</span></h2>
       <p class="chapo">{FORMAT_DEMO}, avec Lilian, qui construit Lunedy. Montrez une de vos formations : vous repartez en sachant ce qui vous convient, ou non.</p>
       <a class="bouton bouton-jaune" href={LIEN_DEMO} data-action>{ACTION}</a>
       <p class="frein">Dès {euros(PREMIER_PRIX)} HT par mois, {euros(PREMIER_PRIX_QUALIOPI)} avec Qualiopi. Sans engagement.</p>
     </div>
-    <div class="semaine" aria-hidden="true" data-semaine>
-      <div class="lundi">
-        <p class="jour" data-prochain-lundi>Lundi</p>
-        <ul>
-          {
-            journee.map(([heure, quoi]) => (
-              <li>
-                <span>{heure}</span>
-                {quoi}
-              </li>
-            ))
-          }
-        </ul>
-        <div class="paraphe">
-          <svg data-paraphe></svg>
-          <p>Votre signature, tracée plus haut</p>
-        </div>
+  </div>
+  <div class="salle">
+    <Image
+      src={salle}
+      alt="Une salle de formation avant l'arrivée des stagiaires : une longue table, un cahier de couleur devant chaque chaise."
+      class="photo"
+      widths={[640, 960, 1280, 1920, 2560]}
+      sizes="(min-width: 60rem) 62vw, 160vw"
+      loading="lazy"
+    />
+    <div class="lundi" aria-hidden="true" data-lundi>
+      <p class="jour" data-prochain-lundi>Lundi</p>
+      <ul>
+        {
+          journee.map(([heure, quoi]) => (
+            <li>
+              <span>{heure}</span>
+              {quoi}
+            </li>
+          ))
+        }
+      </ul>
+      <div class="paraphe">
+        <svg data-paraphe></svg>
+        <p>Votre signature, tracée plus haut</p>
       </div>
-      {
-        jours.map((j) => (
-          <div class="autre" style={`--couleur:var(--${j.couleur})`}>
-            <span>{j.nom}</span>
-          </div>
-        ))
-      }
     </div>
   </div>
 </section>
 
 <style>
   .appel {
-    overflow: hidden;
+    overflow: clip;
   }
 
-  .dedans {
-    display: grid;
-    gap: 48px;
-    padding-top: var(--section);
+  .propos {
+    padding-block: var(--section) 40px;
+  }
+
+  h2 span {
+    display: inline-block;
   }
 
   .chapo {
@@ -81,23 +80,29 @@ const journee = [
     font-size: var(--t-petit);
   }
 
-  /* Cinq cahiers, un par jour : celui de lundi est ouvert */
-  .semaine {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) repeat(4, clamp(18px, 6%, 64px));
-    align-items: end;
-    gap: clamp(8px, 1.4vw, 18px);
-    height: 368px;
+  /* La salle attend, le programme du prochain lundi est posé dessus */
+  .salle {
+    position: relative;
+    padding-bottom: 48px;
+  }
+
+  .photo {
+    width: 100%;
+    height: clamp(260px, 72vw, 420px);
+    object-fit: cover;
+    object-position: 50% 60%;
   }
 
   .lundi {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    padding: 20px 20px 16px;
-    border-radius: var(--coin) var(--coin) 0 0;
+    position: relative;
+    width: min(100% - 2 * var(--bord), 360px);
+    margin: -96px auto 0;
+    padding: 20px;
+    border-radius: var(--coin);
     background: var(--jaune);
+    box-shadow: var(--ombre-feuille);
     color: var(--encre);
+    rotate: -1.6deg;
   }
 
   .jour {
@@ -110,20 +115,12 @@ const journee = [
     text-transform: uppercase;
   }
 
-  /* Les lignes se partagent la hauteur du cahier */
-  .lundi ul {
-    display: grid;
-    flex: 1;
-    grid-auto-rows: 1fr;
-  }
-
   .lundi li {
     display: grid;
-    grid-template-columns: 3.75rem 1fr;
+    grid-template-columns: 5rem 1fr;
     align-items: center;
-    padding-block: 4px;
+    padding-block: 8px;
     border-top: 1px solid var(--filet-encre);
-    font-size: var(--t-petit);
     line-height: 1.4;
   }
 
@@ -133,8 +130,8 @@ const journee = [
   }
 
   /* La fin de journée laisse la place à la signature, si le visiteur a signé la feuille du haut */
-  .semaine:not([data-signee]) .paraphe,
-  .semaine[data-signee] li:nth-child(n + 5) {
+  .lundi:not([data-signee]) .paraphe,
+  .lundi[data-signee] li:nth-child(n + 5) {
     display: none;
   }
 
@@ -159,71 +156,47 @@ const journee = [
     font-size: var(--t-petit);
   }
 
-  .autre {
-    display: flex;
-    align-items: center;
-    height: 72%;
-    padding-top: 16px;
-    border-radius: clamp(9px, 1.3vw, 16px) clamp(9px, 1.3vw, 16px) 0 0;
-    background: var(--couleur);
-    color: var(--encre);
-    font-weight: 600;
-    font-size: clamp(0.8125rem, 0.7rem + 0.5vw, 1rem);
-    line-height: 1;
-    writing-mode: vertical-rl;
-  }
-
-  .autre span {
-    display: block;
-  }
-
-  .autre span:first-letter {
-    text-transform: uppercase;
-  }
-
-  @media (max-width: 29.9375rem) {
-    .lundi {
-      padding-inline: 16px 14px;
-    }
-
-    .jour {
-      font-size: 1.3125rem;
-    }
-  }
-
+  /* Dès la petite largeur d'ordinateur, la photo va de la moitié de la page à son bord droit */
   @media (min-width: 60rem) {
-    .dedans {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-      gap: 64px;
+    .appel {
+      display: grid;
+      align-items: center;
+      min-height: clamp(560px, 46vw, 760px);
+    }
+
+    .appel > * {
+      grid-area: 1 / 1;
     }
 
     .propos {
-      padding-bottom: var(--section);
+      width: 40%;
+      padding-block: var(--section);
     }
 
-    .semaine {
-      align-self: end;
-      height: 440px;
+    h2 span {
+      white-space: nowrap;
+    }
+
+    .salle {
+      align-self: stretch;
+      margin-left: 50%;
+      padding-bottom: 0;
+    }
+
+    .photo {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      object-position: 62% 50%;
     }
 
     .lundi {
-      padding: 26px 28px 28px;
-    }
-
-    .lundi li {
-      grid-template-columns: 4.75rem 1fr;
-      font-size: 1rem;
-    }
-
-    .paraphe svg {
-      height: 112px;
-    }
-  }
-
-  @media (min-width: 64rem) {
-    .dedans {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      gap: var(--gouttiere);
+      position: absolute;
+      bottom: 56px;
+      left: -56px;
+      width: 330px;
+      margin: 0;
+      padding: 24px;
     }
   }
 </style>
@@ -236,10 +209,10 @@ const journee = [
 
   // La signature tracée en haut de page revient ici, sur la case de lundi
   const dessin = document.querySelector<SVGSVGElement>("[data-paraphe]")!;
-  const semaine = document.querySelector("[data-semaine]")!;
+  const lundi = document.querySelector("[data-lundi]")!;
   document.addEventListener("signature", () => {
     const trace = lireTrace();
-    semaine.toggleAttribute("data-signee", !!trace);
+    lundi.toggleAttribute("data-signee", !!trace);
     dessin.replaceChildren(
       ...(trace?.traits ?? []).map((d) => {
         const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
