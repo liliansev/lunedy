@@ -12,7 +12,7 @@ import Rail from "./Rail.astro";
     </header>
   </div>
 
-  <Rail nom="Une session, de l'inscription à l'audit">
+  <Rail nom="Une session, de l'inscription à l'audit" reperes={ETAPES.map((e) => e.quand)}>
     <ol>
       {
         ETAPES.map((e) => (
@@ -22,7 +22,7 @@ import Rail from "./Rail.astro";
               <p class="quand">{e.quand}</p>
               <p class="texte">{e.texte}</p>
             </div>
-            <Ecran image={e.ecran} alt={e.alt} tailles="(min-width: 40rem) 340px, 80vw" />
+            <Ecran image={e.ecran} alt={e.alt} tailles="(min-width: 64rem) 390px, (min-width: 40rem) 340px, 80vw" />
           </li>
         ))
       }
@@ -34,6 +34,7 @@ import Rail from "./Rail.astro";
   ol {
     display: flex;
     gap: 16px;
+    width: max-content;
   }
 
   /* Une page de cahier par étape : la couverture dépasse, la ligne rose dans la marge, l'écran de l'application collé en bas */
@@ -112,6 +113,59 @@ import Rail from "./Rail.astro";
 
     li :global(.ecran) {
       border-radius: 0 0 12px 12px;
+    }
+  }
+
+  /* Sur ordinateur, une étape à la fois : le texte sur sa page, l'écran à sa taille réelle sur la couverture, la suivante dépasse du bord */
+  @media (min-width: 64rem) {
+    ol {
+      gap: 32px;
+    }
+
+    li {
+      grid-template-rows: none;
+      grid-template-columns: minmax(0, 1fr) auto;
+      width: min(calc(100vw - 2 * var(--bord) - 96px), 960px);
+      background: var(--menthe);
+    }
+
+    .page {
+      padding: 48px 48px 48px 64px;
+      border-radius: 12px;
+      background: var(--papier);
+    }
+
+    .page::before {
+      left: 32px;
+    }
+
+    .quand {
+      margin-top: 8px;
+      font-size: 1rem;
+    }
+
+    h3 {
+      font-size: var(--t-idee);
+    }
+
+    .texte {
+      margin-top: 20px;
+      font-size: var(--t-texte);
+      line-height: 1.55;
+    }
+
+    li :global(.ecran) {
+      width: 390px;
+      margin: 40px 40px 40px 48px;
+      border-top: 0;
+      border-radius: var(--coin-tuile);
+    }
+  }
+
+  /* La frise au-dessus du rail dit déjà le moment */
+  @media (min-width: 64rem) and (scripting: enabled) {
+    .quand {
+      display: none;
     }
   }
 </style>

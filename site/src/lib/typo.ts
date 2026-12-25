@@ -14,7 +14,7 @@ export function typo(texte: string): string {
     .replace(/ »/g, `${INSECABLE}»`)
     .replace(/(\d) (?=\d{3}(?!\d))/g, `$1${FINE}`)
     .replace(/(\d)[ \u202f](?=(?:€|%|h\b|min\b|mois\b|jours\b|minutes\b|indicateurs\b))/g, `$1${INSECABLE}`)
-    .replace(/\be-(?=mail)/g, `e-${SOUDE}`)
+    .replace(/\b(e-(?=mail)|au-(?=delà)|demi-(?=journée))/g, `$1${SOUDE}`)
     .replace(/(\bh) (?=\d)/g, `$1${INSECABLE}`)
     .replace(/€ (?=HT\b)/g, `€${INSECABLE}`);
 }

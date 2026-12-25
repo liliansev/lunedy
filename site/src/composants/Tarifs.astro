@@ -447,6 +447,7 @@ const dernier = PALIERS.at(-1)!;
 
   .montant small {
     display: block;
+    text-wrap: balance;
   }
 
   dl {
@@ -596,13 +597,56 @@ const dernier = PALIERS.at(-1)!;
   }
 
   @media (min-width: 64rem) {
+    .renvoi {
+      margin-top: 16px;
+    }
+
     .heberge {
-      grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
-      gap: 24px 32px;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 48px;
+    }
+
+    /* La consigne, le tableau, puis ce qu'est un stagiaire actif : on lit les prix d'abord */
+    fieldset {
+      display: grid;
+      align-content: start;
+    }
+
+    .mode {
+      margin-bottom: 20px;
+    }
+
+    .actif {
+      order: 1;
+      margin: 24px 0 0;
     }
 
     .devis-feuille {
-      padding: 32px 36px;
+      padding: 40px;
+    }
+
+    .chez-vous {
+      margin-top: var(--souffle);
+    }
+
+    .chez-vous > p {
+      margin: 12px 0 40px;
+    }
+
+    .autres {
+      column-gap: 48px;
+    }
+
+    .autres article {
+      padding: 40px 40px 24px;
+    }
+
+    .montant {
+      margin: 8px 0 24px;
+    }
+
+    dl > div {
+      padding-block: 16px;
     }
   }
 

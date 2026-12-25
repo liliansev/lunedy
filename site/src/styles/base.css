@@ -44,10 +44,13 @@
   --t-chapo: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
   --t-h3: clamp(1.3125rem, 1.24rem + 0.3vw, 1.5rem);
   --t-h2: clamp(1.5rem, 1.1rem + 2.15vw, 3.125rem);
+  --t-idee: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+  --t-recit: var(--t-texte);
 
   --bord: 20px;
   --section: clamp(48px, 8vw, 96px);
   --tete: clamp(24px, 4vw, 48px);
+  --souffle: clamp(40px, 7vw, 56px);
   --coin-panneau: 20px;
   --coin: 18px;
   --coin-tuile: 12px;
@@ -58,6 +61,21 @@
 @media (min-width: 48rem) {
   :root {
     --bord: 40px;
+  }
+}
+
+/* Sur ordinateur, une idée et un écran à la fois : le blanc entre deux sections, puis entre deux idées, dit où l'une finit */
+@media (min-width: 64rem) {
+  :root {
+    --section: clamp(104px, 8.5vw, 136px);
+    --tete: clamp(56px, 4.5vw, 72px);
+    --souffle: clamp(96px, 7.5vw, 120px);
+    /* Un texte et ce qu'il montre : les mêmes deux colonnes d'une section à l'autre */
+    --texte-ecran: minmax(0, 5fr) minmax(0, 7fr);
+    --gouttiere: clamp(56px, 6vw, 88px);
+    --t-petit: 1rem;
+    --t-recit: 1.125rem;
+    --t-h2: clamp(2.25rem, 0.6rem + 2.6vw, 3.125rem);
   }
 }
 

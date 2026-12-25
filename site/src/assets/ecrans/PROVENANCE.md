@@ -16,7 +16,7 @@ Les écrans sont recadrés, jamais retouchés. Deux largeurs de prise, à densit
 | Cours | `vitrine`, `vitrine-formules` | Page de vente d'une offre |
 | Cours | `quiz`, `quiz-etroit` | Espace stagiaire, une leçon |
 | Cours | `suivi`, `suivi-etroit` | Administration, statistiques d'une formation |
-| Cours | `attestation`, `attestation-mobile` | Haut du PDF de l'attestation de fin de formation |
+| Cours | `attestation`, `attestation-mobile` | Haut du PDF de l'attestation de fin de formation, coupé après la première phrase |
 | Session | `frise-convention` | Convention signée en ligne |
 | Session | `frise-besoins`, `frise-evaluations`, `frise-froid` | Réponses aux questionnaires |
 | Session | `frise-emargement` | Émargement d'un créneau |
@@ -28,9 +28,9 @@ Les écrans sont recadrés, jamais retouchés. Deux largeurs de prise, à densit
 | Trombinoscope | `parcours`, `signer` | Espace stagiaire, page de signature |
 | Trombinoscope | `jury` | Espace jury |
 | Indicateurs | `tableau`, `tableau-mobile` | Administration, tableau Qualiopi |
-| Fonctions | `automatisation`, `automatisation-mobile` | Toile d'une automatisation |
-| Fonctions | `facturation`, `facturation-mobile` | Facturation d'une session, Qonto relié |
+| Fonctions | `automatisation-mobile` | Toile d'une automatisation |
+| Fonctions | `facturation-mobile` | Facturation d'une session, Qonto relié |
 | Fonctions | `question` | Questions sous une leçon |
 | Fonctions | `lives` | Espace stagiaire, lives |
-| Fonctions | `actifs`, `actifs-mobile` | Administration, inscrits actifs |
+| Fonctions | `actifs-mobile` | Administration, inscrits actifs |
 | Fonctions | `bilan` | Bilan pédagogique et financier, cadre C |
