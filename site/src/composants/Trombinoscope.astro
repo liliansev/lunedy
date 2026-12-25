@@ -7,10 +7,10 @@ const gens = Object.entries(PERSONNAGES);
 ---
 
 <section class="section" id="equipe" aria-labelledby="titre-equipe">
-  <div class="cadre">
+  <div class="cadre classe">
     <header class="tete">
       <h2 id="titre-equipe">Chacun a son espace, la session est la même</h2>
-      <p class="chapo">Choisissez une personne pour voir ce qu'elle voit.</p>
+      <p class="chapo">Six personnes, quatre espaces.<span class="consigne"> Choisissez-en une pour voir ce qu'elle voit.</span></p>
     </header>
 
     <div class="photo" role="tablist" aria-label="Les personnes d'une session" data-trombinoscope>
@@ -25,7 +25,7 @@ const gens = Object.entries(PERSONNAGES);
             tabindex={i === 0 ? 0 : -1}
             style={`--couleur:var(--${p.couleur})`}
           >
-            <Image src={p.portrait} alt="" width={380} height={380} widths={[220, 380]} sizes="(min-width: 48rem) 180px, 30vw" loading="lazy" />
+            <Image src={p.portrait} alt="" width={380} height={380} widths={[220, 380]} sizes="(min-width: 48rem) 140px, 30vw" loading="lazy" />
             <span class="nom">{p.prenom}</span>
             <span class="role">{p.role}</span>
           </button>
@@ -36,20 +36,19 @@ const gens = Object.entries(PERSONNAGES);
     <div class="espaces">
       {
         gens.map(([cle, p], i) => (
-          <div role="tabpanel" tabindex="0" id={`espace-${cle}`} aria-labelledby={`personne-${cle}`} hidden={i > 0}>
+          <div role="tabpanel" tabindex="0" id={`espace-${cle}`} aria-labelledby={`personne-${cle}`} style={`--couleur:var(--${p.couleur})`} hidden={i > 0}>
             <div class="texte">
               <h3>{p.titre}</h3>
               <p>{p.texte}</p>
             </div>
             <Ecran
-              couleur={p.couleur}
               image={p.ecran}
               etroits={[
                 { image: p.ecranMobile, jusque: 39.99 },
                 { image: p.ecranMobile, depuis: 64, jusque: 79.99 },
               ]}
               alt={p.alt}
-              tailles="(min-width: 80rem) 620px, (min-width: 64rem) 390px, 90vw"
+              tailles="(min-width: 80rem) 640px, (min-width: 64rem) 390px, 90vw"
             />
           </div>
         ))
@@ -59,9 +58,10 @@ const gens = Object.entries(PERSONNAGES);
 </section>
 
 <style>
+  /* En em : trois par rangée, deux quand le texte est très agrandi */
   .photo {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(max(6em, 30%), 1fr));
     gap: 8px;
   }
 
@@ -111,23 +111,42 @@ const gens = Object.entries(PERSONNAGES);
 
   .role {
     color: var(--encre-2);
-    font-size: 0.875rem;
+    font-size: var(--t-petit);
     line-height: 1.3;
+    overflow-wrap: anywhere;
   }
 
   .espaces {
-    margin-top: 24px;
+    margin-top: 12px;
+  }
+
+  /* L'espace de chacun, dans sa couleur : l'écran sort par le bas */
+  .espaces > div {
+    grid-template-rows: auto 1fr;
+    gap: 20px;
+    overflow: hidden;
+    padding: var(--tuile) var(--tuile) 0;
+    border-radius: var(--coin-panneau);
+    background: var(--couleur);
   }
 
   .espaces > div:not([hidden]) {
     display: grid;
-    gap: 16px;
+  }
+
+  .espaces > div > :global(:last-child) {
+    align-self: end;
+    min-width: 0;
+  }
+
+  .espaces :global(.ecran) {
+    border-radius: var(--coin-tuile) var(--coin-tuile) 0 0;
+    box-shadow: var(--ombre-feuille);
   }
 
   .texte p {
     margin-top: 8px;
-    max-width: 34rem;
-    color: var(--encre-2);
+    max-width: 36rem;
   }
 
   @media (max-width: 22.4375rem) {
@@ -145,7 +164,7 @@ const gens = Object.entries(PERSONNAGES);
     }
 
     .role {
-      font-size: 0.75rem;
+      font-size: 0.8125rem;
     }
   }
 
@@ -159,29 +178,33 @@ const gens = Object.entries(PERSONNAGES);
     .photo {
       grid-template-columns: repeat(6, minmax(0, 1fr));
     }
+
+    .nom,
+    .role {
+      padding-inline: 0;
+    }
   }
 
-  /* Sur ordinateur, les portraits servent de menu : l'écran choisi garde la vedette */
+  /* Sur ordinateur, une photo de classe à gauche, l'espace de la personne choisie à droite */
   @media (min-width: 64rem) {
+    .classe {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+      grid-template-rows: auto 1fr;
+      column-gap: var(--gouttiere);
+    }
+
+    .tete {
+      margin-bottom: 32px;
+    }
+
     .photo {
-      gap: clamp(10px, 1.1vw, 16px);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-self: end;
     }
 
     button {
-      display: grid;
-      grid-template-columns: clamp(40px, 4.4vw, 56px) minmax(0, 1fr);
-      align-content: center;
-      column-gap: 8px;
-      padding: 8px;
-    }
-
-    button img {
-      grid-row: 1 / 3;
-      margin: 0;
-    }
-
-    .nom {
-      align-self: end;
+      padding: 8px 8px 12px;
     }
 
     .role {
@@ -189,16 +212,21 @@ const gens = Object.entries(PERSONNAGES);
     }
 
     .espaces {
-      margin-top: 56px;
+      display: grid;
+      grid-row: 1 / 3;
+      grid-column: 2;
+      margin-top: 0;
     }
 
-    .espaces > div:not([hidden]) {
-      grid-template-columns: var(--texte-ecran);
-      gap: var(--gouttiere);
+    /* Les six espaces partagent la même place : la page ne saute pas d'une personne à l'autre */
+    .espaces > div {
+      display: grid;
+      grid-area: 1 / 1;
+      gap: 28px;
     }
 
-    .texte {
-      padding-top: 40px;
+    .espaces > [hidden] {
+      visibility: hidden;
     }
 
     .texte h3 {
@@ -206,22 +234,25 @@ const gens = Object.entries(PERSONNAGES);
     }
 
     .texte p {
-      margin-top: 16px;
+      margin-top: 10px;
       font-size: var(--t-recit);
+      line-height: 1.5;
     }
   }
 
   @media (min-width: 64rem) and (max-width: 79.99rem) {
     .espaces :global(.ecran) {
+      width: 100%;
       max-width: 390px;
       margin-inline: auto;
     }
   }
 
-  /* Sans JavaScript, les quatre espaces se suivent */
+  /* Sans JavaScript, les six espaces se suivent */
   @media (scripting: none) {
-    .photo {
-      pointer-events: none;
+    .photo,
+    .consigne {
+      display: none;
     }
 
     .espaces {
@@ -231,18 +262,17 @@ const gens = Object.entries(PERSONNAGES);
 
     .espaces > [hidden] {
       display: grid;
-      gap: 24px;
+      visibility: visible;
     }
   }
 
   @media (scripting: none) and (min-width: 64rem) {
     .espaces {
-      gap: var(--souffle);
+      gap: 24px;
     }
 
-    .espaces > [hidden] {
-      grid-template-columns: var(--texte-ecran);
-      gap: var(--gouttiere);
+    .espaces > div {
+      grid-area: auto;
     }
   }
 </style>
@@ -250,6 +280,17 @@ const gens = Object.entries(PERSONNAGES);
 <script>
   const liste = document.querySelector("[data-trombinoscope]");
   const onglets = [...(liste?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [])];
+  // Les écrans arrivent avec la section : aucun espace ne s'ouvre blanc
+  const espaces = document.querySelector(".espaces");
+  if (espaces) {
+    const veille = new IntersectionObserver(([e]) => {
+      if (!e!.isIntersecting) return;
+      veille.disconnect();
+      espaces.querySelectorAll("img").forEach((i) => (i.loading = "eager"));
+    });
+    veille.observe(espaces);
+  }
+
   const ouvrir = (choisi: HTMLButtonElement) => {
     for (const o of onglets) {
       const actif = o === choisi;

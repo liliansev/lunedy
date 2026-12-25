@@ -2,19 +2,20 @@
 import Liasse from "./Liasse.astro";
 
 const lecons = [
-  { titre: "Écouter ses utilisateurs", type: "Vidéo, 9 min" },
-  { titre: "Écrire une note de cadrage", type: "Texte" },
-  { titre: "Bien cadrer un projet", type: "Quiz" },
+  { titre: "Planifier avec les absences", type: "Vidéo, 9 min" },
+  { titre: "Tenir une réunion de suivi", type: "Texte" },
+  { titre: "Repérer un écart à temps", type: "Quiz" },
   { titre: "Construire un planning réaliste", type: "Livrable corrigé" },
 ];
+// Dernier module d'une formation de huit leçons : l'attestation de fin n'arrive qu'une fois toutes les leçons terminées
 ---
 
 <Liasse couleur="rose" premier="Attestation de fin prête à télécharger" second="Message de fin envoyé au stagiaire">
   <div class="cours" data-cours>
     <header>
       <p class="titre">Conduire un projet numérique</p>
-      <p class="module">Module 1, cadrer</p>
-      <p class="compte" role="status" data-compte>4 sur 5 terminées</p>
+      <p class="module">Dernier module, conduire</p>
+      <p class="compte" role="status" data-compte>7 leçons sur 8</p>
     </header>
     <ol>
       {
@@ -36,7 +37,7 @@ const lecons = [
       <span class="case">
         <svg viewBox="0 0 24 24" aria-hidden="true" class="derniere"><path d="M4 12.500 10 18.500 21 4.500"></path></svg>
       </span>
-      <p class="nom">Avant de lancer le projet</p>
+      <p class="nom">Faire le bilan du projet</p>
       <span class="type">Check-list</span>
       <button type="button" class="bouton" data-terminer>Terminer la leçon</button>
       <button type="button" class="revoir" data-recommencer hidden>Recommencer</button>
@@ -230,7 +231,7 @@ const lecons = [
     const regler = (fini: boolean) => {
       cours.toggleAttribute("data-fini", fini);
       cours.closest("[data-liasse]")!.toggleAttribute("data-fait", fini);
-      cours.querySelector("[data-compte]")!.textContent = fini ? "5 sur 5 terminées" : "4 sur 5 terminées";
+      cours.querySelector("[data-compte]")!.textContent = fini ? "8 leçons sur 8" : "7 leçons sur 8";
       terminer.hidden = fini;
       recommencer.hidden = !fini;
       (fini ? recommencer : terminer).focus();

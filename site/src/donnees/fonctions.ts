@@ -1,5 +1,4 @@
 import type { ImageMetadata } from "astro";
-import actifs from "@/assets/ecrans/actifs-mobile.webp";
 import automatisation from "@/assets/ecrans/automatisation-mobile.webp";
 import bilan from "@/assets/ecrans/bilan.webp";
 import facturation from "@/assets/ecrans/facturation-mobile.webp";
@@ -56,13 +55,7 @@ export const DISPONIBLES: readonly Disponible[] = [
     ecran: lives,
     alt: "Un live à venir dans Lunedy : sa date, son heure et le bouton « Me rappeler ».",
   },
-  {
-    nom: "Stagiaires actifs",
-    detail: "Et ceux qui ne sont jamais venus, ou ont abandonné",
-    couleur: "vert",
-    ecran: actifs,
-    alt: "Les inscrits d'un mois dans Lunedy : 9 actifs, 97 inactifs, 25 jamais venus, 1 abandon, puis les premiers noms de la liste des actifs.",
-  },
+  { nom: "Stagiaires actifs", detail: "Et ceux qui ne sont jamais venus, ou ont abandonné", couleur: "vert", montree: true },
   {
     nom: "Bilan pédagogique et financier",
     detail: "Les cadres calculables sont remplis",
@@ -77,5 +70,8 @@ export const EN_PLUS = DISPONIBLES.filter((f): f is EnPlus => !f.montree);
 
 export const A_VENIR: readonly AVenir[] = [
   { nom: "Factures dans d'autres outils", detail: "Le même brouillon dans Pennylane, Abby et Sellsy" },
-  { nom: "Reprise depuis un tableur", detail: "Pour arriver avec tous vos stagiaires" },
+  { nom: "Reprise depuis un tableur", detail: "Pour arriver avec tous vos stagiaires d'un coup" },
 ];
+
+/** Hors du périmètre, dit sans détour */
+export const HORS_LUNEDY = "Vos devis, vos factures et le lien avec Mon Compte Formation : ils restent dans vos outils.";

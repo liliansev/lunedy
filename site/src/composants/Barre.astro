@@ -8,17 +8,18 @@ const liens = [
   { vers: "#cours", nom: "Cours", icone: "cours", couleur: "rose" },
   { vers: "#session", nom: "Qualiopi", icone: "qualiopi", couleur: "menthe" },
   { vers: "#tarifs", nom: "Tarifs", icone: "tarifs", couleur: "lilas" },
-  { vers: "#questions", nom: "Questions", icone: "question", couleur: "bleu", telephone: true },
-] as const satisfies readonly { vers: string; nom: string; icone: NomIcone; couleur: string; telephone?: true }[];
+  { vers: "#questions", nom: "Questions", icone: "question", couleur: "bleu" },
+  { vers: "/blog", nom: "Blog", icone: "blog", couleur: "jaune" },
+] as const satisfies readonly { vers: string; nom: string; icone: NomIcone; couleur: string }[];
 ---
 
 <header class="barre sur-violet">
   <div class="cadre dedans">
     <a href="#haut" class="accueil" aria-label="Lunedy, haut de la page"><Marque /></a>
-    <nav id="menu" popover aria-label="Dans cette page">
+    <nav id="menu" popover aria-label="Menu">
       {
         liens.map((l) => (
-          <a href={l.vers} class:list={{ telephone: "telephone" in l }}>
+          <a href={l.vers} style={`--couleur:var(--${l.couleur})`}>
             <Pastille icone={l.icone} couleur={l.couleur} />
             {l.nom}
           </a>
@@ -56,7 +57,7 @@ const liens = [
     text-decoration: none;
   }
 
-  /* Au téléphone, les liens se déplient sous la barre ; à partir de 768 px, trois y tiennent */
+  /* Au téléphone, les liens se déplient sous la barre ; à partir de 768 px, ils y tiennent */
   nav {
     display: none;
     position: fixed;
@@ -177,10 +178,6 @@ const liens = [
       gap: 32px;
     }
 
-    nav .telephone {
-      display: none;
-    }
-
     .ouvrir {
       display: none;
     }
@@ -204,10 +201,41 @@ const liens = [
       font-size: inherit;
     }
 
+    /* La rubrique lue garde sa couleur sous son nom */
+    nav a[aria-current] {
+      box-shadow: inset 0 -3px var(--couleur);
+    }
+
+    nav a:focus-visible {
+      border-radius: 6px;
+    }
+
     nav :global(.pastille) {
       width: 22px;
       height: 22px;
       border-radius: 7px;
+    }
+  }
+
+  /* Cinq liens et le bouton ne tiennent sur une ligne qu'à partir de 960 px : avant, le blog reste au pied de la page */
+  @media (min-width: 48rem) and (max-width: 59.9375rem) {
+    nav a[href="/blog"] {
+      display: none;
+    }
+  }
+
+  /* Quatre liens et le bouton sur une ligne : sur une petite tablette, les noms suffisent */
+  @media (min-width: 48rem) and (max-width: 56.1875rem) {
+    .dedans {
+      gap: 20px;
+    }
+
+    nav a {
+      padding-inline: 9px;
+    }
+
+    nav :global(.pastille) {
+      display: none;
     }
   }
 
@@ -249,6 +277,22 @@ const liens = [
     barre?.toggleAttribute("data-discret", visibles.size > 0);
   });
   principaux.forEach((p) => veille.observe(p));
+
+  // La rubrique en cours, au tiers haut de l'écran ; « Qualiopi » couvre aussi l'équipe, les indicateurs et le jury
+  const suites: Record<string, string> = { equipe: "session", qualiopi: "session", jury: "session" };
+  const sections = [...document.querySelectorAll<HTMLElement>("main > section[id]")];
+  const liens = new Map([...document.querySelectorAll<HTMLAnchorElement>("#menu a")].map((a) => [a.hash.slice(1), a]));
+  const passees = new Set<Element>();
+  const lecture = new IntersectionObserver(
+    (entrees) => {
+      for (const e of entrees) e.isIntersecting ? passees.add(e.target) : passees.delete(e.target);
+      const ici = sections.findLast((s) => passees.has(s))?.id;
+      const lue = ici && (suites[ici] ?? ici);
+      liens.forEach((a, id) => (id === lue ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+    },
+    { rootMargin: "-33% 0px -66% 0px" },
+  );
+  sections.forEach((s) => lecture.observe(s));
 
   // Le menu du téléphone se referme sur le lien choisi, quand le clavier en sort, et quand la fenêtre s'élargit
   const menu = document.getElementById("menu")!;

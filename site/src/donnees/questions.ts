@@ -1,5 +1,6 @@
 import { LIEU_DU_SERVEUR } from "./editeur";
 import { euros, INSTALLATION, PALIERS } from "./offres";
+import { FORMAT_DEMO } from "./site";
 
 export type Question = { question: string; reponse: string };
 
@@ -11,6 +12,15 @@ export const QUESTIONS: readonly Question[] = [
     reponse: `Oui. L'offre Formation contient les cours, la vente, les accès et les attestations, dès ${euros(premier.formation)} HT par mois. Le jour où vous préparez la certification, vous passez à l'offre Qualiopi et vous gardez vos cours, vos stagiaires et leur progression.`,
   },
   {
+    question: "J'ai déjà un outil, comment je passe chez vous ?",
+    reponse:
+      "Vos stagiaires s'ajoutent à la main, ou depuis un autre outil par l'API. La reprise depuis un tableur est prévue, elle n'existe pas encore. Vos anciennes feuilles et vos anciennes conventions ne se reprennent pas : gardez-en une copie, et commencez dans Lunedy avec votre prochaine session.",
+  },
+  {
+    question: "Comment on démarre ?",
+    reponse: `Par une démo : ${FORMAT_DEMO}, sur une de vos formations. Si Lunedy vous convient, nous ouvrons votre espace, à votre nom et à votre couleur. Vous y créez vos formations et vous invitez votre équipe.`,
+  },
+  {
     question: "Lunedy garantit-il ma certification ?",
     reponse:
       "Non, et aucun logiciel ne le peut. Lunedy range vos preuves et vous dit ce qui manque, indicateur par indicateur. La décision revient à votre certificateur.",
@@ -18,7 +28,7 @@ export const QUESTIONS: readonly Question[] = [
   {
     question: "L'émargement en ligne sera-t-il accepté ?",
     reponse:
-      "C'est une signature électronique simple : le tracé, l'heure, l'adresse IP et une empreinte sont gardés pour chaque créneau. Une signature faite sans compte, par lien ou QR code, est indiquée comme telle sur la feuille. Montrez un exemple à votre certificateur ou à votre financeur avant votre première session. Vous pouvez aussi en signer un pendant la démo.",
+      "Nous ne pouvons pas le promettre à sa place : chaque certificateur et chaque financeur décide. C'est une signature électronique simple : le tracé, l'heure, l'adresse IP et une empreinte sont gardés pour chaque créneau. Une signature faite sans compte, par lien ou QR code, est indiquée comme telle sur la feuille. Montrez-lui un exemple avant votre première session : vous pouvez en signer un pendant la démo.",
   },
   {
     question: "Faites-vous les devis, les factures et le CPF ?",
@@ -31,7 +41,7 @@ export const QUESTIONS: readonly Question[] = [
       LIEU_DU_SERVEUR
         ? `Pour l'offre hébergée, l'application et sa base sont sur un serveur Hostinger situé ${LIEU_DU_SERVEUR}.`
         : "Pour l'offre hébergée, le lieu d'hébergement sera écrit ici et dans le contrat avant le lancement."
-    }`,
+    } Chaque session se télécharge en un dossier ZIP, en PDF et en tableaux. Qui traite quoi, et combien de temps : c'est écrit dans la page Confidentialité.`,
   },
   {
     question: "Et si vous arrêtez Lunedy ?",

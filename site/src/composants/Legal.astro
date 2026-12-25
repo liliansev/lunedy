@@ -56,6 +56,10 @@ const { titre, description, chemin } = Astro.props;
     letter-spacing: -0.015em;
   }
 
+  article :global(:is(p, li)) {
+    max-width: 36rem;
+  }
+
   .maj {
     margin-top: 8px;
     color: var(--encre-2);

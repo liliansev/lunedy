@@ -4,22 +4,25 @@ import tableauMobile from "@/assets/ecrans/tableau-mobile.webp";
 import { CRITERES, INDICATEURS, NB_AILLEURS, NB_GARDES } from "@/donnees/indicateurs";
 import Ecran from "./Ecran.astro";
 
-const parDefaut = 1;
+// Une fiche qui montre les deux côtés : ce que Lunedy garde, et ce qui reste à ajouter
+const parDefaut = 12;
 // Un critère, une matière : sa couleur se retrouve sur la fiche de chacun de ses indicateurs
 const COULEURS = ["jaune", "bleu", "vert", "rose", "lilas", "orange", "menthe"] as const;
 const couleur = (critere: number) => `--couleur:var(--${COULEURS[critere - 1]})`;
+// Deux fiches en disent bien plus que les autres : elles se resserrent, pour que la page ne saute pas
+const longueur = (i: (typeof INDICATEURS)[number]) => [i.intitule, i.preuve, i.aPreparer, i.portee].join("").length;
 const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom, liste: INDICATEURS.filter((i) => i.critere === Number(n)) }));
 ---
 
-<section class="section sur-violet" id="qualiopi" aria-labelledby="titre-qualiopi">
+<section class="section sur-violet" id="qualiopi" aria-labelledby="titre-indicateurs">
   <div class="cadre">
     <header class="tete">
-      <h2 id="titre-qualiopi">Lunedy garde des preuves pour {NB_GARDES} indicateurs Qualiopi sur {INDICATEURS.length}</h2>
-      <p class="chapo">Les {NB_AILLEURS} autres ne concernent que certaines activités, comme l'apprentissage ou la sous-traitance. Choisissez une case.</p>
+      <h2 id="titre-indicateurs">Lunedy garde des preuves pour {NB_GARDES} indicateurs Qualiopi sur {INDICATEURS.length}</h2>
+      <p class="chapo">Les {NB_AILLEURS} autres ne concernent que certaines activités, comme l'apprentissage ou la sous-traitance.<span class="consigne"> Choisissez une case.</span></p>
     </header>
 
     <div class="deux" data-indicateurs>
-      <fieldset>
+      <fieldset id="criteres">
         <legend class="lu-seulement">Les 33 indicateurs du référentiel, par critère</legend>
         {
           criteres.map((c) => (
@@ -39,6 +42,7 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
             </div>
           ))
         }
+        <button type="button" class="deplier" data-deplier aria-controls="criteres">Voir les 4 autres critères</button>
         <ul class="legende">
           <li><span class="gardee"></span>Preuves gardées par Lunedy</li>
           <li><span></span>Selon votre activité, à prouver de votre côté</li>
@@ -48,7 +52,7 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
       <div class="fiches" aria-live="polite">
         {
           INDICATEURS.map((i) => (
-            <article class="feuille" style={couleur(i.critere)} data-indicateur={i.numero} hidden={i.numero !== parDefaut}>
+            <article class:list={["feuille", longueur(i) > 480 && "longue"]} style={couleur(i.critere)} data-indicateur={i.numero} hidden={i.numero !== parDefaut}>
               <header>
                 <p class="numero">Indicateur {i.numero}</p>
                 <h3>{i.intitule}</h3>
@@ -72,20 +76,19 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
       </div>
     </div>
 
-    <div class="deux appli">
+    <div class="appli">
       <div class="limite">
         <h3>Dans l'application, ce tableau lit vos sessions</h3>
         <p>Il dit ce qui manque encore, avant l'auditeur : ici, 19 indicateurs couverts et 4 à compléter. Lunedy prépare vos preuves ; la certification, elle, se décide avec votre certificateur.</p>
       </div>
       <Ecran
-        couleur="menthe"
         image={tableau}
         etroits={[
           { image: tableauMobile, jusque: 39.99 },
           { image: tableauMobile, depuis: 64, jusque: 79.99 },
         ]}
         alt="Le tableau Qualiopi de Lunedy : 4 indicateurs restent à compléter, puis l'état des indicateurs du premier critère."
-        tailles="(min-width: 80rem) 620px, (min-width: 64rem) 390px, (min-width: 60rem) 56vw, 90vw"
+        tailles="(min-width: 80rem) 745px, (min-width: 64rem) 390px, (min-width: 40rem) 52vw, 85vw"
       />
     </div>
   </div>
@@ -156,6 +159,19 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
     box-shadow:
       0 0 0 2px var(--violet),
       0 0 0 5px var(--papier);
+  }
+
+  /* En contraste forcé, l'ombre disparaît : un contour la remplace */
+  @media (forced-colors: active) {
+    .case.gardee,
+    .legende .gardee {
+      forced-color-adjust: none;
+    }
+
+    .case:has(:checked) {
+      outline: 3px solid Highlight;
+      outline-offset: 3px;
+    }
   }
 
   .case:has(:focus-visible) {
@@ -244,17 +260,44 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
     font-size: var(--t-petit);
   }
 
+  /* L'application prend la suite, dans la couverture de Qualiopi : l'écran sort par le bas */
   .appli {
+    display: grid;
+    gap: 20px;
+    overflow: hidden;
     margin-top: 40px;
+    padding: var(--tuile) var(--tuile) 0;
+    border-radius: var(--coin-panneau);
+    background: var(--menthe);
+    color: var(--encre);
   }
 
   .limite {
-    max-width: 34rem;
+    max-width: 36rem;
   }
 
   .limite p {
     margin-top: 8px;
-    color: var(--sur-violet-2);
+  }
+
+  .appli :global(.ecran) {
+    border-radius: var(--coin-tuile) var(--coin-tuile) 0 0;
+    box-shadow: var(--ombre-feuille);
+  }
+
+  /* Au téléphone, trois critères sur sept, puis le bouton */
+  @media (max-width: 47.9375rem) and (scripting: enabled) {
+    fieldset:not([data-deplie]) .critere:nth-of-type(n + 4) {
+      display: none;
+    }
+
+    fieldset:focus {
+      outline: none;
+    }
+
+    .deplier {
+      margin-block: 12px 4px;
+    }
   }
 
   /* Huit cases : deux rangées de quatre plutôt que sept et une */
@@ -285,19 +328,19 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
       grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
       gap: 32px 56px;
     }
+  }
 
-    /* L'écran prend la place des cases, son texte celle de la fiche */
+  @media (min-width: 48rem) {
     .appli {
-      align-items: center;
-      margin-top: 56px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+      gap: 40px;
     }
 
     .limite {
-      order: 1;
+      padding-bottom: var(--tuile);
     }
   }
 
-  /* Sur ordinateur, les cases d'abord, l'application ensuite : jamais les deux dans le même écran */
   @media (min-width: 64rem) {
     .deux {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
@@ -309,17 +352,46 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
       border-top: 0;
     }
 
+    .critere {
+      padding-block: 9px;
+    }
+
     .legende {
-      margin-top: 16px;
+      margin-top: 10px;
+    }
+
+    .fiches .feuille {
+      padding: 0 32px 32px;
+    }
+
+    .feuille header {
+      margin: 0 -32px;
+      padding: 28px 32px;
+    }
+
+    .feuille h3 {
+      margin-top: 6px;
+      font-size: 1.625rem;
+    }
+
+    h4 {
+      margin-top: 24px;
+      font-size: var(--t-texte);
+    }
+
+    .feuille h4 + p {
+      font-size: var(--t-texte);
     }
 
     .appli {
-      align-items: start;
-      margin-top: var(--souffle);
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--gouttiere);
+      margin-top: 64px;
+      padding: var(--tuile) 0 0 var(--tuile);
     }
 
     .limite {
-      padding-top: 40px;
+      align-self: center;
     }
 
     .limite h3 {
@@ -327,37 +399,90 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
     }
 
     .limite p {
-      margin-top: 16px;
+      margin-top: 12px;
       font-size: var(--t-recit);
+      line-height: 1.5;
+    }
+
+    .appli :global(.ecran) {
+      width: 390px;
+      margin-right: var(--tuile);
     }
   }
 
-  @media (min-width: 64rem) and (max-width: 79.99rem) {
+  /* La fiche a la hauteur des sept rangées : une vraie feuille à côté du tableau */
+  @media (min-width: 73.75rem) {
+    .fiches {
+      align-items: stretch;
+    }
+  }
+
+  @media (min-width: 73.75rem) {
+    .fiches .longue {
+      padding-bottom: 20px;
+    }
+
+    .longue header {
+      padding-block: 18px 16px;
+    }
+
+    .longue h3 {
+      margin-top: 2px;
+      font-size: 1.25rem;
+    }
+
+    .longue h4 {
+      margin: 12px 0 2px;
+      font-size: 1rem;
+    }
+
+    .longue h4 + p,
+    .longue .portee {
+      font-size: 1rem;
+      line-height: 1.45;
+    }
+
+    .longue .portee {
+      margin-top: 10px;
+    }
+  }
+
+  /* À sa taille dans l'application, contre le bord droit de la couverture */
+  @media (min-width: 80rem) {
     .appli :global(.ecran) {
-      max-width: 390px;
-      margin-inline: auto;
+      width: 745px;
+      margin-right: 0;
+      border-top-right-radius: 0;
     }
   }
 
   /* Sans JavaScript, la fiche ne suit pas la case : toutes les fiches se lisent l'une sous l'autre, dans leur cadre */
   @media (scripting: none) {
+    .consigne {
+      display: none;
+    }
+
     .cases {
       pointer-events: none;
     }
 
     .fiches {
+      grid-auto-rows: max-content;
       gap: 16px;
       max-height: 26rem;
       overflow-y: auto;
     }
 
-    .fiches [hidden] {
+    .fiches .feuille {
       display: block;
+      grid-area: auto;
     }
   }
 </style>
 
 <script>
+  import "@/scripts/deplier";
+
   const bloc = document.querySelector<HTMLElement>("[data-indicateurs]");
   const fiches = bloc?.querySelector<HTMLElement>(".fiches");
   if (bloc && fiches) {

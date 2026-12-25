@@ -1,23 +1,41 @@
 ---
+import { CONTACT } from "@/donnees/editeur";
 import { QUESTIONS } from "@/donnees/questions";
+
+// Deux colonnes sur ordinateur : ouvrir une réponse ne pousse que la sienne
+const moitie = Math.ceil(QUESTIONS.length / 2);
+const colonnes = [QUESTIONS.slice(0, moitie), QUESTIONS.slice(moitie)];
 ---
 
 <section class="section" id="questions" aria-labelledby="titre-questions">
-  <div class="cadre deux">
-    <h2 id="titre-questions">Vos questions avant de signer</h2>
-    <div class="liste">
+  <div class="cadre">
+    <header class="tete">
+      <h2 id="titre-questions">Vos questions avant la démo</h2>
       {
-        QUESTIONS.map((q) => (
-          <details>
-            <summary>
-              {q.question}
-              <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
-                <path d="M9 2h2v16H9z" class="debout" />
-                <path d="M2 9h16v2H2z" />
-              </svg>
-            </summary>
-            <p>{q.reponse}</p>
-          </details>
+        CONTACT && (
+          <p class="chapo">
+            Une autre ? Écrivez à <a class="lien" href={`mailto:${CONTACT}`}>{CONTACT}</a>, sans prendre rendez-vous.
+          </p>
+        )
+      }
+    </header>
+    <div class="listes">
+      {
+        colonnes.map((liste) => (
+          <div>
+            {liste.map((q) => (
+              <details>
+                <summary>
+                  {q.question}
+                  <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+                    <path d="M9 2h2v16H9z" class="debout" />
+                    <path d="M2 9h16v2H2z" />
+                  </svg>
+                </summary>
+                <p>{q.reponse}</p>
+              </details>
+            ))}
+          </div>
         ))
       }
     </div>
@@ -25,13 +43,12 @@ import { QUESTIONS } from "@/donnees/questions";
 </section>
 
 <style>
-  .deux {
-    display: grid;
-    gap: 32px;
+  .listes {
+    border-top: 1px solid var(--filet-appui);
   }
 
-  .liste {
-    border-top: 1px solid var(--filet-appui);
+  .chapo .lien {
+    padding-block: 10px;
   }
 
   details {
@@ -48,6 +65,7 @@ import { QUESTIONS } from "@/donnees/questions";
     font-weight: 600;
     font-size: 1.125rem;
     line-height: 1.35;
+    text-wrap: pretty;
     cursor: pointer;
     list-style: none;
   }
@@ -77,23 +95,22 @@ import { QUESTIONS } from "@/donnees/questions";
   }
 
   details p {
-    max-width: 40rem;
+    max-width: 34rem;
     padding-bottom: 24px;
     color: var(--encre-2);
   }
 
-  @media (min-width: 60rem) {
-    .deux {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
-      gap: 48px;
-      align-items: start;
-    }
-  }
-
   @media (min-width: 64rem) {
-    .deux {
-      grid-template-columns: var(--texte-ecran);
-      gap: var(--gouttiere);
+    .listes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 var(--gouttiere);
+      align-items: start;
+      border-top: 0;
+    }
+
+    .listes > div {
+      border-top: 1px solid var(--filet-appui);
     }
   }
 </style>

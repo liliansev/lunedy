@@ -1,5 +1,5 @@
 ---
-import { A_VENIR, EN_PLUS } from "@/donnees/fonctions";
+import { A_VENIR, EN_PLUS, HORS_LUNEDY } from "@/donnees/fonctions";
 import Ecran from "./Ecran.astro";
 import Rail from "./Rail.astro";
 ---
@@ -7,7 +7,7 @@ import Rail from "./Rail.astro";
 <section class="section" id="fonctions" aria-labelledby="titre-fonctions">
   <div class="cadre"><h2 id="titre-fonctions">Et aussi, déjà prêt</h2></div>
 
-  <Rail nom="Et aussi, déjà prêt">
+  <Rail nom="Et aussi, déjà prêt" nombre={EN_PLUS.length}>
     <ul class="cartes">
       {
         EN_PLUS.map((f) => (
@@ -25,7 +25,7 @@ import Rail from "./Rail.astro";
 
   <div class="cadre">
     <div class="venir">
-      <h3>Ce qui arrive ensuite</h3>
+      <h3>La suite, et les limites</h3>
       <ul>
         {
           A_VENIR.map((f) => (
@@ -35,17 +35,16 @@ import Rail from "./Rail.astro";
             </li>
           ))
         }
+        <li>
+          <strong>Ce que Lunedy ne fait pas</strong>
+          <span>{HORS_LUNEDY}</span>
+        </li>
       </ul>
     </div>
   </div>
 </section>
 
 <style>
-  /* Suite directe de la section du code, sur le même fond : un seul blanc entre les deux */
-  section {
-    padding-top: 0;
-  }
-
   h2 {
     margin-bottom: 24px;
   }
@@ -76,6 +75,8 @@ import Rail from "./Rail.astro";
   }
 
   .cartes :global(.ecran) {
+    max-width: var(--propre);
+    margin-inline: auto;
     border-radius: var(--coin-tuile) var(--coin-tuile) 0 0;
   }
 
@@ -118,56 +119,47 @@ import Rail from "./Rail.astro";
     }
 
     .venir ul {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 32px;
     }
   }
 
-  /* Sur ordinateur, deux fonctions à la fois, la suivante dépasse du bord */
+  /* Sur ordinateur, près de trois fonctions à la fois : la dernière dépasse du bord, les flèches sont à la hauteur du titre */
   @media (min-width: 64rem) {
-    section {
-      padding-top: var(--section);
-    }
-
     h2 {
-      margin-bottom: 56px;
+      margin-bottom: var(--tete);
     }
 
     .cartes {
-      grid-auto-columns: 544px;
-      gap: 32px;
+      grid-auto-columns: 440px;
+      gap: 24px;
     }
 
     .cartes li {
-      align-content: start;
-      gap: 32px;
-      padding: 36px 40px 48px;
+      gap: 28px;
+      padding: 32px 25px 0;
     }
 
-    /* La largeur d'un téléphone, jamais plus : le reste de la carte est de la couleur */
-    .cartes :global(.ecran) {
-      width: 390px;
-      margin-inline: auto;
-      border-radius: var(--coin-tuile);
+    .cartes .texte {
+      padding-inline: 7px;
     }
 
     .cartes h3 {
-      margin-bottom: 8px;
+      margin-bottom: 6px;
+    }
+
+    .cartes :global(.ecran) {
+      box-shadow: var(--ombre-feuille);
     }
 
     .venir {
       display: grid;
-      grid-template-columns: var(--texte-ecran);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 4fr);
       gap: var(--gouttiere);
-      margin-top: 72px;
-      padding: 40px 0 0;
-      border-top: 1px solid var(--filet-appui);
-      border-radius: 0;
-      background: none;
+      padding: 28px 40px;
     }
 
     .venir ul {
-      gap: 48px;
       margin-top: 0;
     }
   }

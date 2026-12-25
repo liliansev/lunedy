@@ -1,6 +1,6 @@
 ---
-import { euros, PREMIER_PRIX } from "@/donnees/offres";
-import { ACTION, LIEN_DEMO } from "@/donnees/site";
+import { euros, PREMIER_PRIX, PREMIER_PRIX_QUALIOPI } from "@/donnees/offres";
+import { ACTION, FORMAT_DEMO, LIEN_DEMO } from "@/donnees/site";
 
 const jours = [
   { nom: "mardi", couleur: "bleu" },
@@ -21,10 +21,10 @@ const journee = [
 <section class="appel sur-violet" id="demo" aria-labelledby="titre-appel">
   <div class="cadre dedans">
     <div class="propos">
-      <h2 id="titre-appel">Lundi, votre formation commence ici</h2>
-      <p class="chapo">Montrez-nous une de vos formations. Nous la regardons ensemble dans Lunedy, et vous voyez tout de suite ce qui vous convient, ou non.</p>
+      <h2 id="titre-appel">Votre prochaine session commence ici</h2>
+      <p class="chapo">{FORMAT_DEMO}, avec Lilian, qui construit Lunedy. Montrez une de vos formations : vous repartez en sachant ce qui vous convient, ou non.</p>
       <a class="bouton bouton-jaune" href={LIEN_DEMO} data-action>{ACTION}</a>
-      <p class="frein">Dès {euros(PREMIER_PRIX)} HT par mois, sans engagement.</p>
+      <p class="frein">Dès {euros(PREMIER_PRIX)} HT par mois, {euros(PREMIER_PRIX_QUALIOPI)} avec Qualiopi. Sans engagement.</p>
     </div>
     <div class="semaine" aria-hidden="true" data-semaine>
       <div class="lundi">
@@ -64,12 +64,6 @@ const journee = [
     display: grid;
     gap: 48px;
     padding-top: var(--section);
-  }
-
-  h2 {
-    font-size: clamp(1.5rem, 1.1rem + 2.4vw, 3.5rem);
-    line-height: 1.08;
-    letter-spacing: -0.02em;
   }
 
   .chapo {
@@ -228,13 +222,8 @@ const journee = [
 
   @media (min-width: 64rem) {
     .dedans {
-      grid-template-columns: var(--texte-ecran);
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
       gap: var(--gouttiere);
-    }
-
-    /* Deux lignes, jamais plus grand que la promesse du haut */
-    h2 {
-      font-size: min(var(--t-h2), 2.9375rem);
     }
   }
 </style>

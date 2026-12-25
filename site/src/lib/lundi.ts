@@ -9,5 +9,5 @@ const dansJours = (depart: Date, jours: number) => {
 // « lundi 28 décembre » : le prochain lundi du visiteur, jamais aujourd'hui.
 export const prochainLundi = (maintenant = new Date()) => dansJours(maintenant, (8 - maintenant.getDay()) % 7 || 7);
 
-// Le lundi passé, jamais aujourd'hui : une feuille déjà signée ne porte pas une date à venir.
-export const dernierLundi = (maintenant = new Date()) => dansJours(maintenant, -((maintenant.getDay() + 6) % 7 || 7));
+// La date du jour : le visiteur signe aujourd'hui.
+export const aujourdhui = (maintenant = new Date()) => dansJours(maintenant, 0);

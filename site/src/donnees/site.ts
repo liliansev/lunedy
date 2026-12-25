@@ -10,6 +10,8 @@ export const DESCRIPTION =
 export const ACTION = "Réserver ma démo";
 
 export const LIEN_DEMO = "https://cal.com/lilian-sevoumian/lunedy-demo";
+// Réglages de ce rendez-vous chez Cal.com
+export const FORMAT_DEMO = "30 minutes, en visio";
 
 export const LIEN_CODE = "https://github.com/liliansev/lunedy";
 export const LIEN_DISCUSSIONS = `${LIEN_CODE}/issues`;

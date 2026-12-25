@@ -15,26 +15,26 @@ Direction « Les protège-cahiers », choisie par Lilian le 24 décembre 2026 po
 | Section | Question du visiteur | Ce qu'elle montre |
 | --- | --- | --- |
 | Haut de page | C'est quoi, pour qui ? | La promesse, la feuille à signer, l'onglet « Cours seulement » |
-| Cours | Et si je veux seulement donner mes cours ? | Page de vente, quiz, statistiques, attestation |
-| Session | Comment se passe une session ? | Huit étapes, chacune avec son écran, de la convention au dossier d'audit |
-| Trombinoscope | Et mes formateurs, mes stagiaires, mes jurés ? | L'écran de chaque personne |
+| Cours | Et si je veux seulement donner mes cours ? | Quatre pochettes : page de vente, quiz, statistiques, attestation au nom de l'organisme |
+| Session | Comment se passe une session ? | Un classeur à huit onglets : ce qui se passe, l'écran, et la pièce que l'étape laisse dans le dossier d'audit |
+| Trombinoscope | Et mes formateurs, mes stagiaires, mes jurés ? | La photo de classe, et l'écran de la personne choisie |
 | Indicateurs | Qu'est-ce que Lunedy couvre de Qualiopi ? | Les 33 indicateurs, un par un, avec ce que Lunedy garde et ce qui reste à prouver, puis le tableau de l'application |
 | Jury | Comment se décide une validation ? | Une vraie grille, à remplir |
-| Code | Et si je veux partir ? | L'argument d'abord, puis le code qui protège une signature |
-| Fonctions | Qu'est-ce qui est prêt ? | Six fonctions qui marchent déjà, chacune avec son écran, et ce qui est « à venir » |
-| Tarifs | Combien ? | Un seul tableau, deux offres hébergées, cinq paliers ; puis deux offres auto-hébergées, mêmes lignes (compris, à votre charge, support) |
+| Code | Et si je veux partir ? | L'argument d'abord, puis ce qui protège une signature, en français avant le code |
+| Fonctions | Qu'est-ce qui est prêt ? | Cinq fonctions qui marchent déjà, chacune avec son écran, ce qui vient ensuite et ce que Lunedy ne fait pas |
+| Tarifs | Combien ? | Qui compte comme actif, avec l'écran qui le compte ; puis un seul tableau, deux offres hébergées, cinq paliers ; puis deux offres auto-hébergées, mêmes lignes (compris, à votre charge, vos questions) |
 | Questions | Et si… ? | Les objections qui restent |
-| Dernier appel | Je m'y mets ? | Lundi prochain, avec la signature du visiteur |
+| Dernier appel | Je m'y mets ? | Ce qu'est la démo et avec qui, puis lundi prochain avec la signature du visiteur |
 
 ## Couleurs
 
 | Rôle | Jeton | Valeur |
 | --- | --- | --- |
-| Haut de page, indicateurs, dernier appel ; boutons sur fond clair | `--violet`, `--violet-appui` | `#4a2b9c`, `#371d7c` |
+| Haut de page, indicateurs, dernier appel, pochette de l'attestation ; boutons sur fond clair | `--violet`, `--violet-appui` | `#4a2b9c`, `#371d7c` |
 | Ce qu'une personne écrit, et les signes d'action | `--violet-trait` | `#6a45cf` |
 | Texte sur le violet | `--sur-violet`, `--sur-violet-2` | `#ffffff`, `#dcd0fb` |
 | Fonds calmes | `--papier`, `--lavande`, `--lavande-2` | `#ffffff`, `#f6f3fc`, `#ece6fa` |
-| Encre | `--encre`, `--encre-2`, `--encre-3` | `#231942`, `#43386a`, `#5f5587` |
+| Encre, et panneau du code | `--encre`, `--encre-2`, `--encre-3` | `#231942`, `#43386a`, `#5f5587` |
 | Action principale sur le violet, logo | `--soleil` | `#ffc933` |
 | Protège-cahiers | `--jaune`, `--bleu`, `--vert`, `--rose`, `--lilas`, `--orange`, `--menthe` | `#ffd766`, `#9fd6ff`, `#a9e5ad`, `#ffb3bd`, `#cdb8ff`, `#ffc79a`, `#9fe3dc` |
 
@@ -58,16 +58,21 @@ Cinq règles :
 
 ## Formes
 
+- La pochette : une carte de couleur (`--tuile` de marge) avec son texte en haut et une feuille, un vrai écran, qui en sort par le bas. C'est la forme de base de la page : cours, trombinoscope, fonctions, « qui compte comme actif », tableau Qualiopi.
 - `.couverture` : le protège-cahier. Un aplat de couleur, arrondi à 20 px, qui dépasse autour d'un écran de l'application.
 - Les deux feuillets qui sortent sous une feuille signée prennent la couleur de sa rubrique, le second plus clair. Deux personnes de même rôle ont la même couleur.
-- Le cahier d'une session a une couverture menthe, une ligne de marge rose et la date dans la marge.
+- Une personne détourée peut sortir du cadre une fois dans la page : Odile, dans le jury, se tient derrière le panneau du code.
+- La session occupe une couverture menthe d'un bord à l'autre. Chaque étape est une page blanche avec sa ligne de marge rose ; sur ordinateur, les huit moments sont les onglets du classeur.
 - `.pastille` : une icône pleine à l'encre (Phosphor, licence MIT) sur un petit carré de couleur.
 - Un filet se pose par jeton, selon le fond : `--filet-encre` sur une couleur, `--filet-clair` sur le violet, `--contour-clair` pour un contrôle posé sur le violet. Un seul filet ouvre une liste, pas un sous chaque ligne ; le tableau des prix garde les siens.
-- Sur ordinateur, dès 1 024 px, la page respire : une idée et une capture par écran, le texte d'un côté, l'écran de l'autre. `--section` sépare les rubriques, `--souffle` les idées d'une rubrique, `--gouttiere` le texte de son écran ; `--texte-ecran` donne les deux colonnes, `--t-idee` et `--t-recit` le titre et le texte. Un texte seul prend toujours ces deux mêmes colonnes, et il s'aligne sur le haut de son écran. Avant d'ajouter un bloc, en retirer un.
+- Sur ordinateur, dès 1 024 px, la page est pleine sans être serrée. Lilian a refusé les deux excès le 25 décembre 2026 : « trop resserrés, tout s'entasse », puis « le design m'ennuie, ya trop d'espace maintenant ». Trois règles en sortent :
+  - deux sections voisines n'ont ni le même fond ni la même composition. Dans l'ordre : pochettes inégales, classeur à onglets, photo de classe et grand écran, cases et fiche, grille avec sa jurée, panneau d'encre à cheval sur deux fonds, rangée qui défile, tableau et carte, questions en deux colonnes ;
+  - deux écrans de l'application à la fois, pas plus (la rangée des fonctions en montre trois), et jamais une colonne vide à côté d'un grand visuel : on y met une personne, une définition ou un écran ;
+  - 76 à 100 px entre deux sections (`--section`), 36 à 44 px sous une tête (`--tete`). Plus d'air ne remplace pas une composition.
 - Une capture ne s'affiche pas plus large que sa taille dans l'application, à peu de chose près : une grande place se remplit de couleur, pas de pixels étirés. Une prise de téléphone reste à 390 px au plus, le choix de la formule à 465 px. De 1 024 à 1 279 px, la colonne est trop étroite pour une prise d'ordinateur : la version `-etroit` ou `-mobile` la remplace.
-- Dans « Cours », chaque texte est au-dessus de son écran au téléphone et sur tablette, où la vente prend toute la rangée ; à côté sur ordinateur, où l'affiche de la page de vente disparaît.
-- `Rail` : une rangée d'étapes ou de cartes qui défile de côté, au doigt, avec deux flèches dès 640 px. Au téléphone, elle garde la page courte malgré ses captures. Pour la session, dès 1 024 px, la rangée des huit moments (`reperes`) remplace les flèches : elle montre toute la frise d'un coup, dit où l'on est et mène à chaque étape. Sans JavaScript, elle se cache et le moment revient sur la carte.
-- « Et aussi, déjà prêt » : un `Rail` à toutes les largeurs ; deux cartes à la fois sur ordinateur, la suivante dépasse du bord. L'écran sort par le bas de sa carte, et la rangée prend la hauteur du plus haut : rien ne coupe une capture.
+- Dans « Cours », la page de vente montre deux feuilles dès 1 280 px, le choix de la formule devant. En dessous, le choix de la formule suffit.
+- `Rail` : une rangée de cartes qui défile de côté, au doigt, avec sa position (« 2 sur 5 ») et deux flèches dès 640 px, au bout de la ligne du titre sur ordinateur. Avec `reperes`, elle devient sur ordinateur un classeur : une page à la fois, un onglet par moment. Sans JavaScript, les onglets se cachent et le moment revient sur la page.
+- Au téléphone, `.deplier` (`src/scripts/deplier.ts`) ouvre la suite d'une longue liste : quatre critères sur sept, et le détail des offres auto-hébergées. Sans JavaScript, tout est ouvert.
 - Cartes à 18 px, tuiles à 12 px, champs à 10 px, boutons en pilule. Aucun pointillé, aucune ombre de couleur.
 - Le logo : l'initiale à l'encre sur un carré jaune, comme dans l'application. Provisoire tant que le nom n'est pas confirmé.
 - Le dernier appel : cinq cahiers, un par jour, celui de lundi ouvert.
@@ -78,10 +83,13 @@ Cinq règles :
 - Un seul geste principal, « Réserver ma démo », partout avec les mêmes mots.
 - Chaque écran montré est une capture de l'application ; aucun n'est dessiné. Il finit entre deux lignes, et la phrase à côté ne dit que ce qu'on y voit. Fichiers et cadrages : `src/assets/ecrans/PROVENANCE.md`.
 - Ce qui manque se dit : liste « à venir », indicateurs à prouver soi-même, question sur les devis et factures. Une fonction écrite mais pas encore essayée pour de vrai reste « à venir ».
+- « Dans le dossier d'audit » (`session.ts`) nomme une pièce qui existe dans `lib/qualiopi/dossier.ts` : à relire quand ce fichier change.
+- Ce qui n'est pas décidé ne s'écrit pas : la règle quand un organisme dépasse son palier, le délai de réponse par e-mail de l'offre hébergée.
 
 ## Mouvement
 
 - Les signatures s'écrivent une fois à l'arrivée, puis plus rien ne bouge seul.
+- Dans « Cours », les feuilles finissent de sortir de leur pochette pendant qu'elle arrive à l'écran. C'est le seul mouvement lié au défilement, en CSS (`animation-timeline`), et il ne s'étend pas aux autres sections.
 - `prefers-reduced-motion` montre directement l'état final.
 - La page reste entière sans JavaScript : la feuille, les prix et les réponses se lisent. Ce qui ne marche qu'avec lui se cache dans `@media (scripting: none)`.
 - Au téléphone, choisir une personne amène son écran sous les yeux ; rien ne bouge s'il y est déjà.
@@ -90,7 +98,11 @@ Cinq règles :
 
 - « Aller au contenu » est le premier arrêt de tabulation.
 - Dans les prix, haut et bas changent de palier, gauche et droite changent d'offre.
-- Les points de rupture sont en `rem`, et la barre comme le tableau des prix se replient en `em` : tout tient avec un texte agrandi à 150 %.
+- Les points de rupture sont en `rem`, et la barre comme le tableau des prix se replient en `em` : tout tient avec un texte agrandi à 200 %.
+
+## Un texte à côté d'une démonstration
+
+Une phrase posée à côté d'un élément qui se manipule reste vraie après le geste : celle du jury suit les notes qui manquent, celle des prix revient à la consigne dès qu'on touche au tableau, et l'attestation du haut de page n'arrive qu'à la dernière leçon de la formation.
 
 ## Contrôles
 
@@ -99,8 +111,8 @@ Cinq règles :
 - largeurs 320, 360, 390, 600, 768, 1024, 1280, 1440 et 1920 px : trois lignes de titre, aucun défilement horizontal, aucun chevauchement ;
 - contraste d'au moins 4,5:1 pour tout texte ;
 - signature à la souris, au doigt et sans tracer ; au doigt, glisser vers le haut ou le bas depuis le cadre fait défiler la page, avant comme après la signature, et ne trace rien ; onglets et grille au clavier ;
-- premier arrêt de tabulation, prix aux flèches, texte à 125 et 150 % ;
-- mouvement réduit, et page sans JavaScript.
+- premier arrêt de tabulation, prix aux flèches, texte à 150 et 200 % ;
+- mouvement réduit, contraste forcé, et page sans JavaScript.
 
 ## Références consultées sur Mobbin
 

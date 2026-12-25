@@ -1,6 +1,6 @@
 ---
-import { euros, PREMIER_PRIX } from "@/donnees/offres";
-import { ACTION, LIEN_DEMO } from "@/donnees/site";
+import { euros, PREMIER_PRIX, PREMIER_PRIX_QUALIOPI } from "@/donnees/offres";
+import { ACTION, FORMAT_DEMO, LIEN_DEMO } from "@/donnees/site";
 import FeuilleCours from "./FeuilleCours.astro";
 import FeuilleEmargement from "./FeuilleEmargement.astro";
 ---
@@ -14,13 +14,12 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
         <span>quand il vous en faut</span>
       </h1>
       <p class="chapo">
-        Plateforme de formation open source. Vendez et donnez vos cours, ajoutez sessions, émargement et jurys si vous êtes certifié
-        Qualiopi.
+        La plateforme open source pour vendre et donner vos cours, et garder chaque preuve si vous êtes certifié Qualiopi, ou en passe de l'être.
       </p>
       <div class="gestes">
         <a class="bouton bouton-jaune" href={LIEN_DEMO} data-action>{ACTION}</a>
         <a class="lien" href="#tarifs">Voir les tarifs</a>
-        <p class="frein">Dès {euros(PREMIER_PRIX)} HT par mois, gratuit sur votre serveur.</p>
+        <p class="frein">Dès {euros(PREMIER_PRIX)} HT par mois, {euros(PREMIER_PRIX_QUALIOPI)} avec Qualiopi. <span>La démo dure {FORMAT_DEMO}.</span></p>
       </div>
     </div>
 
@@ -88,6 +87,17 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
     flex-basis: 100%;
     color: var(--sur-violet-2);
     font-size: var(--t-petit);
+  }
+
+  /* Au téléphone, la place va à la feuille à signer */
+  @media (max-width: 39.9375rem) {
+    .dedans {
+      gap: 24px;
+    }
+
+    .frein span {
+      display: none;
+    }
   }
 
   .demo {
@@ -216,9 +226,10 @@ import FeuilleEmargement from "./FeuilleEmargement.astro";
   onglets.forEach((o, i) => {
     o.addEventListener("click", () => ouvrir(o));
     o.addEventListener("keydown", (e) => {
-      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      // Deux onglets : chaque flèche mène à l'autre
+      const suivant = { ArrowRight: onglets[1 - i], ArrowLeft: onglets[1 - i], Home: onglets[0], End: onglets[1] }[e.key];
+      if (!suivant) return;
       e.preventDefault();
-      const suivant = onglets[(i + 1) % onglets.length]!;
       ouvrir(suivant);
       suivant.focus();
     });
