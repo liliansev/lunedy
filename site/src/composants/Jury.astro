@@ -14,7 +14,7 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
   <div class="cadre deux">
     <header>
       <h2 id="titre-jury"><span>Le jury note,</span> <span>le total se calcule</span></h2>
-      <p class="chapo">Chaque juré remplit sa grille. Vous réglez l'échelle, les seuils et la règle de décision : la grille ne fait que l'addition.</p>
+      <p class="chapo">Chaque juré remplit sa grille. Vous réglez l'échelle, les seuils et la règle de décision, la grille les applique.</p>
     </header>
 
     <div class="feuille" data-grille>
@@ -75,10 +75,10 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
     </div>
 
     <div class="jure">
-      <Image src={odile.portrait} alt="" width={380} height={380} widths={[220, 380]} sizes="(min-width: 60rem) 190px, 88px" loading="lazy" />
+      <Image src={odile.portrait} alt="" width={508} height={508} widths={[220, 380, 508]} sizes="(min-width: 60rem) 340px, 88px" loading="lazy" />
       <div>
-        <p class="qui">Il reste deux critères à {odile.prenom}, jurée</p>
-        <p>Notez-les à sa place. Pour remplir une grille à vous :</p>
+        <p class="qui" data-reste data-prenom={odile.prenom}>Il reste deux critères à {odile.prenom}, jurée</p>
+        <p data-consigne>Notez-les à sa place, elle signera ensuite.</p>
         <a class="lien" href={LIEN_DEMO}>{ACTION}</a>
       </div>
     </div>
@@ -408,10 +408,23 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
       gap: 24px 64px;
     }
 
+    /* La jurée se tient derrière le panneau du code, qui commence à la fin de cette section */
     .jure {
-      grid-template-columns: 190px minmax(0, 1fr);
-      align-self: end;
-      gap: 24px;
+      grid-template-rows: 1fr auto;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: calc(-1 * var(--section) - 36px);
+    }
+
+    .jure > div {
+      align-self: center;
+    }
+
+    .jure img {
+      order: 1;
+      width: min(340px, 100%);
+      border-radius: 0;
+      background: none;
     }
 
     .feuille {
@@ -444,6 +457,15 @@ const depart = decisionBloc(GRILLE.map((c) => c.criteres.map((k) => k.note)));
       const b = bilanCompetence(notes[i]!);
       c.querySelector("[data-bilan]")!.textContent = `${b.score} sur ${b.max}, seuil ${b.seuil}`;
     });
+    // La consigne suit : ce qui reste à noter, puis la signature d'Odile
+    grille.querySelectorAll<HTMLFieldSetElement>("fieldset").forEach((f) => f.classList.toggle("a-noter", !f.querySelector(":checked")));
+    const reste = notes.flat().filter((n) => n === null).length;
+    const jury = grille.closest("section")!;
+    const qui = jury.querySelector<HTMLElement>("[data-reste]")!;
+    qui.textContent = reste ? `Il reste ${reste === 1 ? "un critère" : "deux critères"} à ${qui.dataset.prenom}, jurée` : `${qui.dataset.prenom} a tout noté, et elle a signé`;
+    jury.querySelector("[data-consigne]")!.textContent = typo(
+      reste ? `Notez-${reste === 1 ? "le" : "les"} à sa place, elle signera ensuite.` : "Sa grille signée sort en PDF. Changez une note : le total suit.",
+    );
     const verdict = decisionBloc(notes);
     grille.querySelector<HTMLElement>("[data-decision]")!.dataset.etat = verdict.etat;
     grille.querySelector("[data-verdict]")!.textContent = typo(verdict.texte);

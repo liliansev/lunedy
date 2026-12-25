@@ -7,8 +7,8 @@ import { LIEN_CODE } from "@/donnees/site";
   <div class="cadre">
     <div class="ouvert sur-violet">
       <header>
-        <h2 id="titre-code">Le code est public, vos données ne sont jamais enfermées</h2>
-        <p class="chapo">Chaque session se télécharge en un ZIP, en PDF et en tableaux. Et Lunedy peut tourner sur votre serveur, même sans nous.</p>
+        <h2 id="titre-code">Le code est public, rien ne vous enferme</h2>
+        <p class="chapo">Lunedy peut tourner sur votre serveur, même sans nous. Et chaque session se télécharge en un ZIP, en PDF et en tableaux.</p>
         <a class="lien voir" href={LIEN_CODE}>Voir le code sur GitHub</a>
       </header>
       <figure>
@@ -27,6 +27,8 @@ import { LIEN_CODE } from "@/donnees/site";
 <style>
   /* Un panneau d'encre posé à cheval sur le bleu du jury et le papier de la suite */
   .code {
+    /* Au-dessus de la jurée, dont le buste finit derrière le panneau */
+    position: relative;
     background: linear-gradient(var(--bleu) 50%, var(--papier) 50%);
   }
 

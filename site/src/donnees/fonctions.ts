@@ -69,8 +69,8 @@ export const DISPONIBLES: readonly Disponible[] = [
 export const EN_PLUS = DISPONIBLES.filter((f): f is EnPlus => !f.montree);
 
 export const A_VENIR: readonly AVenir[] = [
-  { nom: "Factures dans d'autres outils", detail: "Le même brouillon dans Pennylane, Abby et Sellsy : écrit, pas encore essayé sur un vrai compte" },
-  { nom: "Reprise depuis un tableur", detail: "Pour arriver avec tous vos stagiaires d'un coup : prévue ensuite" },
+  { nom: "Factures dans d'autres outils", detail: "Le même brouillon dans Pennylane, Abby et Sellsy" },
+  { nom: "Reprise depuis un tableur", detail: "Pour arriver avec tous vos stagiaires d'un coup" },
 ];
 
 /** Hors du périmètre, dit sans détour */

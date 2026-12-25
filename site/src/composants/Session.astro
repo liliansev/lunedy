@@ -10,7 +10,7 @@ const FLECHE = "M221.66,133.66l-72,72A8,8,0,0,1,136,200V136H40a8,8,0,0,1,0-16h96
   <div class="cadre">
     <header class="tete">
       <h2 id="titre-session">Avec Qualiopi, chaque session garde ses preuves au fil des jours</h2>
-      <p class="chapo">Vous formez, Lunedy range ce que l'auditeur demandera. Le jour de l'audit, tout tient dans un seul ZIP.</p>
+      <p class="chapo">Vous formez, Lunedy range ce que l'auditeur demandera. Le jour de l'audit, chaque session tient dans un seul ZIP.</p>
     </header>
   </div>
 
@@ -98,6 +98,10 @@ const FLECHE = "M221.66,133.66l-72,72A8,8,0,0,1,136,200V136H40a8,8,0,0,1,0-16h96
     line-height: 1.45;
   }
 
+  .texte .lien {
+    padding-block: 10px;
+  }
+
   .piece {
     margin-top: 12px;
     padding-top: 10px;
@@ -147,19 +151,22 @@ const FLECHE = "M221.66,133.66l-72,72A8,8,0,0,1,136,200V136H40a8,8,0,0,1,0-16h96
     }
   }
 
-  /* Sur ordinateur, un classeur ouvert : le texte sur la page de gauche, l'écran collé sur celle de droite */
+  /* Sur ordinateur, un classeur ouvert : le texte sur la page de gauche, l'écran posé sur la couverture violette à droite */
   @media (min-width: 64rem) {
+    .session {
+      --droite: clamp(430px, 39vw, 500px);
+    }
+
     ol {
       gap: 0;
     }
 
     li {
       grid-template-rows: none;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr);
+      grid-template-columns: minmax(0, 1fr) var(--droite);
       width: min(calc(100vw - 2 * var(--bord)), 1200px);
       border-radius: 0;
-      /* La page de droite commence à la colonne de l'écran */
-      background: linear-gradient(90deg, var(--papier) 53.76%, var(--lavande) 53.76%);
+      background: linear-gradient(90deg, var(--papier) calc(100% - var(--droite)), var(--violet) 0);
     }
 
     .page {
@@ -199,9 +206,8 @@ const FLECHE = "M221.66,133.66l-72,72A8,8,0,0,1,136,200V136H40a8,8,0,0,1,0-16h96
     li :global(.ecran) {
       align-self: center;
       justify-self: center;
-      width: min(390px, 100% - 48px);
+      width: min(420px, 100% - 64px);
       margin-block: 48px;
-      border: 1px solid var(--filet-appui);
       border-radius: var(--coin-tuile);
       box-shadow: var(--ombre-feuille);
     }

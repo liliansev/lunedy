@@ -9,13 +9,14 @@ const liens = [
   { vers: "#session", nom: "Qualiopi", icone: "qualiopi", couleur: "menthe" },
   { vers: "#tarifs", nom: "Tarifs", icone: "tarifs", couleur: "lilas" },
   { vers: "#questions", nom: "Questions", icone: "question", couleur: "bleu" },
+  { vers: "/blog", nom: "Blog", icone: "blog", couleur: "jaune" },
 ] as const satisfies readonly { vers: string; nom: string; icone: NomIcone; couleur: string }[];
 ---
 
 <header class="barre sur-violet">
   <div class="cadre dedans">
     <a href="#haut" class="accueil" aria-label="Lunedy, haut de la page"><Marque /></a>
-    <nav id="menu" popover aria-label="Dans cette page">
+    <nav id="menu" popover aria-label="Menu">
       {
         liens.map((l) => (
           <a href={l.vers} style={`--couleur:var(--${l.couleur})`}>
@@ -216,6 +217,13 @@ const liens = [
     }
   }
 
+  /* Cinq liens et le bouton ne tiennent sur une ligne qu'à partir de 960 px : avant, le blog reste au pied de la page */
+  @media (min-width: 48rem) and (max-width: 59.9375rem) {
+    nav a[href="/blog"] {
+      display: none;
+    }
+  }
+
   /* Quatre liens et le bouton sur une ligne : sur une petite tablette, les noms suffisent */
   @media (min-width: 48rem) and (max-width: 56.1875rem) {
     .dedans {
@@ -270,16 +278,17 @@ const liens = [
   });
   principaux.forEach((p) => veille.observe(p));
 
-  // La rubrique en cours : la dernière dont le titre a passé le tiers haut de l'écran
+  // La rubrique en cours, au tiers haut de l'écran ; « Qualiopi » couvre aussi l'équipe, les indicateurs et le jury
+  const suites: Record<string, string> = { equipe: "session", qualiopi: "session", jury: "session" };
   const sections = [...document.querySelectorAll<HTMLElement>("main > section[id]")];
   const liens = new Map([...document.querySelectorAll<HTMLAnchorElement>("#menu a")].map((a) => [a.hash.slice(1), a]));
   const passees = new Set<Element>();
   const lecture = new IntersectionObserver(
     (entrees) => {
       for (const e of entrees) e.isIntersecting ? passees.add(e.target) : passees.delete(e.target);
-      const ici = sections.findLastIndex((s) => passees.has(s));
-      const lue = ici < 0 ? undefined : sections.slice(0, ici + 1).findLast((s) => liens.has(s.id));
-      liens.forEach((a, id) => (id === lue?.id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+      const ici = sections.findLast((s) => passees.has(s))?.id;
+      const lue = ici && (suites[ici] ?? ici);
+      liens.forEach((a, id) => (id === lue ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
     },
     { rootMargin: "-33% 0px -66% 0px" },
   );

@@ -18,7 +18,7 @@ export const ETAPES: readonly Etape[] = [
   {
     quand: "À l'inscription",
     titre: "Convention et convocation",
-    texte: "La convention suit le payeur : entreprise, OPCO, France Travail. Un particulier reçoit un contrat. Tout se signe en ligne, votre client puis vous.",
+    texte: "La convention suit le payeur : entreprise, OPCO, France Travail. Pour un particulier, c'est un contrat. Votre client la signe en ligne, puis vous.",
     piece: "La convention signée et la convocation, en PDF",
     ecran: convention,
     alt: "Une convention de formation dans Lunedy : la formation, ses dates, le nom du stagiaire et la mention « Signée des deux parties ».",

@@ -230,6 +230,10 @@ const FLECHE = "M221.66,133.66l-72,72A8,8,0,0,1,136,200V136H40a8,8,0,0,1,0-16h96
       return deux.offsetLeft - une.offsetLeft;
     };
 
+    // Classeur ouvert : une seule page se lit et se parcourt au clavier
+    const classeur = matchMedia("(min-width: 64rem)");
+    const cartes = [...piste.querySelectorAll<HTMLElement>("li")];
+
     const etat = () => {
       const reste = piste.scrollWidth - piste.clientWidth;
       fleches.hidden = reste < 2;
@@ -239,6 +243,7 @@ const FLECHE = "M221.66,133.66l-72,72A8,8,0,0,1,136,200V136H40a8,8,0,0,1,0-16h96
       apres.setAttribute("aria-disabled", String(piste.scrollLeft > reste - 2));
       const ici = piste.scrollLeft > reste - 2 ? piste.querySelectorAll("li").length - 1 : Math.round(piste.scrollLeft / pas());
       place.textContent = String(ici + 1);
+      if (reperes.length) cartes.forEach((c, i) => (c.inert = classeur.matches && i !== ici));
       reperes.forEach((r, i) => (i === ici ? r.setAttribute("aria-current", "true") : r.removeAttribute("aria-current")));
     };
 

@@ -15,8 +15,8 @@ import parcours from "@/assets/ecrans/parcours.webp";
 import parcoursMobile from "@/assets/ecrans/parcours-mobile.webp";
 import seance from "@/assets/ecrans/seance.webp";
 import seanceMobile from "@/assets/ecrans/seance-mobile.webp";
-import signer from "@/assets/ecrans/signer.webp";
-import signerMobile from "@/assets/ecrans/signer-mobile.webp";
+import lecon from "@/assets/ecrans/lecon.webp";
+import leconMobile from "@/assets/ecrans/lecon-mobile.webp";
 
 // Les six personnes de la page. Elles sont imaginées, leurs portraits aussi (docs/portraits.md) : jamais de citation
 // ni d'avis à leur nom. Leur nom, leur rôle et leur photo ne s'écrivent qu'ici.
@@ -90,12 +90,11 @@ export const PERSONNAGES = {
     role: "Stagiaire",
     portrait: linh,
     couleur: "rose",
-    titre: "Linh signe d'un geste, sans rien installer",
-    texte:
-      "Au doigt ou à la souris, depuis le lien du créneau ou le QR code affiché en salle. Si tracer est difficile pour elle, elle peut signer sans tracer.",
-    ecran: signer,
-    ecranMobile: signerMobile,
-    alt: "Page d'émargement de Lunedy : une signature tracée dans le cadre, le bouton « Signer sans tracer » et le bouton pour valider.",
+    titre: "Linh reprend sa leçon où elle l'avait laissée",
+    texte: "Une page par leçon, sans rien installer. Elle lit, elle passe à la suivante, et sa question reste juste en dessous.",
+    ecran: lecon,
+    ecranMobile: leconMobile,
+    alt: "Une leçon dans Lunedy : son texte, la mention « Terminée » et le bouton « Leçon suivante ».",
   },
   odile: {
     nom: "Odile Fabre",

@@ -4,14 +4,17 @@ import tableauMobile from "@/assets/ecrans/tableau-mobile.webp";
 import { CRITERES, INDICATEURS, NB_AILLEURS, NB_GARDES } from "@/donnees/indicateurs";
 import Ecran from "./Ecran.astro";
 
-const parDefaut = 1;
+// Une fiche qui montre les deux côtés : ce que Lunedy garde, et ce qui reste à ajouter
+const parDefaut = 12;
 // Un critère, une matière : sa couleur se retrouve sur la fiche de chacun de ses indicateurs
 const COULEURS = ["jaune", "bleu", "vert", "rose", "lilas", "orange", "menthe"] as const;
 const couleur = (critere: number) => `--couleur:var(--${COULEURS[critere - 1]})`;
+// Deux fiches en disent bien plus que les autres : elles se resserrent, pour que la page ne saute pas
+const longueur = (i: (typeof INDICATEURS)[number]) => [i.intitule, i.preuve, i.aPreparer, i.portee].join("").length;
 const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom, liste: INDICATEURS.filter((i) => i.critere === Number(n)) }));
 ---
 
-<section class="section sur-violet" id="indicateurs" aria-labelledby="titre-indicateurs">
+<section class="section sur-violet" id="qualiopi" aria-labelledby="titre-indicateurs">
   <div class="cadre">
     <header class="tete">
       <h2 id="titre-indicateurs">Lunedy garde des preuves pour {NB_GARDES} indicateurs Qualiopi sur {INDICATEURS.length}</h2>
@@ -49,7 +52,7 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
       <div class="fiches" aria-live="polite">
         {
           INDICATEURS.map((i) => (
-            <article class="feuille" style={couleur(i.critere)} data-indicateur={i.numero} hidden={i.numero !== parDefaut}>
+            <article class:list={["feuille", longueur(i) > 480 && "longue"]} style={couleur(i.critere)} data-indicateur={i.numero} hidden={i.numero !== parDefaut}>
               <header>
                 <p class="numero">Indicateur {i.numero}</p>
                 <h3>{i.intitule}</h3>
@@ -350,7 +353,7 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
     }
 
     .critere {
-      padding-block: 7px;
+      padding-block: 9px;
     }
 
     .legende {
@@ -411,6 +414,36 @@ const criteres = Object.entries(CRITERES).map(([n, nom]) => ({ n: Number(n), nom
   @media (min-width: 73.75rem) {
     .fiches {
       align-items: stretch;
+    }
+  }
+
+  @media (min-width: 73.75rem) {
+    .fiches .longue {
+      padding-bottom: 20px;
+    }
+
+    .longue header {
+      padding-block: 18px 16px;
+    }
+
+    .longue h3 {
+      margin-top: 2px;
+      font-size: 1.25rem;
+    }
+
+    .longue h4 {
+      margin: 12px 0 2px;
+      font-size: 1rem;
+    }
+
+    .longue h4 + p,
+    .longue .portee {
+      font-size: 1rem;
+      line-height: 1.45;
+    }
+
+    .longue .portee {
+      margin-top: 10px;
     }
   }
 

@@ -61,6 +61,7 @@ Cinq règles :
 - La pochette : une carte de couleur (`--tuile` de marge) avec son texte en haut et une feuille, un vrai écran, qui en sort par le bas. C'est la forme de base de la page : cours, trombinoscope, fonctions, « qui compte comme actif », tableau Qualiopi.
 - `.couverture` : le protège-cahier. Un aplat de couleur, arrondi à 20 px, qui dépasse autour d'un écran de l'application.
 - Les deux feuillets qui sortent sous une feuille signée prennent la couleur de sa rubrique, le second plus clair. Deux personnes de même rôle ont la même couleur.
+- Une personne détourée peut sortir du cadre une fois dans la page : Odile, dans le jury, se tient derrière le panneau du code.
 - La session occupe une couverture menthe d'un bord à l'autre. Chaque étape est une page blanche avec sa ligne de marge rose ; sur ordinateur, les huit moments sont les onglets du classeur.
 - `.pastille` : une icône pleine à l'encre (Phosphor, licence MIT) sur un petit carré de couleur.
 - Un filet se pose par jeton, selon le fond : `--filet-encre` sur une couleur, `--filet-clair` sur le violet, `--contour-clair` pour un contrôle posé sur le violet. Un seul filet ouvre une liste, pas un sous chaque ligne ; le tableau des prix garde les siens.
@@ -98,6 +99,10 @@ Cinq règles :
 - « Aller au contenu » est le premier arrêt de tabulation.
 - Dans les prix, haut et bas changent de palier, gauche et droite changent d'offre.
 - Les points de rupture sont en `rem`, et la barre comme le tableau des prix se replient en `em` : tout tient avec un texte agrandi à 200 %.
+
+## Un texte à côté d'une démonstration
+
+Une phrase posée à côté d'un élément qui se manipule reste vraie après le geste : celle du jury suit les notes qui manquent, celle des prix revient à la consigne dès qu'on touche au tableau, et l'attestation du haut de page n'arrive qu'à la dernière leçon de la formation.
 
 ## Contrôles
 

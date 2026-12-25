@@ -767,7 +767,13 @@ const dernier = PALIERS.at(-1)!;
       ecrire("annee", euros(prix * MOIS_PAYES_A_LANNEE));
       feuille.querySelectorAll<HTMLElement>("[data-compris]").forEach((l) => (l.hidden = l.dataset.compris !== offre));
     };
-    tarifs.addEventListener("change", montrer);
+    const mode = tarifs.querySelector("[data-mode]")!;
+    const consigne = mode.textContent;
+    const choisir = () => {
+      montrer();
+      mode.textContent = consigne;
+    };
+    tarifs.addEventListener("change", choisir);
 
     // Au clavier, les flèches suivent le tableau : haut et bas changent de palier, gauche et droite changent d'offre
     const cases = [...tarifs.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
@@ -781,7 +787,7 @@ const dernier = PALIERS.at(-1)!;
       if (!cible || (Math.abs(pas) === 1 && Math.floor(ici / parLigne) !== Math.floor((ici + pas) / parLigne))) return;
       cible.checked = true;
       cible.focus();
-      montrer();
+      choisir();
     });
 
     // L'onglet choisi en haut de page mène à la bonne colonne, au même palier
@@ -791,7 +797,7 @@ const dernier = PALIERS.at(-1)!;
       if (!cible) return;
       cible.checked = true;
       montrer();
-      tarifs.querySelector("[data-mode]")!.textContent = typo(`Prix montré pour l'offre ${OFFRES[cible.dataset.offre as CleOffre].nom}, votre choix du haut de page. Changez-en dans le tableau. Prix HT par mois.`);
+      mode.textContent = typo(`Prix montré pour l'offre ${OFFRES[cible.dataset.offre as CleOffre].nom}, votre choix du haut de page. Changez-en dans le tableau. Prix HT par mois.`);
     });
   }
 </script>
