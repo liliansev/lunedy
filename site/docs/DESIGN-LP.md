@@ -54,7 +54,7 @@ Cinq règles :
 - **Titres** : Gabarito 700. Ronde et franche, elle rappelle les lettres de l'étiquette d'un cahier.
 - **Texte** : Figtree, 400 à 700.
 - Les deux sont libres (SIL OFL) et servies par le site.
-- La grande promesse tient sur trois lignes, une idée par ligne, à toutes les largeurs, de 320 à 1 920 px. Au téléphone, sa taille se calcule sur la plus longue des trois : changer le texte demande de la remesurer.
+- La grande promesse tient sur deux lignes, coupées au même endroit à toutes les largeurs, de 320 à 1 920 px. Au téléphone, sa taille se calcule sur la plus longue des deux : changer le texte demande de la remesurer.
 - Un titre de section ne dépasse jamais la grande promesse, à aucune largeur (`--t-h2`).
 - Un titre de section et son chapô s'empilent toujours : jamais le titre à gauche et le texte seul à droite.
 - Aucun surtitre, aucun numéro de section, aucun titre qui finit par un point.
@@ -121,7 +121,7 @@ Une phrase posée à côté d'un élément qui se manipule reste vraie après le
 
 À refaire avant chaque changement visible, sur `dist/` :
 
-- largeurs 320, 360, 390, 600, 768, 1024, 1280, 1440 et 1920 px : trois lignes de titre, aucun visage coupé par un écran, aucun défilement horizontal, aucun chevauchement ;
+- largeurs 320, 360, 390, 600, 768, 1024, 1280, 1440 et 1920 px : deux lignes de titre, aucun visage coupé par un écran, aucun défilement horizontal, aucun chevauchement ;
 - contraste d'au moins 4,5:1 pour tout texte ;
 - signature à la souris, au doigt et sans tracer ; au doigt, glisser vers le haut ou le bas depuis le cadre fait défiler la page, avant comme après la signature, et ne trace rien ; onglets et grille au clavier ; au doigt, relire la case qu'on vient de choisir ;
 - premier arrêt de tabulation, prix aux flèches, texte à 150 et 200 % ;
