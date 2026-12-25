@@ -5,7 +5,7 @@ Les écrans sont recadrés, jamais retouchés. Deux largeurs de prise, à densit
 - Sans suffixe : la version montrée sur grand écran. `-mobile` et `-etroit` : la version prise sur un téléphone, servie aux petites largeurs.
 - `frise-*`, `bilan`, `lives` et `question` n'existent que pris sur un téléphone : ils restent lisibles dans une carte étroite, à toutes les largeurs.
 
-**Cadrage** : la coupe du haut et celle du bas passent entre deux lignes ou sur un filet, jamais au milieu d'un texte. Les huit écrans `frise-*` ont la même hauteur (325 px).
+**Cadrage** : la coupe du haut et celle du bas passent entre deux lignes ou sur un filet, jamais au milieu d'un texte. Quand l'écran ne montre qu'un bloc, la coupe passe juste à l'intérieur de son bord : aucune marge blanche. 
 
 **Préparation** : quelques valeurs de la base de démo ont été ajustées avant la prise (une fin de session, des réponses de questionnaire, le délai de signature), jamais une image. Des gestes ont été faits dans l'application : une question répondue dans `quiz`, le filtre « À compléter » choisi dans `tableau-mobile`.
 
