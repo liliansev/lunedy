@@ -39,7 +39,7 @@ export const PERSONNAGES = {
   awa: {
     nom: "Awa Traoré",
     prenom: "Awa",
-    role: "Présidente",
+    role: "Responsable",
     portrait: awa,
     couleur: "jaune",
     titre: "Awa voit dès le matin ce qui l'attend",

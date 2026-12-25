@@ -3,18 +3,19 @@ import { EXTRAIT } from "@/donnees/code";
 import { LIEN_CODE } from "@/donnees/site";
 ---
 
-<section class="section" id="code" aria-labelledby="titre-code">
+<section class="code" id="code" aria-labelledby="titre-code">
   <div class="cadre">
-    <div class="ouvert">
+    <div class="ouvert sur-violet">
       <header>
         <h2 id="titre-code">Le code est public, vos données ne sont jamais enfermées</h2>
-        <p class="chapo">Vous pouvez lire chaque ligne, et faire tourner Lunedy vous-même. Même sans nous.</p>
+        <p class="chapo">Chaque session se télécharge en un ZIP, en PDF et en tableaux. Et Lunedy peut tourner sur votre serveur, même sans nous.</p>
         <a class="lien voir" href={LIEN_CODE}>Voir le code sur GitHub</a>
       </header>
       <figure>
         <figcaption>
           <strong>Une signature retouchée, cela se voit</strong>
-          Voici le code qui donne une empreinte à chaque signature d'émargement.
+          Ce code tire une empreinte de chaque signature : le créneau, la personne, le tracé, l'heure, l'adresse et le navigateur. Changez un seul
+          détail, l'empreinte ne correspond plus.
         </figcaption>
         <pre tabindex="0"><code>{EXTRAIT.code}</code></pre>
         <p class="fichier">{EXTRAIT.fichier}</p>
@@ -24,9 +25,21 @@ import { LIEN_CODE } from "@/donnees/site";
 </section>
 
 <style>
+  /* Un panneau d'encre posé à cheval sur le bleu du jury et le papier de la suite */
+  .code {
+    background: linear-gradient(var(--bleu) 50%, var(--papier) 50%);
+  }
+
   .ouvert {
     display: grid;
-    gap: 32px;
+    gap: 28px;
+    padding: 28px 20px 20px;
+    border-radius: var(--coin-panneau);
+    background: var(--encre);
+  }
+
+  .chapo {
+    color: var(--sur-violet-2);
   }
 
   .voir {
@@ -40,31 +53,28 @@ import { LIEN_CODE } from "@/donnees/site";
   figure {
     min-width: 0;
     margin: 0;
-    border-radius: var(--coin-panneau);
-    background: var(--lavande);
-    overflow: hidden;
   }
 
   figcaption {
-    padding: 20px 24px 16px;
-    color: var(--encre-2);
+    color: var(--sur-violet-2);
   }
 
   figcaption strong {
     display: block;
-    margin-bottom: 4px;
-    color: var(--encre);
+    margin-bottom: 6px;
+    color: var(--sur-violet);
     font: 700 var(--t-h3) / 1.25 var(--titres);
     letter-spacing: -0.01em;
     text-wrap: balance;
   }
 
   pre {
-    margin: 0;
-    padding: 16px 24px;
-    border-block: 1px solid var(--filet-appui);
+    margin: 20px 0 0;
+    padding: 16px 18px;
+    border-radius: var(--coin-tuile);
+    background: rgb(255 255 255 / 0.08);
     overflow-x: auto;
-    font: 400 clamp(0.75rem, 0.62rem + 0.55vw, 0.9375rem) / 1.7 var(--code);
+    font: 400 clamp(0.8125rem, 0.75rem + 0.2vw, 0.9375rem) / 1.65 var(--code);
     font-variant-ligatures: none;
   }
 
@@ -73,32 +83,36 @@ import { LIEN_CODE } from "@/donnees/site";
   }
 
   .fichier {
-    padding: 12px 24px;
-    color: var(--encre-2);
-    font: 400 0.8125rem / 1.5 var(--code);
+    margin-top: 10px;
+    color: var(--sur-violet-2);
+    font: 400 0.875rem / 1.5 var(--code);
     overflow-wrap: anywhere;
   }
 
+  /* Au téléphone, la phrase suffit : le code se lit sur GitHub */
   @media (max-width: 39.9375rem) {
-    figcaption,
     pre,
     .fichier {
-      padding-inline: 16px;
+      display: none;
+    }
+
+    .ouvert {
+      padding-bottom: 28px;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .ouvert {
+      padding: 40px;
     }
   }
 
   @media (min-width: 60rem) {
     .ouvert {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
       gap: 64px;
       align-items: center;
-    }
-  }
-
-  @media (min-width: 64rem) {
-    .ouvert {
-      grid-template-columns: var(--texte-ecran);
-      gap: var(--gouttiere);
+      padding: 56px;
     }
   }
 </style>

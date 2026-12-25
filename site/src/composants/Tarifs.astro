@@ -1,6 +1,8 @@
 ---
+import actifs from "@/assets/ecrans/actifs.webp";
 import { enChiffres, euros, HEBERGEMENT_COMPREND, INSTALLATION, MOIS_PAYES_A_LANNEE, OFFRES, PALIER_PAR_DEFAUT, PALIERS, SUPPORT, type CleOffre } from "@/donnees/offres";
 import { ACTION, LIEN_CODE, LIEN_DEMO } from "@/donnees/site";
+import Ecran from "./Ecran.astro";
 
 const cles = Object.keys(OFFRES) as CleOffre[];
 const depart = PALIERS[PALIER_PAR_DEFAUT]!;
@@ -9,20 +11,32 @@ const dernier = PALIERS.at(-1)!;
 
 <section class="section section-fond" id="tarifs" aria-labelledby="titre-tarifs">
   <div class="cadre">
+    <div class="entree">
     <header class="tete">
       <h2 id="titre-tarifs">Vous payez pour les stagiaires qui se forment</h2>
       <p class="chapo">Les inscrits qui ne viennent jamais ne comptent pas. Votre équipe, vos formateurs et vos jurés non plus.</p>
       <p class="renvoi">Vous avez un serveur ? <a class="lien" href="#auto-heberge">Lunedy y est gratuit</a></p>
     </header>
+    <div class="actif">
+      <div>
+        <h3>Qui compte comme actif ?</h3>
+        <p>
+          Un stagiaire qui a suivi sa formation au moins une fois dans le mois : une leçon ouverte, une feuille signée, un live, un quiz, un livrable
+          ou un jury.
+        </p>
+      </div>
+      <Ecran
+        image={actifs}
+        alt="Les inscrits de décembre dans Lunedy : 9 actifs, 97 inactifs, 25 jamais venus, 1 abandon et 14 anciens."
+        tailles="(min-width: 40rem) 390px, 85vw"
+      />
+    </div>
+    </div>
 
     <div class="heberge" data-tarifs>
       <fieldset>
         <legend class="lu-seulement">Votre offre et votre nombre de stagiaires actifs</legend>
-        <p class="actif">
-          <strong>Un stagiaire actif</strong> a suivi sa formation au moins une fois dans le mois : une leçon ouverte, une feuille signée, un live, un
-          quiz, un livrable ou un jury.
-        </p>
-        <p class="mode">Choisissez votre offre et votre nombre de stagiaires actifs. Prix HT par mois.</p>
+        <p class="mode" data-mode>Choisissez votre offre et votre nombre de stagiaires actifs. Prix HT par mois.</p>
         <table>
           <caption class="lu-seulement">Prix par mois, hors taxes, selon le nombre de stagiaires actifs</caption>
           <thead>
@@ -108,7 +122,8 @@ const dernier = PALIERS.at(-1)!;
         <article>
           <h4>Installé par vous</h4>
           <p class="montant">Gratuit <small>tout le code, sans limite de stagiaires</small></p>
-          <dl>
+          <button type="button" class="deplier" data-deplier aria-controls="detail-gratuit">Ce qui est compris</button>
+          <dl id="detail-gratuit">
             <div>
               <dt>Compris</dt>
               <dd>Lunedy en entier, avec son code.</dd>
@@ -118,7 +133,7 @@ const dernier = PALIERS.at(-1)!;
               <dd>Le serveur, l'installation, les e-mails, les mises à jour et les sauvegardes.</dd>
             </div>
             <div>
-              <dt>Support</dt>
+              <dt>Vos questions</dt>
               <dd>Entraide en public, sur GitHub.</dd>
             </div>
           </dl>
@@ -129,7 +144,8 @@ const dernier = PALIERS.at(-1)!;
           <p class="montant">
             {euros(INSTALLATION.prix)} HT <small>une fois, puis {euros(INSTALLATION.maintenance)} HT par mois de maintenance. Sur devis au-delà de {INSTALLATION.jusqua} stagiaires actifs</small>
           </p>
-          <dl>
+          <button type="button" class="deplier" data-deplier aria-controls="detail-installe">Ce qui est compris</button>
+          <dl id="detail-installe">
             <div>
               <dt>Compris</dt>
               <dd>
@@ -142,9 +158,9 @@ const dernier = PALIERS.at(-1)!;
               <dd>La location du serveur, à votre nom.</dd>
             </div>
             <div>
-              <dt>Support</dt>
+              <dt>Vos questions</dt>
               <dd>
-                En option : <strong>{euros(SUPPORT.prix)} HT par mois</strong>, avec une réponse sous {SUPPORT.delai}.
+                Le support est en option : <strong>{euros(SUPPORT.prix)} HT par mois</strong>, avec une réponse sous {SUPPORT.delai}.
               </dd>
             </div>
           </dl>
@@ -232,12 +248,13 @@ const dernier = PALIERS.at(-1)!;
     white-space: nowrap;
   }
 
+  /* La case entière se clique et prend la couleur du choix, quelle que soit la hauteur de la ligne */
   td {
+    position: relative;
     padding: 0;
   }
 
   label {
-    position: relative;
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -270,11 +287,11 @@ const dernier = PALIERS.at(-1)!;
     text-align: right;
   }
 
-  label:hover {
+  td:has(label:hover) {
     background: var(--voile);
   }
 
-  label:has(:checked) {
+  td:has(:checked) {
     background: var(--violet);
     color: var(--sur-violet);
   }
@@ -284,14 +301,22 @@ const dernier = PALIERS.at(-1)!;
     background: var(--encre);
   }
 
-  label:has(:focus-visible) {
+  td:has(:focus-visible) {
     outline: 3px solid var(--violet-trait);
     outline-offset: -3px;
   }
 
   /* Sur la case choisie, déjà violette, l'anneau passe au jaune */
-  label:has(:checked:focus-visible) {
+  td:has(:checked:focus-visible) {
     outline-color: var(--soleil);
+  }
+
+  /* En contraste forcé, le fond disparaît : un cadre dit le choix */
+  @media (forced-colors: active) {
+    td:has(:checked) {
+      outline: 3px solid Highlight;
+      outline-offset: -3px;
+    }
   }
 
   .devis th,
@@ -329,16 +354,27 @@ const dernier = PALIERS.at(-1)!;
     text-align: right;
   }
 
+  /* Ce qu'on compte, avant ce qu'on paie : la définition, et la page de l'application qui fait le compte */
   .actif {
-    margin-bottom: 8px;
-    max-width: 36rem;
-    color: var(--encre-2);
-    font-size: 1rem;
+    display: grid;
+    gap: 16px;
+    overflow: hidden;
+    margin-bottom: 28px;
+    padding: var(--tuile) var(--tuile) 0;
+    border-radius: var(--coin-panneau);
+    background: var(--vert);
+  }
+
+  .actif p {
+    margin-top: 6px;
     line-height: 1.5;
   }
 
-  .actif strong {
-    color: var(--encre);
+  .actif :global(.ecran) {
+    max-width: 390px;
+    margin-inline: auto;
+    border-radius: var(--coin-tuile) var(--coin-tuile) 0 0;
+    box-shadow: var(--ombre-feuille);
   }
 
   .devis-feuille {
@@ -484,6 +520,16 @@ const dernier = PALIERS.at(-1)!;
     font-weight: 600;
   }
 
+  @media (max-width: 47.9375rem) and (scripting: enabled) {
+    dl:not([data-deplie]) {
+      display: none;
+    }
+
+    dl:focus {
+      outline: none;
+    }
+  }
+
   /* Au téléphone, chaque ligne commence par son nom : moitié moins de hauteur */
   @media (max-width: 47.9375rem) {
     dl > div {
@@ -512,7 +558,7 @@ const dernier = PALIERS.at(-1)!;
     }
 
     .pour {
-      display: none;
+      line-height: 1.25;
     }
 
     .offre {
@@ -576,6 +622,19 @@ const dernier = PALIERS.at(-1)!;
     }
   }
 
+  @media (min-width: 40rem) {
+    .actif {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: 28px;
+      align-items: end;
+    }
+
+    .actif > div:first-child {
+      align-self: center;
+      padding-bottom: var(--tuile);
+    }
+  }
+
   @media (min-width: 48rem) {
     .autres {
       grid-template-columns: 1fr 1fr;
@@ -597,28 +656,39 @@ const dernier = PALIERS.at(-1)!;
   }
 
   @media (min-width: 64rem) {
+    .entree {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--gouttiere);
+      margin-bottom: 48px;
+    }
+
+    .tete,
+    .actif {
+      margin-bottom: 0;
+    }
+
     .renvoi {
-      margin-top: 16px;
+      margin-top: 8px;
     }
 
     .heberge {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      gap: 48px;
+      gap: 24px;
     }
 
-    /* La consigne, le tableau, puis ce qu'est un stagiaire actif : on lit les prix d'abord */
+    /* Le tableau descend aussi bas que la carte du prix choisi */
     fieldset {
       display: grid;
-      align-content: start;
+      grid-template-rows: auto 1fr;
+    }
+
+    table {
+      height: 100%;
     }
 
     .mode {
-      margin-bottom: 20px;
-    }
-
-    .actif {
-      order: 1;
-      margin: 24px 0 0;
+      margin-bottom: 16px;
     }
 
     .devis-feuille {
@@ -626,19 +696,19 @@ const dernier = PALIERS.at(-1)!;
     }
 
     .chez-vous {
-      margin-top: var(--souffle);
+      margin-top: 72px;
     }
 
     .chez-vous > p {
-      margin: 12px 0 40px;
+      margin: 8px 0 28px;
     }
 
     .autres {
-      column-gap: 48px;
+      column-gap: 24px;
     }
 
     .autres article {
-      padding: 40px 40px 24px;
+      padding: 32px 40px 16px;
     }
 
     .montant {
@@ -646,7 +716,21 @@ const dernier = PALIERS.at(-1)!;
     }
 
     dl > div {
-      padding-block: 16px;
+      padding-block: 14px;
+    }
+  }
+
+  /* Colonne étroite : la page de l'application garde sa taille et sort par la droite */
+  @media (min-width: 64rem) and (max-width: 79.99rem) {
+    .actif :global(.ecran) {
+      width: 390px;
+      max-width: none;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .actif {
+      grid-template-columns: minmax(0, 1fr) 340px;
     }
   }
 
@@ -663,6 +747,7 @@ const dernier = PALIERS.at(-1)!;
 </style>
 
 <script>
+  import "@/scripts/deplier";
   import { enChiffres, euros, MOIS_PAYES_A_LANNEE, OFFRES, type CleOffre } from "@/donnees/offres";
   import { typo } from "@/lib/typo";
 
@@ -706,6 +791,7 @@ const dernier = PALIERS.at(-1)!;
       if (!cible) return;
       cible.checked = true;
       montrer();
+      tarifs.querySelector("[data-mode]")!.textContent = typo(`Prix montré pour l'offre ${OFFRES[cible.dataset.offre as CleOffre].nom}, votre choix du haut de page. Changez-en dans le tableau. Prix HT par mois.`);
     });
   }
 </script>

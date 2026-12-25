@@ -1,13 +1,14 @@
 ---
 // Une feuille et les deux cahiers rangés derrière. Tant que le geste n'est pas fait, ils dépassent à peine ; ils sortent
 // quand la liasse porte data-fait. La place est réservée : rien ne bouge autour. Ils ont la couleur de la rubrique.
-type Props = { couleur: string; premier: string; second: string; class?: string };
-const { couleur, premier, second, class: classe } = Astro.props;
+// « vers » : la rubrique qui raconte la suite, depuis le premier cahier.
+type Props = { couleur: string; premier: string; second: string; vers?: string; class?: string };
+const { couleur, premier, second, vers, class: classe } = Astro.props;
 ---
 
 <div class:list={["liasse", classe]} data-liasse style={`--couleur:var(--${couleur})`}>
   <div class="feuille"><slot /></div>
-  <p class="double premier"><span>{premier}</span></p>
+  <p class="double premier">{vers ? <a class="lien" href={vers}>{premier}</a> : <span>{premier}</span>}</p>
   <p class="double second"><span>{second}</span></p>
 </div>
 
@@ -86,7 +87,7 @@ const { couleur, premier, second, class: classe } = Astro.props;
   }
 
   /* Caché tant que rien n'est fait, pour l'œil comme pour la lecture d'écran */
-  .liasse:not([data-fait]) .double span {
+  .liasse:not([data-fait]) .double :is(span, a) {
     visibility: hidden;
   }
 </style>

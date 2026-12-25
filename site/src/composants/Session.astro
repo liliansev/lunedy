@@ -2,25 +2,39 @@
 import { ETAPES } from "@/donnees/session";
 import Ecran from "./Ecran.astro";
 import Rail from "./Rail.astro";
+
+const FLECHE = "M221.66,133.66l-72,72A8,8,0,0,1,136,200V136H40a8,8,0,0,1,0-16h96V56a8,8,0,0,1,13.66-5.66l72,72A8,8,0,0,1,221.66,133.66Z";
 ---
 
-<section class="section section-fond" id="session" aria-labelledby="titre-session">
+<section class="section session" id="session" aria-labelledby="titre-session">
   <div class="cadre">
     <header class="tete">
       <h2 id="titre-session">Avec Qualiopi, chaque session garde ses preuves au fil des jours</h2>
-      <p class="chapo">Vous formez. Lunedy range ce que l'auditeur demandera, à la date où cela se passe.</p>
+      <p class="chapo">Vous formez, Lunedy range ce que l'auditeur demandera. Le jour de l'audit, tout tient dans un seul ZIP.</p>
     </header>
   </div>
 
-  <Rail nom="Une session, de l'inscription à l'audit" reperes={ETAPES.map((e) => e.quand)}>
+  <Rail nom="Une session, de l'inscription à l'audit" nombre={ETAPES.length} reperes={ETAPES.map((e) => e.quand)}>
     <ol>
       {
-        ETAPES.map((e) => (
+        ETAPES.map((e, i) => (
           <li>
             <div class="page">
               <h3>{e.titre}</h3>
               <p class="quand">{e.quand}</p>
-              <p class="texte">{e.texte}</p>
+              <p class="texte">
+                {e.texte} {e.essai && <a class="lien" href={e.essai.vers}>{e.essai.nom}</a>}
+              </p>
+              <p class="piece">
+                <strong>Dans le dossier d'audit</strong>
+                {e.piece}
+              </p>
+              {i < ETAPES.length - 1 && (
+                <button type="button" data-aller={i + 1}>
+                  <span>Ensuite, {ETAPES[i + 1]!.titre.charAt(0).toLowerCase() + ETAPES[i + 1]!.titre.slice(1)}</span>
+                  <svg viewBox="0 0 256 256" aria-hidden="true"><path d={FLECHE} /></svg>
+                </button>
+              )}
             </div>
             <Ecran image={e.ecran} alt={e.alt} tailles="(min-width: 64rem) 390px, (min-width: 40rem) 340px, 80vw" />
           </li>
@@ -31,20 +45,24 @@ import Rail from "./Rail.astro";
 </section>
 
 <style>
+  /* La couverture menthe, celle des sessions, va d'un bord à l'autre : chaque étape est une page blanche posée dessus */
+  .session {
+    background: var(--menthe);
+  }
+
   ol {
     display: flex;
     gap: 16px;
     width: max-content;
   }
 
-  /* Une page de cahier par étape : la couverture dépasse, la ligne rose dans la marge, l'écran de l'application collé en bas */
+  /* Une page de cahier par étape : la ligne rose dans la marge, l'écran de l'application collé en bas */
   li {
     display: grid;
     grid-template-rows: 1fr auto;
     flex: none;
     overflow: hidden;
     width: min(82vw, 340px);
-    border: 6px solid var(--menthe);
     border-radius: var(--coin-panneau);
     background: var(--papier);
   }
@@ -80,9 +98,27 @@ import Rail from "./Rail.astro";
     line-height: 1.45;
   }
 
+  .piece {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--filet-appui);
+    font-size: var(--t-petit);
+    line-height: 1.4;
+  }
+
+  .piece strong {
+    display: block;
+    color: var(--violet);
+    font-weight: 600;
+  }
+
   li :global(.ecran) {
     border-top: 1px solid var(--filet-appui);
-    border-radius: 0 0 14px 14px;
+    border-radius: 0;
+  }
+
+  button {
+    display: none;
   }
 
   @media (min-width: 40rem) {
@@ -92,7 +128,6 @@ import Rail from "./Rail.astro";
 
     li {
       width: 352px;
-      border-width: 8px;
     }
 
     .page {
@@ -110,37 +145,37 @@ import Rail from "./Rail.astro";
     .texte {
       font-size: 1rem;
     }
-
-    li :global(.ecran) {
-      border-radius: 0 0 12px 12px;
-    }
   }
 
-  /* Sur ordinateur, une étape à la fois : le texte sur sa page, l'écran à sa taille réelle sur la couverture, la suivante dépasse du bord */
+  /* Sur ordinateur, un classeur ouvert : le texte sur la page de gauche, l'écran collé sur celle de droite */
   @media (min-width: 64rem) {
     ol {
-      gap: 32px;
+      gap: 0;
     }
 
     li {
       grid-template-rows: none;
-      grid-template-columns: minmax(0, 1fr) auto;
-      width: min(calc(100vw - 2 * var(--bord) - 96px), 960px);
-      background: var(--menthe);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr);
+      width: min(calc(100vw - 2 * var(--bord)), 1200px);
+      border-radius: 0;
+      /* La page de droite commence à la colonne de l'écran */
+      background: linear-gradient(90deg, var(--papier) 53.76%, var(--lavande) 53.76%);
     }
 
     .page {
-      padding: 48px 48px 48px 64px;
-      border-radius: 12px;
-      background: var(--papier);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 48px 56px 40px 80px;
     }
 
     .page::before {
-      left: 32px;
+      left: 44px;
     }
 
     .quand {
-      margin-top: 8px;
+      order: -1;
+      margin: 0 0 6px;
       font-size: 1rem;
     }
 
@@ -149,23 +184,65 @@ import Rail from "./Rail.astro";
     }
 
     .texte {
-      margin-top: 20px;
-      font-size: var(--t-texte);
-      line-height: 1.55;
+      max-width: 31rem;
+      margin-block: 12px 24px;
+      font-size: var(--t-recit);
+      line-height: 1.5;
+    }
+
+    .piece {
+      align-self: stretch;
+      margin-top: auto;
+      padding-top: 16px;
     }
 
     li :global(.ecran) {
-      width: 390px;
-      margin: 40px 40px 40px 48px;
-      border-top: 0;
+      align-self: center;
+      justify-self: center;
+      width: min(390px, 100% - 48px);
+      margin-block: 48px;
+      border: 1px solid var(--filet-appui);
       border-radius: var(--coin-tuile);
+      box-shadow: var(--ombre-feuille);
     }
   }
 
-  /* La frise au-dessus du rail dit déjà le moment */
   @media (min-width: 64rem) and (scripting: enabled) {
+    /* L'onglet dit déjà le moment */
     .quand {
       display: none;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      margin-top: 12px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--violet);
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    button span {
+      text-decoration: underline;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 0.22em;
+    }
+
+    button:hover span {
+      text-decoration-thickness: 3px;
+    }
+
+    button svg {
+      flex: none;
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
     }
   }
 </style>

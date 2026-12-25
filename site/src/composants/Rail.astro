@@ -1,15 +1,16 @@
 ---
 // Une rangée de cartes qui défile à l'horizontale quand elle dépasse. Quand tout tient (la grille d'« Et aussi »), elle ne fait rien :
-// ni flèches, ni arrêt au clavier. « reperes » : le nom de chaque carte, en frise au-dessus sur ordinateur, à la place des flèches.
-type Props = { nom: string; reperes?: string[] };
-const { nom, reperes } = Astro.props;
+// ni flèches, ni arrêt au clavier. « reperes » : le nom de chaque carte. Sur ordinateur, ce sont les onglets d'un classeur ouvert sur
+// une seule page à la fois ; en dessous, la position se lit entre les flèches. « nombre » : combien de cartes, pour dire où l'on est.
+type Props = { nom: string; reperes?: string[]; nombre: number };
+const { nom, reperes, nombre } = Astro.props;
 const FLECHE = "M221.66,133.66l-72,72A8,8,0,0,1,136,200V136H40a8,8,0,0,1,0-16h96V56a8,8,0,0,1,13.66-5.66l72,72A8,8,0,0,1,221.66,133.66Z";
 ---
 
-<div class="rail" data-rail>
+<div class:list={["rail", reperes && "classeur"]} data-rail>
   {
     reperes && (
-      <ol class="cadre reperes">
+      <ol class="reperes">
         {reperes.map((r, i) => (
           <li>
             <button type="button" aria-current={i === 0 ? "true" : undefined}>
@@ -22,6 +23,7 @@ const FLECHE = "M221.66,133.66l-72,72A8,8,0,0,1,136,200V136H40a8,8,0,0,1,0-16h96
   }
   <div class="piste" role="group" aria-label={nom}><slot /></div>
   <div class="cadre fleches" hidden>
+    <p><span data-place>1</span> sur {nombre}</p>
     <button type="button" class="avant"><svg viewBox="0 0 256 256" aria-hidden="true"><path d={FLECHE}></path></svg><span class="lu-seulement">Voir les précédents</span></button>
     <button type="button"><svg viewBox="0 0 256 256" aria-hidden="true"><path d={FLECHE}></path></svg><span class="lu-seulement">Voir les suivants</span></button>
   </div>
@@ -57,9 +59,17 @@ const FLECHE = "M221.66,133.66l-72,72A8,8,0,0,1,136,200V136H40a8,8,0,0,1,0-16h96
 
   .fleches {
     display: flex;
+    align-items: center;
     justify-content: flex-end;
     gap: 12px;
-    margin-top: 20px;
+    margin-top: 16px;
+  }
+
+  .fleches p {
+    margin-right: 8px;
+    font-weight: 600;
+    font-size: var(--t-petit);
+    font-variant-numeric: tabular-nums;
   }
 
   .fleches[hidden] {
@@ -103,10 +113,52 @@ const FLECHE = "M221.66,133.66l-72,72A8,8,0,0,1,136,200V136H40a8,8,0,0,1,0-16h96
     transform: scaleX(-1);
   }
 
-  /* Au doigt, la carte coupée au bord dit déjà qu'il y a une suite */
+  /* Au doigt, la carte coupée au bord dit déjà qu'il y a une suite : il reste à dire où l'on en est */
   @media (max-width: 39.9375rem) {
     .fleches {
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    .fleches p {
+      margin: 0;
+    }
+
+    .fleches button {
       display: none;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    /* Les flèches se rangent au bout de la ligne du titre */
+    .rail:not(.classeur) {
+      position: relative;
+    }
+
+    .rail:not(.classeur) .fleches {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 28px);
+      left: 0;
+      margin-top: 0;
+      pointer-events: none;
+    }
+
+    .rail:not(.classeur) .fleches button {
+      pointer-events: auto;
+    }
+
+    .classeur {
+      max-width: calc(1200px + 2 * var(--bord));
+      margin-inline: auto;
+      padding-inline: var(--bord);
+    }
+
+    .classeur .piste {
+      --cote: 0px;
+      padding-block: 0;
+      border-radius: var(--coin-panneau);
+      background: var(--papier);
     }
   }
 
@@ -115,38 +167,45 @@ const FLECHE = "M221.66,133.66l-72,72A8,8,0,0,1,136,200V136H40a8,8,0,0,1,0-16h96
       display: grid;
       grid-auto-columns: minmax(0, 1fr);
       grid-auto-flow: column;
-      gap: 12px;
-      margin-bottom: 40px;
+      gap: 6px;
+    }
+
+    .reperes li {
+      display: grid;
     }
 
     .reperes button {
       display: flex;
-      width: 100%;
-      min-height: 64px;
-      padding: 12px 0 0;
+      align-items: center;
+      min-height: 60px;
+      padding: 8px 6px 8px 16px;
       border: 0;
-      border-top: 3px solid var(--filet-appui);
-      background: none;
-      color: var(--encre-2);
+      border-radius: 14px 14px 0 0;
+      background: rgb(255 255 255 / 0.45);
+      color: var(--encre);
+      font-weight: 500;
       font-size: 0.9375rem;
-      line-height: 1.3;
+      line-height: 1.25;
       text-align: left;
       cursor: pointer;
-      transition: border-color 140ms ease;
+      transition: background-color 140ms ease;
     }
 
     .reperes button:hover {
-      border-color: var(--contour);
-      color: var(--encre);
+      background: rgb(255 255 255 / 0.75);
     }
 
     .reperes button[aria-current] {
-      border-color: var(--violet-trait);
+      background: var(--papier);
       color: var(--violet);
-      font-weight: 600;
+      font-weight: 700;
     }
 
-    .reperes ~ .fleches {
+    .classeur .piste {
+      border-radius: 0 0 var(--coin-panneau) var(--coin-panneau);
+    }
+
+    .classeur .fleches {
       display: none;
     }
   }
@@ -163,6 +222,7 @@ const FLECHE = "M221.66,133.66l-72,72A8,8,0,0,1,136,200V136H40a8,8,0,0,1,0-16h96
     const piste = rail.querySelector<HTMLElement>(".piste")!;
     const fleches = rail.querySelector<HTMLElement>(".fleches")!;
     const [avant, apres] = fleches.querySelectorAll("button");
+    const place = rail.querySelector("[data-place]")!;
     const reperes = [...rail.querySelectorAll(".reperes button")];
 
     const pas = () => {
@@ -177,7 +237,8 @@ const FLECHE = "M221.66,133.66l-72,72A8,8,0,0,1,136,200V136H40a8,8,0,0,1,0-16h96
       else piste.tabIndex = 0;
       avant.setAttribute("aria-disabled", String(piste.scrollLeft < 2));
       apres.setAttribute("aria-disabled", String(piste.scrollLeft > reste - 2));
-      const ici = piste.scrollLeft > reste - 2 ? reperes.length - 1 : Math.round(piste.scrollLeft / pas());
+      const ici = piste.scrollLeft > reste - 2 ? piste.querySelectorAll("li").length - 1 : Math.round(piste.scrollLeft / pas());
+      place.textContent = String(ici + 1);
       reperes.forEach((r, i) => (i === ici ? r.setAttribute("aria-current", "true") : r.removeAttribute("aria-current")));
     };
 
@@ -190,8 +251,18 @@ const FLECHE = "M221.66,133.66l-72,72A8,8,0,0,1,136,200V136H40a8,8,0,0,1,0-16h96
 
     avant.addEventListener("click", () => avancer(-1));
     apres.addEventListener("click", () => avancer(1));
-    reperes.forEach((r, i) => r.addEventListener("click", () => piste.scrollTo({ left: i * pas() })));
+    const aller = (i: number) => piste.scrollTo({ left: i * pas() });
+    reperes.forEach((r, i) => r.addEventListener("click", () => aller(i)));
+    piste.querySelectorAll<HTMLElement>("[data-aller]").forEach((b) => b.addEventListener("click", () => aller(Number(b.dataset.aller))));
     piste.addEventListener("scroll", etat, { passive: true });
     new ResizeObserver(etat).observe(piste);
+
+    // Les écrans des cartes suivantes arrivent avec la rangée : aucune carte ne défile blanche
+    const veille = new IntersectionObserver(([e]) => {
+      if (!e!.isIntersecting) return;
+      veille.disconnect();
+      piste.querySelectorAll("img").forEach((i) => (i.loading = "eager"));
+    });
+    veille.observe(rail);
   });
 </script>
