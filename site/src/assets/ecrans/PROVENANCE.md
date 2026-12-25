@@ -1,4 +1,4 @@
-Captures de l'application, refaites le 24 décembre 2026 (version `c90908e`), sur la démo du dépôt (`scripts/demo/`) lancée en local. Aucun stagiaire, organisme ou cours réel n'y figure. Les écrans montrent la même session, « Conduire un projet numérique », du 10 décembre 2026 au 5 janvier 2027.
+Captures de l'application, refaites le 24 décembre 2026 (version `c90908e`), sur la démo du dépôt (`scripts/demo/`) lancée en local. `frise-evaluations` a été refaite le 25 décembre 2026 (version `d8387f7`), l'écran ayant changé dans l'application : le bilan montre maintenant la moyenne du groupe et le nombre de stagiaires comptés. Aucun stagiaire, organisme ou cours réel n'y figure. Les écrans montrent la même session, « Conduire un projet numérique », du 10 décembre 2026 au 5 janvier 2027.
 
 Les écrans sont recadrés, jamais retouchés. Deux largeurs de prise, à densité 2 : 390 px pour un téléphone, 760 px pour un ordinateur (545 px pour `quiz` et `suivi`, qui tiennent dans une demi-colonne).
 

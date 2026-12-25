@@ -47,7 +47,7 @@ export const ETAPES: readonly Etape[] = [
     titre: "Évaluation de sortie et avis",
     texte: "Les mêmes questions qu'à l'entrée montrent ce que chacun a appris.",
     ecran: evaluations,
-    alt: "Les évaluations d'une session : pour chaque stagiaire, sa note à l'entrée, sa note à la sortie et sa progression.",
+    alt: "Les évaluations d'une session : la moyenne du groupe passe de 54,3 % à 85,7 %, puis chaque stagiaire a sa note d'entrée, sa note de sortie et sa progression.",
   },
   {
     quand: "Le jour du jury",
