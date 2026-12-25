@@ -41,7 +41,7 @@ const complete = (vers: string) => new URL(vers, Astro.site).href;
     <meta property="og:title" content={typo(titrePartage)} />
     <meta property="og:description" content={typo(description)} />
     <meta property="og:image" content={complete("/partage.jpg")} />
-    <meta property="og:image:alt" content={typo("Un formateur et quatre stagiaires autour d'une table, sous la promesse de Lunedy.")} />
+    <meta property="og:image:alt" content={typo("Un formateur et deux stagiaires autour d'une table couverte de cahiers de couleur, à côté de la promesse de Lunedy.")} />
     <link rel="canonical" href={complete(chemin)} />
     <meta name="twitter:card" content="summary_large_image" />
     {[gabarito, figtree].map((police) => <link rel="preload" href={police} as="font" type="font/woff2" crossorigin />)}
