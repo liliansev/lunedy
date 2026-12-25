@@ -17,7 +17,7 @@ Pas de section sur le code ni sur l'auto-hébergement, à la demande de Lilian :
 | Section | Question du visiteur | Ce qu'elle montre |
 | --- | --- | --- |
 | Haut de page | C'est quoi, pour qui ? | La promesse, une salle en pleine formation, la feuille à signer et un quiz corrigé |
-| Trombinoscope | Et mes formateurs, mes stagiaires, mes jurés ? | Six personnes sur leur couleur, et l'écran de celle que l'on choisit |
+| Trombinoscope | Et mes formateurs, mes stagiaires, mes jurés ? | Six profils à gauche, l'écran de la personne choisie à droite, sur sa couleur |
 | Cours | Et si je veux seulement donner mes cours ? | Quatre blocs : vendre et enseigner en photo, suivre et attester en couleur |
 | Session | Comment se passe une session ? | Un classeur à huit onglets : ce qui se passe, l'écran, et la pièce que l'étape laisse dans le dossier d'audit |
 | Jury | Comment se décide une validation ? | Une vraie grille, à remplir |
@@ -65,16 +65,16 @@ Cinq règles :
 - Sans photo, un bloc de couleur porte son texte et un vrai écran qui en sort par le bas : trombinoscope, fonctions, « qui compte comme actif », tableau Qualiopi.
 - `.couverture` : le protège-cahier. Un aplat de couleur, arrondi à 20 px, qui dépasse autour d'un écran de l'application.
 - Les deux feuillets qui sortent sous une feuille signée prennent la couleur de sa rubrique, le second plus clair.
-- Les visages sont en grand dans le trombinoscope, une couleur par personne d'un bord à l'autre. La couleur de la personne choisie s'ouvre sur toute la largeur sous la rangée.
+- Dans le trombinoscope, choisir et regarder se font sans défiler : dès 768 px, les six profils à gauche et l'écran à droite ; au téléphone, les six visages sur une ligne et l'écran juste dessous. Les visages restent petits (40 à 72 px), l'écran est le plus grand. La couleur de la personne choisie va d'un bord à l'autre, et son profil est le seul sur du blanc. Demande de Lilian du 25 décembre 2026, à la place d'une rangée de grands portraits.
 - La session occupe une couverture menthe d'un bord à l'autre. Chaque étape est une page blanche avec sa ligne de marge rose ; sur ordinateur, les huit moments sont les onglets du classeur.
 - `.pastille` : une icône pleine à l'encre (Phosphor, licence MIT) sur un petit carré de couleur.
 - Un filet se pose par jeton, selon le fond : `--filet-encre` sur une couleur, `--filet-clair` sur le violet, `--contour-clair` pour un contrôle posé sur le violet. Un seul filet ouvre une liste, pas un sous chaque ligne ; le tableau des prix garde les siens.
 - Sur ordinateur, dès 1 024 px, la page est pleine sans être serrée. Lilian a refusé les deux excès le 25 décembre 2026 : « trop resserrés, tout s'entasse », puis « le design m'ennuie, ya trop d'espace maintenant ». Trois règles en sortent :
-  - deux sections voisines n'ont ni le même fond ni la même composition. Dans l'ordre : grande photo, rangée de visages, blocs inégaux, classeur à onglets, grille avec sa jurée, cases et fiche, rangée qui défile, tableau et carte, questions en deux colonnes ;
+  - deux sections voisines n'ont ni le même fond ni la même composition. Dans l'ordre : grande photo, profils et leur écran, blocs inégaux, classeur à onglets, grille avec sa jurée, cases et fiche, rangée qui défile, tableau et carte, questions en deux colonnes ;
   - deux écrans de l'application à la fois, pas plus (la rangée des fonctions en montre trois), et jamais une colonne vide à côté d'un grand visuel : on y met une personne, une définition ou un écran ;
   - 76 à 100 px entre deux sections (`--section`), 36 à 44 px sous une tête (`--tete`). Plus d'air ne remplace pas une composition.
 - Un écran n'a jamais de marge blanche autour de son bloc : Lilian l'a trouvée « super moche » le 25 décembre. La capture se coupe juste à l'intérieur du bord, coins compris.
-- Une capture ne s'affiche pas plus large que sa taille dans l'application, à peu de chose près : une grande place se remplit de couleur, pas de pixels étirés. Une prise de téléphone reste à 390 px au plus, le choix de la formule à 465 px. De 1 024 à 1 279 px, la colonne est trop étroite pour une prise d'ordinateur : la version `-etroit` ou `-mobile` la remplace.
+- Une capture ne s'affiche pas plus large que sa taille dans l'application, à peu de chose près : une grande place se remplit de couleur, pas de pixels étirés. Une prise de téléphone reste à 390 px au plus, le choix de la formule à 465 px, un écran du trombinoscope à 752 px. De 1 024 à 1 279 px, la colonne est trop étroite pour une prise d'ordinateur : la version `-etroit` ou `-mobile` la remplace.
 - `Rail` : une rangée de cartes qui défile de côté, au doigt, avec sa position (« 2 sur 5 ») et deux flèches dès 640 px, au bout de la ligne du titre sur ordinateur. Avec `reperes`, elle devient sur ordinateur un classeur : une page à la fois, un onglet par moment. Sans JavaScript, les onglets se cachent et le moment revient sur la page.
 - Au téléphone, `.deplier` (`src/scripts/deplier.ts`) ouvre la suite d'une longue liste : quatre critères sur sept, et le détail des offres auto-hébergées. Sans JavaScript, tout est ouvert.
 - Cartes à 18 px, tuiles à 12 px, champs à 10 px, boutons en pilule. Aucun pointillé, aucune ombre de couleur.
