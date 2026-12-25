@@ -12,54 +12,64 @@ const gens = Object.entries(PERSONNAGES);
     <p class="chapo">Six personnes, quatre espaces.<span class="consigne"> Choisissez‑en une pour voir ce qu'elle voit.</span></p>
   </header>
 
-  <div class="rangee" role="tablist" aria-label="Les personnes d'une session" data-trombinoscope>
-    {
-      gens.map(([cle, p], i) => (
-        <button
-          type="button"
-          role="tab"
-          id={`personne-${cle}`}
-          aria-controls={`espace-${cle}`}
-          aria-selected={i === 0 ? "true" : "false"}
-          tabindex={i === 0 ? 0 : -1}
-          style={`--couleur:var(--${p.couleur})`}
-        >
-          <span class="nom">{p.prenom}</span>
-          <span class="role">{p.role}</span>
-          <Image src={p.portrait} alt="" width={508} height={508} widths={[220, 380, 508]} sizes="(min-width: 48rem) 22vw, 34vw" loading="lazy" />
-        </button>
-      ))
-    }
-  </div>
+  <div class="bande" style={`--choix:var(--${gens[0]![1].couleur})`}>
+    <div class="cadre">
+      <div class="liste" role="tablist" aria-label="Les personnes d'une session" data-trombinoscope>
+        {
+          gens.map(([cle, p], i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`personne-${cle}`}
+              aria-controls={`espace-${cle}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              tabindex={i === 0 ? 0 : -1}
+              data-couleur={p.couleur}
+              style={`--couleur:var(--${p.couleur})`}
+            >
+              <Image src={p.portrait} alt="" width={144} height={144} loading="lazy" />
+              <span class="qui">
+                <span class="nom">
+                  {p.prenom}
+                  <span class="famille">{p.nom.slice(p.prenom.length)}</span>
+                </span>
+                <span class="role">{p.role}</span>
+              </span>
+            </button>
+          ))
+        }
+      </div>
 
-  <div class="espaces">
-    {
-      gens.map(([cle, p], i) => (
-        <div role="tabpanel" tabindex="0" id={`espace-${cle}`} aria-labelledby={`personne-${cle}`} style={`--couleur:var(--${p.couleur})`} hidden={i > 0}>
-          <div class="cadre">
-            <div class="texte">
-              <h3>{p.titre}</h3>
-              <p>{p.texte}</p>
+      <div class="espaces">
+        {
+          gens.map(([cle, p], i) => (
+            <div role="tabpanel" tabindex="0" id={`espace-${cle}`} aria-labelledby={`personne-${cle}`} hidden={i > 0}>
+              <div class="texte">
+                <h3>{p.titre}</h3>
+                <p class="role-ici" aria-hidden="true">
+                  {p.role}
+                </p>
+                <p>{p.texte}</p>
+              </div>
+              <Ecran
+                image={p.ecran}
+                etroits={[
+                  { image: p.ecranMobile, jusque: 39.99 },
+                  { image: p.ecranMobile, depuis: 48, jusque: 59.99 },
+                ]}
+                alt={p.alt}
+                tailles="(min-width: 80rem) 752px, (min-width: 60rem) 60vw, (min-width: 48rem) 440px, 90vw"
+              />
             </div>
-            <Ecran
-              image={p.ecran}
-              coupe={"coupe" in p ? p.coupe : undefined}
-              etroits={[
-                { image: p.ecranMobile, jusque: 39.99 },
-                { image: p.ecranMobile, depuis: 48, jusque: 79.99 },
-              ]}
-              alt={p.alt}
-              tailles="(min-width: 80rem) 700px, (min-width: 48rem) 390px, 90vw"
-            />
-          </div>
-        </div>
-      ))
-    }
+          ))
+        }
+      </div>
+    </div>
   </div>
 </section>
 
 <style>
-  /* La couleur de la personne choisie va jusqu'au bout : la section suivante apporte son propre blanc */
+  /* La couleur va jusqu'au bord, et l'écran en sort par le bas : la section suivante apporte son propre blanc */
   .section {
     overflow: clip;
     padding-bottom: 0;
@@ -69,179 +79,228 @@ const gens = Object.entries(PERSONNAGES);
     margin-bottom: var(--tete);
   }
 
-  /* La rangée va d'un bord à l'autre : une couleur par personne, et la tête qui en sort par le bas */
-  .rangee {
+  .chapo {
+    max-width: none;
+  }
+
+  /* D'un bord à l'autre, la couleur de la personne choisie */
+  .bande {
+    --creux: 16px;
+    padding-top: var(--creux);
+    background: var(--choix);
+    transition: background-color 200ms ease;
+  }
+
+  /* Au téléphone, les six visages tiennent sur une ligne et l'espace s'ouvre juste dessous : rien à remonter */
+  .liste {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(2.7rem, 1fr));
+    gap: 2px;
+    margin-inline: -6px;
   }
 
   button {
-    position: relative;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
-    padding: 12px 6px 0 14px;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    padding: 6px 0 7px;
     border: 0;
-    background: var(--couleur);
-    text-align: left;
+    border-radius: var(--coin-tuile);
+    background: none;
+    transition: background-color 140ms ease;
+  }
+
+  /* La personne choisie est la seule sur du blanc */
+  button[aria-selected="true"] {
+    background: var(--papier);
+  }
+
+  button:focus-visible,
+  .espaces > div:focus-visible {
+    border-radius: var(--coin-tuile);
+    outline-color: var(--encre);
   }
 
   button img {
-    width: 100%;
-    max-width: none;
-    margin-top: auto;
-    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
-    transform-origin: 50% 100%;
-  }
-
-  button:focus-visible {
-    z-index: 1;
-    border-radius: 0;
-    outline-offset: -5px;
-    outline-color: var(--encre);
-  }
-
-  .nom {
-    font: 700 1.1875rem / 1.2 var(--titres);
-  }
-
-  .role {
-    font-size: var(--t-petit);
-    line-height: 1.3;
-    overflow-wrap: anywhere;
-  }
-
-  .espaces > div {
-    padding-block: 28px 36px;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--coin-champ);
     background: var(--couleur);
   }
 
-  .espaces > div:focus-visible {
-    border-radius: 0;
-    outline-color: var(--encre);
-    outline-offset: -5px;
+  .nom {
+    display: block;
+    font: 600 0.8125rem / 1.2 var(--texte);
   }
 
-  .espaces .cadre {
+  .famille,
+  .role {
+    display: none;
+  }
+
+  .espaces {
+    padding-top: 18px;
+  }
+
+  .espaces > div:not([hidden]) {
     display: grid;
-    gap: 24px;
+    gap: 20px;
   }
 
-  .espaces .cadre > :global(*) {
+  .espaces > div > :global(*) {
     min-width: 0;
   }
 
+  .texte p {
+    margin-top: 6px;
+    max-width: 36rem;
+  }
+
+  .texte .role-ici {
+    margin-top: 2px;
+    font-weight: 600;
+  }
+
   .espaces :global(.ecran) {
-    border-radius: var(--coin-tuile);
+    border-radius: var(--coin-tuile) var(--coin-tuile) 0 0;
     box-shadow: var(--ombre-feuille);
   }
 
-  .texte p {
-    margin-top: 8px;
-    max-width: 34rem;
-  }
-
-  /* La personne choisie : son nom souligné, et au téléphone, où son espace peut s'ouvrir une rangée plus bas, un trait sous son portrait */
-  .nom {
-    align-self: flex-start;
-    border-bottom: 3px solid transparent;
-  }
-
-  button[aria-selected="true"] .nom {
-    border-color: var(--encre);
-  }
-
-  @media (max-width: 47.9375rem) {
-    button::after {
-      content: "";
-      position: absolute;
-      inset: auto 0 0;
-      height: 5px;
-      background: var(--encre);
-      opacity: 0;
-    }
-
-    button[aria-selected="true"]::after {
-      opacity: 1;
-    }
-  }
-
   @media (hover: hover) {
-    button:hover img {
-      transform: scale(1.05);
+    button:not([aria-selected="true"]):hover {
+      background: rgb(255 255 255 / 0.45);
     }
   }
 
-  /* Dès la tablette, tous sur une ligne : la couleur de la personne choisie s'ouvre sur toute la largeur, comme l'onglet d'un classeur */
+  /* Dès la tablette, les profils à gauche et l'écran à droite, visibles ensemble */
   @media (min-width: 48rem) {
-    header {
-      text-align: center;
+    .bande {
+      --creux: clamp(28px, 3.2vw, 44px);
     }
 
-    .chapo {
-      max-width: none;
-      margin-inline: auto;
+    .bande > .cadre {
+      display: grid;
+      grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+      gap: clamp(32px, 4.4vw, 64px);
     }
 
-    .rangee {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      height: clamp(260px, 29vw, 520px);
+    .liste {
+      grid-template-columns: minmax(0, 1fr);
+      grid-auto-rows: 1fr;
+      gap: 4px;
+      margin: 0 0 var(--creux) -10px;
     }
 
     button {
-      padding: clamp(14px, 1.7vw, 28px) 0 0 clamp(14px, 1.7vw, 28px);
+      flex-direction: row;
+      gap: 14px;
+      padding: 8px 12px 8px 10px;
+      border-radius: var(--coin);
+      text-align: left;
     }
 
     button img {
-      width: 136%;
-      height: auto;
-      margin-left: calc(-18% - clamp(14px, 1.7vw, 28px) / 2);
+      width: 56px;
+      height: 56px;
     }
 
     .nom {
-      font-size: clamp(1.25rem, 0.8rem + 1vw, 1.875rem);
+      font: 700 1.125rem / 1.2 var(--titres);
+    }
+
+    .famille {
+      display: inline;
     }
 
     .role {
-      font-size: clamp(0.9375rem, 0.8rem + 0.3vw, 1.125rem);
+      display: block;
+      margin-top: 2px;
+      font-size: 0.9375rem;
+      line-height: 1.3;
     }
 
     /* Les six espaces partagent la même place : la page ne saute pas d'une personne à l'autre */
     .espaces {
       display: grid;
+      padding-top: 0;
     }
 
-    .espaces > div {
+    .espaces > div,
+    .espaces > div:not([hidden]) {
       display: grid;
       grid-area: 1 / 1;
-      align-items: center;
-      padding-block: clamp(40px, 3.8vw, 60px);
+      grid-template-rows: auto 1fr;
+      gap: clamp(20px, 2.2vw, 30px);
     }
 
     .espaces > [hidden] {
       visibility: hidden;
     }
 
-    .espaces .cadre {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 390px);
-      align-items: center;
-      gap: var(--gouttiere, 40px);
-    }
-
-    .texte h3 {
-      font-size: var(--t-idee);
+    .texte .role-ici {
+      display: none;
     }
 
     .texte p {
-      margin-top: 12px;
+      margin-top: 8px;
+    }
+
+    /* Même hauteur pour tous : chaque écran sort par le bas de la bande */
+    .espaces > div > :global(:last-child) {
+      align-self: end;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .espaces :global(.ecran) {
+      aspect-ratio: 1 / 0.95;
+    }
+  }
+
+  /* 752 px : un écran d'ordinateur y reste net et proche de sa taille dans l'application */
+  @media (min-width: 60rem) {
+    .bande > .cadre {
+      grid-template-columns: minmax(16rem, 1fr) minmax(0, 752px);
+    }
+
+    .espaces > div > :global(:last-child) {
+      max-width: none;
+    }
+
+    .espaces :global(.ecran) {
+      aspect-ratio: 1 / 0.6;
+    }
+
+    .texte h3 {
+      font-size: clamp(1.5rem, 1rem + 1vw, 1.875rem);
+    }
+
+    .texte p {
       font-size: var(--t-recit);
       line-height: 1.5;
     }
   }
 
   @media (min-width: 80rem) {
-    .espaces .cadre {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    button {
+      gap: 18px;
+    }
+
+    button img {
+      width: 72px;
+      height: 72px;
+      border-radius: var(--coin-tuile);
+    }
+
+    .nom {
+      font-size: 1.375rem;
+    }
+
+    .role {
+      font-size: 1.0625rem;
     }
   }
 
@@ -251,56 +310,76 @@ const gens = Object.entries(PERSONNAGES);
       display: none;
     }
 
-    .espaces {
-      display: block;
+    .espaces,
+    .espaces > [hidden] {
+      display: grid;
+      gap: 32px;
+      visibility: visible;
     }
 
-    .espaces > [hidden] {
-      display: block;
-      visibility: visible;
+    .espaces > div,
+    .espaces > div:not([hidden]) {
+      grid-area: auto;
+    }
+
+    .liste {
+      align-self: start;
     }
 
     button {
       cursor: default;
     }
+
+    button[aria-selected="true"] {
+      background: none;
+    }
   }
 </style>
 
 <script>
-  const liste = document.querySelector("[data-trombinoscope]");
-  const onglets = [...(liste?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [])];
-  // Les écrans arrivent avec la section : aucun espace ne s'ouvre blanc
-  const espaces = document.querySelector(".espaces");
-  if (espaces) {
+  const liste = document.querySelector<HTMLElement>("[data-trombinoscope]");
+  const bande = liste?.closest<HTMLElement>(".bande");
+  if (liste && bande) {
+    const onglets = [...liste.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+
+    // Les écrans arrivent avec la section : aucun espace ne s'ouvre blanc
     const veille = new IntersectionObserver(([e]) => {
       if (!e!.isIntersecting) return;
       veille.disconnect();
-      espaces.querySelectorAll("img").forEach((i) => (i.loading = "eager"));
+      bande.querySelectorAll("img").forEach((i) => (i.loading = "eager"));
     });
-    veille.observe(espaces);
-  }
+    veille.observe(bande);
 
-  const ouvrir = (choisi: HTMLButtonElement) => {
-    for (const o of onglets) {
-      const actif = o === choisi;
-      o.setAttribute("aria-selected", String(actif));
-      o.tabIndex = actif ? 0 : -1;
-      document.getElementById(o.getAttribute("aria-controls")!)!.hidden = !actif;
-    }
-  };
-  onglets.forEach((o, i) => {
-    o.addEventListener("click", () => {
-      ouvrir(o);
-      // Au téléphone, l'espace choisi s'ouvre sous les portraits : on l'amène à l'écran, sans bouger s'il y est déjà
-      document.getElementById(o.getAttribute("aria-controls")!)!.scrollIntoView({ block: "nearest" });
+    // Une colonne dès la tablette, une ligne au téléphone
+    const colonne = matchMedia("(min-width: 48rem)");
+    const orienter = () => liste.setAttribute("aria-orientation", colonne.matches ? "vertical" : "horizontal");
+    colonne.addEventListener("change", orienter);
+    orienter();
+
+    const ouvrir = (choisi: HTMLButtonElement) => {
+      for (const o of onglets) {
+        const actif = o === choisi;
+        o.setAttribute("aria-selected", String(actif));
+        o.tabIndex = actif ? 0 : -1;
+        document.getElementById(o.getAttribute("aria-controls")!)!.hidden = !actif;
+      }
+      bande.style.setProperty("--choix", `var(--${choisi.dataset.couleur})`);
+    };
+
+    onglets.forEach((o, i) => {
+      o.addEventListener("click", () => {
+        ouvrir(o);
+        // Les visages et l'écran ensemble, sans bouger s'ils sont déjà là
+        bande.scrollIntoView({ block: "nearest" });
+      });
+      o.addEventListener("keydown", (e) => {
+        const pas = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+        const cible = pas ? onglets.at((i + pas) % onglets.length) : { Home: onglets[0], End: onglets.at(-1) }[e.key];
+        if (!cible) return;
+        e.preventDefault();
+        ouvrir(cible);
+        cible.focus();
+      });
     });
-    o.addEventListener("keydown", (e) => {
-      const pas = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-      const cible = pas ? onglets.at((i + pas) % onglets.length) : { Home: onglets[0], End: onglets.at(-1) }[e.key];
-      if (!cible) return;
-      e.preventDefault();
-      ouvrir(cible);
-      cible.focus();
-    });
-  });
+  }
 </script>
