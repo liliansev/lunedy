@@ -16,7 +16,7 @@ export type Etape = { quand: string; titre: string; texte: string; piece: string
 
 export const ETAPES: readonly Etape[] = [
   {
-    quand: "À l'inscription",
+    quand: "À l'inscription",
     titre: "Convention et convocation",
     texte: "La convention suit le payeur : entreprise, OPCO, France Travail. Pour un particulier, c'est un contrat. Votre client la signe en ligne, puis vous.",
     piece: "La convention signée et la convocation, en PDF",

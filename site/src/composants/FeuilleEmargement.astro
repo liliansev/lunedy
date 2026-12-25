@@ -299,9 +299,11 @@ const presents = [
 
     dl {
       display: flex;
+      flex-wrap: wrap;
       grid-row: 3;
       grid-column: 1;
       gap: 0 16px;
+      text-align: left;
     }
 
     li {
@@ -382,14 +384,14 @@ const presents = [
 </style>
 
 <script>
-  import { aujourdhui } from "@/lib/lundi";
+  import { jourDeSession } from "@/lib/lundi";
   import { brancherSignature } from "@/scripts/signature";
 
   const feuille = document.querySelector<HTMLElement>("[data-emargement]");
   if (feuille) {
     const trouver = <T extends Element>(nom: string) => feuille.querySelector<T>(`[data-${nom}]`)!;
 
-    trouver<HTMLElement>("jour").textContent = aujourdhui();
+    trouver<HTMLElement>("jour").textContent = jourDeSession();
 
     brancherSignature({
       cadre: trouver<HTMLElement>("cadre"),

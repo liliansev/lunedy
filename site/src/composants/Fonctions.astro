@@ -25,7 +25,7 @@ import Rail from "./Rail.astro";
 
   <div class="cadre">
     <div class="venir">
-      <h3>La suite, et les limites</h3>
+      <h3>Bientôt, et ce que Lunedy ne fait pas</h3>
       <ul>
         {
           A_VENIR.map((f) => (
@@ -36,7 +36,7 @@ import Rail from "./Rail.astro";
           ))
         }
         <li>
-          <strong>Ce que Lunedy ne fait pas</strong>
+          <strong>Hors de Lunedy</strong>
           <span>{HORS_LUNEDY}</span>
         </li>
       </ul>
@@ -60,6 +60,7 @@ import Rail from "./Rail.astro";
   /* L'écran sort par le bas de sa carte. Chaque capture finit entre deux lignes : la rangée prend la hauteur de la plus haute, rien ne la coupe */
   .cartes li {
     display: grid;
+    overflow: clip;
     align-content: space-between;
     gap: 16px;
     padding: 20px 20px 0;

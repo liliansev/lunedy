@@ -13,8 +13,8 @@ Les écrans sont recadrés, jamais retouchés. Deux largeurs de prise, à densit
 
 | Section | Fichiers | Écran |
 | --- | --- | --- |
-| Cours | `vitrine`, `vitrine-formules`, `vitrine-formules-mobile` | Page de vente d'une offre |
-| Cours | `quiz-etroit` | Espace stagiaire, une leçon |
+| Cours | `vitrine-formules`, `vitrine-formules-mobile` | Page de vente d'une offre |
+| Haut de page | `quiz-etroit` | Espace stagiaire, un quiz |
 | Cours | `suivi-etroit` | Administration, statistiques d'une formation |
 | Cours | `attestation` | Haut du PDF de l'attestation de fin de formation, produit par `lib/attestations/pdf.tsx` avec la marque d'un organisme imaginé, coupé après le deuxième module |
 | Session | `frise-convention` | Convention signée en ligne |
@@ -25,7 +25,7 @@ Les écrans sont recadrés, jamais retouchés. Deux largeurs de prise, à densit
 | Session | `frise-documents` | Documents d'une session |
 | Trombinoscope | `accueil` | Administration, accueil |
 | Trombinoscope | `seance`, `groupe` | Espace formateur |
-| Trombinoscope | `parcours`, `lecon` | Espace stagiaire, une leçon |
+| Trombinoscope, Cours | `parcours`, `lecon` | Espace stagiaire, une leçon |
 | Trombinoscope | `jury` | Espace jury |
 | Indicateurs | `tableau`, `tableau-mobile` | Administration, tableau Qualiopi |
 | Fonctions | `automatisation-mobile` | Toile d'une automatisation |

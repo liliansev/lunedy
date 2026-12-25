@@ -74,10 +74,12 @@ const colonnes = [QUESTIONS.slice(0, moitie), QUESTIONS.slice(moitie)];
     display: none;
   }
 
-  summary:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 0.22em;
+  @media (hover: hover) {
+    summary:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 0.22em;
+    }
   }
 
   svg {

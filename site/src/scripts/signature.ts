@@ -47,8 +47,9 @@ export function brancherSignature({ cadre, dessin, sansTracer, effacer, auChange
   };
 
   const position = (e: PointerEvent): [number, number] => {
-    const r = dessin.getBoundingClientRect();
-    return [Math.round((e.clientX - r.left) * 10) / 10, Math.round((e.clientY - r.top) * 10) / 10];
+    // La feuille est posée un peu de travers : le point se lit dans le repère du dessin, pas dans celui de l'écran
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(dessin.getScreenCTM()!.inverse());
+    return [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10];
   };
 
   // Courbes passant par le milieu de deux points : le trait reste souple, même tracé vite
