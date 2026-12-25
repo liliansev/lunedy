@@ -81,7 +81,7 @@ const { couleur, premier, second, vers, class: classe } = Astro.props;
   @media (max-width: 22.4375rem) {
     .double {
       padding-inline: 16px;
-      font-size: 0.8125rem;
+      font-size: min(0.8125rem, 3.6vw);
       white-space: nowrap;
     }
   }

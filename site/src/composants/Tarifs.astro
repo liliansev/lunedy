@@ -12,25 +12,25 @@ const dernier = PALIERS.at(-1)!;
 <section class="section section-fond" id="tarifs" aria-labelledby="titre-tarifs">
   <div class="cadre">
     <div class="entree">
-    <header class="tete">
-      <h2 id="titre-tarifs">Vous payez pour les stagiaires qui se forment</h2>
-      <p class="chapo">Les inscrits qui ne viennent jamais ne comptent pas. Votre équipe, vos formateurs et vos jurés non plus.</p>
-      <p class="renvoi">Vous avez un serveur ? <a class="lien" href="#auto-heberge">Lunedy y est gratuit</a></p>
-    </header>
-    <div class="actif">
-      <div>
-        <h3>Qui compte comme actif ?</h3>
-        <p>
-          Un stagiaire qui a suivi sa formation au moins une fois dans le mois : une leçon ouverte, une feuille signée, un live, un quiz, un livrable
-          ou un jury.
-        </p>
+      <header class="tete">
+        <h2 id="titre-tarifs">Vous payez pour les stagiaires qui se forment</h2>
+        <p class="chapo">Les inscrits qui ne viennent jamais ne comptent pas. Votre équipe, vos formateurs et vos jurés non plus.</p>
+        <p class="renvoi">Vous avez un serveur ? <a class="lien" href="#auto-heberge">Lunedy y est gratuit</a></p>
+      </header>
+      <div class="actif">
+        <div>
+          <h3>Qui compte comme actif ?</h3>
+          <p>
+            Un stagiaire qui a suivi sa formation au moins une fois dans le mois : une leçon ouverte, une feuille signée, un live, un quiz, un livrable
+            ou un jury.
+          </p>
+        </div>
+        <Ecran
+          image={actifs}
+          alt="Les inscrits de décembre dans Lunedy : 9 actifs, 97 inactifs, 25 jamais venus, 1 abandon et 14 anciens."
+          tailles="(min-width: 40rem) 390px, 85vw"
+        />
       </div>
-      <Ecran
-        image={actifs}
-        alt="Les inscrits de décembre dans Lunedy : 9 actifs, 97 inactifs, 25 jamais venus, 1 abandon et 14 anciens."
-        tailles="(min-width: 40rem) 390px, 85vw"
-      />
-    </div>
     </div>
 
     <div class="heberge" data-tarifs>
