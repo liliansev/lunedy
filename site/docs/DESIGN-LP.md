@@ -88,6 +88,7 @@ Cinq règles :
 - Mur violet ou rose uni, bois clair, protège-cahiers mats sans texte, lumière de fenêtre : c'est ce qui les relie entre elles et à la palette.
 - Aucun écran lisible, aucun logo, aucun texte dans une photo : ce que fait Lunedy se montre par une vraie capture posée dessus.
 - Quatre photos, pas plus : haut de page, vendre, enseigner, dernier appel.
+- L'image de partage (`public/partage.jpg`, 1200 × 630 px) reprend la promesse et la photo du haut de page : la refaire quand l'une des deux change.
 
 ## Écriture
 
