@@ -40,7 +40,7 @@ Le nom du fichier devient l'adresse : `qualiopi-33-indicateurs.md` donne `/blog/
 Un sujet par semaine, dans cet ordre. Les textes et les dates de chaque sujet sont à vérifier au moment d'écrire.
 
 - [x] Qualiopi à 33 indicateurs : six preuves à préparer (25 décembre 2026)
-- [ ] Émargement électronique : ce qui fait preuve, en salle et à distance (`gestion`)
+- [x] Émargement électronique : ce qui fait preuve, en salle et à distance (31 décembre 2026)
 - [ ] Bilan pédagogique et financier : préparer ses chiffres avant l'échéance (`gestion`)
 - [ ] Sous-traitance et indicateur 27 : quoi demander à un formateur indépendant (`qualiopi`)
 - [ ] Assiduité dans une formation à distance : ce qu'il faut garder (`cours`)
